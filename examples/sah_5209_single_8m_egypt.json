@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "item_name": "Aluminum Curtain Wall — Sherif Ali Hassan (Panorama 52: 5011/5109/5209), Single 10mm Tempered Glass, 8m Height",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 200,
+    "target_currency": "EGP",
+    "location": "Egypt",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-21",
+    "specification_summary": "Stick-built local Egyptian curtain wall system (Sherif Ali Hassan / Machines & Aluminium Center — Panorama 52 series, 5011/5109/5209 mullions), electrostatic powder coating, 10mm reflective tempered single glass, 8m total height with intermediate slab/beam tie at 4m, 200 m2 facade area. Direct Cost to Main Contractor (includes all upstream margins up to specialist subcontractor; excludes Main Contractor OH&P)."
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.9221,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.arabfinance.com/en/news/newdetails/cbe-offers-egp-150-billion-treasury-bills-on-december-20"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_raw_billet",
+      "name": "Primary Aluminium Billet (Egyptalum 6063 Cylinders)",
+      "actor": "Egyptalum (Primary Smelter — Nag Hammadi)",
+      "stage_type": "raw_material",
+      "components": [
+        {
+          "id": "al_billet_eg",
+          "name": "Primary Aluminium Cylinders/Billet (195,000 EGP/MT)",
+          "quantity_per_unit": 12.5,
+          "unit": "kg",
+          "cost_basis": "per_unit",
+          "unit_cost": 195.0,
+          "currency": "EGP",
+          "losses_pct": [0.08, 0.03],
+          "loss_mode": "compounding",
+          "confidence": "official_index",
+          "as_of": "2026-12-16",
+          "source_url": "https://www.egyin.com/article/167253/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%AE%D8%A7%D9%85-%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A7%D9%84%D8%B7%D9%86"
+        }
+      ]
+    },
+    {
+      "id": "s2_extrusion_coating",
+      "name": "Profile Extrusion (SAH 5011/5109/5209) & Electrostatic Powder Coating",
+      "actor": "Aluminum Extruder & Powder Coater (Egypt)",
+      "stage_type": "manufacturing",
+      "depends_on": ["s1_raw_billet"],
+      "components": [
+        {
+          "id": "extrusion_press",
+          "name": "Extrusion Pressing & T5/T6 Heat Treatment Conversion",
+          "quantity_per_unit": 14.01,
+          "unit": "kg",
+          "cost_basis": "per_unit",
+          "unit_cost": 0.46,
+          "currency": "USD",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
+        },
+        {
+          "id": "powder_coat",
+          "name": "Electrostatic Powder Coating (60 um architectural grade)",
+          "quantity_per_unit": 14.01,
+          "unit": "kg",
+          "cost_basis": "per_unit",
+          "unit_cost": 0.20,
+          "currency": "USD",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
+        }
+      ],
+      "margin": {
+        "label": "Extruder & SAH Stockist/Distributor Margin",
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.12,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s3_single_glass",
+      "name": "10mm Reflective Tempered Single Glass (Float -> Cut -> Temper)",
+      "actor": "Egyptian Glass Processor (Securit Factory)",
+      "stage_type": "manufacturing",
+      "components": [
+        {
+          "id": "glass_10mm_single",
+          "name": "10mm Reflective Tempered Single Glass (Supply Only — 1,350 to 1,700 EGP/m2 range)",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 1525.0,
+          "currency": "EGP",
+          "losses_pct": [0.05],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-05-08",
+          "source_url": "https://eldarderyglass.com/%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D8%B2%D8%AC%D8%A7%D8%AC-%D8%A7%D9%84%D8%B3%D9%8A%D9%83%D9%88%D8%B1%D9%8A%D8%AA-10-%D9%85%D9%85/"
+        }
+      ]
+    },
+    {
+      "id": "s4_sah_accessories",
+      "name": "SAH System Accessories, EPDM Gaskets, Structural Silicone & Brackets",
+      "actor": "SAH System Distributor & Accessories Suppliers",
+      "stage_type": "intermediary",
+      "depends_on": ["s2_extrusion_coating", "s3_single_glass"],
+      "components": [
+        {
+          "id": "epdm_gaskets",
+          "name": "EPDM Glazing Gaskets & Setting Blocks",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 220.0,
+          "currency": "EGP",
+          "loss_pct": 0.05,
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "silicone_weather_ssg",
+          "name": "Structural & Weather Silicone (Dow/Sika 600ml sausages + backer rod)",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 320.0,
+          "currency": "EGP",
+          "loss_pct": 0.10,
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "brackets_anchors",
+          "name": "Galvanized Steel Slab-Edge Brackets, Anchor Bolts & SS Fasteners",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 420.0,
+          "currency": "EGP",
+          "loss_pct": 0.03,
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        }
+      ],
+      "margin": {
+        "label": "Accessories Trader / Distributor Margin",
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.12,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s5_logistics",
+      "name": "Inland Transport & Packaging (Extruder/Glass Factory -> Workshop -> Site)",
+      "actor": "Local Transport & Logistics",
+      "stage_type": "logistics",
+      "depends_on": ["s4_sah_accessories"],
+      "components": [
+        {
+          "id": "local_freight",
+          "name": "Two-leg Transport (Profiles & Glass Racks) amortized over 200 m2",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "cost_basis": "lump_sum_amortized",
+          "unit_cost": 36000.0,
+          "currency": "EGP",
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": "s6_workshop_fab",
+      "name": "Shop Drawings, Cutting, Milling & Frame Preparation",
+      "actor": "Facade Fabricator Workshop",
+      "stage_type": "fabrication",
+      "depends_on": ["s5_logistics"],
+      "components": [
+        {
+          "id": "shop_drawings",
+          "name": "Shop Drawings & Basic Structural Check (Lump Sum / 200 m2)",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "cost_basis": "lump_sum_amortized",
+          "unit_cost": 30000.0,
+          "currency": "EGP",
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "fab_labor",
+          "name": "Workshop Cutting, Milling, Assembly & Protection Tape",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 480.0,
+          "currency": "EGP",
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": "s7_site_install_subcon",
+      "name": "8m Scaffolding, Site Installation, Glazing, Sealing & Subcontractor Margin",
+      "actor": "Facade Specialist Subcontractor (Site)",
+      "stage_type": "site_execution",
+      "depends_on": ["s6_workshop_fab"],
+      "components": [
+        {
+          "id": "scaffolding_8m",
+          "name": "External Steel Scaffolding Supply, Erection & Dismantling (8m height, 200 m2)",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 260.0,
+          "currency": "EGP",
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "install_crew",
+          "name": "Site Installation Crew (Survey, Brackets, Mullions, Transoms, 10mm Glazing, Silicone)",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 850.0,
+          "currency": "EGP",
+          "confidence": "assumed",
+          "as_of": "2026-12-21"
+        }
+      ],
+      "margin": {
+        "label": "Facade Specialist Subcontractor OH&P (Upstream Margin)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.15,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Egypt VAT (14% — Law 157/2025, Recoverable Footnote)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2025-07-18",
+        "source_url": "https://eg.andersen.com/2026-construction-vat-amendments-egypt/"
+      }
+    }
+  ]
+}
