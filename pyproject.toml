@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "costanatomy"
+version = "0.0.1"
+description = "Prompt-first, zero-dependency construction cost-cycle dissection engine — from raw materials to Direct Cost."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Kareem Safwat", email = "kareem@kareemsafwat.com" }
+]
+keywords = [
+  "construction",
+  "cost-engineering",
+  "should-cost",
+  "quantity-surveying",
+  "supply-chain",
+  "rate-buildup",
+  "boq"
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: End Users/Desktop",
+  "License :: Other/Proprietary License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = []
+
+[project.scripts]
+costanatomy = "costanatomy.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/kareem-sf/costanatomy"
+Repository = "https://github.com/kareem-sf/costanatomy"
