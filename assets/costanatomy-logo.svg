@@ -1,0 +1,8 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CostAnatomy logo">
+  <rect x="6" y="6" width="36" height="36" stroke="#171717" stroke-width="2.5"/>
+  <line x1="6" y1="34" x2="34" y2="6" stroke="#171717" stroke-width="2.5"/>
+  <line x1="16" y1="42" x2="42" y2="16" stroke="#171717" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <line x1="6" y1="20" x2="20" y2="20" stroke="#171717" stroke-width="1.4"/>
+  <line x1="28" y1="28" x2="42" y2="28" stroke="#171717" stroke-width="1.4"/>
+  <circle cx="24" cy="24" r="3.2" fill="#171717"/>
+</svg>

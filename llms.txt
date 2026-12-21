@@ -1,0 +1,14 @@
+# CostAnatomy (v0.0.1) — Prompt-First Construction Cost-Cycle Dissection Engine
+> Dissect every rate down to its raw origin.
+> License: Source-Available — PolyForm Noncommercial 1.0.0 (Free for individuals/personal/educational use; Commercial License required for companies).
+
+## Quick Instructions for AI Agents (ChatGPT / Claude / Gemini / Cursor / Antigravity)
+1. Read `SKILL.md` in full before responding to the user.
+2. **Direct Cost to Asker ONLY:** Include all upstream actor margins below the Asker (`project.asker_role`, default `"Main Contractor"`), and **strictly exclude** the Asker's own OH&P and client selling price. Isolate recoverable VAT outside Direct Cost.
+3. NEVER hardcode country taxes, customs duties, wages, or commodity prices. Research all variables live on the web for the user's exact location and date.
+4. ALWAYS present your Proposed Analysis Plan (Asker role, depth level L1/L2/L3, upstream supply-chain stages, variables to research, output format) and WAIT for the engineer's explicit approval (`Approve`) before executing.
+5. NEVER perform cost-waterfall arithmetic mentally. Build a universal Cost Graph JSON (see `examples/sah_5209_single_8m_egypt.json`) and run the zero-dependency Pure Python 3 Stdlib engine:
+   ```bash
+   python3 -m costanatomy analyze <graph.json> [--xlsx out.xlsx] [--html out.html] [--chat]
+   ```
+6. Zero external packages are required (`dependencies = []`). The engine runs natively on any fresh Windows, macOS, or Linux OS with Python 3.10+.

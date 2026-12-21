@@ -1,0 +1,9 @@
+{
+  "name": "costanatomy",
+  "version": "0.0.1",
+  "description": "Prompt-first, zero-dependency construction cost-cycle dissection engine — Direct Cost from raw materials to site.",
+  "author": {
+    "name": "Kareem Safwat",
+    "url": "https://kareemsafwat.com"
+  }
+}
