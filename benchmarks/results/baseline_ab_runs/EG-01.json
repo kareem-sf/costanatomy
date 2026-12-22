@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-01",
+    "item_name": "Reinforced Concrete Footings & Tie Beams C30/20 with Ezz Rebar (100 kg/m3) & 3-Coat Hot Bitumen",
+    "asker_role": "Main Contractor",
+    "depth_level": "L2_INDUSTRIAL",
+    "item_unit": "m3",
+    "analysis_quantity": 15,
+    "target_currency": "EGP",
+    "location": "Abou Zaabal, Greater Cairo, Egypt",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "EGP": 1.0,
+    "USD": 53.95
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Ready-Mix Concrete C30/20, Ezz Rebar & Oxidized Bitumen Material Supply",
+      "actor": "Local Concrete Batching Plant & Steel/Waterproofing Suppliers",
+      "components": [
+        {
+          "id": "c1",
+          "name": "Ready-mix concrete Grade C30/20 (300 kg/cm2) delivered to Abou Zaabal (ex-VAT)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 3200.0,
+          "currency": "EGP",
+          "losses_pct": [3.0],
+          "confidence": "official_index",
+          "source_url": "https://elemaneg.com/blog/%D8%A7%D9%84%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AC%D8%A7%D9%87%D8%B2%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-%D8%A7%D9%84%D8%A3%D9%86%D9%88%D8%A7%D8%B9-%D9%88%D8%A7%D9%84%D8%B1%D8%AA%D8%A8-%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%88%D9%85%D8%AA%D9%89-%D8%AA%D8%B3%D8%AA%D8%AE%D8%AF%D9%85%D9%87%D8%A7",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "Ezz Steel reinforcing rebar (100 kg/m3 = 0.10 tonne/m3, ex-14% VAT from EGP 41,729/t retail)",
+          "category": "material",
+          "quantity_per_unit": 0.1,
+          "unit": "tonne",
+          "unit_cost": 36600.0,
+          "currency": "EGP",
+          "losses_pct": [5.0],
+          "confidence": "official_index",
+          "source_url": "https://www.cnewsarab.com/%D8%A7%D8%B3%D8%AA%D9%82%D8%B1%D8%A7%D8%B1-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7/",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "Annealed binding wire, concrete cover biscuits, curing water and hessian burlap",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 180.0,
+          "currency": "EGP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c4",
+          "name": "Hot oxidized bitumen 60/70 (3 coats on approx. 4.0 m2 soil-contact surface/m3 plus heating LPG)",
+          "category": "material",
+          "quantity_per_unit": 4.0,
+          "unit": "m2",
+          "unit_cost": 105.0,
+          "currency": "EGP",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Egypt Standard VAT (14% - Law 157/2025 Recoverable Input Credit)",
+        "pct": 14.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Wooden Formwork, Boom Pump Pouring, Vibration, Curing & Bitumen Application",
+      "actor": "Concrete & Waterproofing Site Subcontractors",
+      "components": [
+        {
+          "id": "c5",
+          "name": "Wooden formwork hire/amortization, bracing and nails for isolated footings and tie beams (4.0 m2/m3)",
+          "category": "equipment",
+          "quantity_per_unit": 4.0,
+          "unit": "m2",
+          "unit_cost": 160.0,
+          "currency": "EGP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Concrete boom pump mobilization and pumping (small 15 m3 pour minimum charge EGP 7,000 / 15 m3)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 467.0,
+          "currency": "EGP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "Mechanical poker vibrator hire, fuel and operator",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 65.0,
+          "currency": "EGP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "Site carpentry, steel-fixing, concrete pouring, vibrating and 7-day curing labor",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 1050.0,
+          "currency": "EGP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c9",
+          "name": "Bitumen waterproofing crew labor (surface cleaning and 3 coats hot oxidized bitumen on 4.0 m2/m3)",
+          "category": "labor",
+          "quantity_per_unit": 4.0,
+          "unit": "m2",
+          "unit_cost": 55.0,
+          "currency": "EGP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 8.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Egypt Standard VAT (14% - Law 157/2025 New Contracting Contract)",
+        "pct": 14.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

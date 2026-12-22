@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "AE-02",
+    "item_name": "Chilled-Water Ceiling-Concealed FCU (3.0 TR) with Pre-Insulated GI Ductwork, CHW Valves, Acoustic Lining & TAB Commissioning (45 units, Abu Dhabi)",
+    "asker_role": "Main Contractor",
+    "item_unit": "unit",
+    "analysis_quantity": 45,
+    "target_currency": "AED",
+    "location": "Abu Dhabi, United Arab Emirates",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, installation, and third-party TAB commissioning of 45 chilled-water ceiling-concealed medium-static fan coil units (3.0 TR / 1,200 CFM) in Abu Dhabi, bundled with 10 m2/unit pre-insulated galvanized steel ductwork, CHW PICV valve hook-up package, elastomeric insulated copper/steel branch piping, acoustic plenum lining, air grilles, and specialist HVAC subcontractor margin.",
+    "optional_market_reference_range": {
+      "low": 6100.0,
+      "high": 7950.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://hngair.com/product-tag/finpower-chw-fan-coil-units/",
+      "notes": "Q4 2026 Abu Dhabi bundled 3.0 TR concealed CHW FCU + 10 m2 pre-insulated GI duct + PICV valves + acoustic lining + TAB Direct Cost ex-5% VAT & ex-Main Contractor OH&P."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.6725,
+      "as_of": "2026-12-21",
+      "source_url": "https://centralbank.ae/en/forex-eibor/exchange-rates/"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_imported_fcu_equipment_customs",
+      "name": "USD-Imported 3.0 TR Chilled-Water Ceiling-Concealed FCU Units + 5% UAE Customs",
+      "actor": "HVAC Equipment OEM & Abu Dhabi Customs Broker",
+      "stage_type": "customs",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "chw_concealed_fcu_3tr_usd",
+          "name": "Chilled-Water Ceiling-Concealed Medium-Static FCU 3.0 TR / 1,200 CFM with Drain Pan & Filter (USD CIF UAE)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 505.0,
+          "currency": "USD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.daikinuae.com/en_us/product-group/dmea-fan-coil-units.html"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "UAE Customs Duty (5%) & Port Clearance / Inland Delivery to Abu Dhabi (2%)",
+          "pct": 0.07,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "as_of": "2026-12-15",
+          "source_url": "https://www.middleeastbriefing.com/doing-business-guide/uae/taxation-and-accounting/custom-duties-export-import-tax-uae"
+        }
+      ]
+    },
+    {
+      "id": "s2_ductwork_valves_acoustic_materials",
+      "name": "Pre-Insulated GI Ductwork, CHW PICV Valve Hook-Up Package, Acoustic Lining & Air Terminals",
+      "actor": "Abu Dhabi Ductwork Fabricator & MEP Distributors",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1_imported_fcu_equipment_customs"
+      ],
+      "components": [
+        {
+          "id": "pre_insulated_gi_ductwork_10m2",
+          "name": "Fabricated Pre-Insulated Galvanized Iron (GI) Rectangular Supply/Return Ductwork (10 m2/unit, incl. 5% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 10.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 147.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08,
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.emirateac.com/products"
+        },
+        {
+          "id": "chw_picv_valve_hookup_kit",
+          "name": "CHW Valve Hook-Up Package (PICV Balancing Valve, Actuator, Y-Strainer, Isolating Valves, Flexible Connectors, incl. 5% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 1029.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://hngair.com/product-tag/finpower-chw-fan-coil-units/"
+        },
+        {
+          "id": "acoustic_lining_grilles_thermostat",
+          "name": "25mm Acoustic Plenum Lining, Supply/Return Linear Grilles, Digital Thermostat, Vibration Isolators & Condensate Drain (incl. 5% VAT)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 651.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://hvacindustries.ae/products/"
+        }
+      ]
+    },
+    {
+      "id": "s3_mep_install_tab_commissioning_margin",
+      "name": "HVAC Installation Crew, Third-Party TAB Commissioning, Specialist MEP Margin & 5% UAE VAT",
+      "actor": "Specialist HVAC Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_ductwork_valves_acoustic_materials"
+      ],
+      "components": [
+        {
+          "id": "hvac_installation_crew_per_fcu",
+          "name": "HVAC Technicians & Ductmen: Threaded-Rod Hanging, Duct Erection, CHW Hook-Up, Pressure Test & Controls Wiring",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 980.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.emirateac.com/products"
+        },
+        {
+          "id": "tab_commissioning_lump_sum",
+          "name": "Independent NEBB/ASHRAE Testing, Adjusting & Balancing (TAB) Air/Water Commissioning & Flushing Rig (45-unit lot)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 18000.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://hngair.com/product-tag/finpower-chw-fan-coil-units/"
+        }
+      ],
+      "margin": {
+        "label": "Specialist HVAC Subcontractor Engineering & Warranty Margin (10%)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.1,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "UAE Federal Tax Authority Standard Output VAT 5% (Recoverable)",
+        "pct": 0.05,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://tax.gov.ae/en/"
+      }
+    }
+  ]
+}

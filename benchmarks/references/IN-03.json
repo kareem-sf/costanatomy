@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "IN-03",
+    "item_name": "600mm Dia Ductile Iron K9 Potable Water Transmission Main with Trenching, Shoring & Thrust Blocks",
+    "asker_role": "Main Contractor",
+    "item_unit": "lm",
+    "analysis_quantity": 800,
+    "target_currency": "INR",
+    "location": "Hyderabad, Telangana, India",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, inter-state flatbed haulage, trench excavation (1.8m depth), modular steel trench-box shoring, 150mm compacted granular stone-dust bedding & haunching (1.25x compaction bulking), laying & EPDM Tyton jointing of 800 lm Electrosteel/Tata Metaliks 600mm dia Ductile Iron Class K9 spun potable water main (IS 8329), bundled M25 reinforced concrete thrust blocks at bends/valves, backfilling, and sectional 1.5x hydrostatic pipeline pressure testing & disinfection in Hyderabad.",
+    "optional_market_reference_range": {
+      "low": 12800.0,
+      "high": 16200.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://nexizo.ai/pipes-category/di-pipe-grade-k9-size-600-mm",
+      "notes": "Q4 2026 Hyderabad 600mm DI K9 potable water transmission main complete civil + pipe Direct Cost to Main Contractor (Excl. Main Contractor OH&P and recoverable 18% India GST)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_di_pipe_bedding_thrust",
+      "name": "600mm DI Class K9 Pipe, Compacted Granular Bedding & M25 Thrust Block Supply",
+      "actor": "DI Pipe Foundry Distributor & Local Quarry Suppliers",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "di_k9_600mm_pipe",
+          "name": "Electrosteel/Tata Metaliks 600mm Dia Ductile Iron Class K9 Spun Pipe IS 8329 with EPDM Gaskets (Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 10408.0,
+          "currency": "INR",
+          "commercial_discount_pct": 0.02,
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.02,
+            0.01
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://nexizo.ai/pipes-category/di-pipe-grade-k9-size-600-mm",
+          "as_of": "2026-12-18",
+          "notes": "Dec 2026 Nexizo India 600mm DI K9 benchmark INR 8,820/lm ex-works ex-GST = INR 10,408/lm incl. 18% GST."
+        },
+        {
+          "id": "granular_bedding_compacted",
+          "name": "Graded Granular Stone-Dust Bedding & Haunching (1.25x Compaction Bulking, HSN 2517 Incl. 5% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.42,
+          "conversion_multiplier": 1.25,
+          "unit": "m3",
+          "unit_cost": 1260.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://tallysolutions.com/gst/hsn-code-2517-product-classification-gst-rate-business-filing-guide/",
+          "as_of": "2026-12-16",
+          "notes": "0.42 m3/lm net compacted trench bedding/haunching x 1.25 loose-to-compacted bulking; 5% GST ITC stripped."
+        },
+        {
+          "id": "thrust_block_concrete_m25",
+          "name": "Bundled M25 Reinforced Concrete Thrust Blocks at Bends/Valves & Warning Tape (Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.12,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 9200.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://dir.indiamart.com/impcat/ductile-iron-pipe.html",
+          "as_of": "2026-12-15",
+          "notes": "Pro-rated M25 thrust-block concrete & dowel steel across 800 lm alignment incl. 18% GST stripped."
+        }
+      ]
+    },
+    {
+      "id": "s2_di_pipe_haulage",
+      "name": "Inter-State Flatbed Trailer Haulage to Hyderabad Corridor",
+      "actor": "Heavy Pipe Haulage Contractor",
+      "stage_type": "logistics",
+      "depends_on": [
+        "s1_di_pipe_bedding_thrust"
+      ],
+      "components": [
+        {
+          "id": "di_pipe_trailer_trips",
+          "name": "Inter-State Flatbed Trailer Pipe-Rack Haulage (Foundry to Hyderabad, 14 Full Loads)",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 14,
+          "conversion_multiplier": 1.0,
+          "unit": "trip",
+          "unit_cost": 52000.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://nexizo.ai/pipes-category/di-pipe-size-600-mm",
+          "as_of": "2026-12-15",
+          "notes": "800 lm x ~185 kg/m = 148 MT total DI K9 pipe mass across 14 discrete 10.5t pipe-rack flatbed trips."
+        }
+      ]
+    },
+    {
+      "id": "s3_trenching_laying_pressure_test",
+      "name": "Trench Excavation, Shoring, Pipe Lowering, Jointing & Pressure Testing",
+      "actor": "Civil Pipeline Direct Execution Crew (Self-Performed by Main Contractor)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_di_pipe_haulage"
+      ],
+      "components": [
+        {
+          "id": "excavator_trench_box_mob",
+          "name": "20t Hydraulic Excavator, 14t Hydra Crane & Steel Trench-Box Shoring Mobilization/Demobilization",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 340000.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://desimachines.com/blog/dewatering-rate/",
+          "as_of": "2026-12-14",
+          "notes": "Low-bed plant mobilization and trench-box shoring panel deployment amortized across 800 lm."
+        },
+        {
+          "id": "trench_excavation_laying_plant",
+          "name": "Excavator Trenching, Hydra Pipe Lowering, Plate Compactor & Dewatering Pump Operating Cost",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 1180.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://desimachines.com/blog/dewatering-rate/",
+          "as_of": "2026-12-14",
+          "notes": "1.8m-deep trench excavation in murrum/soil, lowering, bedding compaction & backfill equipment."
+        },
+        {
+          "id": "pipeline_gang_labor",
+          "name": "Pipeline Fitters, Riggers, Thrust-Block Masons & Trench Shoring Gang",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.15,
+          "conversion_multiplier": 1.0,
+          "unit": "man-day",
+          "unit_cost": 960.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.wisemonk.io/blogs/indias-minimum-wage-guide-in-usd",
+          "as_of": "2026-12-13",
+          "notes": "Telangana civil utility pipe-laying, EPDM push-on jointing & thrust block shuttering crew."
+        },
+        {
+          "id": "hydro_pressure_test_lot",
+          "name": "Sectional Blind Flanges, Test Water Tankers, Pressure Test Pump & Disinfection Commissioning",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 160000.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://pwd.cg.nic.in/CurrentEvents/BRIDGE_SOR_15062026.pdf",
+          "as_of": "2026-12-14",
+          "notes": "1.5x working-pressure field hydrostatic testing & chlorination over 800 lm transmission main."
+        }
+      ],
+      "tax": {
+        "name": "India Statutory Works Contract GST (18% — SAC 9954, Recoverable ITC)",
+        "pct": 0.18,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://cbic-gst.gov.in/gst-goods-services-rates.html",
+        "as_of": "2026-12-18"
+      }
+    }
+  ]
+}

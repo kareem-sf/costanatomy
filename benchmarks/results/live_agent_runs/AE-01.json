@@ -1,0 +1,381 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "AE-01",
+    "item_name": "Italian Calacatta Gold 20 mm Polished Marble Bookmatched Mechanical Dry-Fix Wall Cladding",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 180.0,
+    "location": "Dubai, United Arab Emirates",
+    "target_currency": "AED",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L3_DEEP_RAW",
+    "specification_summary": "Supply, CNC bookmatch processing, and mechanical dry-fix installation of 180 m2 of quarry-selected Italian Calacatta Gold 20 mm polished natural marble wall cladding for a double-height commercial tower lobby in Dubai, imported via Jebel Ali Port with full bookmatched vein continuity, factory dry-lay approval, fiberglass mesh resin backing, SS316 undercut anchors and wall brackets, neutral silicone, sealer, and lobby access scaffolding.",
+    "optional_market_reference_range": {
+      "low": 1850.0,
+      "high": 2550.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+      "notes": "Ex-VAT & Ex-Main Contractor OH&P Dubai commercial lobby direct-cost band for quarry-selected bookmatched 20 mm Italian Calacatta Gold with SS316 mechanical dry-fix."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 3.9253,
+      "source_url": "https://centralbank.ae/en/forex-eibor/exchange-rates/",
+      "as_of": "2026-12-19"
+    },
+    "USD": {
+      "rate": 3.6725,
+      "source_url": "https://centralbank.ae/en/forex-eibor/exchange-rates/",
+      "as_of": "2026-12-19"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_carrara_quarry_slabs",
+      "name": "Carrara Quarry Block Selection, Gang-Sawing & Resin-Mesh Polishing (Italy)",
+      "actor": "Italian Quarry & Slab Mill (Carrara)",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_calacatta_slab_fob",
+          "name": "Quarry-Selected Calacatta Gold 20 mm Polished Jumbo Slabs (Bookmatch Vein Selection)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 240.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.18
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.tradeindia.com/carrara/italian-marble-city-186418.html",
+          "as_of": "2026-12-04",
+          "notes": "Carrara wholesale 20 mm quarry-selected Calacatta Gold slabs (EUR 200-600/m2 trend); 18% compounding bookmatch & fissure rejection waste."
+        },
+        {
+          "id": "c2_resin_mesh_backing",
+          "name": "Vacuum Epoxy Resin Impregnation & Fiberglass Mesh Backing (Italy Mill)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 18.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.18
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.tiendadelmarmol.com/en/naturalstone/marble-luxury-calacatta-gold-price-m2",
+          "as_of": "2026-12-04",
+          "notes": "Factory structural fiberglass mesh & epoxy resin treatment on back of 20 mm slabs prior to export."
+        },
+        {
+          "id": "c3_export_crating_italy",
+          "name": "Fumigated Export Timber A-Frame Crating & Port Trucking to La Spezia/Genoa",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 1850.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.stoneadd.com/stone-51496/Carrara-Marble-Stone-Slabs.html",
+          "as_of": "2026-12-04",
+          "notes": "ISPM-15 export bundles + Carrara to La Spezia port drayage (~12 t gross marble)."
+        }
+      ]
+    },
+    {
+      "id": "s2_sea_freight_customs_jebel_ali",
+      "name": "Sea Freight Italy-Dubai, UAE 5% Customs Duty & Jebel Ali Clearance",
+      "actor": "Freight Forwarder & Dubai Customs",
+      "stage_type": "customs",
+      "depends_on": [
+        "s1_carrara_quarry_slabs"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c4_ocean_freight_20ft",
+          "name": "20 ft Container Ocean Freight La Spezia to Jebel Ali Port & Marine Insurance",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "container",
+          "unit_cost": 3100.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://qasproglobal.com/uae-customs-duty-2026/",
+          "as_of": "2026-12-15",
+          "notes": "1 x 20ft FCL heavy-duty stone container (~12.2 MT gross) + 0.5% all-risk marine insurance."
+        },
+        {
+          "id": "c5_jebel_ali_clearance_drayage",
+          "name": "Jebel Ali Port THC, Delivery Order, Customs Brokerage & Haulage to Dubai Factory",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 4600.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://qasproglobal.com/uae-customs-duty-2026/",
+          "as_of": "2026-12-15",
+          "notes": "Jebel Ali terminal handling, inspection, customs declaration, and crane-truck delivery to Al Quoz/DIP stone yard."
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "UAE GCC Common Customs Tariff (5% CIF — HS 6802 Worked Marble)",
+          "pct": 0.05,
+          "basis": "cumulative_cost",
+          "confidence": "official_index",
+          "source_url": "https://qasproglobal.com/uae-customs-duty-2026/",
+          "as_of": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "s3_cnc_bookmatch_fabrication",
+      "name": "Dubai CNC Bookmatch Cutting, Undercut Drilling & Factory Dry-Lay Approval",
+      "actor": "Dubai Specialist Stone Fabricator",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s2_sea_freight_customs_jebel_ali"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c6_cnc_cutting_undercut_drilling",
+          "name": "5-Axis CNC Bridge-Saw Bookmatch Cutting, Chamfering & Undercut Anchor Drilling",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 92.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+          "as_of": "2026-12-10",
+          "notes": "CNC diamond blades, waterjet/bridge-saw profiling, and Keil/Fischer undercut anchor back-drilling (4 holes/panel)."
+        },
+        {
+          "id": "c7_factory_drylay_qc_labor",
+          "name": "Shop Drawing Nesting, Full Factory Bookmatch Dry-Lay Approval & Panel Labeling",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 54.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+          "as_of": "2026-12-10",
+          "notes": "CAD shop drawings, full dry-lay layout for architect sign-off, and crated sequencing."
+        },
+        {
+          "id": "c8_site_delivery_dubai",
+          "name": "A-Frame Crane-Truck Delivery from Dubai Workshop to Commercial Tower Lobby",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trip",
+          "unit_cost": 1250.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+          "as_of": "2026-12-10",
+          "notes": "2 sequenced flatbed crane-truck trips to tower loading bay."
+        }
+      ]
+    },
+    {
+      "id": "s4_site_mechanical_dryfix",
+      "name": "Lobby Mechanical Dry-Fix Installation, Scaffolding & Specialist Margin",
+      "actor": "Specialist Stone Cladding Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s3_cnc_bookmatch_fabrication"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c9_ss316_undercut_brackets",
+          "name": "SS316 Undercut Anchors, Adjustable Wall Brackets & Chemical Studs",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 142.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://sanipexgroup.com/buy-marble-calacatta-gold-slab-opt-p012122-cg",
+          "as_of": "2026-12-15",
+          "notes": "Grade 316 stainless steel undercut anchors (4 sets/m2), L-brackets, rails, and structural shims (5% UAE VAT stripped)."
+        },
+        {
+          "id": "c10_silicone_sealer",
+          "name": "Non-Staining Neutral Stone Silicone, Backer Rod & Penetrating Sealer",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 30.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+          "as_of": "2026-12-15",
+          "notes": "Natural-stone non-bleed neutral silicone sealant + 2-coat impregnating sealer (5% UAE VAT stripped)."
+        },
+        {
+          "id": "c11_lobby_scaffolding",
+          "name": "Double-Height Lobby Tubular Access Scaffolding Supply, Erection & Dismantling",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 14400.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+          "as_of": "2026-12-15",
+          "notes": "Certified double-height scaffold system for 180 m2 tower lobby walls (~80 AED/m2 gross, 5% VAT stripped)."
+        },
+        {
+          "id": "c12_dryfix_install_labor",
+          "name": "Specialist Marble Dry-Fix Installation Crew (Laser Alignment, Anchoring & Grouting)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 145.0,
+          "currency": "AED",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+          "as_of": "2026-12-15",
+          "notes": "Skilled Dubai natural-stone dry-fix fixers, riggers, QA supervision, and final buffing."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.12,
+        "confidence": "benchmark",
+        "source_url": "https://woodenboxtrading.com/marble-price-uae-2026/",
+        "as_of": "2026-12-15"
+      },
+      "tax": {
+        "name": "UAE Standard VAT (5% — Federal Decree-Law No. 8 of 2017)",
+        "pct": 0.05,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://tkamlinvest.com/en/blog/gcc-vat-rates-ecommerce/",
+        "as_of": "2026-11-18"
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "task_id": "QA-03",
+  "country": "Qatar",
+  "country_code": "QA",
+  "city": "Doha",
+  "currency": "QAR",
+  "discipline": "Waterproofing & Roofing",
+  "secondary_disciplines": [],
+  "is_composite": true,
+  "asker_role": "Specialist Subcontractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 600,
+  "prompt": "As a Specialist Waterproofing & Roofing Subcontractor pricing a 600 m2 flat roof build-up in Doha, Qatar, determine our internal Direct Cost per m2 for a complete inverted roof system consisting of: bitumen primer, two staggered torch-applied layers of 4 mm SBS elastomeric bituminous membrane (1 m x 10 m rolls with standard 10 cm side laps, 15 cm end laps, and parapet upstand turn-ups with aluminum flashing), 48-hour flood testing, 100 mm high-density extruded polystyrene (XPS) thermal insulation boards, 200 g/m2 non-woven geotextile separation fleece, and 400 x 400 x 40 mm precast concrete ballast tiles. Report Direct Cost to the Specialist Subcontractor in QAR as of 22 December 2026.",
+  "tax_regime": {
+    "name": "Qatar Non-VAT Jurisdiction (0% VAT — General Tax Authority)",
+    "output_recoverable": false,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.001,
+    "allow_input_vat_credit": false,
+    "zero_vat_jurisdiction": true,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "QAR",
+    "unit": "m2",
+    "direct_cost_low": 175.0,
+    "direct_cost_high": 235.0,
+    "fx_reference": {
+      "USD": 3.64
+    },
+    "notes": "Q4 2026 Doha 4-layer inverted roof Direct Cost to Specialist Subcontractor (zero subcontractor margin, 0% Qatar VAT).",
+    "sources": [
+      "https://gta.gov.qa/en/taxes-info",
+      "https://www.greengrey.qa/en/productsandsolutions/details/19",
+      "https://gcc.sika.com/en/construction/roofing/thermal-insulation.html"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": false,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 65.0,
+      "material_share_max_pct": 90.0
+    },
+    "component_rules": [
+      {
+        "id": "QA03_SBS_MEMBRANE_NO_VAT_STRIP",
+        "description": "4mm SBS torch-on membrane must include overlap/upstand allowance and NOT strip VAT in Qatar (0% VAT).",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "sbs",
+          "membrane",
+          "bituminous",
+          "ممبرين"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "QA03_XPS_INSULATION_SCOPE",
+        "description": "100 mm XPS thermal insulation boards must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "xps",
+          "polystyrene",
+          "insulation",
+          "عزل حراري"
+        ]
+      },
+      {
+        "id": "QA03_GEOTEXTILE_AND_BALLAST_SCOPE",
+        "description": "Geotextile separation fleece and precast ballast tiles must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "geotextile",
+          "ballast",
+          "tile",
+          "paver",
+          "جيوتكستيل",
+          "بلاط"
+        ]
+      }
+    ]
+  }
+}

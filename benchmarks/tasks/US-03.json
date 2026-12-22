@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "task_id": "US-03",
+  "country": "United States",
+  "country_code": "US",
+  "city": "Los Angeles, California",
+  "currency": "USD",
+  "discipline": "Vertical Transportation & Elevators",
+  "secondary_disciplines": [
+    "MEP — Electrical & Power",
+    "Structural Steel & Metals"
+  ],
+  "is_composite": true,
+  "asker_role": "Owner / Developer",
+  "depth_level": "L1_COMMERCIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "unit",
+  "analysis_quantity": 1,
+  "prompt": "As the commercial real estate Owner / Developer's cost director in Los Angeles, California, prepare a turnkey Direct Cost budget for 1 complete 3,500 lb, 350 FPM gearless traction commercial passenger elevator serving 10 stops in a 10-storey office building under a lump-sum construction contract. Scope includes the 10-stop traction elevator machinery, controller, guide rails and entrances, ASME A17.1 Seismic Design Category D heavy rail brackets and seismic switch, Class-A architectural cab finishes, IUEC union installation crew, hoistway rigging, Cal/OSHA state permit and full-load acceptance testing, and Main Contractor package coordination.",
+  "tax_regime": {
+    "name": "US California / Los Angeles Non-Recoverable Sales Tax on Equipment & Fixtures (CDTFA Reg 1521)",
+    "output_recoverable": false,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.005,
+    "allow_input_vat_credit": false,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": true,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "USD",
+    "unit": "unit",
+    "direct_cost_low": 305000.0,
+    "direct_cost_high": 398000.0,
+    "fx_reference": {
+      "EUR": 1.0707,
+      "CAD": 0.6939
+    },
+    "notes": "Direct Cost to Owner/Developer. Non-recoverable California LA County sales tax (10.25% eff. Oct 2026) stays inside Direct Cost on equipment/fixtures; Main Contractor markup is valid upstream Direct Cost.",
+    "sources": [
+      "https://cdtfa.ca.gov/lawguides/vol1/sutr/1521.html",
+      "https://cdtfa.ca.gov/taxes-and-fees/rates.aspx",
+      "https://www.dir.ca.gov/oprl/dprewagedetermination.htm",
+      "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": false,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 40.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "US03_TRACTION_ELEVATOR_OEM",
+        "description": "10-stop 3,500 lb gearless traction elevator package present without illegal tax credit stripping",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "elevator",
+          "traction",
+          "gearless",
+          "3,500",
+          "3500"
+        ],
+        "exclude_any": [
+          "iuec",
+          "union",
+          "labor",
+          "crew",
+          "permit",
+          "osha",
+          "rigging",
+          "seismic",
+          "cab"
+        ],
+        "match_categories": [
+          "material",
+          "equipment",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 1.0,
+        "max_effective_qty": 1.0,
+        "min_unit_cost_target": 100000.0,
+        "max_unit_cost_target": 260000.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "US03_SCOPE_SEISMIC_BRACKETS",
+        "description": "Seismic Zone D brackets and seismic switch included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "seismic",
+          "zone d",
+          "bracket"
+        ]
+      },
+      {
+        "id": "US03_SCOPE_STATE_LOAD_TEST",
+        "description": "Cal/OSHA permit and state full-load acceptance testing included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "osha",
+          "permit",
+          "load test",
+          "acceptance",
+          "inspection"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "task_id": "DE-01",
+  "country": "Germany",
+  "country_code": "DE",
+  "city": "Munich",
+  "currency": "EUR",
+  "discipline": "Architectural Millwork, Doors & Carpentry",
+  "secondary_disciplines": [
+    "Life Safety & Fire Protection"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "set",
+  "analysis_quantity": 24,
+  "prompt": "As the Main Contractor's senior quantity surveyor on a commercial office building in Munich, Germany, prepare a Direct Cost unit rate buildup per set for 24 complete T30-RS (EI2 30-S200) fire-and-smoke-rated acoustic oak-veneered timber double doorsets (clear opening 1,800 x 2,135 mm, Rw,P = 42 dB). Scope includes factory-finished oak double leaves and hardwood wrap-around frames, concealed overhead cam-action door closers (EN 1154) with integrated closing sequence coordinator (EN 1158), EN 1125 stainless steel panic exit hardware and anti-panic mortise locksets, intumescent and acoustic/smoke drop-down seals, A1 mineral wool perimeter fire-stopping, certified Munich joiner installation, and EN 1634 / DIN 18095 conformity documentation.",
+  "tax_regime": {
+    "name": "Germany 19% Standard MwSt (Umsatzsteuergesetz — Recoverable Input VAT)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.19,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "EUR",
+    "unit": "set",
+    "direct_cost_low": 4150.0,
+    "direct_cost_high": 5650.0,
+    "fx_reference": {
+      "USD": 0.934,
+      "GBP": 1.1941
+    },
+    "notes": "Munich T30-RS acoustic oak double doorset installed Direct Cost to Main Contractor ex-19% MwSt.",
+    "sources": [
+      "https://brandschutzshop24.de/brandschutztueren-holz-t30-mit-holzzarge/",
+      "https://brandschutzshop24.de/t30-zweiflueglig-rauchdicht-rs/",
+      "https://www.handwerk-digitalisieren.de/stundenlohn-handwerker/",
+      "https://www.firma.de/en/accountancy/umsatzsteuer-everything-you-need-to-know-about-vat-in-germany/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": false,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 55.0,
+      "material_share_max_pct": 85.0
+    },
+    "component_rules": [
+      {
+        "id": "DE01_T30_DOUBLE_DOORSET",
+        "description": "T30-RS oak acoustic double doorset present with realistic commercial EUR unit cost",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "t30",
+          "rs",
+          "ei2",
+          "doorset",
+          "door",
+          "leaf",
+          "leaves",
+          "core",
+          "frame",
+          "zarge",
+          "timber",
+          "tuer",
+          "tür",
+          "oak",
+          "eiche"
+        ],
+        "exclude_any": [
+          "closer",
+          "panic",
+          "mastic",
+          "wool",
+          "joiner",
+          "labor",
+          "hoist"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.95,
+        "max_effective_qty": 1.1,
+        "min_unit_cost_target": 1500.0,
+        "max_unit_cost_target": 4200.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "DE01_SCOPE_CLOSERS_PANIC",
+        "description": "Concealed door closers and EN 1125 panic hardware included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "closer",
+          "schliesser",
+          "schließer",
+          "panic",
+          "panik",
+          "1125",
+          "1154"
+        ]
+      },
+      {
+        "id": "DE01_SCOPE_ACOUSTIC_SMOKE_SEALS",
+        "description": "Acoustic/smoke drop-down seals and fire-stopping included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "seal",
+          "dichtung",
+          "intumescent",
+          "smoke",
+          "rauch",
+          "acoustic",
+          "schall"
+        ]
+      },
+      {
+        "id": "DE01_SCOPE_EN1634_CERT",
+        "description": "EN 1634 / DIN 18095 conformity documentation or certification addressed",
+        "severity": "warning",
+        "penalty_pts": 10,
+        "match_any": [
+          "1634",
+          "18095",
+          "certif",
+          "zeichen",
+          "conform",
+          "documentation"
+        ]
+      }
+    ]
+  }
+}

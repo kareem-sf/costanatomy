@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "CA-03",
+    "item_name": "High-R Thermal-Break Rainscreen Facade (150mm Mineral Wool, FRP Thermal Clips & 4mm FR-Core ACM Panels)",
+    "asker_role": "Specialist Subcontractor",
+    "item_unit": "m2",
+    "analysis_quantity": 400.0,
+    "location": "Montreal, Quebec, Canada",
+    "target_currency": "CAD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "400 m2 high-R thermally broken rainscreen cladding assembly in Montreal, Quebec: air/vapor barrier, 150mm dual-layer semi-rigid mineral wool exterior insulation, pultruded fiberglass (FRP) thermal-break clips with 18-ga galvanized Z-girts, 4mm FR-core PVDF ACM route-and-return cassette panels, CNC panel fabrication, CCQ cladding installation, and Quebec 5% GST + 9.975% QST (14.975% recoverable). Direct Cost strictly to the Specialist Subcontractor (zero subcontractor profit margin).",
+    "optional_market_reference_range": {
+      "low": 395.0,
+      "high": 520.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.thermalsystems.ca/aluminum-composite-panel/",
+      "notes": "Montreal high-R 150mm mineral wool + FRP thermal clips + 4mm FR ACM rainscreen Direct Cost strictly to Specialist Subcontractor ex-GST/QST and ex-subcontractor OH&P."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_rainscreen_materials",
+      "name": "4mm FR-Core ACM Sheets, 150mm Mineral Wool, FRP Thermal Clips & Galvanized Sub-Girts",
+      "actor": "Canadian Facade Cladding & Insulation Distributors",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_acm_4mm_fr",
+          "name": "4mm FR-Core PVDF Coated Aluminum Composite Material (ACM) Sheet (1.12x Cassette Return Geometry)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.12,
+          "unit": "m2",
+          "unit_cost": 70.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08,
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.thermalsystems.ca/aluminum-composite-panel/",
+          "as_of": "2026-12-21",
+          "notes": "4mm mineral-filled FR-core PVDF ACM wholesale sheet; 1.12x route-and-return flanges + 8% CNC nesting + 4% site trim compounding"
+        },
+        {
+          "id": "c2_mineral_wool_150mm",
+          "name": "150mm (2 x 75mm Staggered) Semi-Rigid Exterior Cavity Mineral Wool Insulation",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 47.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://protean.com/wp-content/uploads/2024/03/Technical-Recommendation-IMP-v-ACM-w-Estimate.pdf",
+          "as_of": "2026-12-21",
+          "notes": "High-density hydrophobic exterior cavity rockwool boards (R-25.2 nominal)"
+        },
+        {
+          "id": "c3_frp_thermal_clips",
+          "name": "Pultruded Fiberglass (FRP) Thermal-Break Wall Clips & Stainless Concrete/Stud Anchors",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.85,
+          "conversion_multiplier": 1.0,
+          "unit": "clip",
+          "unit_cost": 14.8,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://protean.com/wp-content/uploads/2024/03/Technical-Recommendation-IMP-v-ACM-w-Estimate.pdf",
+          "as_of": "2026-12-21",
+          "notes": "150mm deep low-conductivity fiberglass thermal spacer clips eliminating thermal bridging"
+        },
+        {
+          "id": "c4_subgirts_avb_extrusions",
+          "name": "18-ga Galvanized Vertical Z-Girts, Aluminum Cassette Perimeter Extrusions, Air/Vapor Barrier & Flashing",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 40.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.thermalsystems.ca/aluminum-composite-panel/",
+          "as_of": "2026-12-21",
+          "notes": "Sub-girts (8% cut waste), aluminum panel stiffeners/tracks, self-adhered AVB & perimeter drips"
+        }
+      ]
+    },
+    {
+      "id": "s2_cnc_fab_and_montreal_install",
+      "name": "In-House CNC ACM Cassette Fabrication, Montreal CCQ Installation & 14.975% GST+QST (Ex-Subcontractor Profit)",
+      "actor": "Specialist Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_rainscreen_materials"
+      ],
+      "components": [
+        {
+          "id": "c5_cnc_fab_labor",
+          "name": "In-House CNC V-Groove Routing, Cassette Folding & Extrusion Riveting Shop Labor",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.55,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 58.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.thermalsystems.ca/aluminum-composite-panel/",
+          "as_of": "2026-12-21",
+          "notes": "Direct in-house panel shop fabrication wages (no subcontractor margin)"
+        },
+        {
+          "id": "c6_ccq_site_crew",
+          "name": "Montreal CCQ Union Building-Envelope & Cladding Installation Crew (AVB, Wool, Clips, Girts & ACM)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.85,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 84.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.altusgroup.com/featured-insights/canadian-cost-guide/",
+          "as_of": "2026-12-21",
+          "notes": "Commission de la construction du Quebec (CCQ) commercial cladding installer fully burdened rate"
+        },
+        {
+          "id": "c7_mast_climber_access",
+          "name": "Motorized Mast-Climber / Swing-Stage Exterior Facade Access Equipment Rental",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 14800.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.altusgroup.com/featured-insights/canadian-cost-guide/",
+          "as_of": "2026-12-21",
+          "notes": "4-week motorized mast-climber access rental amortized across 400 m2"
+        },
+        {
+          "id": "c8_panel_freight",
+          "name": "Crated ACM Cassette & Sub-Frame Local Flatbed Delivery to Montreal Site",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 3.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trips",
+          "unit_cost": 1250.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://protean.com/wp-content/uploads/2024/03/Technical-Recommendation-IMP-v-ACM-w-Estimate.pdf",
+          "as_of": "2026-12-21",
+          "notes": "3 dedicated crated panel deliveries from fabrication shop to Montreal jobsite"
+        }
+      ],
+      "tax": {
+        "name": "Canada Quebec Combined 5% Federal GST + 9.975% QST (14.975% Recoverable ITC/ITR — Revenu Quebec)",
+        "pct": 0.14975,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/basic-rules-for-applying-the-gsthst-and-qst/tables-of-gst-and-qst-rates/",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

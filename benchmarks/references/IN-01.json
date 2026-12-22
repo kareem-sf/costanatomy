@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "IN-01",
+    "item_name": "High-Rise Combined CPVC Potable Water & MS Class-C Schedule 40 Fire Sprinkler Piping Network",
+    "asker_role": "Main Contractor",
+    "item_unit": "lm",
+    "analysis_quantity": 500,
+    "target_currency": "INR",
+    "location": "Lower Parel, Mumbai, India",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, hoisting, installation, support, fire-stopping, and hydrostatic pressure testing of 500 lm combined high-rise corridor/riser MEP piping network: Astral/Ashirvad SDR-11 CPVC potable water piping (40mm-50mm) paired with Jindal/Tata IS:1239 MS Class-C Heavy Schedule 40 fire sprinkler piping (50mm-65mm) with red oxide primer & post-office red enamel paint, galvanized clevis hangers/threaded rods, booster pump isolation/NRV/butterfly valve assemblies, UL-listed shaft fire-stopping sleeves, congested Mumbai night-window delivery & builder's hoist handling, and calibrated 1.5x working-pressure hydrostatic testing.",
+    "optional_market_reference_range": {
+      "low": 2400.0,
+      "high": 3150.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://www.vijaysalescorp.com/jindal-hissar-price-list",
+      "notes": "Q4 2026 Mumbai high-rise combined CPVC + MS Class-C fire sprinkler corridor piping Direct Cost to Main Contractor (Excl. Main Contractor OH&P and recoverable 18% India Works Contract GST)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_piping_valves_supply",
+      "name": "CPVC Potable Pipe, MS Class-C Fire Pipe, Valves, Hangers & Fire-Stopping Supply",
+      "actor": "Authorized MEP Pipe & Valve Distributor (Mumbai)",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "cpvc_sdr11_pipe",
+          "name": "Astral/Ashirvad SDR-11 CPVC Potable Water Pipe (40mm-50mm) & Solvent Fittings (Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.55,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 680.0,
+          "currency": "INR",
+          "commercial_discount_pct": 0.05,
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05,
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.astralpipes.com/",
+          "as_of": "2026-12-18",
+          "notes": "HSN 3917 CPVC SDR-11 list price incl. 18% recoverable GST ITC, less 5% Mumbai B2B dealer discount."
+        },
+        {
+          "id": "ms_class_c_fire_pipe",
+          "name": "Jindal/Tata IS:1239 MS Class-C Heavy Schedule 40 Fire Sprinkler Pipe (50mm-65mm) & Fittings (Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.6,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 760.0,
+          "currency": "INR",
+          "commercial_discount_pct": 0.04,
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.vijaysalescorp.com/jindal-hissar-price-list",
+          "as_of": "2026-12-18",
+          "notes": "HSN 7306 MS Class-C heavy black ERW steel fire pipe bulletin incl. 18% GST ITC, less 4% project discount."
+        },
+        {
+          "id": "valves_hangers_firestop",
+          "name": "Booster Pump Manifold Valves (NRV/Butterfly/PRV), HDG Clevis Hangers, Primer/Red Paint & UL Fire-Stopping (Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 495.0,
+          "currency": "INR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.tubesandvalves.com/files/pricelists/jindalpipepricelist.html",
+          "as_of": "2026-12-16",
+          "notes": "Pro-rated booster manifold valves, galvanized hangers/rods, anti-corrosive paint & intumescent shaft collars."
+        }
+      ]
+    },
+    {
+      "id": "s2_mumbai_logistics_hoist",
+      "name": "Mumbai Congested-Site Night Delivery & High-Rise Material Hoist Handling",
+      "actor": "Mumbai Site Logistics & Hoist Contractor",
+      "stage_type": "logistics",
+      "depends_on": [
+        "s1_piping_valves_supply"
+      ],
+      "components": [
+        {
+          "id": "mumbai_hoist_transport",
+          "name": "Bhiwandi-to-Lower Parel Night-Window Pipe Delivery & High-Rise Builder's Hoist Shift Allocation",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 4,
+          "conversion_multiplier": 1.0,
+          "unit": "trip",
+          "unit_cost": 16500.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.simpliance.in/minimum-wages/maharashtra",
+          "as_of": "2026-12-15",
+          "notes": "4 discrete night-window 6m pipe truck deliveries + vertical material hoist slots across 500 lm."
+        }
+      ]
+    },
+    {
+      "id": "s3_mep_install_hydrotest",
+      "name": "High-Rise Pipefitting, Welding, Fire-Stopping & Hydrostatic Pressure Testing",
+      "actor": "Specialist MEP Plumbing & Fire-Fighting Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_mumbai_logistics_hoist"
+      ],
+      "components": [
+        {
+          "id": "mep_fitters_welders_labor",
+          "name": "Mumbai Certified Pipefitters, Arc/TIG Welders, Plumbers & Helpers Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.85,
+          "conversion_multiplier": 1.0,
+          "unit": "man-day",
+          "unit_cost": 1150.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.wisemonk.io/blogs/indias-minimum-wage-guide-in-usd",
+          "as_of": "2026-12-13",
+          "notes": "Maharashtra Zone-I skilled MEP crew productivity across high-rise risers and soffit corridors."
+        },
+        {
+          "id": "pipe_threading_welding_equip",
+          "name": "Roll-Grooving Machine, Pipe Threader, Welding Rectifier & Mobile Tower Scaffold Hire",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 145.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://desimachines.com/blog/dewatering-rate/",
+          "as_of": "2026-12-12",
+          "notes": "Site fabrication tools, welding electrodes/consumables allowance & corridor mobile scaffold."
+        },
+        {
+          "id": "hydrostatic_testing_lot",
+          "name": "Calibrated 1.5x Pressure Hydrostatic Test Pump, Flushing & Fire-NOC Witnessing",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 68000.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://quickboq.in/dsr/electrical/2025/chapter/misc-civil-items/",
+          "as_of": "2026-12-14",
+          "notes": "Lump-sum hydrostatic pressure test pump mobilization, calibrated pressure gauges & sectional witnessing over 500 lm."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.08,
+        "confidence": "benchmark",
+        "source_url": "https://quickboq.in/dsr/electrical/2025/chapter/misc-civil-items/",
+        "as_of": "2026-12-14"
+      },
+      "tax": {
+        "name": "India Statutory Works Contract GST (18% — SAC 9954, Recoverable ITC)",
+        "pct": 0.18,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://cbic-gst.gov.in/gst-goods-services-rates.html",
+        "as_of": "2026-12-18"
+      }
+    }
+  ]
+}

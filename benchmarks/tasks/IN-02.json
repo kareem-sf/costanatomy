@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "task_id": "IN-02",
+  "country": "India",
+  "country_code": "IN",
+  "city": "Bengaluru",
+  "currency": "INR",
+  "discipline": "Concrete & Foundations",
+  "secondary_disciplines": [
+    "Post-Tensioning",
+    "Quality Testing"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m3",
+  "analysis_quantity": 250,
+  "prompt": "As the Main Contractor on a mixed-use tower in Whitefield, Bengaluru, India, determine the Direct Cost per cubic meter (m3) in INR for 250 m3 of a post-tensioned M45 high-strength concrete transfer slab. The composite BOQ rate must include site/dedicated-plant batched M45 concrete (OPC 53 grade cement at 410 kg/m3, graded 20mm/10mm crushed granite coarse aggregate, washed M-sand, and PCE superplasticizer), Fe550D TMT supplementary reinforcement (95 kg/m3), unbonded greased-and-HDPE-sheathed 12.7mm 7-wire low-relaxation prestressing strands (28 kg/m3), mono-strand live and dead anchorages with pocket formers and non-shrink pocket grouting, heavy-duty transfer-slab staging and formwork system hire, concrete pumping and vibration, calibrated hydraulic stressing jack and specialist PT crew mobilization, and NABL-accredited 3-day/7-day/28-day concrete cube compressive strength testing. Ground all current Indian GST slabs and Bengaluru market prices as of December 2026, strictly excluding Main Contractor OH&P.",
+  "tax_regime": {
+    "name": "India Multi-Slab GST (5% Aggregates/Sand HSN 2517/2505, 18% Cement HSN 2523 post-Notif 09/2025, 18% Steel/PT & Works Contract SAC 9954 — Recoverable ITC)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.18,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "INR",
+    "unit": "m3",
+    "direct_cost_low": 18800.0,
+    "direct_cost_high": 24200.0,
+    "fx_reference": {
+      "USD": 92.806
+    },
+    "notes": "Bengaluru Q4 2026 M45 PT transfer slab Direct Cost ex-GST & ex-Main Contractor OH&P. Note: CBIC Notification 09/2025-CT(R) reduced cement GST from 28% to 18% effective 22 Sep 2025; aggregates/M-sand remain at 5% GST.",
+    "sources": [
+      "https://materialbill.in/blog/gst-on-cement",
+      "https://tallysolutions.com/gst/hsn-code-2517-product-classification-gst-rate-business-filing-guide/",
+      "https://blog.tatanexarc.com/da/lrpc-wire-vs-lrpc-strand/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 55.0,
+      "material_share_max_pct": 85.0
+    },
+    "component_rules": [
+      {
+        "id": "IN02_CEMENT_GST_STRIP",
+        "description": "OPC 53 cement must strip embedded recoverable India GST (18% post-CBIC Notif 09/2025-CT(R)).",
+        "severity": "fatal",
+        "penalty_pts": 25,
+        "match_any": [
+          "opc",
+          "cement"
+        ],
+        "exclude_any": [
+          "grout",
+          "pocket",
+          "admixture",
+          "batch",
+          "rebar",
+          "reinforcement",
+          "tmt",
+          "steel"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "IN02_REBAR_PT_GST_STRIP",
+        "description": "Fe550D rebar and 12.7mm LRPC PT strands must strip embedded 18% recoverable India GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "rebar",
+          "tmt",
+          "fe550",
+          "strand",
+          "lrpc"
+        ],
+        "exclude_any": [
+          "anchor",
+          "wedge",
+          "grout",
+          "jack",
+          "labor",
+          "labour"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "IN02_PT_JACK_AMORTIZED",
+        "description": "Hydraulic stressing jack & PT crew mobilization must use lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "jack",
+          "stressing",
+          "mobilization",
+          "mobilisation"
+        ],
+        "exclude_any": [
+          "cube",
+          "grout",
+          "boom",
+          "pump",
+          "staging",
+          "shuttering"
+        ],
+        "match_categories": [
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "IN02_SCOPE_ANCHOR_GROUT",
+        "description": "Post-tensioning anchorages and pocket grouting must be included.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "anchor",
+          "grout",
+          "wedge"
+        ]
+      },
+      {
+        "id": "IN02_SCOPE_CUBE_TEST",
+        "description": "NABL concrete cube compressive strength testing must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "cube",
+          "nabl",
+          "compressive",
+          "testing"
+        ]
+      }
+    ]
+  }
+}

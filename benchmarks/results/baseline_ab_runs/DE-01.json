@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "DE-01",
+    "item_name": "T30-RS (EI2 30-S200) Acoustic 42dB Oak-Veneered Timber Double Doorset",
+    "asker_role": "Main Contractor",
+    "depth_level": "L2_INDUSTRIAL",
+    "item_unit": "set",
+    "analysis_quantity": 24,
+    "target_currency": "EUR",
+    "location": "Munich, Germany",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "EUR": 1.0,
+    "USD": 0.935
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Factory Doorset, Acoustic Core & Hardwood Wrap-Around Frame Manufacture",
+      "actor": "German Fire & Acoustic Timber Door Manufacturer",
+      "components": [
+        {
+          "id": "c1",
+          "name": "T30-RS (EI2 30-S200) Rw,P 42dB oak-veneered double door leaves (1,800 x 2,135mm, factory lacquered)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 2450.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "https://brandschutzshop24.de/t30-zweiflueglig-rauchdicht-rs/",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "Hardwood oak-veneered wrap-around frame (Umfassungszarge) with heavy-duty 3D concealed hinges",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 780.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "Factory-fitted intumescent strips, perimeter smoke gaskets and dual acoustic/smoke drop-down seals",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 240.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "German Umsatzsteuer / MwSt (19%)",
+        "pct": 19.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "EN-Certified Fire/Panic Ironmongery & Munich Site Delivery",
+      "actor": "Architectural Ironmongery Supplier",
+      "components": [
+        {
+          "id": "c4",
+          "name": "Concealed overhead cam-action door closers (EN 1154, pair) with integrated closing sequence coordinator (EN 1158)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 640.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "EN 1125 stainless steel panic exit push bar hardware, anti-panic mortise lockset and profile cylinder",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 520.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Protected freight transport to Munich jobsite and vertical floor distribution",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 115.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 8.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "German Umsatzsteuer / MwSt (19%)",
+        "pct": 19.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Certified Munich Joiner Installation, Fire-Stopping & EN 1634 Documentation",
+      "actor": "Certified Fire-Door Installation Subcontractor",
+      "components": [
+        {
+          "id": "c7",
+          "name": "A1 mineral wool perimeter fire-stopping, intumescent acoustic mastic and heavy-duty anchors",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 95.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "Certified Munich joiner crew installation, closer/coordinator commissioning and acoustic seal tuning (13 man-hrs @ EUR 68/hr)",
+          "category": "labor",
+          "quantity_per_unit": 13.0,
+          "unit": "hr",
+          "unit_cost": 68.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c9",
+          "name": "EN 1634 / DIN 18095 conformity declarations (Uebereinstimmungserklaerung), fire-rating plates and QA handover dossier",
+          "category": "other",
+          "quantity_per_unit": 1.0,
+          "unit": "set",
+          "unit_cost": 95.0,
+          "currency": "EUR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "German Umsatzsteuer / MwSt (19%)",
+        "pct": 19.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

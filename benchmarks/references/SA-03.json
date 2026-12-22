@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SA-03",
+    "item_name": "Armored 4-Core 95mm2 XLPE/SWA Copper Feeder Cable + Civil Trenching, Dune-Sand Bedding, Warning Tape & Megger Testing (400 m, Dammam)",
+    "asker_role": "Specialist Subcontractor",
+    "item_unit": "m",
+    "analysis_quantity": 400,
+    "target_currency": "SAR",
+    "location": "Dammam, Saudi Arabia",
+    "depth_level": "L1_COMMERCIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Direct Cost to the Specialist Electrical Subcontractor (strictly excluding subcontractor own OH&P/margin) for 400 m of 4C x 95 mm2 0.6/1 kV CU/XLPE/SWA/PVC armored copper feeder cable in Dammam, including 1.0 m deep trench excavation, 200 mm washed dune-sand bedding, concrete protection tiles, warning tape, backfill/compaction, cable glands/lugs, and Megger insulation testing.",
+    "optional_market_reference_range": {
+      "low": 255.0,
+      "high": 335.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://elburoj.com/en/blog/Check%20the%20Latest%20Riyadh%20Cables%20Price%20List/a-2093099313",
+      "notes": "Q4 2026 Dammam Direct Cost to Specialist Subcontractor (ex-15% VAT, zero subcontractor OH&P) for 4x95mm2 SWA Cu cable + civil trenching, bedding & testing."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.75,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=EUR&To=SAR"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_armored_copper_cable_supply",
+      "name": "Riyadh Cables 4C x 95 mm2 CU/XLPE/SWA/PVC Armored Feeder Cable & Termination Consumables",
+      "actor": "Saudi Cable Manufacturer / Authorized Distributor",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "cu_xlpe_swa_4x95_cable",
+          "name": "Riyadh Cables 4-Core x 95 mm2 CU/XLPE/SWA/PVC Armored Feeder Cable (235.00 SAR/m list incl. 15% VAT, 3% B2B discount)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m",
+          "unit_cost": 235.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.03,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "official_index",
+          "as_of": "2026-12-19",
+          "source_url": "https://elburoj.com/en/blog/Check%20the%20Latest%20Riyadh%20Cables%20Price%20List/a-2093099313"
+        },
+        {
+          "id": "dune_sand_warning_tape_tiles",
+          "name": "Washed Dune-Sand Bedding (200 mm), Precast Cable Protection Tiles & Underground Warning Tape (incl. 15% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m",
+          "unit_cost": 27.6,
+          "currency": "SAR",
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.conceptexcellence.com/media/blog/construction-material-price"
+        },
+        {
+          "id": "cable_glands_lugs_kits",
+          "name": "Brass CW Armored Cable Glands, Heavy-Duty Copper Compression Lugs & Heat-Shrink Kits (amortized over 400 m)",
+          "category": "consumable",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2400.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://electric-house.com/en/4x240-mm-lv-armoured-cables.html"
+        }
+      ]
+    },
+    {
+      "id": "s2_trenching_pulling_megger_testing",
+      "name": "Civil Trench Excavation, Cable Pulling Crew, Megger Insulation Testing & 15% ZATCA Output VAT (Zero Subcon Own OH&P)",
+      "actor": "Specialist Electrical Subcontractor Direct Crew",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_armored_copper_cable_supply"
+      ],
+      "components": [
+        {
+          "id": "trench_excavator_compactor",
+          "name": "JCB Backhoe Trench Excavation (0.6m x 1.0m), Backfill & Plate Compactor Plant",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m",
+          "unit_cost": 28.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.conceptexcellence.com/media/blog/construction-material-price"
+        },
+        {
+          "id": "cable_pulling_termination_crew",
+          "name": "Electricians & Helpers Crew: Cable Drum Jacking, Rollers Pulling, Sand Bedding, Tile Laying & Gland Termination",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m",
+          "unit_cost": 26.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://elburoj.com/en/blog/Check%20the%20Latest%20Riyadh%20Cables%20Price%20List/a-2093099313"
+        },
+        {
+          "id": "megger_ir_continuity_test_lot",
+          "name": "Calibrated 5kV Megger Insulation Resistance, Continuity & Phase-Sequence Commissioning Test (400 m lot)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 3600.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://electric-house.com/en/4x240-mm-lv-armoured-cables.html"
+        }
+      ],
+      "tax": {
+        "name": "Saudi Arabia ZATCA Standard Output VAT 15% (Recoverable)",
+        "pct": 0.15,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx"
+      }
+    }
+  ]
+}

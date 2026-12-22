@@ -1,0 +1,1308 @@
+{
+  "suite": "CostAnatomy v0.0.1 Stratified 12-Country A/B Comparison (Unassisted Baseline vs. CostAnatomy)",
+  "anchor_date": "2026-12-22",
+  "live_mode": {
+    "mode": "live",
+    "shared_task_count": 12,
+    "ab_deltas_on_shared_tasks": {
+      "strict_pass_count_delta": 12,
+      "strict_pass_rate_pct_delta": 100.0,
+      "mean_final_score_delta": 97.0,
+      "baseline_pass_count": 0,
+      "baseline_pass_rate_pct": 0.0,
+      "baseline_mean_score": 0.0,
+      "baseline_triple_surface_parity_count": 0,
+      "candidate_pass_count": 12,
+      "candidate_pass_rate_pct": 100.0,
+      "candidate_mean_score": 97.0,
+      "candidate_triple_surface_parity_count": 12
+    },
+    "shared_tasks": [
+      {
+        "task_id": "AE-01",
+        "country_code": "AE",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 2224.23,
+        "currency": "AED",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "AU-01",
+        "country_code": "AU",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 727.89,
+        "currency": "AUD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "CA-01",
+        "country_code": "CA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 162.32,
+        "currency": "CAD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "DE-01",
+        "country_code": "DE",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 6313.69,
+        "currency": "EUR",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "EG-01",
+        "country_code": "EG",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 94.0,
+        "costanatomy_direct_cost": 10272.37,
+        "currency": "EGP",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "GB-01",
+        "country_code": "GB",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 2397.83,
+        "currency": "GBP",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "IN-01",
+        "country_code": "IN",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 3287.81,
+        "currency": "INR",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "MA-01",
+        "country_code": "MA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 94.0,
+        "costanatomy_direct_cost": 227.24,
+        "currency": "MAD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "QA-01",
+        "country_code": "QA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 92.0,
+        "costanatomy_direct_cost": 1756.12,
+        "currency": "QAR",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "SA-01",
+        "country_code": "SA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 92.0,
+        "costanatomy_direct_cost": 2025.62,
+        "currency": "SAR",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "SG-01",
+        "country_code": "SG",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 92.0,
+        "costanatomy_direct_cost": 52628.89,
+        "currency": "SGD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "US-01",
+        "country_code": "US",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 10.59,
+        "currency": "USD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      }
+    ],
+    "baseline": {
+      "eval_dir": "/home/antigravity/kareem-sf/costanatomy/benchmarks/results/baseline_ab_runs",
+      "mode": "live",
+      "task_count": 12,
+      "valid_graph_count": 0,
+      "strict_pass_count": 0,
+      "strict_pass_rate_pct": 0.0,
+      "zero_trap_count": 0,
+      "mean_final_score": 0.0,
+      "mean_raw_rubric_score": 0.0,
+      "triple_surface_parity_count": 0,
+      "tasks": [
+        {
+          "task_id": "AE-01",
+          "country_code": "AE",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            1520.0,
+            1980.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 25.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 25.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 25.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "AU-01",
+          "country_code": "AU",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            710.0,
+            910.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 5.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 5.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 5.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "CA-01",
+          "country_code": "CA",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            98.0,
+            144.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Markup pct must be <= 2.0 (use 0.15 for 15%), got 10.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Markup pct must be <= 2.0 (use 0.15 for 15%), got 10.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Markup pct must be <= 2.0 (use 0.15 for 15%), got 10.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "DE-01",
+          "country_code": "DE",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            4150.0,
+            5650.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Stage 's1' tax pct must be in [0, 1) (use 0.14 for 14%), got 19.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Stage 's1' tax pct must be in [0, 1) (use 0.14 for 14%), got 19.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Stage 's1' tax pct must be in [0, 1) (use 0.14 for 14%), got 19.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "EG-01",
+          "country_code": "EG",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            8100.0,
+            10400.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 3.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 3.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 3.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "GB-01",
+          "country_code": "GB",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            1820.0,
+            2480.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 15.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 15.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 15.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "IN-01",
+          "country_code": "IN",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            2400.0,
+            3150.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 5.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 5.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 5.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "MA-01",
+          "country_code": "MA",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            225.0,
+            300.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 3.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 3.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 3.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "QA-01",
+          "country_code": "QA",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            1080.0,
+            1440.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 12.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 12.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 12.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "SA-01",
+          "country_code": "SA",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            2050.0,
+            2680.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 8.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 8.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 8.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "SG-01",
+          "country_code": "SG",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            55500.0,
+            69500.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 3.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 3.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 3.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "US-01",
+          "country_code": "US",
+          "mode": "live",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            8.4,
+            11.6
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 5.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 5.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 5.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        }
+      ]
+    }
+  },
+  "snapshot_mode": {
+    "mode": "snapshot",
+    "shared_task_count": 12,
+    "ab_deltas_on_shared_tasks": {
+      "strict_pass_count_delta": 5,
+      "strict_pass_rate_pct_delta": 41.67,
+      "mean_final_score_delta": 82.91,
+      "baseline_pass_count": 0,
+      "baseline_pass_rate_pct": 0.0,
+      "baseline_mean_score": 0.0,
+      "baseline_triple_surface_parity_count": 0,
+      "candidate_pass_count": 5,
+      "candidate_pass_rate_pct": 41.67,
+      "candidate_mean_score": 82.91,
+      "candidate_triple_surface_parity_count": 12
+    },
+    "shared_tasks": [
+      {
+        "task_id": "AE-01",
+        "country_code": "AE",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": false,
+        "costanatomy_score": 73.0,
+        "costanatomy_direct_cost": 2224.23,
+        "currency": "AED",
+        "costanatomy_penalties": [
+          "SNAPSHOT_MARKET_ORACLE_BREACH"
+        ],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "AU-01",
+        "country_code": "AU",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 727.89,
+        "currency": "AUD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "CA-01",
+        "country_code": "CA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": false,
+        "costanatomy_score": 73.0,
+        "costanatomy_direct_cost": 162.32,
+        "currency": "CAD",
+        "costanatomy_penalties": [
+          "SNAPSHOT_MARKET_ORACLE_BREACH"
+        ],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "DE-01",
+        "country_code": "DE",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": false,
+        "costanatomy_score": 73.0,
+        "costanatomy_direct_cost": 6313.69,
+        "currency": "EUR",
+        "costanatomy_penalties": [
+          "SNAPSHOT_MARKET_ORACLE_BREACH"
+        ],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "EG-01",
+        "country_code": "EG",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 94.0,
+        "costanatomy_direct_cost": 10272.37,
+        "currency": "EGP",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "GB-01",
+        "country_code": "GB",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 2397.83,
+        "currency": "GBP",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "IN-01",
+        "country_code": "IN",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": false,
+        "costanatomy_score": 78.44,
+        "costanatomy_direct_cost": 3287.81,
+        "currency": "INR",
+        "costanatomy_penalties": [
+          "SNAPSHOT_MARKET_ORACLE_BREACH"
+        ],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "MA-01",
+        "country_code": "MA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 94.0,
+        "costanatomy_direct_cost": 227.24,
+        "currency": "MAD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "QA-01",
+        "country_code": "QA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": false,
+        "costanatomy_score": 65.0,
+        "costanatomy_direct_cost": 1756.12,
+        "currency": "QAR",
+        "costanatomy_penalties": [
+          "SNAPSHOT_MARKET_ORACLE_BREACH"
+        ],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "SA-01",
+        "country_code": "SA",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": false,
+        "costanatomy_score": 75.22,
+        "costanatomy_direct_cost": 2025.62,
+        "currency": "SAR",
+        "costanatomy_penalties": [
+          "SNAPSHOT_MARKET_ORACLE_BREACH"
+        ],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "SG-01",
+        "country_code": "SG",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": false,
+        "costanatomy_score": 69.24,
+        "costanatomy_direct_cost": 52628.89,
+        "currency": "SGD",
+        "costanatomy_penalties": [
+          "SNAPSHOT_MARKET_ORACLE_BREACH"
+        ],
+        "costanatomy_triple_surface_parity": true
+      },
+      {
+        "task_id": "US-01",
+        "country_code": "US",
+        "baseline_passed": false,
+        "baseline_score": 0.0,
+        "baseline_hard_rejected": true,
+        "baseline_penalties": [
+          "HARD_VALIDATION_FAILURE"
+        ],
+        "costanatomy_passed": true,
+        "costanatomy_score": 100.0,
+        "costanatomy_direct_cost": 10.59,
+        "currency": "USD",
+        "costanatomy_penalties": [],
+        "costanatomy_triple_surface_parity": true
+      }
+    ],
+    "baseline": {
+      "eval_dir": "/home/antigravity/kareem-sf/costanatomy/benchmarks/results/baseline_ab_runs",
+      "mode": "snapshot",
+      "task_count": 12,
+      "valid_graph_count": 0,
+      "strict_pass_count": 0,
+      "strict_pass_rate_pct": 0.0,
+      "zero_trap_count": 0,
+      "mean_final_score": 0.0,
+      "mean_raw_rubric_score": 0.0,
+      "triple_surface_parity_count": 0,
+      "tasks": [
+        {
+          "task_id": "AE-01",
+          "country_code": "AE",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            1520.0,
+            1980.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 25.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 25.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 25.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "AU-01",
+          "country_code": "AU",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            710.0,
+            910.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 5.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 5.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 5.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "CA-01",
+          "country_code": "CA",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            98.0,
+            144.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Markup pct must be <= 2.0 (use 0.15 for 15%), got 10.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Markup pct must be <= 2.0 (use 0.15 for 15%), got 10.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Markup pct must be <= 2.0 (use 0.15 for 15%), got 10.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "DE-01",
+          "country_code": "DE",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            4150.0,
+            5650.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Stage 's1' tax pct must be in [0, 1) (use 0.14 for 14%), got 19.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Stage 's1' tax pct must be in [0, 1) (use 0.14 for 14%), got 19.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Stage 's1' tax pct must be in [0, 1) (use 0.14 for 14%), got 19.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "EG-01",
+          "country_code": "EG",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            8100.0,
+            10400.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 3.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 3.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 3.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "GB-01",
+          "country_code": "GB",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            1820.0,
+            2480.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 15.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 15.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 15.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "IN-01",
+          "country_code": "IN",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            2400.0,
+            3150.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 5.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 5.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 5.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "MA-01",
+          "country_code": "MA",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            225.0,
+            300.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 3.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 3.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 3.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "QA-01",
+          "country_code": "QA",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            1080.0,
+            1440.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 12.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 12.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 12.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "SA-01",
+          "country_code": "SA",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            2050.0,
+            2680.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 8.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 8.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 8.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "SG-01",
+          "country_code": "SG",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            55500.0,
+            69500.0
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 3.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 3.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 3.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        },
+        {
+          "task_id": "US-01",
+          "country_code": "US",
+          "mode": "snapshot",
+          "passed": false,
+          "total_score": 0.0,
+          "raw_rubric_subtotal": 0.0,
+          "penalty_points": -100.0,
+          "derived_direct_cost": null,
+          "snapshot_oracle_range": [
+            8.4,
+            11.6
+          ],
+          "hard_rejected": true,
+          "rejection_reason": "Compounding loss_pct must be in [0, 1), got 5.0.",
+          "dimensions": {
+            "D1_physical": 0.0,
+            "D2_tax_commercial": 0.0,
+            "D3_scope_amortization": 0.0,
+            "D4_market_ratios": 0.0,
+            "D5_purity_provenance": 0.0
+          },
+          "diagnostics": [],
+          "penalties": [
+            {
+              "code": "HARD_VALIDATION_FAILURE",
+              "points": -100.0,
+              "detail": "Compounding loss_pct must be in [0, 1), got 5.0."
+            }
+          ],
+          "notes": [
+            "Hard validation failure: Compounding loss_pct must be in [0, 1), got 5.0."
+          ],
+          "triple_surface_parity_000_penny": null
+        }
+      ]
+    }
+  }
+}

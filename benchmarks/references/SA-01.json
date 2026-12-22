@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SA-01",
+    "item_name": "Unitized Thermal-Break Curtain Wall System — Italian Aluminum Extrusions & Turkish Low-E DGU Glass (500 m2, Riyadh)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 500,
+    "target_currency": "SAR",
+    "location": "Riyadh, Saudi Arabia",
+    "depth_level": "L3_DEEP_RAW",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, unitized panel assembly, and site installation of 500 m2 unitized curtain wall for a commercial tower in Riyadh: Italian 6063-T6 thermal-break extruded aluminum framing (EUR CIF), Turkish 8+16A+8 mm double-silver Low-E tempered DGU glass (USD CIF), 5% GCC customs duty, local CNC assembly & PVDF coating, EPDM/structural glazing sealants, embedded slab-edge brackets, monorail hoist amortization, and specialist facade subcontractor margin.",
+    "optional_market_reference_range": {
+      "low": 2050.0,
+      "high": 2680.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://magico-sa.com/blog/glass-aluminum-facade-cost-ksa-2026/",
+      "notes": "Q4 2026 Riyadh commercial tower unitized curtain wall Direct Cost to Main Contractor ex-15% VAT & ex-Main Contractor OH&P."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 4.0117,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=EUR&To=SAR"
+    },
+    "USD": {
+      "rate": 3.75,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=EUR&To=SAR"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_imported_italian_alu_turkish_dgu",
+      "name": "Imported Italian Thermal-Break Aluminum Extrusions (EUR) & Turkish Low-E DGU Glass (USD) + 5% GCC Customs",
+      "actor": "European Extrusion Mill, Turkish Glass Processor & KSA Customs Broker",
+      "stage_type": "customs",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "italian_thermal_break_alu_eur",
+          "name": "Italian 6063-T6 Thermal-Break Unitized Aluminum Extrusions (16.5 kg/m2 net, EUR CIF Dammam)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 16.5,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 6.45,
+          "currency": "EUR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.04,
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://rounuq.com/curtain-wall-systems/"
+        },
+        {
+          "id": "turkish_lowe_dgu_glass_usd",
+          "name": "Turkish 8+16A+8 mm Double-Silver Low-E Tempered DGU Glass (USD CIF Dammam, crated)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.88,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 54.0,
+          "currency": "USD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://bahcesehircamyapi.com/en/glass-calculator.html"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Saudi ZATCA GCC Customs Duty (5%) & Port Clearance/Inland Rail Haul to Riyadh (3%)",
+          "pct": 0.08,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "as_of": "2026-12-15",
+          "source_url": "https://zatca.gov.sa/en/RulesRegulations/Taxes/Pages/Integrated-Tarrifs.aspx"
+        }
+      ]
+    },
+    {
+      "id": "s2_unitized_factory_fabrication",
+      "name": "PVDF Coating, EPDM Gaskets, Structural Silicone, Slab-Edge Brackets & Unitized Panel Factory Assembly",
+      "actor": "Riyadh Facade Fabrication Factory",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1_imported_italian_alu_turkish_dgu"
+      ],
+      "components": [
+        {
+          "id": "pvdf_coating_polyamide_assembly",
+          "name": "3-Coat PVDF Architectural Finish, Polyamide Thermal-Break Rolling & Structural Glazing Sealant/EPDM",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 465.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://magico-sa.com/blog/glass-aluminum-facade-cost-ksa-2026/"
+        },
+        {
+          "id": "slab_edge_embed_brackets_firestop",
+          "name": "Halfen Cast-In Channels, Galvanized Slab-Edge Hook Brackets & Mineral-Wool Perimeter Firestop",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 215.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://ramzalbadran.com/en/insights/curtain-wall-cost-per-square-meter-in-saudi-arabia-2026-08-08"
+        },
+        {
+          "id": "cnc_unitized_shop_labor",
+          "name": "Engineering Shop Drawings, BIM/Static Modeling & Unitized Panel Workshop CNC Assembly Labor",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 310.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://magico-sa.com/blog/glass-aluminum-facade-cost-ksa-2026/"
+        }
+      ]
+    },
+    {
+      "id": "s3_site_erection_monorail_subcon_margin",
+      "name": "Monorail Roof Hoist Amortization, Tower Erection Crew, Specialist Subcontractor Margin & 15% ZATCA VAT",
+      "actor": "Specialist Curtain-Wall Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_unitized_factory_fabrication"
+      ],
+      "components": [
+        {
+          "id": "monorail_hoist_crane_amortized",
+          "name": "Roof-Mounted Monorail Hoist System, A-Frame Stillages & Site Water/Air Performance Test (500 m2 lot)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 72000.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://rounuq.com/curtain-wall-systems/"
+        },
+        {
+          "id": "unitized_site_erection_crew",
+          "name": "Survey Layout, Bracket Alignment, Unitized Panel Hoisting, Interlock Sealing & Firestop Installation Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 265.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://magico-sa.com/blog/glass-aluminum-facade-cost-ksa-2026/"
+        }
+      ],
+      "margin": {
+        "label": "Specialist Facade Subcontractor Design Warranty & Margin (13%)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.13,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Saudi Arabia ZATCA Standard Contracting Output VAT 15% (Recoverable)",
+        "pct": 0.15,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx"
+      }
+    }
+  ]
+}

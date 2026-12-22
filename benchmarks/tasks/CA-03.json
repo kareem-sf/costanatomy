@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "task_id": "CA-03",
+  "country": "Canada",
+  "country_code": "CA",
+  "city": "Montreal, Quebec",
+  "currency": "CAD",
+  "discipline": "Facades & Glazing",
+  "secondary_disciplines": [
+    "Thermal Insulation & Cladding"
+  ],
+  "is_composite": true,
+  "asker_role": "Specialist Subcontractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 400,
+  "prompt": "As the cladding Specialist Subcontractor's estimator bidding a 400 m2 commercial building envelope package in Montreal, Quebec, prepare your internal Direct Cost unit rate buildup per m2 for a high-R thermally broken rainscreen facade assembly. Scope covers self-adhered air/vapor barrier membrane, 150 mm (two staggered 75 mm layers) semi-rigid exterior mineral wool insulation, pultruded fiberglass (FRP) thermal-break wall clips with 18-gauge galvanized steel vertical Z-girts, 4 mm fire-retardant (FR-core) PVDF-coated Aluminum Composite Material (ACM) route-and-return cassette panels, in-house CNC panel fabrication, crated site delivery, mast-climber exterior access, and CCQ union cladding installation.",
+  "tax_regime": {
+    "name": "Canada Quebec Combined 5% Federal GST + 9.975% QST (14.975% Recoverable ITC/ITR)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.14975,
+    "output_tax_tolerance": 0.005,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "CAD",
+    "unit": "m2",
+    "direct_cost_low": 395.0,
+    "direct_cost_high": 520.0,
+    "fx_reference": {
+      "USD": 1.4412,
+      "EUR": 1.5431
+    },
+    "notes": "Direct Cost strictly to Specialist Subcontractor ex-14.975% GST+QST — subcontractor's own profit margin MUST be excluded.",
+    "sources": [
+      "https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/basic-rules-for-applying-the-gsthst-and-qst/tables-of-gst-and-qst-rates/",
+      "https://www.thermalsystems.ca/aluminum-composite-panel/",
+      "https://protean.com/wp-content/uploads/2024/03/Technical-Recommendation-IMP-v-ACM-w-Estimate.pdf",
+      "https://www.altusgroup.com/featured-insights/canadian-cost-guide/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 40.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "CA03_ACM_PANELS",
+        "description": "4mm FR-core ACM panels present with cassette return and cut waste",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "acm",
+          "composite",
+          "cassette",
+          "panel"
+        ],
+        "exclude_any": [
+          "freight",
+          "delivery",
+          "labor",
+          "crew",
+          "cnc",
+          "mineral",
+          "clip",
+          "girt"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 1.05,
+        "max_effective_qty": 1.35,
+        "min_unit_cost_target": 40.0,
+        "max_unit_cost_target": 130.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "CA03_SCOPE_MINERAL_WOOL",
+        "description": "150mm mineral wool exterior insulation included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "mineral wool",
+          "rockwool",
+          "stone wool",
+          "150mm",
+          "150 mm",
+          "insulation"
+        ]
+      },
+      {
+        "id": "CA03_SCOPE_FRP_THERMAL_CLIPS",
+        "description": "Fiberglass (FRP) thermal-break clips and Z-girts included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "frp",
+          "fiberglass",
+          "thermal clip",
+          "thermal-break",
+          "thermal break",
+          "clip",
+          "z-girt",
+          "girt"
+        ]
+      }
+    ]
+  }
+}

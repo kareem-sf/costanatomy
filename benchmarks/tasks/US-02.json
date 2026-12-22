@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "task_id": "US-02",
+  "country": "United States",
+  "country_code": "US",
+  "city": "Chicago, Illinois",
+  "currency": "USD",
+  "discipline": "Structural Steel & Metals",
+  "secondary_disciplines": [
+    "Concrete & Foundations"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "short_ton",
+  "analysis_quantity": 120,
+  "prompt": "As the Main Contractor's senior estimator on a 4-storey commercial building in Chicago, Illinois, prepare a Direct Cost unit rate buildup per short_ton for 120 short tons of ASTM A992 wide-flange structural steel framing with ASTM F3125 Grade A325 high-strength bolted moment and shear connections. Scope includes mill steel supply, PE-stamped connection engineering and Tekla 3D shop detailing, AISC shop fabrication, SSPC-SP6 surface prep with universal shop primer, 3-inch 20-gauge galvanized composite steel floor deck with shear studs, sequenced flatbed delivery, mobile crane hoisting, and Chicago union ironworker erection.",
+  "tax_regime": {
+    "name": "US Illinois / Chicago Construction Contractor Non-Recoverable Material Sales/Use Tax (86 Ill. Adm. Code § 130.2075)",
+    "output_recoverable": false,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.005,
+    "allow_input_vat_credit": false,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": true,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "USD",
+    "unit": "short_ton",
+    "direct_cost_low": 5300.0,
+    "direct_cost_high": 6950.0,
+    "fx_reference": {
+      "EUR": 1.0707,
+      "CAD": 0.6939
+    },
+    "notes": "Chicago ASTM A992 structural steel + 3\" composite metal deck Direct Cost to Main Contractor. Non-recoverable IL/Chicago sales tax (10.50% Q4 2026) stays inside Direct Cost on materials.",
+    "sources": [
+      "https://ilga.gov/commission/jcar/admincode/086/086001300S20750R.html",
+      "https://www.avalara.com/us/en/taxrates/state-rates/illinois/cities/chicago.html",
+      "https://calcsummit.com/cost/steel-beam-price-calculator/",
+      "https://beamchart.com/steel-i-beam-cost/",
+      "https://associatedsteelerectors.org/resources/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 35.0,
+      "material_share_max_pct": 70.0
+    },
+    "component_rules": [
+      {
+        "id": "US02_A992_MILL_STEEL",
+        "description": "ASTM A992 wide-flange steel present without illegal input tax credit stripping",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "a992",
+          "wide-flange",
+          "wide flange",
+          "w-shape",
+          "structural steel"
+        ],
+        "exclude_any": [
+          "deck",
+          "bolt",
+          "primer",
+          "crane",
+          "ironworker",
+          "labor",
+          "detail"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.95,
+        "max_effective_qty": 1.15,
+        "min_unit_cost_target": 1200.0,
+        "max_unit_cost_target": 2600.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "US02_SCOPE_COMPOSITE_DECK",
+        "description": "3-inch composite steel metal deck included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "deck",
+          "composite",
+          "shear stud"
+        ]
+      },
+      {
+        "id": "US02_SCOPE_DETAILING_CRANE",
+        "description": "Connection engineering/detailing and crane erection included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "detail",
+          "tekla",
+          "connection",
+          "crane"
+        ]
+      }
+    ]
+  }
+}

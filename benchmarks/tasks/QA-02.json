@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "task_id": "QA-02",
+  "country": "Qatar",
+  "country_code": "QA",
+  "city": "Doha",
+  "currency": "QAR",
+  "discipline": "MEP — Plumbing & Fire Fighting",
+  "secondary_disciplines": [],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L1_COMMERCIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "lm",
+  "analysis_quantity": 120,
+  "prompt": "Supply, installation, and Qatar Civil Defense (QCDD) commissioning of a fire-fighting wet riser package (120 lm of 150 mm / 6-inch ASTM A53 Gr.B Schedule 40 seamless black steel riser piping) for a mid-rise commercial building in Doha, Qatar. The per-lm BOQ rate is bundled to include one imported UL/FM-listed 500 GPM @ 8 bar electric + diesel + jockey fire pump skid with controllers, grooved couplings, landing and OS&Y gate/check valves, seismic riser supports, red epoxy painting, and 24-hour hydrostatic pressure testing with QCDD flow-witnessing. Calculate the Direct Cost per lm to the Main Contractor in QAR as of 22 December 2026.",
+  "tax_regime": {
+    "name": "Qatar Non-VAT Jurisdiction (0% VAT — General Tax Authority)",
+    "output_recoverable": false,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.001,
+    "allow_input_vat_credit": false,
+    "zero_vat_jurisdiction": true,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "QAR",
+    "unit": "lm",
+    "direct_cost_low": 2700.0,
+    "direct_cost_high": 3550.0,
+    "fx_reference": {
+      "USD": 3.64
+    },
+    "notes": "Q4 2026 Doha bundled UL/FM fire pump skid + 120 lm 150mm Sch 40 seamless riser Direct Cost to Main Contractor (0% Qatar VAT, ex-Main Contractor OH&P).",
+    "sources": [
+      "https://gta.gov.qa/en/taxes-info",
+      "https://www.trade.gov/country-commercial-guides/qatar-customs-regulations",
+      "https://www.madar.com/en_SA/steel-pipes-schedule-40.html"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 55.0,
+      "material_share_max_pct": 85.0
+    },
+    "component_rules": [
+      {
+        "id": "QA02_ULFM_PUMP_NO_VAT_STRIP",
+        "description": "UL/FM fire pump skid must be priced without VAT stripping in Qatar (0% VAT).",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "pump",
+          "skid",
+          "ul/fm",
+          "ul-fm",
+          "jockey",
+          "مضخة"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material",
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "QA02_HYDROSTATIC_TEST_AMORTIZED",
+        "description": "Hydrostatic pressure test & QCDD commissioning must be amortized via lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "hydrostatic",
+          "pressure test",
+          "qcdd",
+          "commission",
+          "اختبار ضغط"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "labor",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "QA02_SCH40_PIPE_SCOPE",
+        "description": "Schedule 40 seamless steel riser pipe must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "schedule 40",
+          "sch 40",
+          "sch40",
+          "a53",
+          "riser",
+          "pipe",
+          "مواسير"
+        ]
+      },
+      {
+        "id": "QA02_CUSTOMS_DUTY_SCOPE",
+        "description": "5% Qatar GCC customs duty on the imported UL/FM fire pump skid must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "custom",
+          "tariff",
+          "duty",
+          "جمرك"
+        ]
+      }
+    ]
+  }
+}

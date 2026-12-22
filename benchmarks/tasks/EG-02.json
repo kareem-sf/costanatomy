@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "task_id": "EG-02",
+  "country": "Egypt",
+  "country_code": "EG",
+  "city": "New Cairo",
+  "currency": "EGP",
+  "discipline": "Facades & Glazing",
+  "secondary_disciplines": [
+    "Structural Steel & Metals"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L3_DEEP_RAW",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 200,
+  "prompt": "بالمتر المربع توريد وتصنيع وتركيب واجهة زجاجية كرتن وول (Stick Curtain Wall) قطاعات شريف علي حسن Panorama 52 (قطاعات 5011 / 5109 / 5209) دهان إلكتروستاتيك لمبنى إداري بالقاهرة الجديدة بكمية 200 م2 لارتفاع حر 8.0 أمتار بدون كمرة وسيطة، بزجاج سيكوريت شفاف 10 مم سنجل، شاملة البراكتات الإنشائية الثقيلة وجوانات الـ EPDM والسيليكون الإنشائي المستورد والحسابات الإنشائية والسقالات لارتفاع 8م واختبار رش المياه. المطلوب تفكيك التكلفة المباشرة العميقة (من خام بيليت الألومنيوم) للمقاول العام بالجنيه المصري بتاريخ 22 ديسمبر 2026.",
+  "tax_regime": {
+    "name": "Egypt Standard Contracting VAT 14% (Law No. 157 of 2025)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.14,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "EGP",
+    "unit": "m2",
+    "direct_cost_low": 8500.0,
+    "direct_cost_high": 11100.0,
+    "fx_reference": {
+      "USD": 53.9225
+    },
+    "notes": "Q4 2026 New Cairo 8m-span SAH Panorama 52 stick curtain wall Direct Cost to Main Contractor ex-VAT & ex-Main Contractor OH&P.",
+    "sources": [
+      "https://www.egyin.com/article/166178/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D9%8A%D9%88%D9%85-12-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D9%81%D9%8A",
+      "https://www.cbe.org.eg/en/economic-research/statistics/exchange-rates",
+      "https://bluecrestglass.com/curtain-wall-egypt/ar/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 55.0,
+      "material_share_max_pct": 85.0
+    },
+    "component_rules": [
+      {
+        "id": "EG02_BILLET_FORBID_VAT_STRIP",
+        "description": "Egyptalum primary aluminum billet is published Excl. 14% VAT and must NOT have VAT stripped.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "billet",
+          "egyptalum",
+          "بيليت",
+          "سلندرات",
+          "مصر للألومنيوم"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "EG02_SCAFFOLDING_EQUIPMENT",
+        "description": "8m-height scaffolding and glass hoist must be priced under equipment.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "scaffold",
+          "hoist",
+          "سقال",
+          "ونش"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "EG02_IMPORTED_ACCESSORIES_SCOPE",
+        "description": "Imported EPDM gaskets, structural silicone, and heavy 8m brackets must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "epdm",
+          "silicone",
+          "bracket",
+          "سيليكون",
+          "كاوتش",
+          "براكت"
+        ]
+      },
+      {
+        "id": "EG02_TEMPERED_GLASS_SCOPE",
+        "description": "10 mm clear tempered glass must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "glass",
+          "tempered",
+          "زجاج",
+          "سيكوريت"
+        ]
+      }
+    ]
+  }
+}

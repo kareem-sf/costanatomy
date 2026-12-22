@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "MA-01",
+    "item_name": "Urban Road Pavement Structure (20 cm Compacted GNF1 0/40 + Bitumen Emulsion Tack Coat + 6 cm Hot-Mix BB 0/10)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 1500.0,
+    "location": "Casablanca, Morocco",
+    "target_currency": "MAD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "Supply and construction of 1,500 m2 of urban road pavement in Casablanca, Morocco: 20 cm compacted GNF1 (0/40) crushed gravel base course watered and compacted to 98% OPM, cationic bitumen emulsion tack coat, 6 cm compacted hot-mix asphalt wearing course BB 0/10, transfer of paver and rollers, and laboratory acceptance testing.",
+    "optional_market_reference_range": {
+      "low": 195.0,
+      "high": 255.0,
+      "as_of": "2026-12-15",
+      "source_url": "https://www.hzech.com/materiaux-de-construction/",
+      "notes": "Ex-20% VAT & Ex-Main Contractor OH&P Casablanca Direct Cost band per m2 for composite 20 cm GNF1 + tack coat + 6 cm BB 0/10 urban pavement."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 11.066,
+      "source_url": "https://wise.com/gb/currency-converter/eur-to-mad-rate/history",
+      "as_of": "2026-12-21"
+    },
+    "USD": {
+      "rate": 10.359,
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=USD&To=MAD",
+      "as_of": "2026-12-22"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_aggregates_asphalt_supply",
+      "name": "GNF1 0/40 Crushed Gravel, Bitumen Emulsion & Hot-Mix BB 0/10 Supply",
+      "actor": "Casablanca Quarry & Hot-Mix Asphalt Batching Plant",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_gnf1_0_40_base",
+          "name": "GNF1 (0/40) Crushed Limestone Base Course (20 cm Compacted, 1.25 Loose-to-Compacted Bulking)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.2,
+          "conversion_multiplier": 1.25,
+          "unit": "m3",
+          "unit_cost": 156.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.hzech.com/materiaux-de-construction/",
+          "as_of": "2026-12-05",
+          "notes": "HZECH Morocco 0/40 tout-venant 120-180 MAD/m3 TTC delivered Casablanca (130 MAD/m3 ex-VAT); 0.20 m3 compacted x 1.25 loose bulking."
+        },
+        {
+          "id": "c2_bitumen_emulsion_tack",
+          "name": "Cationic Bitumen Emulsion ECR 65/66 Tack Coat (NM EN 13808, 0.60 kg/m2)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.6,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 10.2,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://www.snltravaux.com/gravette-4/emulsion-6625267be1",
+          "as_of": "2026-12-10",
+          "notes": "Moroccan standard ECR 65/66 tack coat (~8.50 MAD/kg ex-VAT, 20% VAT stripped)."
+        },
+        {
+          "id": "c3_hot_mix_bb_0_10",
+          "name": "Hot-Mix Asphalt Wearing Course BB 0/10 (6 cm Compacted @ 2.40 t/m3 = 0.144 t/m2)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.144,
+          "conversion_multiplier": 1.0,
+          "unit": "ton",
+          "unit_cost": 984.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.technopure.ma/bitume-pur.html",
+          "as_of": "2026-12-10",
+          "notes": "Casablanca hot-mix BB 0/10 delivered by insulated tipper (~820 MAD/t ex-VAT, 20% VAT stripped; 4% edge/joint waste)."
+        }
+      ]
+    },
+    {
+      "id": "s2_paving_compaction_tests",
+      "name": "GNF1 Grading/Compaction, Asphalt Paving, Plant Transfer & Acceptance Tests",
+      "actor": "Road Paving Crew & LPEE Accredited Lab",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_aggregates_asphalt_supply"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c4_paver_roller_transfer",
+          "name": "Low-Bed Porte-Char Heavy Equipment Mobilization & Demobilization (Finisher & Rollers)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trip",
+          "unit_cost": 4800.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech",
+          "as_of": "2026-12-10",
+          "notes": "2 round-trip low-bed equipment transfers for asphalt paver, tandem drum roller & pneumatic roller (20% VAT stripped)."
+        },
+        {
+          "id": "c5_gnf1_grading_compaction_plant",
+          "name": "Motor Grader, 12t Vibratory Roller & Water Tanker for GNF1 Laying to 98% OPM",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "day",
+          "unit_cost": 9600.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/construction_neuve/Controle_de_qualite_et_essais/Materiaux_bitumineux/Bitumes_et_emulsions_bitumineuses.html",
+          "as_of": "2026-12-10",
+          "notes": "2 days grading, watering & vibrating roller passes across 1,500 m2 (300 m3 compacted GNF1)."
+        },
+        {
+          "id": "c6_asphalt_paver_rollers_plant",
+          "name": "Asphalt Paver (Finisseur), Emulsion Sprayer, Tandem & Pneumatic Rollers (1 Shift)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "day",
+          "unit_cost": 25200.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech",
+          "as_of": "2026-12-10",
+          "notes": "Full paving train for ~225 tons BB 0/10 laid in 1 continuous urban shift (21,000 MAD ex-VAT)."
+        },
+        {
+          "id": "c7_road_paving_crew_labor",
+          "name": "Roadworks Crew Labor (Screed Men, Asphalt Rakers, Surveyors & Traffic Flagmen)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 14.5,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/construction_neuve/Controle_de_qualite_et_essais/Materiaux_bitumineux/Bitumes_et_emulsions_bitumineuses.html",
+          "as_of": "2026-12-10",
+          "notes": "Skilled Casablanca road crew wages for GNF1 trimming, tack coat prep & asphalt laying."
+        },
+        {
+          "id": "c8_lpee_acceptance_tests",
+          "name": "Accredited Lab Reception Tests (98% OPM Nuclear Density, EV2 Plate Bearing & Asphalt Cores)",
+          "category": "subcontract",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 14400.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/construction_neuve/Controle_de_qualite_et_essais/Materiaux_bitumineux/Bitumes_et_emulsions_bitumineuses.html",
+          "as_of": "2026-12-10",
+          "notes": "LPEE/private accredited geotechnical lab testing dossier (12,000 MAD ex-VAT)."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.06,
+        "confidence": "benchmark",
+        "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech",
+        "as_of": "2026-12-10"
+      },
+      "tax": {
+        "name": "Morocco Standard Construction VAT (20% — Code General des Impots / Finance Law 2026)",
+        "pct": 0.2,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.grantthornton.global/en/insights/indirect-tax-guide/indirect-tax---Morocco/",
+        "as_of": "2026-12-01"
+      }
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "QA-01",
+    "item_name": "900 mm Diameter Bored Cast-in-Situ RC Foundation Piles (Coastal Marine Soil, Bentonite & C40 SRC)",
+    "asker_role": "Main Contractor",
+    "item_unit": "lm",
+    "analysis_quantity": 240.0,
+    "location": "Lusail / Doha, Qatar",
+    "target_currency": "QAR",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "Supply and installation of 240 lm (12 piles x 20 m) of 900 mm diameter bored cast-in-situ RC foundation piles in coastal marine soil in Lusail, Doha, Qatar: rotary drilling under bentonite slurry with temporary surface casing, spoil disposal, BS 4449 rebar cages (115 kg/lm), C40 SRC tremie concrete pouring, rotary piling rig and service crane mobilization, and PIT / CSL sonic logging.",
+    "optional_market_reference_range": {
+      "low": 1500.0,
+      "high": 1980.0,
+      "as_of": "2026-12-01",
+      "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+      "notes": "Qatar 0% VAT, Ex-Main Contractor OH&P Lusail piling subcontractor Direct Cost band per lm for 900 mm marine bored piles (115 kg/lm rebar, C40 SRC, bentonite, casing & small-job mob)."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.64,
+      "source_url": "https://wise.com/gb/currency-converter/eur-to-qar-rate/history",
+      "as_of": "2026-12-21"
+    },
+    "EUR": {
+      "rate": 3.89,
+      "source_url": "https://wise.com/gb/currency-converter/eur-to-qar-rate/history",
+      "as_of": "2026-12-19"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_piling_materials_supply",
+      "name": "C40 SRC Tremie Concrete, BS 4449 Rebar, Bentonite & CSL Access Tubes",
+      "actor": "Qatar Ready-Mix, QASCO Distributor & Piling Material Suppliers",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_c40_src_tremie_concrete",
+          "name": "C40 Sulfate-Resistant (SRC) Tremie Ready-Mix Concrete (0.6362 m3/lm Geometric + 12% Overbreak)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.6362,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 305.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.12
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://boqcalc.com/countries/qatar",
+          "as_of": "2026-12-10",
+          "notes": "BoqCalc/Tawredats Qatar C30-C40 RMC (235-280 QAR base) upgraded to high-slump C40 SRC tremie mix (305 QAR/m3, 0% VAT); 12% marine bore overbreak & cut-off waste."
+        },
+        {
+          "id": "c2_bs4449_rebar_cages",
+          "name": "BS 4449 Grade B500B High-Tensile Steel Rebar (QASCO, 115 kg/lm Design Cage)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.115,
+          "conversion_multiplier": 1.0,
+          "unit": "ton",
+          "unit_cost": 2750.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.gccpricing.com/category/civil-structural",
+          "as_of": "2026-12-15",
+          "notes": "GCCPricing QASCO BS 4449 B500B rebar 2,750 QAR/t delivered Doha (0% VAT); 6% splice/helical/spacer waste."
+        },
+        {
+          "id": "c3_bentonite_csl_tubes",
+          "name": "API Bentonite Drilling Slurry Powder & Steel CSL Sonic Logging Access Tubes (3 tubes/pile)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 98.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+          "as_of": "2026-12-01",
+          "notes": "Bentonite/polymer make-up (~30 QAR/lm) + 3 x 50 mm welded steel CSL access pipes w/ caps & couplers (~68 QAR/lm)."
+        }
+      ]
+    },
+    {
+      "id": "s2_rotary_drilling_piling_execution",
+      "name": "Rotary Piling Rig Mobilization, Drilling, Cage Lowering, Spoil Disposal & Integrity Testing",
+      "actor": "Specialist Geotechnical Piling Subcontractor (Qatar)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_piling_materials_supply"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c4_piling_rig_crane_mob",
+          "name": "Rotary Piling Rig, 50t Service Crane, Bentonite Desander & Casing Plant Mobilization/Demob",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 48000.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+          "as_of": "2026-12-01",
+          "notes": "Heavy plant low-loader setup, assembly & demob of Bauer/Liebherr rotary rig, service crane & slurry silos for 12-pile job (200 QAR/lm)."
+        },
+        {
+          "id": "c5_rotary_rig_crane_shifts",
+          "name": "Rotary Piling Rig, Service Crane, Temporary Casing & Bentonite Plant Operating Shifts (12 Days)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 12.0,
+          "conversion_multiplier": 1.0,
+          "unit": "day",
+          "unit_cost": 7800.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+          "as_of": "2026-12-01",
+          "notes": "12 working days (1 pile/day in Lusail coastal marine soil with casing & bentonite) incl. diesel fuel, augers & tremie pipes."
+        },
+        {
+          "id": "c6_piling_cage_crew_labor",
+          "name": "Piling Rig Operators, Cage Steel-Fixers/Welders, Bentonite Techs & Tremie Pouring Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 185.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+          "as_of": "2026-12-01",
+          "notes": "Full piling gang labor for drilling, 20 m full-length cage fabrication/splicing, lowering & tremie concrete placement."
+        },
+        {
+          "id": "c7_spoil_slurry_disposal",
+          "name": "Licensed Waste Disposal Subcontract for Coastal Drilling Spoil & Spent Bentonite (1.30 Bulking)",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.6362,
+          "conversion_multiplier": 1.3,
+          "unit": "m3",
+          "unit_cost": 76.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+          "as_of": "2026-12-01",
+          "notes": "Licensed Doha waste-disposal contractor for wet marine bore spoil & spent slurry (0.6362 m3/lm x 1.30 bulking)."
+        },
+        {
+          "id": "c8_pit_csl_integrity_testing",
+          "name": "Independent Pile Integrity Testing (100% PIT + Cross-Hole Sonic Logging CSL on 4 Piles)",
+          "category": "subcontract",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 16800.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+          "as_of": "2026-12-01",
+          "notes": "Third-party geotechnical testing agency PIT + CSL sonic logging & engineering interpretation report."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.12,
+        "confidence": "benchmark",
+        "source_url": "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/",
+        "as_of": "2026-12-01"
+      },
+      "tax": {
+        "name": "Qatar Statutory Output VAT (0% — Qatar General Tax Authority: No VAT Enacted as of Dec 2026)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://tkamlinvest.com/en/blog/gcc-vat-rates-ecommerce/",
+        "as_of": "2026-11-18"
+      }
+    }
+  ]
+}

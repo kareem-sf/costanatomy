@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AU-01",
+  "country": "Australia",
+  "country_code": "AU",
+  "city": "Sydney",
+  "currency": "AUD",
+  "discipline": "Mass Timber & Hybrid Structures",
+  "secondary_disciplines": [
+    "Ocean Freight & Biosecurity",
+    "Acoustic Flooring",
+    "Heavy Crane Erection"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L3_DEEP_RAW",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 650,
+  "prompt": "As the Main Contractor on a commercial mass-timber office building in Sydney, NSW, Australia, perform a deep-raw cost-cycle dissection per square meter (AUD/m2) for 650 m2 of structural Cross-Laminated Timber (CLT) 5-ply 160mm European spruce floor slabs. Trace the entire upstream supply chain from European CNC-machined CLT mill supply, ocean container freight to Port Botany and Australian biosecurity/quarantine clearance, through local glulam primary beams, concealed galvanized steel shear connectors, temporary construction moisture protection, 40mm acoustic screed build-up, mobile crane erection, and Sydney commercial EBA union carpentry and rigging wages. Ground all Q4 2026 FX rates, Australian GST credits, and market rates as of December 2026, strictly excluding Main Contractor OH&P.",
+  "tax_regime": {
+    "name": "Australia 10% Statutory GST (ATO, Recoverable Input Tax Credit)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.1,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "AUD",
+    "unit": "m2",
+    "direct_cost_low": 710.0,
+    "direct_cost_high": 910.0,
+    "fx_reference": {
+      "EUR": 1.6517,
+      "USD": 1.5425
+    },
+    "notes": "Sydney Q4 2026 European 5-ply CLT + glulam + concealed connectors + acoustic screed + EBA erection Direct Cost ex-10% GST.",
+    "sources": [
+      "https://www.woodsolutions.com.au/timber-wiki/cross-laminated-timber-clt-guide",
+      "https://www.agriculture.gov.au/biosecurity-trade/import/industry-advice/2026/93-2026",
+      "https://nsw.cfmeu.org/wages-information/",
+      "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 80.0
+    },
+    "component_rules": [
+      {
+        "id": "AU01_CRANE_AMORTIZED",
+        "description": "Mobile crane erection hire must be modeled as lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "crane",
+          "mobile crane",
+          "all-terrain"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      },
+      {
+        "id": "AU01_LOCAL_TIMBER_SCREED_GST_STRIP",
+        "description": "Australian-procured glulam/connectors/screed must strip recoverable 10% ATO GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "glulam",
+          "connector",
+          "screed",
+          "acoustic",
+          "moisture"
+        ],
+        "exclude_any": [
+          "labor",
+          "labour",
+          "eba",
+          "carpenter",
+          "rigger"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "AU01_SCOPE_BIOSECURITY_FREIGHT",
+        "description": "Ocean freight and Australian DAFF biosecurity/quarantine clearance must be included.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "biosecurity",
+          "quarantine",
+          "daff",
+          "bicon",
+          "ocean freight"
+        ]
+      },
+      {
+        "id": "AU01_SCOPE_ACOUSTIC_MOISTURE",
+        "description": "Moisture protection and acoustic screed must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "acoustic",
+          "screed",
+          "moisture",
+          "waterproof"
+        ]
+      }
+    ]
+  }
+}

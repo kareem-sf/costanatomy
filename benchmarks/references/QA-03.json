@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "QA-03",
+    "item_name": "Inverted Roof System — 2-Layer 4mm SBS Torch-On Membrane, 100mm XPS Insulation, Geotextile & Precast Ballast Tiles (600 m2, Doha)",
+    "asker_role": "Specialist Subcontractor",
+    "item_unit": "m2",
+    "analysis_quantity": 600,
+    "target_currency": "QAR",
+    "location": "Doha, Qatar",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Direct Cost to the Specialist Waterproofing & Roofing Subcontractor (zero subcontractor own margin, Qatar 0% VAT jurisdiction) for 600 m2 inverted roof build-up: bitumen primer, 2 layers of 4 mm SBS torch-on membrane (11.35% side/end lap + 6% parapet upstands per layer), 100 mm high-density XPS thermal insulation, 200 g/m2 non-woven geotextile separation layer, 400x400x40 mm precast concrete ballast tiles, and 48-hour flood testing.",
+    "optional_market_reference_range": {
+      "low": 175.0,
+      "high": 235.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://www.greengrey.qa/en/productsandsolutions/details/19",
+      "notes": "Q4 2026 Doha 4-layer inverted roof Direct Cost to Specialist Subcontractor (0% Qatar VAT, zero subcontractor OH&P)."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.64,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.trade.gov/country-commercial-guides/qatar-customs-regulations"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_2layer_sbs_membrane_primer",
+      "name": "Bitumen Primer & 2-Layer 4mm SBS Torch-On Membrane (11.35% Lap Overlap + Parapet Upstands, 0% VAT)",
+      "actor": "Doha Waterproofing Material Supplier",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "bitumen_primer_doha",
+          "name": "Solvent-Based Bitumen Primer Coat (0.35 L/m2, 0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.35,
+          "conversion_multiplier": 1.0,
+          "unit": "L",
+          "unit_cost": 14.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.greengrey.qa/en/productsandsolutions/details/19"
+        },
+        {
+          "id": "sbs_membrane_4mm_layer1_base",
+          "name": "Layer 1 (Base Sheet) 4mm SBS Torch-On Waterproofing Membrane 1x10m Roll (11.35% side/end lap + 6% upstands, 0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.1,
+          "conversion_multiplier": 1.06,
+          "unit": "roll",
+          "unit_cost": 165.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.1135
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.greengrey.qa/en/productsandsolutions/details/19"
+        },
+        {
+          "id": "sbs_membrane_4mm_layer2_cap",
+          "name": "Layer 2 (Cap Sheet) 4mm SBS Torch-On Waterproofing Membrane 1x10m Roll (11.35% side/end lap + 6% upstands, 0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.1,
+          "conversion_multiplier": 1.06,
+          "unit": "roll",
+          "unit_cost": 175.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.1135
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.greengrey.qa/en/productsandsolutions/details/19"
+        }
+      ]
+    },
+    {
+      "id": "s2_xps_geotextile_ballast_tiles",
+      "name": "100mm XPS Thermal Insulation, 200 g/m2 Geotextile Separation Fleece & Precast Ballast Tiles (0% VAT)",
+      "actor": "Qatar Insulation & Precast Concrete Suppliers",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s1_2layer_sbs_membrane_primer"
+      ],
+      "components": [
+        {
+          "id": "xps_insulation_100mm",
+          "name": "100mm High-Density Extruded Polystyrene (XPS 35 kg/m3, 300 kPa) Roof Thermal Insulation Boards (0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 54.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://gcc.sika.com/en/construction/roofing/thermal-insulation.html"
+        },
+        {
+          "id": "geotextile_200gsm_fleece",
+          "name": "200 g/m2 Non-Woven Polypropylene Geotextile Separation & Filtration Fleece (10% overlap, 0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.1,
+          "unit": "m2",
+          "unit_cost": 7.5,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://gcc.sika.com/en/construction/roofing/thermal-insulation.html"
+        },
+        {
+          "id": "precast_ballast_tiles_400x400",
+          "name": "400x400x40mm Precast Concrete Roof Ballast / Paving Tiles with Spacer Pads (0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 42.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.ashghal.gov.qa/en/Services/Pages/PriceList.aspx?category=2"
+        }
+      ]
+    },
+    {
+      "id": "s3_torching_laying_flood_test_zero_vat",
+      "name": "LPG Torching, 4-Layer Roof Crew, Roof Hoist & 48h Flood Test (Zero Subcon Own Margin, 0% Qatar VAT)",
+      "actor": "Specialist Waterproofing Subcontractor Direct Crew",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_xps_geotextile_ballast_tiles"
+      ],
+      "components": [
+        {
+          "id": "lpg_torch_consumables_flashing",
+          "name": "LPG Gas Cylinders for Dual-Layer Torching, Aluminum Flashing Strip & PU Sealant",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 9.5,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.greengrey.qa/en/productsandsolutions/details/19"
+        },
+        {
+          "id": "roof_hoist_flood_test_lot",
+          "name": "Roof Material Crane Hoisting & 48-Hour Ponding Flood Test Damming/Water Tanker (600 m2 lot)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 7200.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.greengrey.qa/en/productsandsolutions/details/19"
+        },
+        {
+          "id": "inverted_roof_4layer_crew",
+          "name": "Waterproofing Applicators & Roofers: Priming, 2-Layer SBS Torching, Upstands, XPS, Geotextile & Ballast Tile Laying",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 32.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.greengrey.qa/en/productsandsolutions/details/19"
+        }
+      ],
+      "tax": {
+        "name": "Qatar Statutory Output VAT 0% (Non-VAT Jurisdiction — General Tax Authority)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://gta.gov.qa/en/taxes-info"
+      }
+    }
+  ]
+}

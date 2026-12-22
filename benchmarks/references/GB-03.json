@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "GB-03",
+    "item_name": "13-Person (1,000 kg) 8-Stop MRL Commercial Passenger Lift Retrofit with Shaft Builders Work & LOLER Commissioning",
+    "asker_role": "Owner / Developer",
+    "item_unit": "unit",
+    "analysis_quantity": 1.0,
+    "location": "Birmingham, United Kingdom",
+    "target_currency": "GBP",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L1_COMMERCIAL",
+    "specification_summary": "Turnkey 13-person (1,000 kg) 1.6 m/s gearless MRL commercial passenger elevator serving 8 stops in an existing Birmingham office retrofit, including shaft builders work, 3-phase power supply, lift OEM supply & installation, independent LOLER thorough examination, Main Contractor management markup, and 20% UK VAT.",
+    "optional_market_reference_range": {
+      "low": 84000.0,
+      "high": 116000.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+      "notes": "UK Birmingham 8-stop 1,000 kg commercial MRL lift retrofit Direct Cost to Owner/Developer ex-VAT (includes shaft builders work, LOLER & Main Contractor markup)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_lift_equipment",
+      "name": "MRL Passenger Lift OEM Package Supply & Delivery to Birmingham",
+      "actor": "Lift OEM Manufacturer",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_mrl_lift_oem",
+          "name": "13-Person 1,000 kg 8-Stop 1.6 m/s Gearless MRL Lift Package (Car, Drive, Controller, 8 Landing Doors, EN 81-20)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 47500.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+          "as_of": "2026-12-21",
+          "notes": "Complete 8-stop EN 81-20/50 MRL traction lift kit delivered to Birmingham"
+        }
+      ]
+    },
+    {
+      "id": "s2_shaft_builders_work",
+      "name": "Retrofit Lift Shaft Builders Work, Pit Waterproofing & Electrical Attendance",
+      "actor": "Builders Work Subcontractor",
+      "stage_type": "fabrication",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c2_shaft_bwic",
+          "name": "Shaft Structural Making-Good, Landing Architraves, Pit Tanking & Lifting Beam",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 9400.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+          "as_of": "2026-12-21",
+          "notes": "Retrofit shaft pit tanking, landing lintel modifications, fire-rated surrounds & 3-phase isolator"
+        },
+        {
+          "id": "c3_shaft_labor",
+          "name": "Shaft Builders Work & Electrical Attendance Crew (8 Landings)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 140.0,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 52.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+          "as_of": "2026-12-21",
+          "notes": "Retrofit shaft masonry/steelwork making-good & 3-phase electrical feed crew"
+        }
+      ]
+    },
+    {
+      "id": "s3_install_loler_mc",
+      "name": "Lift Installation, LOLER Commissioning, Main Contractor Package & 20% UK End-User VAT",
+      "actor": "Main Contractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_lift_equipment",
+        "s2_shaft_builders_work"
+      ],
+      "components": [
+        {
+          "id": "c4_lift_install_labor",
+          "name": "NVQ Certified Lift Installation & Testing Engineers (2-Man Team, 5 Weeks)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 320.0,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 61.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+          "as_of": "2026-12-21",
+          "notes": "Guide rail alignment, traction machine rigging, wiring, door setup & commissioning"
+        },
+        {
+          "id": "c5_shaft_scaffolding",
+          "name": "Full-Height 8-Storey Internal Shaft Scaffolding & Hoisting Tackle",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 5600.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+          "as_of": "2026-12-21",
+          "notes": "Internal lift-well modular scaffold tower & chain hoist rental for 5 weeks"
+        },
+        {
+          "id": "c6_loler_commissioning",
+          "name": "Independent LOLER Thorough Examination, Load Test Weights & UKCA Certification",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2950.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+          "as_of": "2026-12-21",
+          "notes": "Statutory LOLER 1998 inspection, calibrated test weights & handover certificate"
+        }
+      ],
+      "margin": {
+        "label": "Main Contractor Turnkey Coordination & Package Markup (Legitimate Upstream Direct Cost to Owner)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.08,
+        "confidence": "benchmark",
+        "source_url": "https://liftworks.co.uk/lift-installation-cost-uk/",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "UK Standard Rate VAT (20% — End-User Owner / Developer per HMRC VATREVCON33100)",
+        "pct": 0.2,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.gov.uk/hmrc-internal-manuals/vat-reverse-charge-for-building-and-construction-services-manual/vatrevcon33100",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

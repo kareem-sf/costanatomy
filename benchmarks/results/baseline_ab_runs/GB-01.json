@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "GB-01",
+    "item_name": "Bespoke CuSn6 Phosphor Bronze 3mm Perforated Louver Facade Screens on 316L Sub-Frames",
+    "asker_role": "Main Contractor",
+    "depth_level": "L3_DEEP_RAW",
+    "item_unit": "m2",
+    "analysis_quantity": 45,
+    "target_currency": "GBP",
+    "location": "London, United Kingdom",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "GBP": 1.0,
+    "USD": 0.7826,
+    "EUR": 0.837
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Raw Copper-Tin Alloying & European Mill Sheet Supply (CuSn6 / CW452K)",
+      "actor": "European Non-Ferrous Rolling Mill",
+      "components": [
+        {
+          "id": "c1",
+          "name": "CuSn6 (94% Cu / 6% Sn) raw LME metal content for 3.0mm folded louver blades (35 kg/m2 developed area; LME Cu USD 11,961/t, Sn USD 42,100/t)",
+          "category": "material",
+          "quantity_per_unit": 35.0,
+          "unit": "kg",
+          "unit_cost": 10.78,
+          "currency": "GBP",
+          "losses_pct": [15.0],
+          "confidence": "official_index",
+          "source_url": "https://www.westmetall.com/en/markdaten.php",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "c2",
+          "name": "Mill alloying, rolling, annealing and architectural-grade 3.0mm CW452K sheet conversion premium (small batch)",
+          "category": "material",
+          "quantity_per_unit": 35.0,
+          "unit": "kg",
+          "unit_cost": 8.2,
+          "currency": "GBP",
+          "losses_pct": [15.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "European mill-to-UK road freight, protective sheet crating and UK customs brokerage",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 38.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "UK Import VAT (20% Postponed Accounting)",
+        "pct": 20.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "CNC Perforation, Folding, Chemical Patination & 316L Sub-Frame Fabrication",
+      "actor": "Specialist Architectural Metalwork Fabricator",
+      "components": [
+        {
+          "id": "c4",
+          "name": "Custom architectural CNC perforation, deburring and precision press-brake folding of 3.0mm bronze blades",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 265.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "Chemical aged-bronze patination finishing and multi-coat microcrystalline wax protective seal",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 185.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Concealed Grade 316L stainless steel structural sub-frames (fabricated RHS/brackets, 14 kg/m2)",
+          "category": "material",
+          "quantity_per_unit": 14.0,
+          "unit": "kg",
+          "unit_cost": 12.5,
+          "currency": "GBP",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "A4-80 stainless steel structural fixings and EPDM anti-galvanic isolation strips/washers",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 48.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "Workshop trial pre-assembly, architectural sample sign-off and padded transit crating",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 95.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 15.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "UK VAT (20%)",
+        "pct": 20.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s3",
+      "name": "FORS Central London Delivery & Podium Levels 2-4 Hoisting & Installation",
+      "actor": "Specialist Architectural Metalwork Installation Subcontractor",
+      "components": [
+        {
+          "id": "c9",
+          "name": "FORS-compliant Central London delivery, Congestion/ULEZ charges and timed site booking",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 55.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c10",
+          "name": "Podium Levels 2-4 mechanical hoisting, spider crane / MEWP access hire and rigging",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 115.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c11",
+          "name": "Specialist Central London architectural metalwork installers (setting-out, sub-frame fixing, louver installation and final wax touch-up)",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 245.0,
+          "currency": "GBP",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 12.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "UK VAT (20% Domestic Reverse Charge / Recoverable)",
+        "pct": 20.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

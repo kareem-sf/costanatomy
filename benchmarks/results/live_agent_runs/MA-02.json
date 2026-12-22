@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "MA-02",
+    "item_name": "Exterior Double-Wall Hollow Clay Brick Facade (8-Hole + 6-Hole + 4 cm XPS + 2-Face Cement Plaster)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 300.0,
+    "location": "Rabat, Morocco",
+    "target_currency": "MAD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L1_COMMERCIAL",
+    "specification_summary": "Supply and execution of 300 m2 exterior double-wall hollow clay brick facade in Rabat, Morocco: outer leaf 8-hole hollow bricks + inner leaf 6-hole hollow bricks tied with galvanized steel ties, 4 cm extruded polystyrene (XPS) cavity thermal insulation, and 2-coat cement mortar plaster (gobetis + corps/finition) on both faces.",
+    "optional_market_reference_range": {
+      "low": 330.0,
+      "high": 430.0,
+      "as_of": "2026-12-15",
+      "source_url": "https://maroc.prix-construction.info/orobrique/construction_neuve/Structure_et_gros_oeuvre/Murs/Briques_en_terre_cuite/GMT060_Couche_exterieure_de_facade_double_.html",
+      "notes": "Ex-20% VAT & Ex-Main Contractor OH&P Rabat Direct Cost band per m2 for double cloison (8H + 6H) + 4 cm XPS + 2-face cement render."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 11.066,
+      "source_url": "https://wise.com/gb/currency-converter/eur-to-mad-rate/history",
+      "as_of": "2026-12-21"
+    },
+    "USD": {
+      "rate": 10.359,
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=USD&To=MAD",
+      "as_of": "2026-12-22"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_masonry_xps_plaster_supply",
+      "name": "Hollow Clay Bricks (8H & 6H), 4 cm XPS Insulation & Mortar/Plaster Materials",
+      "actor": "Rabat-Sale Brick Kiln & Building Materials Distributors",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_brique_8_trous",
+          "name": "Hollow Clay Brick 8-Hole (Brique 8H Outer Leaf, 15 pcs/m2 Delivered Rabat, Ex-VAT HT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 15.0,
+          "conversion_multiplier": 1.0,
+          "unit": "piece",
+          "unit_cost": 2.58,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://construction-marrakech.net/blog/liste-prix-materiaux-construction-marrakech-maroc",
+          "as_of": "2026-12-05",
+          "notes": "Moroccan B2B kiln truckload delivered Rabat price ex-VAT (HT = 2.58 MAD/pc; 6% breakage/cut waste)."
+        },
+        {
+          "id": "c2_brique_6_trous",
+          "name": "Hollow Clay Brick 6-Hole (Brique 6H Inner Leaf, 15 pcs/m2 Delivered Rabat, Ex-VAT HT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 15.0,
+          "conversion_multiplier": 1.0,
+          "unit": "piece",
+          "unit_cost": 2.29,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.hzech.com/materiaux-de-construction/",
+          "as_of": "2026-12-05",
+          "notes": "Moroccan B2B kiln truckload delivered Rabat price ex-VAT (HT = 2.29 MAD/pc; 6% breakage waste)."
+        },
+        {
+          "id": "c3_xps_4cm_cavity",
+          "name": "Extruded Polystyrene (XPS) 4 cm Rigid Thermal Cavity Insulation Boards (EN 13164)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 68.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://envirobat-ma.com/produit/polystyrene-extrude-xps/",
+          "as_of": "2026-12-05",
+          "notes": "40 mm rigid XPS insulation panels for exterior double-wall cavity (~56.7 MAD/m2 ex-VAT, 5% cutting waste)."
+        },
+        {
+          "id": "c4_galv_wall_ties",
+          "name": "Galvanized Steel Cavity Wall Ties (Epingles Galvanisees, 4 pcs/m2)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 4.0,
+          "conversion_multiplier": 1.0,
+          "unit": "piece",
+          "unit_cost": 2.6,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://mabani.ma/materiaux/double-cloison-en-briques-creuses-8-trous-6-trous/",
+          "as_of": "2026-12-05",
+          "notes": "Galvanized steel S/Z cavity wall ties tying outer 8H and inner 6H leaves."
+        },
+        {
+          "id": "c5_cement_cpj45_mortar_plaster",
+          "name": "Portland Cement CPJ 45 for Double-Leaf Mortar & 2-Face Render (1.33 Dry-to-Wet Consolidation)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 29.0,
+          "conversion_multiplier": 1.33,
+          "unit": "kg",
+          "unit_cost": 1.62,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://construction-marrakech.net/blog/liste-prix-materiaux-construction-marrakech-maroc",
+          "as_of": "2026-12-05",
+          "notes": "CPJ 45 @ 81 MAD/50 kg bag TTC = 1.62 MAD/kg (1.35 MAD/kg ex-VAT); 13 kg masonry + 16 kg 2-face render x 1.33 dry bulking."
+        },
+        {
+          "id": "c6_sand_mortar_plaster_rabat",
+          "name": "Washed Quarry Sand for Double-Leaf Mortar & 2-Face Render (1.33 Dry-to-Wet Bulking)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.072,
+          "conversion_multiplier": 1.33,
+          "unit": "m3",
+          "unit_cost": 240.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.hzech.com/materiaux-de-construction/",
+          "as_of": "2026-12-05",
+          "notes": "HZECH Morocco quarry sand 180-250 MAD/m3 TTC (200 MAD/m3 ex-VAT); 0.072 m3/m2 net wet mortar x 1.33 dry bulking."
+        }
+      ]
+    },
+    {
+      "id": "s2_double_wall_site_execution",
+      "name": "Double-Leaf Masonry, XPS Cavity Placement, 2-Face Cement Plaster & Scaffolding",
+      "actor": "Main Contractor Direct Masonry & Plastering Crew",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_masonry_xps_plaster_supply"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c7_double_masonry_xps_labor",
+          "name": "Masonry Crew Labor (Double-Leaf 8H + 6H Laying, Wall Ties & 4 cm XPS Cavity Fit)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 74.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/orobrique/construction_neuve/Structure_et_gros_oeuvre/Murs/Briques_en_terre_cuite/GMT060_Couche_exterieure_de_facade_double_.html",
+          "as_of": "2026-12-10",
+          "notes": "Rabat skilled mason + laborer team erecting both leaves and fitting cavity XPS boards."
+        },
+        {
+          "id": "c8_two_face_render_labor",
+          "name": "Plastering Crew Labor (2-Coat Cement Render: Gobetis + Corps/Finition on Both Faces)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 34.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/renovation/Amenagements_et_finitions/Enduits_traditionnels_et_stucs/Enduits_de_ciment/FNC020_Enduit_de_ciment_sur_l_arriere_de_l.html",
+          "as_of": "2026-12-10",
+          "notes": "2 faces (exterior + interior) @ 34 MAD/m2 face labor for 2-coat cement mortar render."
+        },
+        {
+          "id": "c9_facade_scaffolding_rabat",
+          "name": "Exterior Facade Tubular Scaffolding & Mortar Mixer Rental (300 m2 Elevation)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 6480.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/orobrique/construction_neuve/Structure_et_gros_oeuvre/Murs/Briques_en_terre_cuite/GMT060_Couche_exterieure_de_facade_double_.html",
+          "as_of": "2026-12-10",
+          "notes": "300 m2 facade scaffolding & small concrete/mortar mixer (~18 MAD/m2 ex-VAT)."
+        }
+      ],
+      "tax": {
+        "name": "Morocco Standard Construction VAT (20% — Code General des Impots / Finance Law 2026)",
+        "pct": 0.2,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.grantthornton.global/en/insights/indirect-tax-guide/indirect-tax---Morocco/",
+        "as_of": "2026-12-01"
+      }
+    }
+  ]
+}

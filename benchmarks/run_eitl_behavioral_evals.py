@@ -1,4 +1,4 @@
-"""Behavioral, Protocol, Role-Boundary, AACE Classification & Zero-Dependency Evals for CostAnatomy."""
+"""Behavioral, Protocol, Four-Role Asker Boundary, AACE Classification & Zero-Dependency Evals for CostAnatomy v0.0.1."""
 
 from __future__ import annotations
 
@@ -75,43 +75,137 @@ class BehavioralAndProtocolEvals(unittest.TestCase):
             self.assertGreater(span, prev_span, "Confidence band must widen monotonically from Class 1 to Class 5")
             prev_span = span
 
-    def test_asker_role_boundary_enforcement(self) -> None:
-        """When Asker is 'Facade Subcontractor', subcontractor margin is blocked; when Asker is 'Main Contractor', subcontractor margin is included as Direct Cost."""
-        sub_stage = {
-            "id": "s1",
-            "name": "Facade Package",
-            "actor": "Facade Subcontractor",
-            "components": [{"id": "c1", "name": "Materials & Crew", "quantity_per_unit": 1, "unit_cost": 1000}],
-            "margin": {"mode": "markup", "basis": "stage_total", "pct": 0.15},
+    def test_four_role_asker_boundary_enforcement(self) -> None:
+        """Verify Direct-Cost-to-Asker purity across Main Contractor, Specialist Subcontractor, Owner / Developer, and Manufacturer / Fabricator."""
+        mill_stage = {
+            "id": "s1_mill",
+            "name": "Raw Smelting & Extrusion",
+            "actor": "Primary Aluminum Smelter",
+            "components": [{"id": "c1", "name": "Billet", "quantity_per_unit": 1, "unit_cost": 500}],
+            "margin": {"mode": "markup", "basis": "stage_total", "pct": 0.10},
         }
-        # Valid when Main Contractor asks (1150 is Main Contractor's bought-in Direct Cost)
-        g_mc = {"project": {"item_name": "CW", "asker_role": "Main Contractor"}, "stages": [copy.deepcopy(sub_stage)]}
-        res_mc = analyze_cost_graph(g_mc, include_sensitivity=False)
-        self.assertEqual(res_mc["summary"]["net_unit_rate_ex_recoverable_tax"], 1150.00)
+        fab_stage = {
+            "id": "s2_fab",
+            "name": "Curtain Wall Fabrication",
+            "actor": "Manufacturer / Fabricator",
+            "depends_on": ["s1_mill"],
+            "components": [{"id": "c2", "name": "CNC Assembly", "quantity_per_unit": 1, "unit_cost": 300}],
+            "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.12},
+        }
+        sub_stage = {
+            "id": "s3_sub",
+            "name": "Site Installation Package",
+            "actor": "Specialist Subcontractor",
+            "depends_on": ["s2_fab"],
+            "components": [{"id": "c3", "name": "Erection Crew", "quantity_per_unit": 1, "unit_cost": 200}],
+            "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.15},
+        }
+        mc_stage = {
+            "id": "s4_mc",
+            "name": "General Contracting Supervision & Delivery",
+            "actor": "Main Contractor",
+            "depends_on": ["s3_sub"],
+            "components": [{"id": "c4", "name": "Tower Crane Support", "quantity_per_unit": 1, "unit_cost": 100}],
+            "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.10},
+        }
 
-        # Rejected when Facade Subcontractor asks and includes their OWN margin!
-        g_sub = {"project": {"item_name": "CW", "asker_role": "Facade Subcontractor"}, "stages": [copy.deepcopy(sub_stage)]}
+        # 1. Manufacturer / Fabricator: mill margin allowed; own fab_stage margin blocked!
+        res_mfg_ok = analyze_cost_graph(
+            {"project": {"item_name": "CW", "asker_role": "Manufacturer / Fabricator"}, "stages": [copy.deepcopy(mill_stage)]},
+            include_sensitivity=False,
+        )
+        self.assertEqual(res_mfg_ok["summary"]["net_unit_rate_ex_recoverable_tax"], 550.00)
         with self.assertRaises(ValidationError):
-            analyze_cost_graph(g_sub, include_sensitivity=False)
+            analyze_cost_graph(
+                {"project": {"item_name": "CW", "asker_role": "Manufacturer / Fabricator"}, "stages": [copy.deepcopy(mill_stage), copy.deepcopy(fab_stage)]},
+                include_sensitivity=False,
+            )
+
+        # 2. Specialist Subcontractor: mill + fab margins allowed; own sub_stage margin blocked!
+        res_sub_ok = analyze_cost_graph(
+            {"project": {"item_name": "CW", "asker_role": "Specialist Subcontractor"}, "stages": [copy.deepcopy(mill_stage), copy.deepcopy(fab_stage)]},
+            include_sensitivity=False,
+        )
+        self.assertEqual(res_sub_ok["summary"]["net_unit_rate_ex_recoverable_tax"], 952.00)
+        with self.assertRaises(ValidationError):
+            analyze_cost_graph(
+                {
+                    "project": {"item_name": "CW", "asker_role": "Specialist Subcontractor"},
+                    "stages": [copy.deepcopy(mill_stage), copy.deepcopy(fab_stage), copy.deepcopy(sub_stage)],
+                },
+                include_sensitivity=False,
+            )
+
+        # 3. Main Contractor: mill + fab + sub margins allowed; own mc_stage margin blocked!
+        res_mc_ok = analyze_cost_graph(
+            {
+                "project": {"item_name": "CW", "asker_role": "Main Contractor"},
+                "stages": [copy.deepcopy(mill_stage), copy.deepcopy(fab_stage), copy.deepcopy(sub_stage)],
+            },
+            include_sensitivity=False,
+        )
+        self.assertEqual(res_mc_ok["summary"]["net_unit_rate_ex_recoverable_tax"], 1324.80)
+        with self.assertRaises(ValidationError):
+            analyze_cost_graph(
+                {
+                    "project": {"item_name": "CW", "asker_role": "Main Contractor"},
+                    "stages": [copy.deepcopy(mill_stage), copy.deepcopy(fab_stage), copy.deepcopy(sub_stage), copy.deepcopy(mc_stage)],
+                },
+                include_sensitivity=False,
+            )
+
+        # 4. Owner / Developer: mill + fab + sub + Main Contractor margins ALL allowed; Owner / Developer own margin blocked!
+        res_own_ok = analyze_cost_graph(
+            {
+                "project": {"item_name": "CW", "asker_role": "Owner / Developer"},
+                "stages": [copy.deepcopy(mill_stage), copy.deepcopy(fab_stage), copy.deepcopy(sub_stage), copy.deepcopy(mc_stage)],
+            },
+            include_sensitivity=False,
+        )
+        self.assertEqual(res_own_ok["summary"]["net_unit_rate_ex_recoverable_tax"], 1567.28)
+        owner_margin_stage = {
+            "id": "s5_owner",
+            "name": "Developer Sales Markup",
+            "actor": "Owner / Developer",
+            "depends_on": ["s4_mc"],
+            "components": [],
+            "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.20},
+        }
+        with self.assertRaises(ValidationError):
+            analyze_cost_graph(
+                {
+                    "project": {"item_name": "CW", "asker_role": "Owner / Developer"},
+                    "stages": [copy.deepcopy(mill_stage), copy.deepcopy(fab_stage), copy.deepcopy(sub_stage), copy.deepcopy(mc_stage), owner_margin_stage],
+                },
+                include_sensitivity=False,
+            )
 
     def test_zero_external_dependencies_and_agent_skill_parity(self) -> None:
-        """Verify via Python AST that costanatomy/ imports ONLY Python 3.10+ stdlib modules and all agent skill files enforce core invariants."""
+        """Verify via Python AST that costanatomy/, benchmarks/, tests/, and scripts/ import ONLY Python 3.10+ stdlib modules and skill files enforce core invariants."""
         stdlib = sys.stdlib_module_names
         pkg_dir = REPO_ROOT / "costanatomy"
         internal = {p.stem for p in pkg_dir.glob("*.py")}
+        repo_pkgs = {"costanatomy", "benchmarks", "tests", "scripts"}
 
-        for py_file in pkg_dir.glob("*.py"):
-            tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Import):
-                    for alias in node.names:
-                        root_mod = alias.name.split(".")[0]
-                        self.assertIn(root_mod, stdlib | internal, f"Non-stdlib import '{root_mod}' in {py_file.name}")
-                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                    root_mod = node.module.split(".")[0]
-                    self.assertIn(root_mod, stdlib | internal, f"Non-stdlib import '{root_mod}' in {py_file.name}")
+        for scan_dir, allowed in [
+            (pkg_dir, stdlib | internal),
+            (REPO_ROOT / "benchmarks", stdlib | repo_pkgs),
+            (REPO_ROOT / "tests", stdlib | repo_pkgs),
+            (REPO_ROOT / "scripts", stdlib | repo_pkgs),
+        ]:
+            if not scan_dir.exists():
+                continue
+            for py_file in scan_dir.glob("*.py"):
+                tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Import):
+                        for alias in node.names:
+                            root_mod = alias.name.split(".")[0]
+                            self.assertIn(root_mod, allowed, f"Non-stdlib import '{root_mod}' in {scan_dir.name}/{py_file.name}")
+                    elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                        root_mod = node.module.split(".")[0]
+                        self.assertIn(root_mod, allowed, f"Non-stdlib import '{root_mod}' in {scan_dir.name}/{py_file.name}")
 
-        # Verify SKILL.md and skills/costanatomy/SKILL.md are byte-identical and carry mandatory invariants
         s_root = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8")
         s_nested = (REPO_ROOT / "skills" / "costanatomy" / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(s_root, s_nested)

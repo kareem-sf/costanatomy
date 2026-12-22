@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "task_id": "MA-03",
+  "country": "Morocco",
+  "country_code": "MA",
+  "city": "Tangier",
+  "currency": "MAD",
+  "discipline": "MEP — Electrical & Power",
+  "secondary_disciplines": [
+    "Concrete & Foundations"
+  ],
+  "is_composite": true,
+  "asker_role": "Owner / Developer",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "unit",
+  "analysis_quantity": 1,
+  "prompt": "En tant que Maître d'Ouvrage / Promoteur industriel (Owner / Developer) à Tanger (Maroc), évaluer le coût direct clé en main d'un poste de transformation HTA/BT 400 kVA (20 kV / 400 V) monté sur socle (1 unité), comprenant : un transformateur 400 kVA immergé dans l'huile importé d'Europe conforme aux spécifications ONEE D60-P60, une cellule HTA compacte RMU 24 kV 3 fonctions (2 interrupteurs + 1 protection), un tableau de distribution BT 800 A, les câbles de liaison HTA/BT, le réseau de mise à la terre, le massif de génie civil en béton armé avec fosse de rétention d'huile, la manutention par grue, ainsi que les essais diélectriques et la réception technique ONEE. Calculer le coût direct pour le Maître d'Ouvrage en MAD au 22 décembre 2026.",
+  "tax_regime": {
+    "name": "Morocco Standard Construction VAT / TVA 20% (Art. 98 CGI)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.2,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "MAD",
+    "unit": "unit",
+    "direct_cost_low": 495000.0,
+    "direct_cost_high": 645000.0,
+    "fx_reference": {
+      "EUR": 11.0651,
+      "USD": 10.353
+    },
+    "notes": "Q4 2026 Tangier 400 kVA MV/LV transformer substation Direct Cost to Owner / Developer (includes upstream Main Contractor margin, ex-20% Moroccan TVA).",
+    "sources": [
+      "https://www.bkam.ma/en/Markets/Key-indicators/Foreign-exchange-market/Foreign-exchange-rates/Transfer-exchange-rate",
+      "https://douane.berrynoon.ma/tarif/8504222100",
+      "https://marocbiz.com/bons-de-commande/travaux-d-electrification-hta-de-400-kva-du-poste-de-transformation-de-421391",
+      "https://fyn.ma/blog/taux-tva-maroc"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": false,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 55.0,
+      "material_share_max_pct": 88.0
+    },
+    "component_rules": [
+      {
+        "id": "MA03_TRANSFORMER_400KVA",
+        "description": "400 kVA oil-immersed MV/LV distribution transformer must be modeled.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "transformer",
+          "transformateur",
+          "400 kva",
+          "400kva"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material",
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "MA03_RMU_LV_PANEL_SCOPE",
+        "description": "24 kV RMU switchgear (cellule HTA) and LV distribution panel (tableau BT) must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "rmu",
+          "cellule",
+          "switchgear",
+          "tableau bt",
+          "lv panel"
+        ]
+      },
+      {
+        "id": "MA03_CIVIL_PLINTH_AND_ONEE_SCOPE",
+        "description": "Reinforced concrete civil plinth and ONEE commissioning/testing must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "plinth",
+          "socle",
+          "génie civil",
+          "genie civil",
+          "onee",
+          "commissioning",
+          "réception"
+        ]
+      }
+    ]
+  }
+}

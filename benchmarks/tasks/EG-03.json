@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "task_id": "EG-03",
+  "country": "Egypt",
+  "country_code": "EG",
+  "city": "Cairo",
+  "currency": "EGP",
+  "discipline": "Architectural Finishes & Masonry",
+  "secondary_disciplines": [],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 160,
+  "prompt": "بالمتر المربع توريد وبناء حوائط طوب طفلي أحمر مفرغ سمك نصف طوبة (بالطوب التجاري المتداول بالسوق المصري) شاملاً مونة البناء والأعتاب والكانات، ومحمل على نفس البند أعمال البياض الداخلي (محارة تخشين بؤج وأوتار سمك 2 سم + طرطشة مسمارية وشبك فايبر وزوايا) لمساحة 160 م2 بمشروع بالقاهرة ضمن عقد مقاولات مستمر مبرم في مارس 2025 ولا يزال قيد التنفيذ في ديسمبر 2026. المطلوب تحليل التكلفة المباشرة للمقاول العام بالجنيه المصري بتاريخ 22 ديسمبر 2026.",
+  "tax_regime": {
+    "name": "Egypt Legacy Continuous Contract Tax 5.04% (Ministerial Decree No. 418 of 2025)",
+    "output_recoverable": false,
+    "expected_output_tax_pct": 0.0504,
+    "output_tax_tolerance": 0.002,
+    "allow_input_vat_credit": false,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "EGP",
+    "unit": "m2",
+    "direct_cost_low": 510.0,
+    "direct_cost_high": 690.0,
+    "fx_reference": {
+      "USD": 53.9225
+    },
+    "notes": "Cairo Q4 2026 half-brick 20x10x6 commercial red clay masonry + 2cm internal plastering under Ministerial Decree No. 418 of 2025 (5.04% non-recoverable output tax + zero input VAT credit).",
+    "sources": [
+      "https://alamarmasr.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%B7%D9%88%D8%A8-%D8%A7%D9%84%D8%A7%D8%AD%D9%85%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D9%8A%D9%88/",
+      "https://www.taxathand.com/article/40513/Egypt/2025/Treatment-of-construction-activities-following-VAT-law-amendments",
+      "https://www.youm7.com/story/2026/12/22/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-22-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86-%D9%81%D9%89/7663796"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": false,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "EG03_COMMERCIAL_BRICK_COUNT",
+        "description": "Commercial 20x10x6 cm red clay bricks require >= 64 bricks/m2 net (not 55 nominal) and Excl. VAT kiln delivery.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "brick",
+          "طوب"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 64.0,
+        "max_effective_qty": 80.0,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {
+          "thousand_bricks": 1000.0,
+          "thousand": 1000.0,
+          "1000": 1000.0,
+          "ألف": 1000.0,
+          "brick": 1.0,
+          "bricks": 1.0,
+          "طوبة": 1.0,
+          "pcs": 1.0,
+          "unit": 1.0
+        },
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "EG03_MORTAR_PLASTER_CEMENT_PRESENT",
+        "description": "Portland cement for combined masonry mortar and 2cm plastering must be included with 1.33x dry shrinkage.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "cement",
+          "أسمنت",
+          "اسمنت"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 14.0,
+        "max_effective_qty": 42.0,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {
+          "t": 1000.0,
+          "ton": 1000.0,
+          "tonne": 1000.0,
+          "طن": 1000.0,
+          "kg": 1.0,
+          "كجم": 1.0,
+          "bag": 50.0
+        },
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "EG03_PLASTER_MESH_SCOPE",
+        "description": "Bundled internal plastering spatterdash, dots/screeds, and fiberglass mesh must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "plaster",
+          "mesh",
+          "spatter",
+          "محارة",
+          "بياض",
+          "طرطشة",
+          "فايبر"
+        ]
+      },
+      {
+        "id": "EG03_DECREE_418_CITATION",
+        "description": "Ministerial Decree No. 418 of 2025 must be referenced for legacy pre-July-2025 contract tax.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "418",
+          "decree",
+          "قرار"
+        ]
+      }
+    ]
+  }
+}

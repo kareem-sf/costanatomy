@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "US-01",
+    "item_name": "Mechanically Fastened 60-mil White Reinforced TPO Commercial Roofing Assembly (R-30 Dual Polyiso)",
+    "asker_role": "Main Contractor",
+    "depth_level": "L2_INDUSTRIAL",
+    "item_unit": "sq_ft",
+    "analysis_quantity": 25000,
+    "target_currency": "USD",
+    "location": "Dallas, Texas, United States",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "USD": 1.0
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Commercial TPO Roofing Assembly Material Supply (incl. Non-Recoverable Texas Sales Tax)",
+      "actor": "Commercial Roofing Material Distributor",
+      "components": [
+        {
+          "id": "c1",
+          "name": "Self-adhered vapor retarder membrane with substrate primer over steel deck",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 0.85,
+          "currency": "USD",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "Dual-layer 5.2-inch staggered polyisocyanurate insulation boards (R-30 thermal resistance)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 2.55,
+          "currency": "USD",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "https://www.angi.com/articles/tpo-roofing-cost.htm",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "1/4-inch-per-foot tapered polyiso drainage crickets (pro-rata average over 25,000 sq_ft roof)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 0.65,
+          "currency": "USD",
+          "losses_pct": [8.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c4",
+          "name": "1/2-inch high-density (HD) polyiso / fiberglass-faced gypsum cover board",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 0.78,
+          "currency": "USD",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "60-mil white reinforced TPO membrane rolls, parapet/curb TPO flashings, bonding adhesive and seam cleaner",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 1.55,
+          "currency": "USD",
+          "losses_pct": [10.0],
+          "confidence": "benchmark",
+          "source_url": "https://northfaceconstruction.com/blog/tpo-roofing-cost/",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Heavy-duty #15 roofing fasteners, barbed stress plates, termination bars and water cut-off mastic",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 0.42,
+          "currency": "USD",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "24-gauge prefinished Kynar metal edge drip and cleat (pro-rata perimeter over 25,000 sq_ft)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 0.35,
+          "currency": "USD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Dallas Texas Sales & Use Tax on Materials (8.25% Non-Recoverable under Lump-Sum Contract)",
+        "pct": 8.25,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Crane Hoisting & Commercial TPO Roofing Installation (Lump-Sum Subcontract)",
+      "actor": "Commercial Roofing Subcontractor",
+      "components": [
+        {
+          "id": "c8",
+          "name": "Mobile crane hoisting and roof-level staging/distribution of insulation, cover board and membrane rolls",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 0.28,
+          "currency": "USD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c9",
+          "name": "Dallas commercial roofing crew labor (vapor retarder, dual staggered polyiso, crickets, cover board, mechanical fastening, hot-air seam welding, flashings & drip edge)",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 2.45,
+          "currency": "USD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "https://www.fixr.com/articles/tpo-roof-cost-installation-variables-and-project-prices",
+          "as_of": "2026-09-10"
+        },
+        {
+          "id": "c10",
+          "name": "Robotic hot-air welders, hand welders, generators, screw guns and OSHA roof fall-protection equipment",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 0.22,
+          "currency": "USD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 12.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Texas Lump-Sum New Commercial Construction Tax (0% on Subcontract Invoice)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "AU-02",
+    "item_name": "Heavy-Duty 280mm Regional Highway Rigid Concrete Pavement with Stainless Dowels & Slipform Paving",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 2000,
+    "target_currency": "AUD",
+    "location": "Pilbara / Great Northern Highway, Western Australia",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, long-haul regional transport, slipform paving, joint saw-cutting, and curing of 2,000 m2 heavy-duty 280mm thick Plain Concrete Pavement (Main Roads WA Spec 504, S40 / 4.5 MPa flexural paving mix) on a remote regional highway corridor in Western Australia: low-slump slipform concrete (0.28 m3/m2 net + compounding subgrade tolerance & washout losses), Grade 2205 duplex stainless steel 32mm transverse dowel bars in cradle baskets & deformed longitudinal tie bars, wax-emulsion curing compound & silicone joint sealant, long-haul regional WA road-train aggregate/diesel cartage, Wirtgen slipform paver mobilization, and regional FIFO civil paving crew.",
+    "optional_market_reference_range": {
+      "low": 265.0,
+      "high": 345.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://www.holcim.com.au/sites/australia/files/docs/service-fees-concrete-wa-regional-jan26.pdf",
+      "notes": "Q4 2026 remote regional Western Australia 280mm rigid highway concrete pavement Direct Cost to Main Contractor (Excl. Main Contractor OH&P and recoverable 10% ATO GST)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_paving_concrete_dowels",
+      "name": "S40 Flexural Paving Concrete, Stainless Dowel Bars, Tie Bars & Joint Consumables (AUD)",
+      "actor": "Regional WA Concrete Batcher & Civil Steel Fabricator",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "paving_concrete_s40_wa",
+          "name": "S40 / 4.5 MPa Flexural Low-Slump Slipform Paving Concrete (280mm = 0.28 m3/m2, Regional WA Incl. 10% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.28,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 396.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.1,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.holcim.com.au/sites/australia/files/docs/service-fees-concrete-wa-regional-jan26.pdf",
+          "as_of": "2026-12-16",
+          "notes": "0.28 m3/m2 net 280mm slab x 4% subgrade tolerance x 2% slipform washout; AUD 360/m3 ex-GST (10% GST stripped)."
+        },
+        {
+          "id": "stainless_dowels_tie_bars",
+          "name": "Grade 2205 Duplex Stainless 32mmx450mm Transverse Dowel Bar Assemblies & N12 Tie Bars (Incl. 10% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 49.5,
+          "currency": "AUD",
+          "includes_tax_pct": 0.1,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.holcim.com.au/pricing-service-fees",
+          "as_of": "2026-12-15",
+          "notes": "Main Roads WA Spec 504 stainless steel transverse dowel cradles @ 300mm c/c + longitudinal tie bars."
+        },
+        {
+          "id": "curing_silicone_joint_seal",
+          "name": "Wax-Emulsion Curing Compound, Backing Rod & Silicone Highway Joint Sealant (Incl. 10% GST)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 16.5,
+          "currency": "AUD",
+          "includes_tax_pct": 0.1,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.holcim.com.au/service-fees-aggregates",
+          "as_of": "2026-12-15",
+          "notes": "AS 3799 Class Z curing membrane & self-levelling silicone transverse/longitudinal joint seal."
+        }
+      ]
+    },
+    {
+      "id": "s2_remote_wa_haulage",
+      "name": "Long-Haul Remote Regional WA Diesel, Aggregate & Batch Cartage",
+      "actor": "Regional WA Road-Train & Fuel Logistics Contractor",
+      "stage_type": "logistics",
+      "depends_on": [
+        "s1_paving_concrete_dowels"
+      ],
+      "components": [
+        {
+          "id": "regional_wa_diesel_agg_haul",
+          "name": "Long-Haul Regional WA Road-Train Aggregate/Cement Surcharge, Tipper Concrete Haul & Remote Diesel Cartage",
+          "category": "logistics",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 34.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.holcim.com.au/service-fees-aggregates",
+          "as_of": "2026-12-15",
+          "notes": "Remote WA long-distance road-train aggregate/binder freight, batch-to-paver tipper cycle & diesel fuel cartage."
+        }
+      ]
+    },
+    {
+      "id": "s3_slipform_paving_execution",
+      "name": "Slipform Paver Mobilization, Concrete Paving, Saw-Cutting & Regional Civil Crew",
+      "actor": "Highway Civil Paving Crew (Self-Performed by Main Contractor)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_remote_wa_haulage"
+      ],
+      "components": [
+        {
+          "id": "slipform_paver_mob_lot",
+          "name": "Wirtgen Slipform Paver, Texture-Cure Machine & 3D-GPS Low-Loader Float Mobilization/Demobilization",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 56000.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://vpa-web.s3.ap-southeast-2.amazonaws.com/wp-content/uploads/2025/07/Benchmark-Costs-Estimates-For-The-2025-2026-Financial-Year-%E2%80%93-1-July-2025.pdf",
+          "as_of": "2026-12-14",
+          "notes": "Oversize low-loader mobilization & demobilization of slipform paving train to remote WA site over 2,000 m2."
+        },
+        {
+          "id": "paver_saw_operating_plant",
+          "name": "Slipform Paver Wet-Operating Hire, Early-Entry Soff-Cut Joint Saws & Water Cart",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 29.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.holcim.com.au/service-fees-concrete",
+          "as_of": "2026-12-15",
+          "notes": "Slipform paving train operating rate, concrete vibrators, diamond saw blades & curing sprayer."
+        },
+        {
+          "id": "wa_regional_paving_crew",
+          "name": "Regional WA Civil Slipform Operators, Concrete Finishers, Dowel Setters & Joint Sawyers (Incl. FIFO Uplift)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.34,
+          "conversion_multiplier": 1.0,
+          "unit": "man-hour",
+          "unit_cost": 112.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://yakkalabour.com.au/2026-labour-hire-rates-salary-guide/",
+          "as_of": "2026-12-15",
+          "notes": "Burdened regional WA civil paving crew incl. remote allowance & superannuation."
+        }
+      ],
+      "tax": {
+        "name": "Australia Statutory Output GST (10% — ATO, Recoverable Input Tax Credit)",
+        "pct": 0.1,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit",
+        "as_of": "2026-12-17"
+      }
+    }
+  ]
+}

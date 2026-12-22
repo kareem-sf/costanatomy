@@ -1,0 +1,325 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "GB-01",
+    "item_name": "Bespoke CuSn6 Phosphor Bronze Perforated Louver Facade Screens (3mm Patinated, 316L Sub-Frame)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 45.0,
+    "location": "London, United Kingdom",
+    "target_currency": "GBP",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L3_DEEP_RAW",
+    "specification_summary": "45 m2 bespoke architectural CuSn6 (CW452K) 3.0mm phosphor bronze perforated & folded louver facade screens with chemical patination, microcrystalline wax seal, concealed 316L stainless sub-frame & EPDM galvanic isolators, installed at podium Level 2-4 in Central London under UK CIS subcontract.",
+    "optional_market_reference_range": {
+      "low": 1820.0,
+      "high": 2480.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.kme.com/en/service/metal-prices",
+      "notes": "Central London bespoke patinated CuSn6 architectural bronze louver screen Direct Cost to Main Contractor ex-VAT (small 45 m2 batch with mill MOQ & tooling)."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 0.7821,
+      "source_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-gbp.en.html",
+      "as_of": "2026-12-21"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_raw_metal",
+      "name": "LME Primary Copper & Tin Alloy Feedstock (CuSn6: 94% Cu / 6% Sn)",
+      "actor": "LME Metal Commodity Market",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_lme_copper",
+          "name": "LME Grade-A Copper Cathode (94% of 3mm CuSn6 Sheet, 1.45x Louver Developed Area)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 24.82,
+          "conversion_multiplier": 1.45,
+          "unit": "kg",
+          "unit_cost": 11.961,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.14
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash",
+          "as_of": "2026-12-21",
+          "notes": "LME Copper Cash Settlement $11,961/t (Dec 21, 2026); 6% mill trim + 14% perforation/folding offcuts compounding"
+        },
+        {
+          "id": "c2_lme_tin",
+          "name": "LME Refined Tin Ingot (6% of 3mm CuSn6 Sheet, 1.45x Louver Developed Area)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.58,
+          "conversion_multiplier": 1.45,
+          "unit": "kg",
+          "unit_cost": 42.1,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.14
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Sn_cash",
+          "as_of": "2026-12-21",
+          "notes": "LME Tin Cash Settlement $42,100/t (Dec 21, 2026)"
+        }
+      ]
+    },
+    {
+      "id": "s2_mill_rolling_moq",
+      "name": "CuSn6 Alloy Casting, Rolling Conversion, Small-Batch Mill MOQ & EU-UK Freight",
+      "actor": "European Specialty Bronze Rolling Mill",
+      "stage_type": "manufacturing",
+      "depends_on": [
+        "s1_raw_metal"
+      ],
+      "components": [
+        {
+          "id": "c3_rolling_tolling",
+          "name": "CuSn6 Sheet Casting, Cold Rolling & Annealing Conversion Tolling",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 26.4,
+          "conversion_multiplier": 1.45,
+          "unit": "kg",
+          "unit_cost": 6.6,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.14
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://www.lme.com/metals/non-ferrous/lme-copper",
+          "as_of": "2026-12-21",
+          "notes": "Architectural CuSn6 (CW452K) rolling & flatness tolerance conversion charge"
+        },
+        {
+          "id": "c4_moq_surcharge",
+          "name": "Small-Batch Mill MOQ Run Surcharge (<5t Bespoke CuSn6 Melt/Roll Lot)",
+          "category": "other",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 4800.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "ex_works",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://www.kme.com/en/service/metal-prices",
+          "as_of": "2026-12-21",
+          "notes": "Amortized mill minimum order quantity setup charge across 45 m2 (~2.1t gross)"
+        },
+        {
+          "id": "c5_punch_tooling",
+          "name": "Bespoke CNC Perforation Punch Die & Folding Press Tooling Setup",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 3600.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.lme.com/metals/non-ferrous/lme-copper",
+          "as_of": "2026-12-21",
+          "notes": "Custom louver perforation die & press-brake tooling amortized over 45 m2"
+        },
+        {
+          "id": "c6_mill_freight",
+          "name": "Dedicated Crated Sheet Haulage & UK Import Customs Clearance to Workshop",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2250.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.kme.com/en/service/metal-prices",
+          "as_of": "2026-12-21",
+          "notes": "Protective timber crating, cross-Channel road freight & UK CDS customs brokerage"
+        }
+      ]
+    },
+    {
+      "id": "s3_fabrication_subframe",
+      "name": "Workshop CNC Perforation, Folding, Chemical Patination & 316L Sub-Frame",
+      "actor": "Specialist Architectural Metalwork Subcontractor",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s2_mill_rolling_moq"
+      ],
+      "components": [
+        {
+          "id": "c7_subframe_316l",
+          "name": "316L Stainless Steel Concealed Sub-Frame, Brackets, A4 Fixings & EPDM Isolators",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 152.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+          "as_of": "2026-12-21",
+          "notes": "Marine-grade 316L stainless steel brackets with EPDM anti-galvanic separation pads"
+        },
+        {
+          "id": "c8_patina_consumables",
+          "name": "Chemical Bronze Patination Solution, Microcrystalline Wax Sealant & TIG Gas",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 42.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.lme.com/metals/non-ferrous/lme-copper",
+          "as_of": "2026-12-21",
+          "notes": "Aged bronze chemical patination & protective architectural wax finish"
+        },
+        {
+          "id": "c9_fab_labor",
+          "name": "CNC Turret Punching, Brake Folding, TIG Welding & Hand Patination Workshop Labor",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 4.8,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 62.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+          "as_of": "2026-12-21",
+          "notes": "Skilled UK architectural metalworker shop labor"
+        }
+      ]
+    },
+    {
+      "id": "s4_london_installation",
+      "name": "Central London Site Delivery, Hoisting, Facade Erection & UK CIS Reverse Charge",
+      "actor": "Specialist Architectural Metalwork Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s3_fabrication_subframe"
+      ],
+      "components": [
+        {
+          "id": "c10_site_crew",
+          "name": "London Specialist Facade Installation & Alignment Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 4.5,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 68.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+          "as_of": "2026-12-21",
+          "notes": "Central London CSCS architectural facade fitters"
+        },
+        {
+          "id": "c11_london_crane_mewp",
+          "name": "Central London FORS HIAB Delivery & Mobile Spider Crane / MEWP Hoisting",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 65.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+          "as_of": "2026-12-21",
+          "notes": "Central London FORS Gold delivery slot & podium-level spider crane/MEWP access"
+        }
+      ],
+      "margin": {
+        "label": "Specialist Architectural Metalwork Subcontractor Markup",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.12,
+        "confidence": "benchmark",
+        "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "UK CIS Domestic Reverse Charge VAT (0% Cash Output VAT — HMRC VAT Notice 735)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.gov.uk/guidance/vat-domestic-reverse-charge-for-building-and-construction-services",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

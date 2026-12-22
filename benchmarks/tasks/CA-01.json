@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "task_id": "CA-01",
+  "country": "Canada",
+  "country_code": "CA",
+  "city": "Vancouver, British Columbia",
+  "currency": "CAD",
+  "discipline": "Earthworks & Rock Excavation",
+  "secondary_disciplines": [
+    "Infrastructure, Roads & Civil"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m3",
+  "analysis_quantity": 18000,
+  "prompt": "As the Main Contractor's senior earthworks estimator on a deep urban commercial basement in Vancouver, British Columbia, prepare a Direct Cost unit rate buildup per bank m3 (BCM) for 18,000 m3 of hard granite bedrock excavation. Scope includes rock drilling, controlled blasting using emulsion/ANFO explosives and electronic detonators, heavy rubber blasting mats for urban fly-rock protection, continuous tri-axial seismograph vibration monitoring and pre-blast adjacent building surveys, secondary hydraulic hammering, on-site mobile jaw crushing, and off-site tandem-axle haulage and clean-fill disposal.",
+  "tax_regime": {
+    "name": "Canada BC Dual Tax Regime — 5% Recoverable Federal GST + 7% Non-Recoverable BC PST on Consumables/Rentals",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.05,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "CAD",
+    "unit": "m3",
+    "direct_cost_low": 98.0,
+    "direct_cost_high": 144.0,
+    "fx_reference": {
+      "USD": 1.4412,
+      "EUR": 1.5431
+    },
+    "notes": "Vancouver hard granite blasting, crushing & haulage Direct Cost to Main Contractor ex-5% Federal GST. 7% BC PST on explosives, consumables & equipment rentals is NON-RECOVERABLE and stays inside Direct Cost; rock swell factor >= 1.45x applies to haulage.",
+    "sources": [
+      "https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/pst/charge-collect/pst-real-property-contractors/contractors-charging-pst",
+      "https://mbcclarity.com/blog/gst-and-pst-for-bc-contractors/",
+      "https://www.ieoa.ca/rates/",
+      "https://www.altusgroup.com/featured-insights/canadian-cost-guide/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "labor",
+      "equipment",
+      "logistics",
+      "consumable"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 5.0,
+      "material_share_max_pct": 45.0
+    },
+    "component_rules": [
+      {
+        "id": "CA01_ROCK_SWELL_HAULAGE",
+        "description": "Off-site rock haulage accounts for granite bulking/swell factor (>= 1.45 LCM/BCM)",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "haul",
+          "truck",
+          "disposal",
+          "tipping",
+          "swell",
+          "bulking"
+        ],
+        "exclude_any": [
+          "mob",
+          "demob",
+          "low-bed",
+          "lowbed",
+          "crusher"
+        ],
+        "match_categories": [
+          "logistics",
+          "subcontract",
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 1.45,
+        "max_effective_qty": 1.75,
+        "min_unit_cost_target": 12.0,
+        "max_unit_cost_target": 45.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "CA01_EXPLOSIVES_NO_PST_STRIP",
+        "description": "Explosives/detonators present and do not strip non-recoverable 7% BC PST",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "explosive",
+          "anfo",
+          "emulsion",
+          "detonator"
+        ],
+        "exclude_any": [
+          "mat",
+          "seismograph",
+          "blaster",
+          "crew",
+          "labor"
+        ],
+        "match_categories": [
+          "consumable",
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "CA01_SCOPE_MATS_SEISMOGRAPH",
+        "description": "Blasting mats and seismograph vibration monitoring included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "mat",
+          "seismograph",
+          "vibration",
+          "monitoring"
+        ]
+      },
+      {
+        "id": "CA01_SCOPE_CRUSHING_HAMMER",
+        "description": "Hydraulic hammering and on-site crushing included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "crush",
+          "hammer",
+          "breaker"
+        ]
+      }
+    ]
+  }
+}

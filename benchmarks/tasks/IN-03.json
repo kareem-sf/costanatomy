@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "task_id": "IN-03",
+  "country": "India",
+  "country_code": "IN",
+  "city": "Hyderabad",
+  "currency": "INR",
+  "discipline": "Infrastructure, Roads & Civil",
+  "secondary_disciplines": [
+    "Water Utilities",
+    "Earthworks & Shoring"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "lm",
+  "analysis_quantity": 800,
+  "prompt": "As the Main Contractor executing a municipal water infrastructure corridor in Hyderabad, Telangana, India, calculate the Direct Cost per linear meter (lm) in INR for 800 lm of 600mm nominal diameter Ductile Iron Class K9 (IS 8329) spun potable water transmission main. The bundled BOQ item includes factory pipe supply with push-on EPDM Tyton gaskets, flatbed haulage to site, 1.8m-deep trench excavation, modular steel trench-box shoring, 150mm compacted granular stone-dust bedding and haunching, pipe lowering and jointing, M25 reinforced concrete thrust blocks at bends and valves, backfilling, and sectional hydrostatic pressure testing and disinfection. Ground all Q4 2026 Indian market rates and GST treatment as of December 2026, strictly excluding Main Contractor OH&P.",
+  "tax_regime": {
+    "name": "India 18% Works Contract GST (SAC 9954, Recoverable ITC)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.18,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "INR",
+    "unit": "lm",
+    "direct_cost_low": 12800.0,
+    "direct_cost_high": 16200.0,
+    "fx_reference": {
+      "USD": 92.806
+    },
+    "notes": "Hyderabad Q4 2026 600mm DI K9 water main (pipe + civil trenching + shoring + thrust blocks + test) Direct Cost ex-GST.",
+    "sources": [
+      "https://nexizo.ai/pipes-category/di-pipe-grade-k9-size-600-mm",
+      "https://tallysolutions.com/gst/hsn-code-2517-product-classification-gst-rate-business-filing-guide/",
+      "https://cbic-gst.gov.in/gst-goods-services-rates.html"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 55.0,
+      "material_share_max_pct": 85.0
+    },
+    "component_rules": [
+      {
+        "id": "IN03_DI_PIPE_GST_STRIP",
+        "description": "600mm DI K9 pipe must strip embedded 18% recoverable India GST.",
+        "severity": "fatal",
+        "penalty_pts": 25,
+        "match_any": [
+          "ductile iron",
+          "di ",
+          "di_",
+          "k9",
+          "k-9"
+        ],
+        "exclude_any": [
+          "haul",
+          "trailer",
+          "transport",
+          "freight"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "IN03_EXCAVATOR_SHORING_MOB",
+        "description": "Excavator/trench-box shoring or pressure test mobilization must use lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "excavator",
+          "trench-box",
+          "trench box",
+          "shoring",
+          "pressure test",
+          "hydro"
+        ],
+        "exclude_any": [
+          "operating",
+          "trenching",
+          "lowering",
+          "backfill"
+        ],
+        "match_categories": [
+          "equipment",
+          "logistics"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "IN03_SCOPE_THRUST_BLOCKS",
+        "description": "Concrete thrust blocks at bends/valves must be included.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "thrust",
+          "anchor block"
+        ]
+      },
+      {
+        "id": "IN03_SCOPE_BEDDING_SHORING",
+        "description": "Trench excavation, shoring, and granular bedding must be included.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "bedding",
+          "shoring",
+          "trench"
+        ]
+      }
+    ]
+  }
+}

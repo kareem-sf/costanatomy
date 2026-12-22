@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "task_id": "SA-03",
+  "country": "Saudi Arabia",
+  "country_code": "SA",
+  "city": "Dammam",
+  "currency": "SAR",
+  "discipline": "MEP — Electrical & Power",
+  "secondary_disciplines": [
+    "Earthworks & Rock Excavation"
+  ],
+  "is_composite": true,
+  "asker_role": "Specialist Subcontractor",
+  "depth_level": "L1_COMMERCIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m",
+  "analysis_quantity": 400,
+  "prompt": "As a Specialist Electrical Subcontractor tendering a direct-buried feeder package in Dammam, Saudi Arabia, calculate our internal Direct Cost per linear meter (for 400 m total run) for supplying and installing 4-core 95 mm2 0.6/1 kV armored XLPE/SWA/PVC stranded copper power feeder cable (Riyadh Cables / Bahra equivalent), complete with 0.6 m x 1.0 m trench excavation, 200 mm washed dune-sand bedding, concrete protection tiles, warning tape, compacted backfill, armored glands/lugs, and Megger insulation resistance testing. Report Direct Cost to the Specialist Subcontractor in SAR as of 22 December 2026.",
+  "tax_regime": {
+    "name": "Saudi Arabia ZATCA Standard VAT 15%",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.15,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "SAR",
+    "unit": "m",
+    "direct_cost_low": 255.0,
+    "direct_cost_high": 335.0,
+    "fx_reference": {
+      "USD": 3.75
+    },
+    "notes": "Q4 2026 Dammam Direct Cost to Specialist Subcontractor (zero subcontractor margin, ex-15% VAT) for 4x95mm2 armored Cu feeder cable + trenching, dune-sand bedding & Megger testing.",
+    "sources": [
+      "https://elburoj.com/en/blog/Check%20the%20Latest%20Riyadh%20Cables%20Price%20List/a-2093099313",
+      "https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 65.0,
+      "material_share_max_pct": 90.0
+    },
+    "component_rules": [
+      {
+        "id": "SA03_CABLE_VAT_STRIP",
+        "description": "Armored 4-core copper XLPE feeder cable commercial list must strip embedded 15% ZATCA VAT.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "xlpe",
+          "swa",
+          "cable",
+          "feeder",
+          "copper",
+          "كابل"
+        ],
+        "exclude_any": [
+          "gland",
+          "lug",
+          "tile",
+          "tape",
+          "pull"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "SA03_TRENCHING_SAND_SCOPE",
+        "description": "Bundled civil trench excavation, dune-sand bedding, and warning tape must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "trench",
+          "excavat",
+          "sand",
+          "warning tape",
+          "حفر",
+          "رمل"
+        ]
+      },
+      {
+        "id": "SA03_MEGGER_TEST_SCOPE",
+        "description": "Megger insulation resistance testing must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "megger",
+          "insulation",
+          "test",
+          "ميجر",
+          "اختبار"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SG-02",
+    "item_name": "Unitized Double-Skin Low-E Acoustic Curtain Wall with Motorized External Aluminum Louvers",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 350,
+    "target_currency": "SGD",
+    "location": "Marina Bay / Raffles Place CBD, Singapore",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Design, offshore extrusion/glazing procurement, Singapore unitized assembly, BCA Performance Mock-Up (PMU) wind/water testing, night-time CBD delivery, and monorail installation of 350 m2 unitized double-skin low-E acoustic curtain wall with motorized external aluminum sun-shading louvers: imported 6063-T6 PVDF aluminum profiles (CNY FX, 19.5 kg/m2 net), imported double-skin acoustic laminated Low-E DGU glazing (USD FX), motorized louver tubular actuators & controls, CNC unitized panel fabrication, SS316 halfen brackets, BCA PMU lab testing, LTA night-window CBD transport, and specialist facade crew.",
+    "optional_market_reference_range": {
+      "low": 1520.0,
+      "high": 1980.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://www.rlb.com/wp-content/uploads/sites/5/2025/07/RLB-Riders-Digest-2025_Singapore_ecopy-20250715.pdf",
+      "notes": "Q4 2026 Singapore CBD unitized double-skin acoustic curtain wall with motorized sun-shading louvers Direct Cost to Main Contractor (Excl. Main Contractor OH&P and recoverable 9% IRAS GST)."
+    }
+  },
+  "fx_rates": {
+    "CNY": {
+      "rate": 0.194,
+      "as_of": "2026-12-21",
+      "source_url": "https://wise.com/gb/currency-converter/cny-to-sgd-rate/history"
+    },
+    "USD": {
+      "rate": 1.3022,
+      "as_of": "2026-12-20",
+      "source_url": "https://www.xe.com/currencytables/?from=SGD"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_imported_facade_materials",
+      "name": "Offshore Aluminum Extrusions (CNY) & Acoustic Double-Skin Low-E Glazing (USD)",
+      "actor": "Offshore Facade Extrusion & Architectural Glass Mills",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "al_6063_unitized_extrusions",
+          "name": "Imported 6063-T6 Thermal-Break Unitized Curtain Wall & Sun-Shading Louver Extrusions (19.5 kg/m2, PVDF, CIF Singapore)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 19.5,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 42.0,
+          "currency": "CNY",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06,
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://media.arcadis.com/-/media/project/arcadiscom/com/perspectives/asia/publications/cch/2026/cnhk-cost-handbook-2026.pdf?rev=1cc6e68bb16246899aea2d60812d037d",
+          "as_of": "2026-12-16",
+          "notes": "Heavy double-skin unitized mullions/transoms & aerofoil shading blades, zero-rated export CIF Singapore."
+        },
+        {
+          "id": "acoustic_low_e_dgu_glass",
+          "name": "Imported Double-Skin Acoustic Laminated Low-E Argon DGU + Secondary Inner Tempered Pane (CIF Singapore)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 165.0,
+          "currency": "USD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.rlb.com/wp-content/uploads/sites/5/2025/07/RLB-Riders-Digest-2025_Singapore_ecopy-20250715.pdf",
+          "as_of": "2026-12-16",
+          "notes": "Double-skin acoustic laminated outer DGU + inner tempered cavity glass, zero-rated export CIF Singapore."
+        }
+      ]
+    },
+    {
+      "id": "s2_unitized_fab_louvers_pmu",
+      "name": "Singapore Unitized Assembly, Motorized Louver Actuators & BCA PMU Testing (SGD)",
+      "actor": "Singapore Facade Fabrication & Testing Facility",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1_imported_facade_materials"
+      ],
+      "components": [
+        {
+          "id": "motorized_louver_actuators",
+          "name": "Motorized External Sun-Shading Louver Tubular Motors, SS Linkages, Solar Relays & Structural Silicone/EPDM (Incl. 9% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 340.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.09,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.rlb.com/wp-content/uploads/sites/5/2025/07/RLB-Riders-Digest-2025_Singapore_ecopy-20250715.pdf",
+          "as_of": "2026-12-16",
+          "notes": "Motorized louver drive assemblies, BMS interface relays & Dow/Sika structural glazing sealants."
+        },
+        {
+          "id": "cnc_unitized_assembly_brackets",
+          "name": "CNC Machining, Unitized Panel Glazing Assembly, Cast-In Halfen Channels & SS316 Brackets (Incl. 9% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 295.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.09,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.arcadis.com/en/insights/international-construction-costs-2026/",
+          "as_of": "2026-12-15",
+          "notes": "Singapore workshop unitization, pressure-equalized gaskets & SS316 slab-edge anchor brackets."
+        },
+        {
+          "id": "bca_pmu_mockup_test",
+          "name": "BCA-Compliant Performance Mock-Up (PMU) Air, Static/Dynamic Water & Wind-Load Testing",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 38500.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.studiomatrx.org/students/facade-engineering/facade-mockups-vmu-pmu-testing",
+          "as_of": "2026-12-15",
+          "notes": "SAC-SINGLAS accredited PMU test chamber (ASTM E283/E331/E330 & AAMA 501.1) amortized over 350 m2."
+        }
+      ]
+    },
+    {
+      "id": "s3_cbd_night_delivery_install",
+      "name": "CBD Night-Window Delivery, Monorail Hoist & Specialist Facade Installation",
+      "actor": "Specialist Curtain Wall Facade Subcontractor (Singapore)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_unitized_fab_louvers_pmu"
+      ],
+      "components": [
+        {
+          "id": "cbd_night_delivery_trips",
+          "name": "LTA Night-Time CBD Restricted-Window Flatbed Stillage Delivery (22:00-05:00) & Traffic Marshals",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 7,
+          "conversion_multiplier": 1.0,
+          "unit": "trip",
+          "unit_cost": 1650.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www1.bca.gov.sg/safety-and-standards/building-control-act/",
+          "as_of": "2026-12-15",
+          "notes": "7 discrete off-peak night-time CBD stillage deliveries amortized over 350 m2."
+        },
+        {
+          "id": "monorail_facade_hoist",
+          "name": "Perimeter Monorail Electric Hoist System & Spider Floor-Crane Installation Plant",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 85.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://antbuildz.com/equipments/mobile_crane",
+          "as_of": "2026-12-17",
+          "notes": "Monorail rigging hoist & mini-crane operating allocation for unitized panel lifting."
+        },
+        {
+          "id": "facade_erection_labor",
+          "name": "Specialist Facade Riggers, Bracket Welders, Louver Electricians & MOM Foreign Worker Levy",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.1,
+          "conversion_multiplier": 1.0,
+          "unit": "man-day",
+          "unit_cost": 290.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.mom.gov.sg/passes-and-permits/work-permit-for-foreign-worker/sector-specific-rules/construction-sector-requirements",
+          "as_of": "2026-12-15",
+          "notes": "Night-shift CBD erection allowance, motorized louver commissioning & MOM FWL included."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.13,
+        "confidence": "benchmark",
+        "source_url": "https://www.rlb.com/wp-content/uploads/sites/5/2025/07/RLB-Riders-Digest-2025_Singapore_ecopy-20250715.pdf",
+        "as_of": "2026-12-16"
+      },
+      "tax": {
+        "name": "Singapore Statutory Output GST (9% — IRAS, Recoverable Input Tax)",
+        "pct": 0.09,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

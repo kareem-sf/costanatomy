@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SA-02",
+    "item_name": "Chilled C40/20 SRC Ready-Mix Concrete for Hot-Weather Coastal Raft Foundation (350 m3, Jeddah)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 350,
+    "target_currency": "SAR",
+    "location": "Jeddah, Saudi Arabia",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, pumping, placement, vibration, and thermal curing of 350 m3 chilled C40/20 sulfate-resistant (SRC) ready-mix concrete for a hot-weather coastal raft foundation in Jeddah (max placement temp <= 30 deg C), including flaked-ice/chilled-water batching surcharge and hot-weather retarding superplasticizer.",
+    "optional_market_reference_range": {
+      "low": 340.0,
+      "high": 430.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://etimadco.com/en/market-prices/Ready-mixed-concrete-g_2e6bf01556",
+      "notes": "Q4 2026 Jeddah C40 SRC chilled hot-weather raft concrete supply & placement Direct Cost ex-15% VAT & ex-Main Contractor OH&P."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.75,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=EUR&To=SAR"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_chilled_c40_src_batching",
+      "name": "C40/20 SRC Ready-Mix Supply, Flaked-Ice Chilling Premium & Hot-Weather Admixtures",
+      "actor": "Jeddah Ready-Mix Batching Plant",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c40_src_rmc_base",
+          "name": "C40/20 Sulfate-Resistant (SRC) Ready-Mix Concrete Base Supply (310.50 SAR/m3 incl. 15% ZATCA VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 310.5,
+          "currency": "SAR",
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "as_of": "2026-12-18",
+          "source_url": "https://etimadco.com/en/market-prices/Ready-mixed-concrete-g_2e6bf01556"
+        },
+        {
+          "id": "chilled_water_flaked_ice_surcharge",
+          "name": "Flaked-Ice & Chilled-Water Batching Cooling Premium (<= 30 deg C Placement Spec, incl. 15% VAT)",
+          "category": "energy",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 43.7,
+          "currency": "SAR",
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.qrm.com.sa/hot-weather-concreting.php"
+        },
+        {
+          "id": "hot_weather_retarder_superplasticizer",
+          "name": "Polycarboxylate Superplasticizer & Hot-Weather Set Retarder Admixture (incl. 15% VAT)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 25.3,
+          "currency": "SAR",
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://bennahub.com/en/articles/ready-mix-concrete-saudi-heat-sulfate-exposure"
+        }
+      ]
+    },
+    {
+      "id": "s2_pumping_placement_curing",
+      "name": "Boom Pump Placement, Vibration Crew, Thermal Curing & 15% ZATCA Output VAT",
+      "actor": "Concrete Placing Crew & Pump Operator",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_chilled_c40_src_batching"
+      ],
+      "components": [
+        {
+          "id": "boom_pump_and_vibrators",
+          "name": "42m Concrete Boom Pump Pumping Charge & High-Frequency Immersion Vibrators",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 22.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.alsaifreadymix.com/en/products"
+        },
+        {
+          "id": "raft_pour_finish_cure_crew",
+          "name": "Night-Pour Placing, Power-Float Finishing, Polythene/Hessian Thermal Curing & Cube Sampling Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 26.0,
+          "currency": "SAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://bennahub.com/en/articles/ready-mix-concrete-saudi-heat-sulfate-exposure"
+        }
+      ],
+      "tax": {
+        "name": "Saudi Arabia ZATCA Standard Contracting Output VAT 15% (Recoverable)",
+        "pct": 0.15,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx"
+      }
+    }
+  ]
+}

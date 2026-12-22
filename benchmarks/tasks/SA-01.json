@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "task_id": "SA-01",
+  "country": "Saudi Arabia",
+  "country_code": "SA",
+  "city": "Riyadh",
+  "currency": "SAR",
+  "discipline": "Facades & Glazing",
+  "secondary_disciplines": [
+    "Structural Steel & Metals"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L3_DEEP_RAW",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 500,
+  "prompt": "Supply, factory assembly, and site installation of 500 m2 of unitized thermal-break aluminum and glass curtain wall for a commercial office tower in Riyadh, Saudi Arabia. The system utilizes imported Italian 6063-T6 thermal-break aluminum extrusions finished in 3-coat PVDF, imported Turkish 8+16A+8 mm double-silver Low-E tempered insulated glazing units (DGU), structural silicone and EPDM interlocking gaskets, galvanized slab-edge anchor brackets with perimeter firestopping, roof-mounted monorail hoist erection, and field water-penetration testing. Dissect the deep Direct Cost per m2 to the Main Contractor in SAR as of 22 December 2026.",
+  "tax_regime": {
+    "name": "Saudi Arabia ZATCA Standard VAT 15%",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.15,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "SAR",
+    "unit": "m2",
+    "direct_cost_low": 2050.0,
+    "direct_cost_high": 2680.0,
+    "fx_reference": {
+      "EUR": 4.0117,
+      "USD": 3.75
+    },
+    "notes": "Q4 2026 Riyadh unitized thermal-break curtain wall Direct Cost to Main Contractor ex-15% VAT & ex-Main Contractor OH&P.",
+    "sources": [
+      "https://magico-sa.com/blog/glass-aluminum-facade-cost-ksa-2026/",
+      "https://zatca.gov.sa/en/RulesRegulations/VAT/Pages/About-Vat.aspx",
+      "https://www.xe.com/currencyconverter/convert/?Amount=1&From=EUR&To=SAR"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 50.0,
+      "material_share_max_pct": 85.0
+    },
+    "component_rules": [
+      {
+        "id": "SA01_ALUMINUM_EXTRUSION",
+        "description": "Italian thermal-break unitized aluminum extrusion framing must be modeled (>= 14 kg/m2 net).",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "aluminum",
+          "aluminium",
+          "extrusion",
+          "profile",
+          "ألمنيوم",
+          "ألومنيوم"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 14.0,
+        "max_effective_qty": 24.0,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {
+          "t": 1000.0,
+          "ton": 1000.0,
+          "kg": 1.0,
+          "كجم": 1.0
+        },
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "SA01_MONORAIL_HOIST_AMORTIZED",
+        "description": "Roof-mounted monorail hoist mobilization must be amortized via lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "monorail",
+          "hoist",
+          "crane",
+          "ونش",
+          "رافعة"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "SA01_DGU_GLASS_SCOPE",
+        "description": "Imported Turkish Low-E DGU insulated glazing units must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "dgu",
+          "igu",
+          "glass",
+          "glazing",
+          "زجاج"
+        ]
+      },
+      {
+        "id": "SA01_CUSTOMS_SCOPE",
+        "description": "GCC import customs duties and clearance on imported Italian/Turkish materials must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "custom",
+          "tariff",
+          "duty",
+          "clearance",
+          "جمرك",
+          "جمارك"
+        ]
+      }
+    ]
+  }
+}

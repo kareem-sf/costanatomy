@@ -1,0 +1,372 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SA-01",
+    "item_name": "Unitized Thermal-Break Curtain Wall (Italian 6063-T6 3-Coat PVDF + Turkish 8+16A+8 Double-Silver Low-E DGU)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 500.0,
+    "location": "Riyadh, Saudi Arabia",
+    "target_currency": "SAR",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L3_DEEP_RAW",
+    "specification_summary": "Supply, factory assembly, and site installation of 500 m2 of unitized thermal-break aluminum and glass curtain wall for a commercial office tower in Riyadh, Saudi Arabia: imported Italian 6063-T6 thermal-break aluminum extrusions finished in 3-coat PVDF, imported Turkish 8+16A+8 mm double-silver Low-E tempered DGU, structural silicone and EPDM interlocking gaskets, galvanized slab-edge anchor brackets with ASTM E2307 perimeter firestopping, roof-mounted monorail hoist erection, and field water-penetration test.",
+    "optional_market_reference_range": {
+      "low": 1780.0,
+      "high": 2380.0,
+      "as_of": "2026-12-07",
+      "source_url": "https://rounuq.com/curtain-wall-systems/",
+      "notes": "Ex-15% VAT & Ex-Main Contractor OH&P Riyadh commercial tower Direct Cost band for imported-profile unitized thermal-break PVDF + double-silver Low-E DGU curtain wall."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.75,
+      "source_url": "https://www.xe.com/currencycharts/?from=EUR&to=SAR",
+      "as_of": "2026-12-20"
+    },
+    "EUR": {
+      "rate": 4.0019,
+      "source_url": "https://www.xe.com/currencycharts/?from=EUR&to=SAR",
+      "as_of": "2026-12-20"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1a_italian_alu_billet_extrusion",
+      "name": "Primary 6063 Billet, Italian Thermal-Break Extrusion & 3-Coat PVDF Finishing (Italy)",
+      "actor": "European Primary Aluminum Smelter & Italian Extrusion Mill",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_primary_6063_billet",
+          "name": "Primary 6063-T6 Aluminum Extrusion Billet (LME Cash $2,895/t + EU Billet Premium, 17.5 kg/m2 Unitized)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 17.5,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 3.42,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash",
+          "as_of": "2026-12-21",
+          "notes": "Westmetall Dec 21, 2026 LME Al Cash $2,895/t + $525/t EU 6063 billet premium = $3.42/kg; 17.5 kg/m2 unitized split-mullion mass + 6% fabrication scrap."
+        },
+        {
+          "id": "c2_italian_extrusion_tb_pvdf",
+          "name": "Italian 6063-T6 Die-Extrusion, PA66 GF25 Thermal-Break Crimping & 3-Coat PVDF AAMA 2605 Coating",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 17.5,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 3.35,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://www.ftmercati.com/en/lme-aluminium-today.html",
+          "as_of": "2026-12-18",
+          "notes": "Italian precision extrusion conversion, polyamide thermal-break bar rolling & 3-coat PVDF finish FOB Italy."
+        }
+      ]
+    },
+    {
+      "id": "s1b_turkish_lowe_dgu",
+      "name": "Turkish 8+16A+8 mm Double-Silver Low-E Tempered & Heat-Soaked DGU Manufacturing",
+      "actor": "Turkish Architectural Glass Processor",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c3_turkish_dgu_8_16_8",
+          "name": "Imported Turkish 8+16A+8 mm Double-Silver Low-E Tempered/Heat-Soaked Argon DGU (FOB Turkey)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 88.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://rounuq.com/curtain-wall-systems/",
+          "as_of": "2026-12-07",
+          "notes": "High-performance solar-control double-silver Low-E (SBC 601 SHGC compliant) 8+16A+8 mm tempered DGU w/ structural silicone edge seal; 4% spare/breakage."
+        }
+      ]
+    },
+    {
+      "id": "s2_ksa_import_zatca_customs",
+      "name": "Sea Freight Italy/Turkey to Dammam, ZATCA 5.15% Customs/Fee & Riyadh Dry Port Clearance",
+      "actor": "International Freight Forwarder & ZATCA Customs",
+      "stage_type": "customs",
+      "depends_on": [
+        "s1a_italian_alu_billet_extrusion",
+        "s1b_turkish_lowe_dgu"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c4_sea_freight_dammam_riyadh",
+          "name": "Ocean Freight (2x40'HC Containers Italy/Turkey -> Dammam) & Marine Insurance",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 11500.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://cargolink.sa/saudi-customs-tariff",
+          "as_of": "2026-12-10",
+          "notes": "Sea freight for ~9.3 MT Italian profiles + ~21 MT Turkish DGU in A-frames + 0.5% marine insurance."
+        },
+        {
+          "id": "c5_saber_clearance_riyadh_drayage",
+          "name": "ZATCA Clearance, SASO SABER Conformity Certificates & Dammam-to-Riyadh Factory Trucking",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 17500.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://cargolink.sa/saudi-customs-tariff",
+          "as_of": "2026-12-10",
+          "notes": "Port THC, SABER PCoC/SCoC certificates, customs brokerage & rail/truck drayage to Riyadh facade factory (15% VAT stripped)."
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "KSA ZATCA Customs Duty (5.0% Standard GCC Tariff + 0.15% Customs Service Fee)",
+          "pct": 0.0515,
+          "basis": "cumulative_cost",
+          "confidence": "official_index",
+          "source_url": "https://cargolink.sa/saudi-customs-tariff",
+          "as_of": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "s3_riyadh_unitized_factory",
+      "name": "Riyadh Climate-Controlled Unitized Factory Assembly, Structural Silicone & EPDM",
+      "actor": "Riyadh Specialist Facade Fabricator",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s2_ksa_import_zatca_customs"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c6_structural_silicone_epdm_unitized",
+          "name": "2-Part Structural Glazing Silicone, Weather Sealant & Unitized EPDM Interlocking Gaskets",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 24.5,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://rounuq.com/curtain-wall-systems/",
+          "as_of": "2026-12-07",
+          "notes": "Dow/Sika 2-part structural glazing silicone + multi-chamber unitized stack-joint EPDM gaskets."
+        },
+        {
+          "id": "c7_unitized_shop_assembly_cnc",
+          "name": "Factory CNC 5-Axis Machining, Unitized Panel Assembly, Structural Glazing & PE Design Calcs",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 245.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://saudialuminium.com/facade-systems/curtain-wall-system/unitized-curtain-wall-system/",
+          "as_of": "2026-12-07",
+          "notes": "SBC 301 wind/thermal movement engineering, CNC machining, factory assembly, QC curing & A-frame stillages."
+        }
+      ]
+    },
+    {
+      "id": "s4_riyadh_monorail_site_erection",
+      "name": "Slab-Edge Anchors, Perimeter Firestopping, Roof Monorail Hoist Erection & Field Water Test",
+      "actor": "Specialist Curtain Wall Subcontractor (Riyadh)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s3_riyadh_unitized_factory"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c8_slab_brackets_firestopping",
+          "name": "Galvanized 3D Adjustable Slab-Edge Anchor Brackets, Halfen Channels & ASTM E2307 Perimeter Firestopping",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 148.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://rounuq.com/curtain-wall-systems/",
+          "as_of": "2026-12-07",
+          "notes": "HDG slab-edge brackets/anchors (~96 SAR/m2) + SBC 801 / ASTM E2307 mineral wool & fire-seal (~52 SAR/m2), 15% VAT stripped."
+        },
+        {
+          "id": "c9_roof_monorail_hoist",
+          "name": "Roof-Mounted Monorail Hoist Beam System Supply, Rigging, Rental & Dismantling",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 48300.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://saudialuminium.com/facade-systems/curtain-wall-system/unitized-curtain-wall-system/",
+          "as_of": "2026-12-07",
+          "notes": "Engineered roof-top monorail beam, electric chain hoists & vacuum glass lifters (42,000 SAR ex-VAT)."
+        },
+        {
+          "id": "c10_unitized_erection_crew",
+          "name": "Unitized Curtain Wall Site Erection, Panel Locking, Firestop & Sealing Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 165.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://rounuq.com/curtain-wall-systems/",
+          "as_of": "2026-12-07",
+          "notes": "Laser survey, bracket setting, monorail panel hoisting, interlocking & final cleaning."
+        },
+        {
+          "id": "c11_field_water_test_delivery",
+          "name": "Riyadh Factory-to-Site Panel Transport & Field Water-Penetration Testing (AAMA 501.2 / ASTM E1105)",
+          "category": "subcontract",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 22425.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://rounuq.com/curtain-wall-systems/",
+          "as_of": "2026-12-07",
+          "notes": "Stillage flatbed transport to Riyadh tower + third-party field water-penetration test (19,500 SAR ex-VAT)."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.15,
+        "confidence": "benchmark",
+        "source_url": "https://aluminum.sammangroup.com/curtain-wall-installation-cost/",
+        "as_of": "2026-12-07"
+      },
+      "tax": {
+        "name": "Saudi Arabia Standard VAT (15% — ZATCA VAT Law)",
+        "pct": 0.15,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://tkamlinvest.com/en/blog/gcc-vat-rates-ecommerce/",
+        "as_of": "2026-11-18"
+      }
+    }
+  ]
+}

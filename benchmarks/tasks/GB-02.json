@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0",
+  "task_id": "GB-02",
+  "country": "United Kingdom",
+  "country_code": "GB",
+  "city": "Manchester",
+  "currency": "GBP",
+  "discipline": "Infrastructure, Roads & Civil",
+  "secondary_disciplines": [
+    "Structural Steel & Metals"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "kg",
+  "analysis_quantity": 85000,
+  "prompt": "As the VAT-registered Main Contractor's civil estimating lead on an infrastructure highway crossing in Manchester, prepare a Direct Cost unit rate buildup per kg for 85,000 kg (85 tonnes) of heavy EN 10025-2 S355J2+N Execution Class 3 (EXC3) welded plate girder bridge truss steelwork. Scope covers plate supply with 3.1 mill certificates, CNC cutting, submerged-arc fabrication and trial assembly, 100% UKAS ultrasonic and MPI non-destructive weld testing, ISO 8501-1 Sa 2.5 abrasive blast cleaning, 3-coat marine epoxy protective coating (320 um DFT), abnormal-load escorted transport, and overnight mobile crane erection under a specialist bridge steelwork subcontract.",
+  "tax_regime": {
+    "name": "UK CIS Domestic Reverse Charge VAT (Subcontractor to VAT-Registered Main Contractor)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": true
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "GBP",
+    "unit": "kg",
+    "direct_cost_low": 3.85,
+    "direct_cost_high": 5.15,
+    "fx_reference": {
+      "EUR": 0.83743,
+      "USD": 0.7821
+    },
+    "notes": "UK EXC3 heavy welded bridge plate girder Direct Cost to Main Contractor ex-VAT (0% cash VAT under CIS reverse charge).",
+    "sources": [
+      "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+      "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+      "https://www.gov.uk/guidance/vat-domestic-reverse-charge-for-building-and-construction-services"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 25.0,
+      "material_share_max_pct": 65.0
+    },
+    "component_rules": [
+      {
+        "id": "GB02_STEEL_PLATE",
+        "description": "S355J2 steel plate present with realistic per-kg quantity",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "s355",
+          "plate",
+          "steel"
+        ],
+        "exclude_any": [
+          "paint",
+          "epoxy",
+          "primer",
+          "weld",
+          "crane",
+          "blast",
+          "erect"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.95,
+        "max_effective_qty": 1.25,
+        "min_unit_cost_target": 0.65,
+        "max_unit_cost_target": 1.6,
+        "unit_normalizers": {
+          "tonne": 0.001,
+          "ton": 0.001,
+          "t": 0.001
+        },
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "GB02_NIGHT_CRANE_OR_NDT_LUMP_SUM",
+        "description": "Night crane erection, abnormal-load escort, or NDT testing amortized as lump_sum_amortized",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "crane",
+          "ndt",
+          "ultrasonic",
+          "abnormal",
+          "escort",
+          "haulage"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "logistics",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "GB02_SCOPE_BLAST_EPOXY",
+        "description": "Sa 2.5 blast cleaning and 3-coat marine epoxy system included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "epoxy",
+          "blast",
+          "sa 2.5",
+          "sa2.5",
+          "coating",
+          "paint"
+        ]
+      },
+      {
+        "id": "GB02_SCOPE_NDT",
+        "description": "Ultrasonic/MPI NDT weld inspection included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "ndt",
+          "ultrasonic",
+          "mpi",
+          "weld test",
+          "inspection"
+        ]
+      },
+      {
+        "id": "GB02_SCOPE_NIGHT_CRANE",
+        "description": "Abnormal-load transport and night crane erection included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "crane",
+          "night",
+          "abnormal",
+          "escort"
+        ]
+      }
+    ]
+  }
+}

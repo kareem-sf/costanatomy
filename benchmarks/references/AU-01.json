@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "AU-01",
+    "item_name": "Cross-Laminated Timber (CLT) 5-Ply Spruce Floor Slabs with Glulam Beams, Concealed Connectors & Acoustic Screed",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 650,
+    "target_currency": "AUD",
+    "location": "Barangaroo / Parramatta, Sydney, NSW, Australia",
+    "depth_level": "L3_DEEP_RAW",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "End-to-end L3 deep-raw supply, maritime import, biosecurity clearance, and Sydney EBA erection of 650 m2 160mm 5-ply C24 European spruce Cross-Laminated Timber (CLT) structural floor slabs: Austrian/European CNC-machined CLT panels (0.16 m3/m2 net, EUR/AUD FX), 40ft flat-rack/open-top ocean freight to Port Botany & metro haulage, DAFF BICON timber biosecurity & BMSB quarantine clearance, local GL13/GL18 glulam primary beams & concealed galvanized steel shear connectors, breathable end-grain moisture protection + 40mm acoustic cradle/cementitious screed, 100t all-terrain mobile crane hire, and Sydney CFMEU NSW EBA union carpentry/rigging labor.",
+    "optional_market_reference_range": {
+      "low": 710.0,
+      "high": 910.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://www.woodsolutions.com.au/timber-wiki/cross-laminated-timber-clt-guide",
+      "notes": "Q4 2026 Sydney mass-timber 5-ply CLT + glulam + concealed connectors + acoustic screed Direct Cost to Main Contractor (Excl. Main Contractor OH&P and recoverable 10% ATO GST)."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 1.6517,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-aud.en.html"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_european_clt_mill",
+      "name": "European Spruce CLT 5-Ply Structural Panel Manufacturing (EUR)",
+      "actor": "European Mass-Timber CLT Mill (Austria / Central Europe)",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "clt_5ply_spruce_panels",
+          "name": "160mm 5-Ply C24 European Spruce CLT Structural Floor Slabs, CNC-Machined (0.16 m3/m2, FOB Europe)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.16,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 760.0,
+          "currency": "EUR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.timber-online.net/content/holz/holzkurier/en/wood_products/2025/04/clt-price-up-by--50-m--since-the-start-of-this-year.html",
+          "as_of": "2026-12-16",
+          "notes": "KLH/Hasslacher-grade 5-ply 160mm spruce CLT panels (0.16 m3/m2) with CNC cut-out & trim waste; zero-rated export."
+        }
+      ]
+    },
+    {
+      "id": "s2_ocean_freight_daff_biosecurity",
+      "name": "Ocean Freight to Port Botany, Australian DAFF Biosecurity Clearance & Metro Haulage (AUD)",
+      "actor": "Maritime Freight Forwarder & DAFF Customs Broker (Sydney)",
+      "stage_type": "customs",
+      "depends_on": [
+        "s1_european_clt_mill"
+      ],
+      "components": [
+        {
+          "id": "ocean_freight_port_botany",
+          "name": "40ft Open-Top/High-Cube Ocean Freight (Europe to Port Botany, Sydney), Marine Insurance & Metro Flatbed Haulage",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 3,
+          "conversion_multiplier": 1.0,
+          "unit": "container",
+          "unit_cost": 12800.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "verified_quote",
+          "source_url": "https://www.agriculture.gov.au/biosecurity-trade/import/industry-advice/2026",
+          "as_of": "2026-12-17",
+          "notes": "3 x 40ft containers (~35 m3 CLT/container for ~104 m3 gross CLT) plus Port Botany cartage amortized over 650 m2."
+        },
+        {
+          "id": "daff_biosecurity_quarantine",
+          "name": "DAFF BICON Timber Import Permit, BMSB/ISPM-15 Biosecurity Quarantine Inspection & ABF Clearance",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 11700.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "official_index",
+          "source_url": "https://www.agriculture.gov.au/biosecurity-trade/import/industry-advice/2026/93-2026",
+          "as_of": "2026-12-17",
+          "notes": "Statutory DAFF 2026 timber biosecurity inspection, BMSB seasonal compliance & customs brokerage lot."
+        }
+      ]
+    },
+    {
+      "id": "s3_glulam_connectors_acoustic_screed",
+      "name": "Glulam Primary Beams, Concealed Steel Shear Connectors, Moisture Protection & Acoustic Screed (AUD)",
+      "actor": "Australian Timber Engineering & Acoustic Flooring Suppliers",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s2_ocean_freight_daff_biosecurity"
+      ],
+      "components": [
+        {
+          "id": "glulam_beams_steel_connectors",
+          "name": "GL13/GL18 Glulam Primary Beams (0.032 m3/m2), Concealed Galvanized Steel Shear Connectors & Mass-Timber Screws (Incl. 10% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 154.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.1,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.woodsolutions.com.au/timber-wiki/cross-laminated-timber-clt-guide",
+          "as_of": "2026-12-16",
+          "notes": "Locally sourced glulam beams & concealed steel knife-plate connectors/screws; 10% ATO GST credit stripped."
+        },
+        {
+          "id": "moisture_protection_acoustic_screed",
+          "name": "Breathable Construction Moisture Membrane, End-Grain Sealer, Acoustic Cradle Mat & 40mm Acoustic Screed (Incl. 10% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 115.5,
+          "currency": "AUD",
+          "includes_tax_pct": 0.1,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://xlam.co/cross-laminated-timber/",
+          "as_of": "2026-12-16",
+          "notes": "Temporary weatherproofing tape/membrane + acoustic under-mat + 40mm cementitious screed (10% GST stripped)."
+        }
+      ]
+    },
+    {
+      "id": "s4_sydney_eba_crane_erection",
+      "name": "Sydney 100t Mobile Crane Erection & CFMEU NSW EBA Union Carpentry/Rigging",
+      "actor": "Specialist Mass-Timber Erection Subcontractor (Sydney NSW)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s3_glulam_connectors_acoustic_screed"
+      ],
+      "components": [
+        {
+          "id": "mobile_crane_100t_sydney",
+          "name": "100t All-Terrain Mobile Crane Wet Hire, Counterweight Truck & Traffic Control (5 Days)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 5,
+          "conversion_multiplier": 1.0,
+          "unit": "day",
+          "unit_cost": 4100.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "verified_quote",
+          "source_url": "https://www.bigliftcrane.com.au/how-much-does-mobile-crane-hire-cost-in-sydney",
+          "as_of": "2026-12-15",
+          "notes": "5 discrete crane shifts (100t AT crane + operator + rigging gear) amortized across 650 m2 CLT floor plate."
+        },
+        {
+          "id": "sydney_eba_carpenter_rigger_labor",
+          "name": "Sydney CFMEU NSW 2024-2027 EBA Union Carpenters, Riggers, Dogmen & Acoustic Screed Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.15,
+          "conversion_multiplier": 1.0,
+          "unit": "man-hour",
+          "unit_cost": 128.0,
+          "currency": "AUD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "official_index",
+          "source_url": "https://nsw.cfmeu.org/wages-information/",
+          "as_of": "2026-12-16",
+          "notes": "Fully burdened Sydney commercial EBA hourly rate (base + 36hr week RDO, super, redundancy, workers comp & LSL)."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.09,
+        "confidence": "benchmark",
+        "source_url": "https://www.woodsolutions.com.au/timber-wiki/cross-laminated-timber-clt-guide",
+        "as_of": "2026-12-16"
+      },
+      "tax": {
+        "name": "Australia Statutory Output GST (10% — ATO, Recoverable Input Tax Credit)",
+        "pct": 0.1,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit",
+        "as_of": "2026-12-17"
+      }
+    }
+  ]
+}

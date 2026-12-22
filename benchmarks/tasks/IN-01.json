@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0",
+  "task_id": "IN-01",
+  "country": "India",
+  "country_code": "IN",
+  "city": "Mumbai",
+  "currency": "INR",
+  "discipline": "MEP — Plumbing & Fire Fighting",
+  "secondary_disciplines": [
+    "Site Logistics & Hoisting",
+    "Testing & Commissioning"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "lm",
+  "analysis_quantity": 500,
+  "prompt": "As the Main Contractor tendering a commercial high-rise tower in Lower Parel, Mumbai, India, dissect the Direct Cost per linear meter (lm) in INR for 500 lm of combined potable water and fire-fighting corridor/riser piping network. The BOQ composite line item covers supplying, hoisting via the congested site material hoist, installing, supporting, fire-stopping, and hydrostatically testing SDR-11 CPVC potable water piping (40mm-50mm) alongside IS:1239 MS Class-C Schedule 40 heavy black steel fire sprinkler piping (50mm-65mm) painted with red oxide primer and two coats of post-office red enamel, complete with galvanized clevis hangers and threaded rods, booster pump manifold isolation/NRV/butterfly valve assemblies, UL-listed shaft fire-stopping sleeves, and 1.5x working-pressure hydrostatic pressure testing and flushing. Provide a full industrial cost-cycle breakdown as of December 2026 strictly excluding Main Contractor OH&P.",
+  "tax_regime": {
+    "name": "India 18% Works Contract GST (SAC 9954, Recoverable ITC)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.18,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "INR",
+    "unit": "lm",
+    "direct_cost_low": 2400.0,
+    "direct_cost_high": 3150.0,
+    "fx_reference": {
+      "USD": 92.806
+    },
+    "notes": "Mumbai Q4 2026 high-rise combined CPVC + MS Class-C fire sprinkler network Direct Cost ex-GST & ex-Main Contractor OH&P.",
+    "sources": [
+      "https://www.vijaysalescorp.com/jindal-hissar-price-list",
+      "https://www.astralpipes.com/",
+      "https://cbic-gst.gov.in/gst-goods-services-rates.html"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 30.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "IN01_CPVC_GST_STRIP",
+        "description": "CPVC potable water pipe must strip embedded 18% recoverable India GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "cpvc",
+          "potable"
+        ],
+        "exclude_any": [
+          "valve",
+          "hanger",
+          "hoist",
+          "test"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "IN01_MS_FIRE_PIPE_GST_STRIP",
+        "description": "MS Class-C Schedule 40 fire sprinkler pipe must strip embedded 18% recoverable GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "class-c",
+          "class c",
+          "schedule 40",
+          "sch 40",
+          "ms ",
+          "mild steel",
+          "black steel",
+          "sprinkler"
+        ],
+        "exclude_any": [
+          "valve",
+          "hanger",
+          "hoist",
+          "test",
+          "cpvc"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "IN01_HYDROTEST_AMORTIZED",
+        "description": "Hydrostatic pressure testing mobilization must be modeled as lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "hydrostatic",
+          "hydro test",
+          "hydrotest",
+          "pressure test"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "other",
+          "labor",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "IN01_SCOPE_VALVES_FIRESTOP",
+        "description": "Bundled booster pump valves, hangers, and shaft fire-stopping must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "valve",
+          "hanger",
+          "fire-stop",
+          "firestop",
+          "fire stop"
+        ]
+      },
+      {
+        "id": "IN01_SCOPE_MUMBAI_HOIST",
+        "description": "Mumbai congested-site material hoist / night delivery handling must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "hoist",
+          "night",
+          "congested",
+          "vertical",
+          "delivery"
+        ]
+      }
+    ]
+  }
+}

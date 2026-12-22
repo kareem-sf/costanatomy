@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-03",
+    "item_name": "مباني طوب طفلي أحمر مقاس تجاري 20×10×6 سم سمك نصف طوبة + بياض تخشين داخلي 2 سم (عقد مستمر قبل يوليو 2025 — قرار 418/2025) (160 م2)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 160,
+    "target_currency": "EGP",
+    "location": "Cairo, Egypt",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Composite half-brick commercial red clay masonry wall (actual commercial format 20x10x6 cm = 68 bricks/m2 net) plus 2 cm internal cement plastering (spatterdash, dots/screeds, fiberglass mesh & corner beads) executed under a legacy pre-July-18-2025 continuous contract governed by Ministerial Decree No. 418 of 2025 (5.04% non-recoverable output tax, zero input VAT credit).",
+    "optional_market_reference_range": {
+      "low": 510.0,
+      "high": 690.0,
+      "as_of": "2026-12-22",
+      "source_url": "https://alamarmasr.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%B7%D9%88%D8%A8-%D8%A7%D9%84%D8%A7%D8%AD%D9%85%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D9%8A%D9%88/",
+      "notes": "Q4 2026 Cairo composite half-brick 20x10x6 masonry + 2 cm internal plastering including non-creditable input VAT and 5.04% Decree 418/2025 legacy contract output tax."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.9225,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/exchange-rates"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_commercial_red_bricks",
+      "name": "Commercial Red Clay Bricks 20x10x6 cm (68 bricks/m2 Net, Excl. VAT Kiln Delivery)",
+      "actor": "Arab Abu Saed Clay Brick Kiln",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "red_brick_20x10x6_commercial",
+          "name": "طوب طفلي أحمر مفرغ مقاس تجاري فعلي 20×10×6 سم (68 طوبة/م2 صافي) — Commercial Red Clay Bricks 20x10x6 cm (2,500 EGP/1,000 delivered Cairo Excl. VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.068,
+          "conversion_multiplier": 1.0,
+          "unit": "thousand_bricks",
+          "unit_cost": 2500.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "official_index",
+          "as_of": "2026-12-20",
+          "source_url": "https://alamarmasr.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%B7%D9%88%D8%A8-%D8%A7%D9%84%D8%A7%D8%AD%D9%85%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D9%8A%D9%88/"
+        }
+      ]
+    },
+    {
+      "id": "s2_mortar_plaster_materials_non_creditable",
+      "name": "Masonry Mortar & 2cm Internal Plaster Materials (1.33x Dry Shrinkage, Non-Creditable Input VAT under Decree 418/2025)",
+      "actor": "Cement Dealer, Sand Tipper & Plaster Accessories Supplier",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s1_commercial_red_bricks"
+      ],
+      "components": [
+        {
+          "id": "opc_cement_mortar_plaster_133",
+          "name": "أسمنت بورتلاندي لمونة المباني والطرطشة والمحارة (معامل جفاف 1.33 — 4,000 ج.م/طن شامل 14% ض.ق.م غير مستردة) — OPC Cement 1.33x Dry Factor (Non-Creditable VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.0143,
+          "conversion_multiplier": 1.33,
+          "unit": "t",
+          "unit_cost": 4000.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "as_of": "2026-12-22",
+          "source_url": "https://www.youm7.com/story/2026/12/22/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-22-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86-%D9%81%D9%89/7663796"
+        },
+        {
+          "id": "mortar_plaster_sand_133",
+          "name": "رمل حرش مهزوز لمونة المباني والمحارة (معامل جفاف 1.33) — Screened Masonry & Plaster Sand (1.33x Dry Consolidation)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.045,
+          "conversion_multiplier": 1.33,
+          "unit": "m3",
+          "unit_cost": 600.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.09
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://alamarmasr.com/prices-building-materials-egypt-july-2026/"
+        },
+        {
+          "id": "fiberglass_mesh_lintels_beads",
+          "name": "شبك فايبر وزوايا فريسبيكو وأعتاب وكانات (شامل 14% ض.ق.م غير مستردة) — Fiberglass Mesh, Corner Beads, Wall Ties & Lintels",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 46.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://alamarmasr.com/prices-building-materials-egypt-july-2026/"
+        }
+      ]
+    },
+    {
+      "id": "s3_masonry_plaster_crew_and_decree418",
+      "name": "Masonry & Plastering Workmanship, Internal Scaffolding & Decree 418/2025 Non-Recoverable Tax (5.04%)",
+      "actor": "Site Masons & Plasterers Crew",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_mortar_plaster_materials_non_creditable"
+      ],
+      "components": [
+        {
+          "id": "masonry_and_plaster_labor_crew",
+          "name": "مصنعية بناء نصف طوبة وتشوين + مصنعية طرطشة وبؤج وأوتار ومحارة 2 سم — Combined Masonry, Hoisting & 2cm Internal Plastering Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 182.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://alamarmasr.com/prices-building-materials-egypt-july-2026/"
+        },
+        {
+          "id": "internal_trestle_scaffolding_160m2",
+          "name": "سقالات داخلية وألواح وبراميل خلط (مقطوعية لـ 160 م2) — Internal Trestle Scaffolding & Mixing Drums",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 3200.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://alamarmasr.com/prices-building-materials-egypt-july-2026/"
+        }
+      ],
+      "tax": {
+        "name": "Egypt Transitional Contracting Output Tax 5.04% (14% x 36% Non-Creditable — Ministerial Decree No. 418 of 2025)",
+        "pct": 0.0504,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://www.taxathand.com/article/40513/Egypt/2025/Treatment-of-construction-activities-following-VAT-law-amendments"
+      }
+    }
+  ]
+}

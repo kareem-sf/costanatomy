@@ -1,0 +1,297 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "MA-03",
+    "item_name": "Turnkey 400 kVA HTA/BT (20 kV / 400 V) Pad-Mounted Transformer Substation (ONEE D60-P60)",
+    "asker_role": "Owner / Developer",
+    "item_unit": "unit",
+    "analysis_quantity": 1.0,
+    "location": "Tangier, Morocco",
+    "target_currency": "MAD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "Turnkey Direct Cost to Owner / Developer in Tangier, Morocco for 1 pad-mounted 400 kVA HTA/BT (20 kV / 400 V) transformer substation: European-imported 400 kVA oil-immersed transformer compliant with ONEE D60-P60, compact 24 kV 3-function RMU (2 load-break switches + 1 protection), 800 A LV distribution panel, MV/LV cables, earthing grid, reinforced concrete pad with oil retention pit, crane handling, dielectric testing, and ONEE technical acceptance.",
+    "optional_market_reference_range": {
+      "low": 480000.0,
+      "high": 650000.0,
+      "as_of": "2026-12-15",
+      "source_url": "https://maroc.prix-construction.info/espaces_urbains/Reseaux_divers/Electricite/Postes_de_transformation/Transformateur_a_bain_d_huile_0_5.html",
+      "notes": "Ex-20% VAT Tangier industrial Owner / Developer turnkey Direct Cost band for ONEE-compliant 400 kVA HTA/BT pad-mounted substation incl. RMU, TGBT, civil pit & commissioning."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 11.066,
+      "source_url": "https://wise.com/gb/currency-converter/eur-to-mad-rate/history",
+      "as_of": "2026-12-21"
+    },
+    "USD": {
+      "rate": 10.359,
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=USD&To=MAD",
+      "as_of": "2026-12-22"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_eu_mv_equipment_import",
+      "name": "European 400 kVA Oil Transformer & 24 kV 3-Function RMU Import (EU-Morocco EUR.1)",
+      "actor": "European Electrical OEMs & Tanger-Med Transit",
+      "stage_type": "customs",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_transformer_400kva_eu",
+          "name": "400 kVA 20 kV / 400 V Oil-Immersed Transformer (European OEM, ONEE D60-P60 Compliant)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 11600.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://maroc.prix-construction.info/espaces_urbains/Reseaux_divers/Electricite/Postes_de_transformation/Transformateur_a_bain_d_huile_0_5.html",
+          "as_of": "2026-12-10",
+          "notes": "EU-manufactured EcoDesign oil transformer (~128,365 MAD, aligned with CYPE Maroc 121.4k MAD + ONEE D60-P60 options)."
+        },
+        {
+          "id": "c2_rmu_24kv_3func",
+          "name": "Compact 24 kV 3-Function GIS RMU (2 Switches + 1 Protection, Schneider RM6 / ABB Equiv.)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 13400.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "fob",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.se.com/ae/en/product-range/967-rm6/",
+          "as_of": "2026-12-10",
+          "notes": "Schneider RM6 NE-IQI 24 kV 400A/630A compact 3-function MV switchgear FOB Europe (~148,284 MAD)."
+        },
+        {
+          "id": "c3_eu_tangermed_freight_clearance",
+          "name": "EU-to-Tanger-Med Freight, Insurance, ADII Clearance (0% Duty under EU EUR.1) & Local Haulage",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2650.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.douane.gov.ma/adil/info_2.asp?pos=850433",
+          "as_of": "2026-12-10",
+          "notes": "Ro-Ro sea/road freight Europe->Tanger-Med + marine insurance + port THC, customs transit & site delivery."
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Morocco Parafiscal Import Tax (TPI 0.25% — 0% Duty under EU-Morocco Association Agreement EUR.1)",
+          "pct": 0.0025,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "source_url": "https://www.douane.gov.ma/adil/info_2.asp?pos=850433",
+          "as_of": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "s2_lv_panel_cables_civil_pad",
+      "name": "800 A LV Panel, MV/LV Interconnecting Cables, Earthing Grid & RC Oil-Retention Pad",
+      "actor": "Moroccan Electrical Panel Builder & Civil Crew",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1_eu_mv_equipment_import"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c4_lv_panel_800a",
+          "name": "800 A Low-Voltage Distribution Panel (TGBT, 800 A ACB/MCCB, Copper Busbars & Metering)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 57600.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://www.hellopro.fr/transformateurs-de-puissance-1001040-fr-1-feuille.html",
+          "as_of": "2026-12-10",
+          "notes": "IP54 assembled 800 A LV switchboard (48,000 MAD ex-VAT, 20% VAT stripped)."
+        },
+        {
+          "id": "c5_mv_lv_cables_earthing",
+          "name": "MV 20 kV XLPE & LV Copper Interconnecting Cables, Cold-Shrink Terminations & Earthing Grid",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 43200.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/espaces_urbains/Reseaux_divers/Electricite/Postes_de_transformation/Transformateur_a_bain_d_huile_0_5.html",
+          "as_of": "2026-12-10",
+          "notes": "Nexans Maroc MV/LV links, separable elbows/terminations, copper earthing loop & ground rods (36,000 MAD ex-VAT)."
+        },
+        {
+          "id": "c6_rc_civil_pad_oil_pit",
+          "name": "Reinforced Concrete Civil Foundation Pad, Oil Retention Pit, Galvanized Grating & Cable Trenches",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 55200.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://www.hzech.com/materiaux-de-construction/",
+          "as_of": "2026-12-05",
+          "notes": "Excavation, ~12 m3 B30 concrete + 1.2 t HA rebar + oil-proof waterproofing + galvanized grating (46,000 MAD ex-VAT)."
+        }
+      ]
+    },
+    {
+      "id": "s3_crane_install_onee_turnkey",
+      "name": "Crane Handling, Electromechanical Installation, Dielectric Testing & ONEE Acceptance",
+      "actor": "ONEE-Approved Turnkey HV/LV Electrical Contractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_lv_panel_cables_civil_pad"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c7_crane_handling_tangier",
+          "name": "25-Ton Mobile Crane Offloading & Rigging of Transformer and RMU onto Civil Pad",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "day",
+          "unit_cost": 9000.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/espaces_urbains/Reseaux_divers/Electricite/Postes_de_transformation/Transformateur_a_bain_d_huile_0_5.html",
+          "as_of": "2026-12-10",
+          "notes": "1-day mobile crane + certified rigging gear (7,500 MAD ex-VAT)."
+        },
+        {
+          "id": "c8_hv_lv_installation_crew",
+          "name": "ONEE-Certified MV/LV Electrical Installation, Termination & Safety Interlock Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 29500.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.se.com/ae/en/product-range/967-rm6/",
+          "as_of": "2026-12-10",
+          "notes": "Certified MV jointers, electricians, safety equipment (insulating mat, pole, gloves) & signage installation."
+        },
+        {
+          "id": "c9_dielectric_tests_onee",
+          "name": "Dielectric Hi-Pot, Oil BDV, Turns-Ratio, Earth Resistance Testing & ONEE Technical Reception",
+          "category": "subcontract",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 22200.0,
+          "currency": "MAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://maroc.prix-construction.info/espaces_urbains/Reseaux_divers/Electricite/Postes_de_transformation/Transformateur_a_bain_d_huile_0_5.html",
+          "as_of": "2026-12-10",
+          "notes": "Accredited testing agency commissioning report, relay settings & ONEE witnessing/energization dossier (18,500 MAD ex-VAT)."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.13,
+        "confidence": "benchmark",
+        "source_url": "https://www.hellopro.fr/transformateurs-de-puissance-1001040-fr-1-feuille.html",
+        "as_of": "2026-12-10"
+      },
+      "tax": {
+        "name": "Morocco Standard Construction VAT (20% — Code General des Impots / Finance Law 2026)",
+        "pct": 0.2,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.grantthornton.global/en/insights/indirect-tax-guide/indirect-tax---Morocco/",
+        "as_of": "2026-12-01"
+      }
+    }
+  ]
+}

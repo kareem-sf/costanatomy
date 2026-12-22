@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "QA-01",
+    "item_name": "900mm Diameter Bored Cast-in-Situ RC Foundation Piles (C40 SRC, 115 kg/lm Rebar, PIT & CSL)",
+    "asker_role": "Main Contractor",
+    "depth_level": "L2_INDUSTRIAL",
+    "item_unit": "lm",
+    "analysis_quantity": 240,
+    "target_currency": "QAR",
+    "location": "Lusail / Doha, Qatar",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "QAR": 1.0,
+    "USD": 3.64
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "C40 SRC Tremie Concrete, BS 4449 Rebar, Bentonite & CSL Sonic Tubes Supply",
+      "actor": "Qatar Ready-Mix, Steel & Piling Material Suppliers",
+      "components": [
+        {
+          "id": "c1",
+          "name": "C40 sulfate-resistant (SRC) tremie ready-mix concrete (0.636 m3/lm theoretical volume for 900mm dia)",
+          "category": "material",
+          "quantity_per_unit": 0.636,
+          "unit": "m3",
+          "unit_cost": 355.0,
+          "currency": "QAR",
+          "losses_pct": [12.0],
+          "confidence": "official_index",
+          "source_url": "https://tawredats.com/product/concrete-40-n-opc-703",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "BS 4449 Grade B500B steel rebar for full-length pile cages (115 kg/lm = 0.115 tonne/lm)",
+          "category": "material",
+          "quantity_per_unit": 0.115,
+          "unit": "tonne",
+          "unit_cost": 2750.0,
+          "currency": "QAR",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "Bentonite slurry powder, polymer stabilizers, water and 3x50mm GI sonic logging (CSL) steel tubes with end caps",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "lm",
+          "unit_cost": 115.0,
+          "currency": "QAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Qatar VAT (0% - Not Implemented)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Rotary Piling Rig Mobilization, Bentonite Drilling, Cage Placement, Tremie Pouring & PIT/CSL Testing",
+      "actor": "Specialist Piling Subcontractor",
+      "components": [
+        {
+          "id": "c4",
+          "name": "Rotary piling rig, 70t service crane, desanding unit and bentonite plant mobilization/demobilization (QAR 65,000 / 240 lm)",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "lm",
+          "unit_cost": 271.0,
+          "currency": "QAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "Rotary drilling under bentonite slurry with temporary surface casing (rig, service crane, diesel fuel and piling crew)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "lm",
+          "unit_cost": 460.0,
+          "currency": "QAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Rebar cage fabrication, welding, spacer wheels, crane lowering and tremie concrete pouring crew",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "lm",
+          "unit_cost": 165.0,
+          "currency": "QAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "Excavated marine soil & bentonite slurry spoil loading, haulage and approved Qatar dumping fees",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "lm",
+          "unit_cost": 75.0,
+          "currency": "QAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "Independent third-party Pile Integrity Testing (PIT) and Cross-Hole Sonic Logging (CSL) testing & reporting",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "lm",
+          "unit_cost": 60.0,
+          "currency": "QAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 12.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Qatar VAT (0% - Not Implemented)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "MA-01",
+    "item_name": "Urban Pavement Body: 20cm GNF1 (0/40) Base + Bituminous Tack Coat + 6cm Hot-Mix Asphalt BB 0/10",
+    "asker_role": "Main Contractor",
+    "depth_level": "L2_INDUSTRIAL",
+    "item_unit": "m2",
+    "analysis_quantity": 1500,
+    "target_currency": "MAD",
+    "location": "Casablanca, Morocco",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "MAD": 1.0,
+    "USD": 9.9,
+    "EUR": 10.59
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Quarry Aggregate GNF1 (0/40), Bituminous Emulsion & Hot-Mix Asphalt BB 0/10 Supply",
+      "actor": "Quarry & Hot-Mix Asphalt Batching Plant",
+      "components": [
+        {
+          "id": "c1",
+          "name": "Untreated crushed quarry gravel GNF1 (0/40) for 20cm compacted foundation layer (0.25 m3 loose/m2 delivered to Casablanca)",
+          "category": "material",
+          "quantity_per_unit": 0.25,
+          "unit": "m3",
+          "unit_cost": 165.0,
+          "currency": "MAD",
+          "losses_pct": [3.0],
+          "confidence": "benchmark",
+          "source_url": "https://www.snltravaux.com/gravette-4/gravette-6/gravette-10/enrob%C3%A9-%C3%A0-froid-4/enrob%C3%A9-teint%C3%A9-0/enrob%C3%A9-0/grave-b%C3%A9ton-bitumineux-0/gna-0/gnb-0/gnc-0/gnf1--0/40mm",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "Cationic bituminous emulsion for tack coat (couche d'accrochage, 0.60 kg/m2)",
+          "category": "material",
+          "quantity_per_unit": 0.6,
+          "unit": "kg",
+          "unit_cost": 10.5,
+          "currency": "MAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "Hot-mix asphalt wearing course BB 0/10 for 6cm compacted thickness (0.145 tonne/m2 delivered in insulated tipper)",
+          "category": "material",
+          "quantity_per_unit": 0.145,
+          "unit": "tonne",
+          "unit_cost": 780.0,
+          "currency": "MAD",
+          "losses_pct": [3.0],
+          "confidence": "benchmark",
+          "source_url": "https://4geniecivil.online/prix-tonne-enrobe-a-chaud-2026-guide-complet-tarifs-et-devis/",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Morocco TVA (20% Recoverable)",
+        "pct": 20.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "GNF1 Compaction (98% OPM), Asphalt Paving, Equipment Transfer & Reception Testing",
+      "actor": "Roadworks & Asphalt Paving Subcontractor",
+      "components": [
+        {
+          "id": "c4",
+          "name": "Motor grader, water tanker and vibrating roller spreading, watering and compacting 20cm GNF1 to 98% OPM",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 24.0,
+          "currency": "MAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "Bitumen emulsion sprayer truck application (couche d'accrochage)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 5.0,
+          "currency": "MAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Asphalt paver (finisseur), tandem steel & pneumatic rollers and skilled paving crew for 6cm BB 0/10",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 36.0,
+          "currency": "MAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "Low-loader transfer (mobilization & demobilization) of paver and compactors (MAD 18,000 / 1,500 m2)",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 12.0,
+          "currency": "MAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "Accredited geotechnical laboratory acceptance tests (98% OPM compaction, Marshall/Duriez, core thickness; MAD 15,000 / 1,500 m2)",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 10.0,
+          "currency": "MAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Morocco TVA (20% Recoverable)",
+        "pct": 20.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

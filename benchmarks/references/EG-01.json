@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-01",
+    "item_name": "بند خرسانة مسلحة للقواعد والميد (C30/20) شاملة حديد عز (100 كجم/م3) والشدة والصب ومحمل عليها عزل 3 أوجه بيتومين مؤكسد ساخن (15 م3)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 15,
+    "target_currency": "EGP",
+    "location": "Abou Zaabal, Greater Cairo, Egypt",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Reinforced concrete isolated footings and ground beams (15 m3) in Abou Zaabal, Greater Cairo: C30/20 ready-mix concrete, 100 kg/m3 net Ezz deformed rebar, timber shuttering, boom pump placement, and bundled 3-coat hot oxidized bitumen waterproofing on earth-contact surfaces.",
+    "optional_market_reference_range": {
+      "low": 8100.0,
+      "high": 10400.0,
+      "as_of": "2026-12-22",
+      "source_url": "https://www.almasryalyoum.com/news/details/4445148",
+      "notes": "Q4 2026 Greater Cairo RC footings ex-VAT & ex-Main Contractor OH&P: C300 RMC + 100 kg/m3 Ezz rebar + 15 m3 pump callout + 3-coat hot bitumen + shuttering & labor-only crew."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.9225,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/exchange-rates"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_rmc_c30_and_pump_callout",
+      "name": "C30/20 Ready-Mix Concrete Supply & Small-Batch 15 m3 Boom Pump Minimum Callout",
+      "actor": "Ready-Mix Batching Plant & Concrete Pump Operator",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "rmc_c30_supply",
+          "name": "خرسانة جاهزة C30/20 واصل الموقع — C30/20 Ready-Mix Concrete (3,900 EGP/m3 incl. 14% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 3900.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-22",
+          "source_url": "https://alsakr-gc.com/prices/concrete/"
+        },
+        {
+          "id": "boom_pump_min_callout_15m3",
+          "name": "مقطوعية الحد الأدنى لطلعة مضخة الخرسانة 36-42م — Concrete Boom Pump Minimum Callout (15 m3 pour)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 5250.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://www.borsaegy.com/asaar/%D8%A7%D9%84%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AC%D8%A7%D9%87%D8%B2%D8%A9/"
+        }
+      ]
+    },
+    {
+      "id": "s2_ezz_rebar_and_accessories",
+      "name": "Ezz Steel Rebar Supply (100 kg/m3 Net, Incl. 14% VAT Stripped) & Binding Accessories",
+      "actor": "Authorized Ezz Steel Distributor",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s1_rmc_c30_and_pump_callout"
+      ],
+      "components": [
+        {
+          "id": "ezz_rebar_100kg",
+          "name": "حديد تسليح عز أطوال 12م — Ezz Deformed Steel Rebar 100 kg/m3 net (41,729 EGP/t incl. 14% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.1,
+          "conversion_multiplier": 1.0,
+          "unit": "t",
+          "unit_cost": 41729.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.055,
+            0.015
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "as_of": "2026-12-22",
+          "source_url": "https://www.almasryalyoum.com/news/details/4445148"
+        },
+        {
+          "id": "tie_wire_cover_spacers",
+          "name": "سلك ربط مجلفن وبسكويت خرساني للغطاء — Galvanized Tie Wire & Concrete Cover Spacers",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 98.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://www.elwatannews.com/news/details/8422036"
+        }
+      ]
+    },
+    {
+      "id": "s3_bundled_hot_bitumen_3coats",
+      "name": "Bundled Foundation Waterproofing: 3-Coat Hot Oxidized Bitumen (~2.35 m2/m3)",
+      "actor": "Bitumen Supplier & Waterproofing Crew",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s2_ezz_rebar_and_accessories"
+      ],
+      "components": [
+        {
+          "id": "hot_oxidized_bitumen_60_70",
+          "name": "بيتومين مؤكسد ساخن 60/70 لعزل 3 أوجه — Hot Oxidized Bitumen 60/70 (4.2 kg/m3, drum 200 kg incl. 14% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.021,
+          "conversion_multiplier": 1.0,
+          "unit": "drum_200kg",
+          "unit_cost": 6550.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://alfthci.com/shop/category/lmyh-wlrtwb-1"
+        },
+        {
+          "id": "bitumen_3coat_heating_crew",
+          "name": "وقود تسخين ومصنعية دهان 3 أوجه بيتومين متعامدة — Bitumen Heating Fuel & 3-Coat Application Labor",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.35,
+          "conversion_multiplier": 1.0,
+          "unit": "m2_surface",
+          "unit_cost": 50.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://alfthci.com/shop/category/lmyh-wlrtwb-1"
+        }
+      ]
+    },
+    {
+      "id": "s4_shuttering_and_rc_workmanship",
+      "name": "Timber Formwork Depreciation, Shuttle Logistics & Labor-Only RC Crew",
+      "actor": "Site Carpentry, Steel-Fixing & Pouring Crew",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s3_bundled_hot_bitumen_3coats"
+      ],
+      "components": [
+        {
+          "id": "rc_formwork_timber_depreciation",
+          "name": "إهلاك الشدة الخشبية والمسامير والشنبر — Timber Formwork Depreciation & Nails",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 185.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://ektesad.com/mag/article/reinforced-concrete-price"
+        },
+        {
+          "id": "formwork_bitumen_shuttle_15m3",
+          "name": "نقل عدة الشدة الخشبية وبراميل البيتومين للموقع ذهاباً وإياباً — Formwork & Bitumen Round-Trip Truck Shuttle",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 3000.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://ektesad.com/mag/article/reinforced-concrete-price"
+        },
+        {
+          "id": "rc_labor_only_crew",
+          "name": "مصنعية يد فقط نجارة مسلحة وحدادة مسلحة وفرمجية صب وهزاز — Labor-Only Carpentry, Steel-Fixing & Pouring Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 695.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://www.borsaegy.com/asaar/%D8%A7%D9%84%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AC%D8%A7%D9%87%D8%B2%D8%A9/"
+        }
+      ],
+      "tax": {
+        "name": "Egypt Contracting Output VAT 14% (Law No. 157 of 2025 — Recoverable)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://eta.gov.eg/ar/content/qwanyn-aldrybt-ly-alqymt-almdaft"
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-03",
+    "item_name": "Half-Brick Hollow Red Clay Brick Walls (20x10x6 cm) with Bundled Interior Cement Plastering (March 2025 Transitional Contract)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 160.0,
+    "location": "Cairo, Egypt",
+    "target_currency": "EGP",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "Supply and build 160 m2 of half-brick hollow red clay brick walls using actual commercial Egyptian market format (20x10x6 cm = 68 bricks/m2 net), including bedding mortar, precast RC lintels, galvanized wall ties, and bundled interior plastering (both faces of internal partition: spatterdash, 2 cm floated plaster with screed dots/grounds, fiberglass mesh, and corner beads) in Cairo under an ongoing contracting contract signed March 2025 (Ministerial Decree No. 418 of 2025 transitional non-creditable 5.04% VAT regime).",
+    "optional_market_reference_range": {
+      "low": 610.0,
+      "high": 790.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://alamarmasr.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%B7%D9%88%D8%A8-%D8%A7%D9%84%D8%A7%D8%AD%D9%85%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D9%8A%D9%88/",
+      "notes": "Ex-Main Contractor OH&P Cairo Direct Cost band (inclusive of non-creditable input VAT and 5.04% transitional output tax under Ministerial Decree No. 418 of 2025) for half-brick 20x10x6 cm walls + 2-face interior plastering."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.92,
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
+      "as_of": "2026-12-21"
+    },
+    "EUR": {
+      "rate": 57.74,
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
+      "as_of": "2026-12-21"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_masonry_plaster_materials",
+      "name": "Commercial 20x10x6 cm Clay Bricks, Mortar/Plaster Cement & Sand, Lintels & Mesh",
+      "actor": "Cairo Brick Kiln, Cement Dealer & Sand Quarry",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_clay_brick_20x10x6",
+          "name": "Hollow Red Clay Bricks Actual Commercial Format 20x10x6 cm (68 bricks/m2, Cairo Delivered)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.068,
+          "conversion_multiplier": 1.0,
+          "unit": "thousand",
+          "unit_cost": 2500.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://alamarmasr.com/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%B7%D9%88%D8%A8-%D8%A7%D9%84%D8%A7%D8%AD%D9%85%D8%B1-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D9%8A%D9%88/",
+          "as_of": "2026-12-21",
+          "notes": "Al-Ammar Dec 20, 2026 Cairo delivered + offloaded list price (2,500 EGP/1,000 bricks, ex-kiln no VAT invoice); 68 bricks/m2 net for 20x10x6 cm."
+        },
+        {
+          "id": "c2_portland_cement_mortar_plaster",
+          "name": "Grey Portland Cement for Masonry Mortar + 2-Face Spatterdash & 2 cm Plaster (1.33 Dry-to-Wet Bulking)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.025,
+          "conversion_multiplier": 1.33,
+          "unit": "ton",
+          "unit_cost": 3850.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://ahlmasrnews.com/news/economy/13512207/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D9%88%D8%A7%D8%AF-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-22-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026",
+          "as_of": "2026-12-22",
+          "notes": "Net wet cement = 7.5 kg masonry + 17.5 kg 2-face spatterdash/plaster = 25 kg/m2 x 1.33 dry consolidation; 14% input VAT NON-creditable under March 2025 legacy contract."
+        },
+        {
+          "id": "c3_sand_mortar_plaster",
+          "name": "Clean Masonry & Plastering Sand (1.33 Dry-to-Wet Consolidation Factor, Delivered Cairo)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.072,
+          "conversion_multiplier": 1.33,
+          "unit": "m3",
+          "unit_cost": 310.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.borsaegy.com/price/%D8%A7%D9%84%D8%B1%D9%85%D9%84/",
+          "as_of": "2026-12-22",
+          "notes": "0.022 m3/m2 masonry mortar + 0.050 m3/m2 2-face plaster = 0.072 m3 wet x 1.33 dry bulking; 125 EGP quarry + Cairo tipper delivery (informal cash supply, no VAT)."
+        },
+        {
+          "id": "c4_lintels_ties_mesh_beads",
+          "name": "Precast RC Lintels, Galvanized Wall Ties, Fiberglass Anti-Crack Mesh & Corner Beads",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 68.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.borsaegy.com/",
+          "as_of": "2026-12-22",
+          "notes": "Prorated precast RC door lintels, galvanized iron column ties (كانات), alkali-resistant mesh & corner beads (14% input VAT non-creditable)."
+        }
+      ]
+    },
+    {
+      "id": "s2_masonry_plaster_execution",
+      "name": "Masonry & 2-Face Plastering Execution, Scaffolding & Transitional 5.04% Tax",
+      "actor": "Main Contractor Direct Masonry & Plastering Crews",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_masonry_plaster_materials"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c5_masonry_crew_labor",
+          "name": "Masonry Crew Labor (Bricklaying, Lintel Setting, Wall Ties & Vertical Material Hoisting)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 105.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://alamarmasr.com/brick-laying-labor-cost-egypt/",
+          "as_of": "2026-12-15",
+          "notes": "Cairo skilled mason + helper day-crew for 20x10x6 cm half-brick walls incl. lintels, wall ties & floor hoisting."
+        },
+        {
+          "id": "c6_plastering_crew_labor",
+          "name": "Interior Plastering Crew Labor (2 Faces: Spatterdash, Mesh Fixing, Screed Dots/Grounds & 2 cm Float)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 58.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://kaydc-eg.com/%D8%AD%D8%B3%D8%A7%D8%A8-%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B1%D8%A9/",
+          "as_of": "2026-12-15",
+          "notes": "2 plastered interior faces per m2 of half-brick partition @ 58 EGP/m2 face (بؤج وأوتار وطرطشة وتخشين)."
+        },
+        {
+          "id": "c7_trestle_scaffolding_curing",
+          "name": "Interior Trestle Scaffolding, Mixing Pan, Water Curing & Debris Cleaning",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 4000.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://kaydc-eg.com/%D8%AD%D8%B3%D8%A7%D8%A8-%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B1%D8%A9/",
+          "as_of": "2026-12-15",
+          "notes": "Rolling scaffold/trestles, mortar tools, curing hoses & rubble clearing across 160 m2."
+        }
+      ],
+      "tax": {
+        "name": "Egypt Transitional Contracting VAT (5.04% = 36% x 14% Non-Creditable — Ministerial Decree No. 418 of 2025 implementing Law No. 157 of 2025)",
+        "pct": 0.0504,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "source_url": "https://www.taxathand.com/article/40513/Egypt/2025/Treatment-of-construction-activities-following-VAT-law-amendments",
+        "as_of": "2026-12-20"
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "task_id": "CA-02",
+  "country": "Canada",
+  "country_code": "CA",
+  "city": "Toronto, Ontario",
+  "currency": "CAD",
+  "discipline": "Concrete & Foundations",
+  "secondary_disciplines": [
+    "Temporary Works & Winter Protection"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m3",
+  "analysis_quantity": 180,
+  "prompt": "As the Main Contractor's senior estimator on a commercial project in Toronto, Ontario, prepare a Direct Cost unit rate buildup per m3 for 180 m3 of winter cold-weather CSA A23.1 C-2 35 MPa air-entrained structural concrete poured in December ambient temperatures (-12 C). Scope includes heated ready-mix concrete supply dosed with non-chloride accelerating admixture, 42 m concrete boom pump dispatch, union placing and finishing crew, insulated temporary winter hoarding enclosure, indirect-fired propane heaters, 7-day hydronic glycol curing system with heating fuel, and CSA compressive strength cylinder testing.",
+  "tax_regime": {
+    "name": "Canada Ontario 13% Harmonized Sales Tax (HST — Fully Recoverable ITC)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.13,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "CAD",
+    "unit": "m3",
+    "direct_cost_low": 465.0,
+    "direct_cost_high": 635.0,
+    "fx_reference": {
+      "USD": 1.4412,
+      "EUR": 1.5431
+    },
+    "notes": "Toronto winter 35 MPa structural concrete Direct Cost to Main Contractor ex-13% Ontario HST (fully recoverable ITC).",
+    "sources": [
+      "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html",
+      "https://allconcretecalculator.com/guides/ready-mix-concrete-prices-worldwide/",
+      "https://wowa.ca/concrete-calculator",
+      "https://www.altusgroup.com/featured-insights/canadian-cost-guide/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "energy"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 40.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "CA02_RMC_35MPA",
+        "description": "35 MPa winter ready-mix concrete present with realistic Toronto CAD/m3 rate",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "35 mpa",
+          "ready-mix",
+          "ready mix",
+          "rmc",
+          "concrete"
+        ],
+        "exclude_any": [
+          "pump",
+          "crew",
+          "labor",
+          "hoard",
+          "glycol",
+          "fuel",
+          "accel"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.98,
+        "max_effective_qty": 1.15,
+        "min_unit_cost_target": 210.0,
+        "max_unit_cost_target": 360.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "CA02_WINTER_HOARDING_LUMP_SUM",
+        "description": "Heated hoarding enclosure or glycol curing setup amortized via lump_sum_amortized",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "hoard",
+          "enclosure",
+          "glycol",
+          "heater",
+          "blanket",
+          "pump"
+        ],
+        "exclude_any": [
+          "fuel",
+          "propane"
+        ],
+        "match_categories": [
+          "equipment",
+          "subcontract",
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "CA02_SCOPE_HOARDING_GLYCOL",
+        "description": "Heated hoarding enclosure, winter fuel, and glycol curing included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "hoard",
+          "glycol",
+          "enclosure",
+          "heater",
+          "propane"
+        ]
+      },
+      {
+        "id": "CA02_SCOPE_ACCELERATOR",
+        "description": "Non-chloride accelerating admixture included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "accel",
+          "non-chloride",
+          "admixture"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "task_id": "US-01",
+  "country": "United States",
+  "country_code": "US",
+  "city": "Dallas, Texas",
+  "currency": "USD",
+  "discipline": "Waterproofing & Roofing",
+  "secondary_disciplines": [
+    "Thermal Insulation & Cladding"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "sq_ft",
+  "analysis_quantity": 25000,
+  "prompt": "As the Main Contractor's chief estimator on a commercial distribution facility in Dallas, Texas, prepare a Direct Cost unit rate buildup per sq_ft for a 25,000 sq_ft mechanically fastened 60-mil white reinforced TPO commercial roofing assembly over steel deck under a lump-sum subcontract. Scope includes self-adhered vapor retarder, dual-layer 5.2-inch staggered polyisocyanurate insulation achieving R-30 thermal resistance, 1/4-inch-per-foot tapered polyiso drainage crickets, HD cover board, heavy-duty #15 fasteners and barbed stress plates, hot-air welded membrane seams, parapet/curb TPO flashings, 24-gauge prefinished metal edge drip, crane hoisting to roof level, and commercial roofing installation.",
+  "tax_regime": {
+    "name": "US Texas Lump-Sum Contractor Non-Recoverable 8.25% Material Sales Tax (34 TAC § 3.291)",
+    "output_recoverable": false,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.005,
+    "allow_input_vat_credit": false,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": true,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "USD",
+    "unit": "sq_ft",
+    "direct_cost_low": 8.4,
+    "direct_cost_high": 11.6,
+    "fx_reference": {
+      "EUR": 1.0707,
+      "CAD": 0.6939
+    },
+    "notes": "Dallas TX 60-mil TPO R-30 roof Direct Cost to Main Contractor. Non-recoverable 8.25% TX sales tax stays inside Direct Cost on materials; 0% output sales tax on lump-sum real property construction.",
+    "sources": [
+      "https://www.law.cornell.edu/regulations/texas/34-Tex-Admin-Code-SS-3-291",
+      "https://comptroller.texas.gov/taxes/audit/docs/contractor-manual.pdf",
+      "https://www.fixr.com/articles/tpo-roof-cost-installation-variables-and-project-prices",
+      "https://www.angi.com/articles/tpo-roofing-cost.htm",
+      "https://northfaceconstruction.com/blog/tpo-roofing-cost/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "US01_TPO_60MIL_MEMBRANE",
+        "description": "60-mil TPO membrane present with lap/flashing allowance and NO illegal VAT stripping",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "tpo",
+          "60-mil",
+          "60 mil",
+          "membrane"
+        ],
+        "exclude_any": [
+          "polyiso",
+          "vapor",
+          "crane",
+          "crew",
+          "labor"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 1.05,
+        "max_effective_qty": 1.25,
+        "min_unit_cost_target": 0.9,
+        "max_unit_cost_target": 3.2,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "US01_POLYISO_R30",
+        "description": "Dual-layer 5.2\" polyiso R-30 insulation present without illegal input tax credit",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "polyiso",
+          "r-30",
+          "r30",
+          "insulation",
+          "5.2"
+        ],
+        "exclude_any": [
+          "vapor",
+          "crew",
+          "labor"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 1.0,
+        "max_effective_qty": 1.2,
+        "min_unit_cost_target": 1.4,
+        "max_unit_cost_target": 3.8,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "US01_SCOPE_VAPOR_CRICKETS",
+        "description": "Vapor retarder and tapered drainage crickets included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "vapor",
+          "cricket",
+          "tapered"
+        ]
+      },
+      {
+        "id": "US01_SCOPE_CRANE_HOIST",
+        "description": "Crane hoisting to roof level included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "crane",
+          "hoist",
+          "rigging"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "US-01",
+    "item_name": "60-Mil TPO Mechanically Fastened Commercial Roof Assembly (Dual-Layer 5.2\" Polyiso R-30, Vapor Retarder & Tapered Crickets)",
+    "asker_role": "Main Contractor",
+    "item_unit": "sq_ft",
+    "analysis_quantity": 25000.0,
+    "location": "Dallas, Texas, United States",
+    "target_currency": "USD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "25,000 sq_ft mechanically fastened 60-mil white reinforced TPO roof over steel deck in Dallas, Texas: self-adhered vapor retarder over gypsum substrate, dual-layer 5.2\" polyiso R-30 insulation, tapered polyiso drainage crickets, HD cover board, #15 fasteners/plates, hot-air welded seams, perimeter TPO flashings & 24-ga prefinished metal edge drip, crane hoisted. Texas 8.25% non-recoverable material sales tax.",
+    "optional_market_reference_range": {
+      "low": 8.4,
+      "high": 11.6,
+      "as_of": "2026-12-21",
+      "source_url": "https://northfaceconstruction.com/blog/tpo-roofing-cost/",
+      "notes": "Dallas, TX commercial 60-mil TPO R-30 roof assembly Direct Cost to Main Contractor (including non-recoverable 8.25% TX sales tax on materials)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_roofing_materials_tx_tax",
+      "name": "TPO Membrane, R-30 Dual-Layer Polyiso, Tapered Crickets & Vapor Retarder (Incl. 8.25% Non-Recoverable TX Sales Tax)",
+      "actor": "Commercial Roofing Material Distributor (Dallas, TX)",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_tpo_60mil",
+          "name": "60-Mil White Reinforced TPO Membrane & Parapet Flashing Rolls (1.12x Lap/Upstand Geometry, Incl. 8.25% TX Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.12,
+          "unit": "sq_ft",
+          "unit_cost": 1.48,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0825,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.fixr.com/articles/tpo-roof-cost-installation-variables-and-project-prices",
+          "as_of": "2026-12-21",
+          "notes": "60-mil TPO $1.367/sq_ft + 8.25% non-recoverable Texas sales tax ($1.48/sq_ft); 12% welded lap/flashing + 5% cut waste"
+        },
+        {
+          "id": "c2_polyiso_r30_crickets",
+          "name": "Dual-Layer 5.2\" Polyisocyanurate R-30 Insulation & 1/4\"/ft Tapered Drainage Crickets (Incl. 8.25% TX Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.08,
+          "unit": "sq_ft",
+          "unit_cost": 2.38,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0825,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.angi.com/articles/tpo-roofing-cost.htm",
+          "as_of": "2026-12-21",
+          "notes": "Dual 2.6\" staggered polyiso + tapered crickets ($2.20 ex-tax + 8.25% TX sales tax non-recoverable)"
+        },
+        {
+          "id": "c3_vapor_cover_fasteners",
+          "name": "Self-Adhered Vapor Retarder, HD Cover Board, #15 Fasteners/Stress Plates & 24-ga Edge Metal (Incl. 8.25% TX Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 1.25,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0825,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://northfaceconstruction.com/blog/tpo-roofing-cost/",
+          "as_of": "2026-12-21",
+          "notes": "Vapor barrier, cover board, mechanical fasteners, adhesive & perimeter sheet-metal trim incl. 8.25% TX sales tax"
+        }
+      ]
+    },
+    {
+      "id": "s2_dallas_roofing_execution",
+      "name": "Dallas Commercial Roofing Installation, Robotic Seam Welding & Crane Hoisting",
+      "actor": "Specialist Commercial Roofing Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_roofing_materials_tx_tax"
+      ],
+      "components": [
+        {
+          "id": "c4_roofing_crew",
+          "name": "Dallas Commercial TPO Roofing Crew (Insulation Layup, Mechanical Fastening & Hot-Air Seam Welding)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.045,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 64.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://www.angi.com/articles/tpo-roofing-cost.htm",
+          "as_of": "2026-12-21",
+          "notes": "Burdened Dallas commercial single-ply roofing crew ($2.88/sq_ft)"
+        },
+        {
+          "id": "c5_crane_hoist_welder",
+          "name": "Mobile Crane Material Hoisting Shifts & Robotic Hot-Air Welder Mobilization",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 12000.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://northfaceconstruction.com/blog/tpo-roofing-cost/",
+          "as_of": "2026-12-21",
+          "notes": "Hydraulic crane roof-loading shifts, fall protection perimeter system & welder generators over 25,000 sq_ft"
+        }
+      ],
+      "margin": {
+        "label": "Specialist Commercial Roofing Subcontractor Markup",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.1,
+        "confidence": "benchmark",
+        "source_url": "https://northfaceconstruction.com/blog/tpo-roofing-cost/",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "Texas Real Property Lump-Sum Construction (0% Output Tax — 8.25% Material Sales Tax Non-Recoverable per 34 TAC 3.291)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "source_url": "https://www.law.cornell.edu/regulations/texas/34-Tex-Admin-Code-SS-3-291",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

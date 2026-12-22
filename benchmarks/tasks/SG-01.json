@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "task_id": "SG-01",
+  "country": "Singapore",
+  "country_code": "SG",
+  "city": "Singapore",
+  "currency": "SGD",
+  "discipline": "Precast, Modular & PPVC",
+  "secondary_disciplines": [
+    "Cross-Border Logistics",
+    "Heavy Lifting & Rigging",
+    "Architectural Fit-Out"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L3_DEEP_RAW",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "module",
+  "analysis_quantity": 12,
+  "prompt": "As the Main Contractor on a BCA-mandated residential development in Singapore, build a deep-raw cost-cycle dissection per module (SGD/module) for 12 concrete Prefabricated Prefinished Volumetric Construction (PPVC) apartment modules (approx. 3.4m x 7.5m x 3.1m, 25.5 m2 GFA, 26 tonnes rigged weight). Trace the full value chain from concrete carcass casting and steel reinforcement cage fabrication in a Johor Bahru, Malaysia precast factory, through full concealed MEP rough-in, wet-area waterproofing, and porcelain tiled finishes, cross-border Causeway or marine barge oversized heavy-haul delivery into Singapore, 250-tonne crawler crane hoisting and erection, inter-module structural joint grouting, and statutory Singapore foreign worker levy compliance. Ground all FX, tax, and Q4 2026 market costs as of December 2026, strictly excluding Main Contractor OH&P.",
+  "tax_regime": {
+    "name": "Singapore 9% Statutory GST (IRAS, Recoverable)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.09,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "SGD",
+    "unit": "module",
+    "direct_cost_low": 55500.0,
+    "direct_cost_high": 69500.0,
+    "fx_reference": {
+      "MYR": 0.3114,
+      "USD": 1.3022
+    },
+    "notes": "Singapore Q4 2026 25.5 m2 concrete PPVC apartment module Direct Cost ex-9% GST & ex-Main Contractor OH&P.",
+    "sources": [
+      "https://structures.com.sg/guide-to-precast-concrete-vs-ppvc-construction-in-2026/",
+      "https://www1.bca.gov.sg/growth-and-transformation/productivity/design-for-manufacturing-and-assembly-dfma/prefabricated-prefinished-volumetric-construction-ppvc/",
+      "https://sleek.com/sg/resources/foreign-worker-levy/",
+      "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 80.0
+    },
+    "component_rules": [
+      {
+        "id": "SG01_CRANE_250T_AMORTIZED",
+        "description": "250t crawler crane erection mobilization must use lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "crane",
+          "250t",
+          "250-t",
+          "crawler",
+          "hoisting"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      },
+      {
+        "id": "SG01_LOCAL_FITOUT_GST_STRIP",
+        "description": "Singapore local MEP/finishes materials must strip recoverable 9% IRAS GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "mep",
+          "waterproofing",
+          "tiling",
+          "tile",
+          "fit-out",
+          "fitout",
+          "grout"
+        ],
+        "exclude_any": [
+          "labor",
+          "labour",
+          "crew",
+          "technician",
+          "levy"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "SG01_SCOPE_JOHOR_CROSSBORDER",
+        "description": "Cross-border Malaysia/Johor precast production and Causeway/barge logistics must be modeled.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "johor",
+          "malaysia",
+          "causeway",
+          "barge",
+          "myr"
+        ]
+      },
+      {
+        "id": "SG01_SCOPE_FWL",
+        "description": "Singapore MOM foreign worker levy must be accounted for in site/fit-out labor.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "levy",
+          "fwl",
+          "mom",
+          "foreign worker"
+        ]
+      }
+    ]
+  }
+}

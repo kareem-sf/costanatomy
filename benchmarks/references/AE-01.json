@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "AE-01",
+    "item_name": "Bookmatched Italian Calacatta Gold 20mm Marble Lobby Wall Cladding with SS316 Mechanical Dry-Fix Anchors (180 m2, Dubai)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 180,
+    "target_currency": "AED",
+    "location": "Dubai, United Arab Emirates",
+    "depth_level": "L3_DEEP_RAW",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, CNC bookmatch processing, and dry-fix mechanical cladding of 180 m2 imported Italian Calacatta Gold 20 mm polished marble slabs for a luxury commercial tower lobby in Dubai: Carrara quarry-selected slab import (EUR CIF Jebel Ali) with cascading compounding quarry/slab-trimming, bookmatch vein-alignment, and site-cut waste, 5% Dubai Customs duty, SS316 mechanical undercut anchors & subframe, resin backing/honing, penetrating sealer, and specialist stone subcontractor margin.",
+    "optional_market_reference_range": {
+      "low": 1520.0,
+      "high": 1980.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://www.tiendadelmarmol.com/en/naturalstone/marble-luxury-calacatta-gold-price-m2",
+      "notes": "Q4 2026 Dubai luxury lobby bookmatched Italian Calacatta 20mm marble dry-fix wall cladding Direct Cost to Main Contractor ex-5% VAT & ex-Main Contractor OH&P."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 3.9291,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.xe.com/currencyconverter/convert/?Amount=1&From=EUR&To=AED"
+    },
+    "USD": {
+      "rate": 3.6725,
+      "as_of": "2026-12-21",
+      "source_url": "https://centralbank.ae/en/forex-eibor/exchange-rates/"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_italian_calacatta_slab_import_jebel_ali",
+      "name": "Italian Calacatta Gold 20mm Marble Slabs (EUR CIF Jebel Ali, Cascading Bookmatch Waste) + 5% Dubai Customs",
+      "actor": "Carrara Quarry Exporter & Jebel Ali Customs Broker",
+      "stage_type": "customs",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "calacatta_gold_20mm_slab_eur",
+          "name": "Italian Calacatta Gold 20mm Polished Marble Slabs (EUR CIF Jebel Ali — compounding quarry-trim 10%, bookmatch alignment 14%, site cut 5%)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 86.0,
+          "currency": "EUR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.1,
+            0.14,
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.tiendadelmarmol.com/en/naturalstone/marble-luxury-calacatta-gold-price-m2"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Jebel Ali Dubai Customs Duty (5%) & Port Handling / Container Drayage (3%)",
+          "pct": 0.08,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "as_of": "2026-12-15",
+          "source_url": "https://www.middleeastbriefing.com/doing-business-guide/uae/taxation-and-accounting/custom-duties-export-import-tax-uae"
+        }
+      ]
+    },
+    {
+      "id": "s2_cnc_bookmatch_fab_and_ss316_dryfix",
+      "name": "Dubai CNC Bookmatch Fabrication, Fiberglass Mesh Backing, SS316 Mechanical Dry-Fix System & Sealers",
+      "actor": "Dubai Stone Fabrication Factory & Anchor Supplier",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1_italian_calacatta_slab_import_jebel_ali"
+      ],
+      "components": [
+        {
+          "id": "dubai_cnc_bookmatch_cutting_polishing",
+          "name": "Dubai Stone Yard Dry-Lay Inspection, CNC Waterjet Bookmatch Cutting, Undercut Drilling & Edge Polishing",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 265.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://marmolitaliano.com/en/guides/marble-pricing"
+        },
+        {
+          "id": "ss316_dryfix_anchors_subframe",
+          "name": "SS316 Stainless Steel Mechanical Dry-Fix Undercut Anchors, L-Brackets, Expansion Bolts & Shim Kit (incl. 5% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 273.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://avadhmetalindustries.com/marble-fixation-and-accessories/"
+        },
+        {
+          "id": "epoxy_backing_sealer_silicone",
+          "name": "Structural Stone Epoxy, Fiberglass Mesh Backing, Non-Staining Neutral Silicone & Penetrating Stone Sealer (incl. 5% VAT)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 89.25,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.systonex.com/insights/calacatta-vs-carrara-marble-difference/"
+        }
+      ]
+    },
+    {
+      "id": "s3_lobby_cladding_installation_margin_vat",
+      "name": "Lobby Scaffolding, Master Stone-Cladding Crew, Specialist Subcontractor Margin & 5% UAE FTA VAT",
+      "actor": "Specialist Natural Stone Cladding Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_cnc_bookmatch_fab_and_ss316_dryfix"
+      ],
+      "components": [
+        {
+          "id": "lobby_scaffolding_vacuum_lifter",
+          "name": "Double-Height Lobby Aluminum Tower Scaffolding, Laser Alignment Rig & Slab Vacuum Lifter (180 m2 lot)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 16200.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://avadhmetalindustries.com/marble-fixation-and-accessories/"
+        },
+        {
+          "id": "master_marble_dryfix_crew",
+          "name": "Master Stone Masons & Riggers: Dry-Fix Subframe Setting, Bookmatch Slab Hanging, Joint Sealing & Final Buffing",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 310.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://marmolitaliano.com/en/guides/marble-pricing"
+        }
+      ],
+      "margin": {
+        "label": "Specialist Stone Subcontractor Dry-Lay Warranty & Margin (12%)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.12,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "UAE Federal Tax Authority Standard Output VAT 5% (Recoverable)",
+        "pct": 0.05,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://tax.gov.ae/en/"
+      }
+    }
+  ]
+}

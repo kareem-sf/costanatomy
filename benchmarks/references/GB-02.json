@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "GB-02",
+    "item_name": "Heavy S355J2+N EXC3 Welded Plate Girder Bridge Truss, Sa 2.5 Blast, 3-Coat Marine Epoxy & Night Crane Erection",
+    "asker_role": "Main Contractor",
+    "item_unit": "kg",
+    "analysis_quantity": 85000.0,
+    "location": "Manchester, United Kingdom",
+    "target_currency": "GBP",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "85,000 kg (85t) heavy S355J2+N Execution Class 3 welded plate girder pedestrian/highway bridge truss, Sa 2.5 blast cleaning, 3-coat marine epoxy (320 um DFT), UKAS 100% ultrasonic/MPI NDT weld inspection, abnormal-load escorted haulage & night-time 250t crane erection in Manchester under UK CIS subcontract.",
+    "optional_market_reference_range": {
+      "low": 3.85,
+      "high": 5.15,
+      "as_of": "2026-12-21",
+      "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+      "notes": "UK EXC3 heavy welded plate girder bridge steelwork (£3,850-£5,150/tonne Direct Cost to Main Contractor ex-VAT)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_plate_supply",
+      "name": "S355J2+N Heavy Structural Steel Plate & Welding Consumables",
+      "actor": "UK Steel Plate Stockholder",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_s355j2_plate",
+          "name": "EN 10025-2 S355J2+N Heavy Structural Steel Plate (20-50mm, 3.1 Mill Certs)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 0.98,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+          "as_of": "2026-12-21",
+          "notes": "UK stockholder S355J2+N plate (£980/t ex-VAT); 6% CNC nesting scrap + 3% weld bevel/trim compounding"
+        },
+        {
+          "id": "c2_weld_consumables",
+          "name": "Submerged-Arc (SAW) & Flux-Cored Welding Wire, Flux & Shielding Gas",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.024,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 4.9,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+          "as_of": "2026-12-21",
+          "notes": "Full-penetration butt & flange-to-web fillet weld consumables"
+        }
+      ]
+    },
+    {
+      "id": "s2_fabrication_coating_ndt",
+      "name": "EXC3 Plate Girder Fabrication, Sa 2.5 Blast Cleaning, 3-Coat Marine Epoxy & UKAS NDT",
+      "actor": "Specialist Bridge Steelwork Fabricator",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1_plate_supply"
+      ],
+      "components": [
+        {
+          "id": "c3_fab_labor",
+          "name": "EXC3 CNC Cutting, Web/Flange Fit-Up, Submerged-Arc Welding & Trial Assembly Labor",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.026,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 49.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+          "as_of": "2026-12-21",
+          "notes": "26 man-hours/tonne EXC3 bridge plate girder workshop fabrication"
+        },
+        {
+          "id": "c4_marine_epoxy",
+          "name": "3-Coat Marine Epoxy System (Zinc-Rich Primer + MIO Intermediate + Polyurethane, 320um DFT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.015,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 16.5,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.15
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+          "as_of": "2026-12-21",
+          "notes": "0.022 m2/kg heavy plate girder surface area x 0.68 kg/m2 3-coat spread = 0.015 kg paint/kg steel"
+        },
+        {
+          "id": "c5_blast_paint_labor",
+          "name": "Sa 2.5 Abrasive Grit Blasting & 3-Coat Airless Spray Application",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.006,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 46.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+          "as_of": "2026-12-21",
+          "notes": "ISO 8501-1 Sa 2.5 shot blasting & controlled paint shop application"
+        },
+        {
+          "id": "c6_ndt_ultrasonic",
+          "name": "UKAS 100% Ultrasonic (UT) & Magnetic Particle (MPI) NDT Weld Testing Campaign",
+          "category": "subcontract",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 10200.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+          "as_of": "2026-12-21",
+          "notes": "Independent EN ISO 17640 ultrasonic & MPI inspection of critical butt welds"
+        }
+      ]
+    },
+    {
+      "id": "s3_night_erection",
+      "name": "Abnormal-Load Escorted Haulage, Night Crane Erection & UK CIS Reverse Charge",
+      "actor": "Specialist Bridge Steelwork Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_fabrication_coating_ndt"
+      ],
+      "components": [
+        {
+          "id": "c7_abnormal_haulage",
+          "name": "Abnormal-Load Articulated Low-Loader Transport with Pilot Escort Vehicles",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 4.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trips",
+          "unit_cost": 3400.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+          "as_of": "2026-12-21",
+          "notes": "4 abnormal-load girder deliveries with STGO notice & pilot escort to Manchester site"
+        },
+        {
+          "id": "c8_night_crane",
+          "name": "Night-Time 250t All-Terrain Mobile Crane, Heavy Rigging & Highway Possession Support",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "shifts",
+          "unit_cost": 8900.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+          "as_of": "2026-12-21",
+          "notes": "2 overnight tandem/heavy crane lifts during Manchester road closure window"
+        },
+        {
+          "id": "c9_erection_crew",
+          "name": "Night-Shift Structural Steel Erectors, Bolting & Alignment Crew (1.5x Night Uplift)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.0085,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 62.0,
+          "currency": "GBP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+          "as_of": "2026-12-21",
+          "notes": "CSCS heavy bridge steelwork erection & torque-wrench bolting crew on night shift"
+        }
+      ],
+      "margin": {
+        "label": "Specialist Bridge Steelwork Subcontractor Markup",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.1,
+        "confidence": "benchmark",
+        "source_url": "https://steelconstruction.info/upload/Costing%20Steelwork%20Sept%202026%20with%20cover.pdf",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "UK CIS Domestic Reverse Charge VAT (0% Cash Output VAT — HMRC VAT Notice 735)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.gov.uk/guidance/vat-domestic-reverse-charge-for-building-and-construction-services",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

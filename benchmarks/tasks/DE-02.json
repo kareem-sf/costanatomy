@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "task_id": "DE-02",
+  "country": "Germany",
+  "country_code": "DE",
+  "city": "Berlin",
+  "currency": "EUR",
+  "discipline": "Facades & Glazing",
+  "secondary_disciplines": [
+    "Architectural Millwork, Doors & Carpentry"
+  ],
+  "is_composite": true,
+  "asker_role": "Manufacturer / Fabricator",
+  "depth_level": "L3_DEEP_RAW",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 320,
+  "prompt": "As the facade Manufacturer / Fabricator's internal cost engineer preparing a direct production and site-erection cost estimate for a 320 m2 Passive House commercial building in Berlin, Germany, prepare a raw-material-to-installed Direct Cost buildup per m2 for a triple-glazed hybrid aluminum-timber stick curtain wall (Ug <= 0.6 W/m2K, 50 mm sightline). Scope comprises laminated European larch structural mullions and transoms with 3-coat UV finish, external powder-coated aluminum cover caps and pressure plates, 48 mm triple-glazed Low-E argon IGU with warm-edge spacers, Passivhaus thermal-break EPDM gaskets and insulator cores, galvanized slab brackets, in-house CNC fabrication, stillage transport to Berlin, vacuum glass hoisting, and site erection.",
+  "tax_regime": {
+    "name": "Germany 19% Standard MwSt (Umsatzsteuergesetz — Recoverable Input VAT)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.19,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "EUR",
+    "unit": "m2",
+    "direct_cost_low": 700.0,
+    "direct_cost_high": 920.0,
+    "fx_reference": {
+      "USD": 0.934,
+      "GBP": 1.1941
+    },
+    "notes": "Direct Cost strictly to Manufacturer/Fabricator ex-19% MwSt — manufacturer's own profit margin MUST be excluded.",
+    "sources": [
+      "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash",
+      "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html",
+      "https://www.baupreislexikon.de/bauelement/pfosten-riegel-fassade-komplettsystem",
+      "https://stabalux.com/pfosten-riegel-fassade-holz-alu/",
+      "https://www.firma.de/en/accountancy/umsatzsteuer-everything-you-need-to-know-about-vat-in-germany/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 80.0
+    },
+    "component_rules": [
+      {
+        "id": "DE02_TRIPLE_IGU",
+        "description": "Triple-glazed Passive House IGU (Ug <= 0.6) with warm-edge spacer present",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "triple",
+          "igu",
+          "glazing",
+          "glass",
+          "verglasung",
+          "low-e"
+        ],
+        "exclude_any": [
+          "lifter",
+          "vacuum",
+          "crane",
+          "gasket",
+          "crew",
+          "labor",
+          "transport"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.75,
+        "max_effective_qty": 1.1,
+        "min_unit_cost_target": 130.0,
+        "max_unit_cost_target": 360.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "DE02_SCOPE_THERMAL_GASKETS_WARM_EDGE",
+        "description": "Passivhaus thermal-break gaskets and warm-edge spacers included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "gasket",
+          "epdm",
+          "warm-edge",
+          "warm edge",
+          "swisspacer",
+          "thermal-break",
+          "thermal break",
+          "dichtung"
+        ]
+      },
+      {
+        "id": "DE02_SCOPE_TIMBER_MULLIONS",
+        "description": "Laminated structural timber mullions/transoms included alongside aluminum caps",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "timber",
+          "larch",
+          "spruce",
+          "glulam",
+          "holz",
+          "lärche",
+          "wood"
+        ]
+      }
+    ]
+  }
+}

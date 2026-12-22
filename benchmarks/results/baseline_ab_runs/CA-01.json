@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "CA-01",
+    "item_name": "Urban Hard Granite Bedrock Excavation (Controlled Blasting, Crushing & Haulage)",
+    "asker_role": "Main Contractor",
+    "depth_level": "L2_INDUSTRIAL",
+    "item_unit": "m3",
+    "analysis_quantity": 18000,
+    "target_currency": "CAD",
+    "location": "Vancouver, British Columbia, Canada",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "CAD": 1.0,
+    "USD": 1.443
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Pre-Blast Surveys, Vibration Monitoring, Rock Drilling & Controlled Blasting",
+      "actor": "Specialist Urban Drilling & Blasting Subcontractor",
+      "components": [
+        {
+          "id": "c1",
+          "name": "Pre-blast adjacent building condition surveys and engineered urban blast design (pro-rata over 18,000 m3)",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 5.0,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "https://carling.ca/wp-content/uploads/WPS-Pool-Cultural-Project-Site-Servicing-Costs-Municipal-Owned-Property.pdf",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "Continuous tri-axial seismograph vibration and air-overpressure monitoring",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 3.5,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "Hydraulic crawler rock drilling (rig, operator, diesel and drill bits/steel, approx. 1.3 lm/BCM)",
+          "category": "equipment",
+          "quantity_per_unit": 1.3,
+          "unit": "lm",
+          "unit_cost": 20.0,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c4",
+          "name": "Emulsion/ANFO explosives (approx. 0.85 kg/BCM), electronic detonators and crushed stemming",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 14.5,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "Heavy rubber blasting mats rental, excavator mat handling and certified blaster crew labor",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 18.0,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Canada Federal GST (5% Input Tax Credit)",
+        "pct": 5.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Secondary Hydraulic Hammering & On-Site Mobile Jaw Crushing",
+      "actor": "Earthworks & Crushing Subcontractor",
+      "components": [
+        {
+          "id": "c6",
+          "name": "Secondary hydraulic breaker/hammering for oversized boulders and urban wall trimming",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 14.0,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "35-tonne tracked excavator mucking blasted granite and feeding mobile jaw crusher",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 11.5,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "On-site mobile jaw crusher operation (hire, operator, diesel fuel and manganese jaw wear parts)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 18.5,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "https://northbidestimating.com/cost-guides/excavation-cost-guide/",
+          "as_of": "2026-12-17"
+        },
+        {
+          "id": "c9",
+          "name": "Dust suppression water misting and urban site safety flagging",
+          "category": "other",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 3.0,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Canada Federal GST (5% Input Tax Credit)",
+        "pct": 5.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Off-Site Tandem-Axle Haulage & Clean-Fill Disposal",
+      "actor": "Haulage & Disposal Subcontractor",
+      "components": [
+        {
+          "id": "c10",
+          "name": "Wheel loader loading crushed rock into tandem-axle dump trucks (approx. 1.45 LCM/BCM swell)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 5.5,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c11",
+          "name": "Off-site tandem-axle dump truck haulage through Metro Vancouver urban routes (1.45 LCM/BCM)",
+          "category": "logistics",
+          "quantity_per_unit": 1.45,
+          "unit": "lcm",
+          "unit_cost": 16.5,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c12",
+          "name": "Clean-fill / inert granite rock disposal tipping fees (2.65 tonnes/BCM @ CAD 9.50/t)",
+          "category": "other",
+          "quantity_per_unit": 2.65,
+          "unit": "tonne",
+          "unit_cost": 9.5,
+          "currency": "CAD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 8.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Canada Federal GST (5% Input Tax Credit)",
+        "pct": 5.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

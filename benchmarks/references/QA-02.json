@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "QA-02",
+    "item_name": "UL/FM Electric+Diesel+Jockey Fire Pump Skid (500 GPM) + 150mm Schedule 40 Seamless Riser Piping & Hydrostatic Test (120 lm, Doha)",
+    "asker_role": "Main Contractor",
+    "item_unit": "lm",
+    "analysis_quantity": 120,
+    "target_currency": "QAR",
+    "location": "Doha, Qatar",
+    "depth_level": "L1_COMMERCIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, installation, and Qatar Civil Defense (QCDD) hydrostatic testing of a high-rise firefighting riser system (120 lm of 150 mm / 6-inch ASTM A53 Gr.B Schedule 40 seamless black steel riser pipe) bundled with one USD-imported UL/FM 500 GPM @ 8 bar electric + diesel + jockey fire pump skid (5% Qatar GCC customs duty, 0% VAT jurisdiction), grooved couplings/valves/hangers, red epoxy paint, and specialist firefighting subcontractor margin.",
+    "optional_market_reference_range": {
+      "low": 2700.0,
+      "high": 3550.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://www.trade.gov/country-commercial-guides/qatar-customs-regulations",
+      "notes": "Q4 2026 Doha bundled UL/FM fire pump skid + 120 lm 150mm Sch 40 seamless riser Direct Cost to Main Contractor (Qatar 0% VAT, ex-Main Contractor OH&P)."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.64,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.trade.gov/country-commercial-guides/qatar-customs-regulations"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_imported_ulfm_pump_skid_customs",
+      "name": "USD-Imported UL/FM 500 GPM Electric + Diesel + Jockey Fire Pump Skid + 5% Qatar GCC Customs",
+      "actor": "UL/FM Pump OEM & Hamad Port Customs Broker",
+      "stage_type": "customs",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "ulfm_edj_fire_pump_skid_usd",
+          "name": "UL/FM Listed 500 GPM @ 8 Bar Electric + Diesel + Jockey Fire Pump Skid with Controllers (1 set / 120 lm, USD CIF Hamad Port)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.008333,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 26800.0,
+          "currency": "USD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.trade.gov/country-commercial-guides/qatar-customs-regulations",
+          "notes": "1 complete NFPA 20 UL/FM EDJ pump skid allocated across 120 lm riser package (0.008333 set/lm); price verified from B2B OEM schedule."
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Qatar General Authority of Customs GCC Tariff (5%) & Hamad Port Clearance/Drayage (2.5%)",
+          "pct": 0.075,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "as_of": "2026-12-15",
+          "source_url": "https://www.trade.gov/country-commercial-guides/qatar-customs-regulations"
+        }
+      ]
+    },
+    {
+      "id": "s2_sch40_riser_piping_valves",
+      "name": "150mm Schedule 40 Seamless Steel Riser Pipe, UL/FM Grooved Fittings, Valves & Hangers (0% VAT)",
+      "actor": "Doha Firefighting Piping Distributor",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s1_imported_ulfm_pump_skid_customs"
+      ],
+      "components": [
+        {
+          "id": "sch40_seamless_150mm_pipe",
+          "name": "ASTM A53 Gr.B 150 mm (6-inch) Schedule 40 Seamless Black Steel Riser Pipe (0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 365.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.madar.com/en_SA/steel-pipes-schedule-40.html"
+        },
+        {
+          "id": "ulfm_grooved_valves_hangers_paint",
+          "name": "UL/FM Grooved Couplings, OS&Y Gate/Check Valves, Landing Valves, Seismic Riser Clamps & Signal-Red Epoxy Paint (0% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 890.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.madar.com/en_SA/steel-pipes-schedule-40.html"
+        }
+      ]
+    },
+    {
+      "id": "s3_installation_hydrostatic_test_margin",
+      "name": "Firefighting Installation Crew, Pump Rigging, QCDD Hydrostatic Testing & 0% Qatar VAT",
+      "actor": "QCDD-Approved Specialist Firefighting Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_sch40_riser_piping_valves"
+      ],
+      "components": [
+        {
+          "id": "firefighting_pipefitter_pump_crew",
+          "name": "Firefighting Pipefitters, Roll-Grooving, Pump Room Alignment, Riser Erection & Fire-Stopping Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 470.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.madar.com/en_SA/steel-pipes-schedule-40.html"
+        },
+        {
+          "id": "hydrostatic_qcdd_test_lump_sum",
+          "name": "24-Hour Hydrostatic Pressure Test (14 bar), Pump Flow-Curve Witnessing & QCDD Commissioning Package (120 lm lot)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 26400.0,
+          "currency": "QAR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.customs.gov.qa/English/pages/default.aspx"
+        }
+      ],
+      "margin": {
+        "label": "QCDD Specialist Firefighting Subcontractor Certification & Margin (9%)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.09,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Qatar Statutory Output VAT 0% (Non-VAT Jurisdiction — General Tax Authority)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://gta.gov.qa/en/taxes-info"
+      }
+    }
+  ]
+}

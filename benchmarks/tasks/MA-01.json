@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "task_id": "MA-01",
+  "country": "Morocco",
+  "country_code": "MA",
+  "city": "Casablanca",
+  "currency": "MAD",
+  "discipline": "Infrastructure, Roads & Civil",
+  "secondary_disciplines": [],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 1500,
+  "prompt": "Fourniture et mise en œuvre au mètre carré d'un corps de chaussée urbaine à Casablanca (Maroc) pour une surface de 1 500 m2, comprenant en un seul prix composé : une couche de fondation de 20 cm d'épaisseur compactée en grave non traitée GNF1 (0/40) arrosée et compactée à 98 % OPM, une couche d'accrochage à l'émulsion bitumineuse, et une couche de roulement en enrobé bitumineux à chaud BB 0/10 de 6 cm d'épaisseur compactée, incluant le transfert du finisseur et des compacteurs ainsi que les essais de réception. Analyser le coût direct par m2 pour l'Entreprise Générale (Main Contractor) en MAD au 22 décembre 2026.",
+  "tax_regime": {
+    "name": "Morocco Standard Construction VAT / TVA 20% (Art. 98 CGI)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.2,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "MAD",
+    "unit": "m2",
+    "direct_cost_low": 225.0,
+    "direct_cost_high": 300.0,
+    "fx_reference": {
+      "EUR": 11.0651,
+      "USD": 10.353
+    },
+    "notes": "Q4 2026 Casablanca urban road 20cm GNF1 + tack coat + 6cm BB 0/10 asphaltic concrete Direct Cost to Main Contractor ex-20% TVA & ex-Main Contractor OH&P.",
+    "sources": [
+      "https://fyn.ma/blog/taux-tva-maroc",
+      "https://www.bkam.ma/en/Markets/Key-indicators/Foreign-exchange-market/Foreign-exchange-rates/Transfer-exchange-rate",
+      "https://www.snltravaux.com/enrob%C3%A9s-marrakech"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 60.0,
+      "material_share_max_pct": 90.0
+    },
+    "component_rules": [
+      {
+        "id": "MA01_GNF1_BULKING_125",
+        "description": "20cm compacted GNF1 subbase must account for loose-to-compacted bulking (>= 0.23 m3/m2 effective).",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "gnf1",
+          "subbase",
+          "sub-base",
+          "grave",
+          "fondation"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.23,
+        "max_effective_qty": 0.3,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "MA01_PAVER_ROLLER_MOBILIZATION",
+        "description": "Asphalt paver and vibratory roller mobilization must be modeled via lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "paver",
+          "finisseur",
+          "roller",
+          "compacteur",
+          "mobiliz",
+          "transfert"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "logistics"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "MA01_ASPHALT_BB_SCOPE",
+        "description": "6 cm hot-mix asphaltic concrete wearing course (BB 0/10) must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "asphalt",
+          "enrobé",
+          "enrobe",
+          "bb",
+          "wearing"
+        ]
+      },
+      {
+        "id": "MA01_TACK_COAT_SCOPE",
+        "description": "Bitumen emulsion tack coat (couche d'accrochage) must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "tack",
+          "accrochage",
+          "emulsion",
+          "émulsion",
+          "bitume"
+        ]
+      }
+    ]
+  }
+}

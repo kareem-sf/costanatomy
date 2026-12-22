@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "CA-02",
+    "item_name": "Winter Cold-Weather 35 MPa Air-Entrained Structural Concrete with Heated Hoarding Enclosure, Glycol Curing & Non-Chloride Accelerator",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 180.0,
+    "location": "Toronto, Ontario, Canada",
+    "target_currency": "CAD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "180 m3 CSA A23.1 C-2 35 MPa air-entrained structural concrete placed in Toronto, Ontario winter conditions (-12 C): heated ready-mix concrete with non-chloride accelerating admixture, insulated temporary hoarding enclosure, indirect-fired winter propane heaters, 7-day hydronic glycol curing blankets, boom pumping, union placing/finishing crew, and 13% recoverable Ontario HST.",
+    "optional_market_reference_range": {
+      "low": 465.0,
+      "high": 635.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://allconcretecalculator.com/guides/ready-mix-concrete-prices-worldwide/",
+      "notes": "Toronto severe-winter 35 MPa air-entrained structural concrete (heated hoarding + glycol curing) Direct Cost to Main Contractor ex-13% HST."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_winter_rmc_supply",
+      "name": "Heated 35 MPa Air-Entrained Ready-Mix Concrete, Non-Chloride Accelerator & Winter Heating Fuel",
+      "actor": "Greater Toronto Ready-Mix Supplier & Fuel Distributor",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_rmc_35mpa_winter",
+          "name": "CSA 35 MPa Air-Entrained Ready-Mix Concrete with Heated Winter Batching Surcharge (13% Ontario HST Stripped)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 308.49,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.13,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://allconcretecalculator.com/guides/ready-mix-concrete-prices-worldwide/",
+          "as_of": "2026-12-21",
+          "notes": "Toronto 2026 35 MPa RMC (CAD 245 base + CAD 28 heated winter mix = CAD 273 net ex-13% HST)"
+        },
+        {
+          "id": "c2_non_chloride_accel",
+          "name": "Non-Chloride Set-Accelerating Admixture (CSA Cold-Weather Dosage, 13% HST Stripped)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.5,
+          "conversion_multiplier": 1.0,
+          "unit": "L",
+          "unit_cost": 6.55,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.13,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://wowa.ca/concrete-calculator",
+          "as_of": "2026-12-21",
+          "notes": "2.5 L/m3 non-chloride accelerator dosed at batch plant (CAD 5.80/L ex-HST)"
+        },
+        {
+          "id": "c3_winter_heating_fuel",
+          "name": "Propane & Diesel Fuel for 7-Day Indirect-Fired Hoarding Heaters & Glycol Curing Unit (13% HST Stripped)",
+          "category": "energy",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 18.0,
+          "conversion_multiplier": 1.0,
+          "unit": "L",
+          "unit_cost": 1.53,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.13,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.altusgroup.com/featured-insights/canadian-cost-guide/",
+          "as_of": "2026-12-21",
+          "notes": "Continuous 7-day cold-weather enclosure & glycol heating fuel consumption per m3"
+        }
+      ]
+    },
+    {
+      "id": "s2_toronto_winter_placement",
+      "name": "Toronto Winter Placement, Heated Hoarding Enclosure, Glycol Curing & 13% Recoverable Ontario HST",
+      "actor": "Specialist Concrete Placing & Winter Protection Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_winter_rmc_supply"
+      ],
+      "components": [
+        {
+          "id": "c4_concrete_crew",
+          "name": "Toronto Union Concrete Placing, Vibrating, Finishing & Thermal Curing Monitoring Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.45,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 82.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://www.altusgroup.com/featured-insights/canadian-cost-guide/",
+          "as_of": "2026-12-21",
+          "notes": "LIUNA / CMIA Toronto burdened winter concrete crew ($82/hr)"
+        },
+        {
+          "id": "c5_heated_hoarding",
+          "name": "Insulated Temporary Winter Hoarding Enclosure Framing, Poly/Tarps & Thermal Blankets Setup",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 5800.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.altusgroup.com/featured-insights/canadian-cost-guide/",
+          "as_of": "2026-12-21",
+          "notes": "Temporary insulated hoarding enclosure & thermal curing blankets amortized over 180 m3"
+        },
+        {
+          "id": "c6_glycol_heaters",
+          "name": "Indirect-Fired Winter Heaters & Hydronic Glycol Curing Loop 7-Day Equipment Rental",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 3900.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.altusgroup.com/featured-insights/canadian-cost-guide/",
+          "as_of": "2026-12-21",
+          "notes": "Ground-thaw/hydronic glycol curing loop & indirect-fired space heaters rental for 7 days"
+        },
+        {
+          "id": "c7_boom_pump_testing",
+          "name": "42m Concrete Boom Pump Dispatch & CSA Compressive Cylinder Testing",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2900.0,
+          "currency": "CAD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://wowa.ca/concrete-calculator",
+          "as_of": "2026-12-21",
+          "notes": "Concrete boom pump shift + CSA A23.2 temperature-matched cure cylinder testing"
+        }
+      ],
+      "margin": {
+        "label": "Concrete Placing & Winter Protection Subcontractor Markup",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.06,
+        "confidence": "benchmark",
+        "source_url": "https://www.altusgroup.com/featured-insights/canadian-cost-guide/",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "Canada Ontario Harmonized Sales Tax — 13% HST (CRA Recoverable ITC)",
+        "pct": 0.13,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

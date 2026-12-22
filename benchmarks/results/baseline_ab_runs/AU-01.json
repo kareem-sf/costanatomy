@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "AU-01",
+    "item_name": "Structural 5-Ply 160mm European Spruce CLT Floor Slabs with Glulam Beams & Acoustic Screed",
+    "asker_role": "Main Contractor",
+    "depth_level": "L3_DEEP_RAW",
+    "item_unit": "m2",
+    "analysis_quantity": 650,
+    "target_currency": "AUD",
+    "location": "Sydney, Australia",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "AUD": 1.0,
+    "USD": 1.547,
+    "EUR": 1.654
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "European CLT Mill Production & 5-Axis CNC Machining",
+      "actor": "European CLT Mill",
+      "components": [
+        {
+          "id": "c1",
+          "name": "5-ply 160mm structural European spruce CLT slab panels (0.16 m3/m2 @ approx. EUR 680/m3 ex-mill)",
+          "category": "material",
+          "quantity_per_unit": 0.16,
+          "unit": "m3",
+          "unit_cost": 1125.0,
+          "currency": "AUD",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "https://www.timber-online.net/content/holz/holzkurier/en/wood_products/2025/04/clt-price-up-by--50-m--since-the-start-of-this-year.html",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "5-axis CNC joinery, service penetrations, lifting recesses and factory end-grain sealing",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 38.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "Moisture-protective breathable transit wrapping and export dunnage",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 14.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "EU Export VAT (Zero-Rated)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Ocean Freight, DAFF Biosecurity Clearance & Port Botany Logistics",
+      "actor": "International Freight Forwarder / Customs Broker",
+      "components": [
+        {
+          "id": "c4",
+          "name": "40ft HC/open-top ocean container freight Europe to Port Botany Sydney (pro-rata 3 containers)",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 48.5,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "Marine cargo insurance and export phytosanitary documentation",
+          "category": "other",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 6.5,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Australian DAFF biosecurity/quarantine inspection, BMSB compliance and Port Botany wharfage",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 22.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "Local heavy-vehicle cartage from Port Botany to Sydney commercial site (timed deliveries)",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 18.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Australian Customs Tariff Duty (5% General)",
+        "pct": 5.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Local Glulam Primary Beams, Steel Connectors & Moisture Protection",
+      "actor": "Local Mass-Timber Supply Subcontractor",
+      "components": [
+        {
+          "id": "c8",
+          "name": "Local structural glulam primary beams (pro-rata 0.045 m3/m2)",
+          "category": "material",
+          "quantity_per_unit": 0.045,
+          "unit": "m3",
+          "unit_cost": 2100.0,
+          "currency": "AUD",
+          "losses_pct": [3.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c9",
+          "name": "Concealed galvanized steel shear connectors, knife plates and mass-timber self-tapping screws",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 58.0,
+          "currency": "AUD",
+          "losses_pct": [2.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c10",
+          "name": "Temporary construction moisture protection membrane and perimeter waterproof sealing tape",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 18.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 8.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Australian GST (10% Input Tax Credit)",
+        "pct": 10.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s4",
+      "name": "Site Crane Erection, EBA Union Installation & 40mm Acoustic Screed",
+      "actor": "Mass-Timber Erection & Screed Subcontractors",
+      "components": [
+        {
+          "id": "c11",
+          "name": "Mobile crane (80-100t) hire, lifting spreader gear and Sydney road occupancy/traffic management",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 46.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c12",
+          "name": "Sydney commercial EBA union carpentry and dogman/rigging crew labor (1.15 man-hrs/m2 @ AUD 118/hr)",
+          "category": "labor",
+          "quantity_per_unit": 1.15,
+          "unit": "hr",
+          "unit_cost": 118.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c13",
+          "name": "40mm acoustic screed build-up (resilient acoustic underlay mat plus pumped 40mm cementitious screed)",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 82.0,
+          "currency": "AUD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Australian GST (10% Input Tax Credit)",
+        "pct": 10.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

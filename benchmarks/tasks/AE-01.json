@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AE-01",
+  "country": "United Arab Emirates",
+  "country_code": "AE",
+  "city": "Dubai",
+  "currency": "AED",
+  "discipline": "Architectural Finishes & Stone",
+  "secondary_disciplines": [],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L3_DEEP_RAW",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 180,
+  "prompt": "Supply, CNC bookmatch processing, and mechanical dry-fix installation of 180 m2 of imported Italian Calacatta Gold 20 mm polished marble wall cladding for a double-height commercial tower lobby in Dubai, UAE. Scope includes quarry-selected slabs imported via Jebel Ali Port with full bookmatched vein continuity, factory dry-lay approval, fiberglass mesh resin backing, SS316 stainless steel mechanical undercut anchors and wall brackets, non-staining neutral silicone joints, penetrating sealer, and lobby access scaffolding. Dissect the deep Direct Cost per m2 to the Main Contractor in AED as of 22 December 2026.",
+  "tax_regime": {
+    "name": "UAE FTA Standard VAT 5%",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.05,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "AED",
+    "unit": "m2",
+    "direct_cost_low": 1520.0,
+    "direct_cost_high": 1980.0,
+    "fx_reference": {
+      "EUR": 3.9291,
+      "USD": 3.6725
+    },
+    "notes": "Q4 2026 Dubai bookmatched Italian Calacatta marble dry-fix wall cladding Direct Cost to Main Contractor ex-5% VAT & ex-Main Contractor OH&P.",
+    "sources": [
+      "https://www.tiendadelmarmol.com/en/naturalstone/marble-luxury-calacatta-gold-price-m2",
+      "https://www.xe.com/currencyconverter/convert/?Amount=1&From=EUR&To=AED",
+      "https://tax.gov.ae/en/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": false,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 40.0,
+      "material_share_max_pct": 78.0
+    },
+    "component_rules": [
+      {
+        "id": "AE01_CALACATTA_MARBLE_SLAB",
+        "description": "Imported Italian Calacatta marble slab must be modeled with cascading compounding waste.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "calacatta",
+          "marble",
+          "slab",
+          "رخام"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 1.0,
+        "max_effective_qty": 1.6,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "AE01_SS316_DRYFIX_ANCHORS",
+        "description": "SS316 stainless steel mechanical dry-fix anchors and brackets must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "anchor",
+          "dry-fix",
+          "dry fix",
+          "ss316",
+          "stainless",
+          "bracket",
+          "undercut"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material",
+          "consumable"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "AE01_JEBEL_ALI_CUSTOMS_SCOPE",
+        "description": "Dubai / Jebel Ali import customs duty (5%) and clearance must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "custom",
+          "jebel ali",
+          "duty",
+          "tariff",
+          "clearance",
+          "جمرك"
+        ]
+      }
+    ]
+  }
+}

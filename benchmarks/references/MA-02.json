@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "MA-02",
+    "item_name": "Double cloison extérieure en briques creuses (8T + 6T) avec isolation XPS 4 cm et enduit ciment 2 couches (300 m2, Rabat)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 300,
+    "target_currency": "MAD",
+    "location": "Rabat, Morocco",
+    "depth_level": "L1_COMMERCIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "External double-leaf hollow clay brick masonry wall (300 m2) in Rabat, Morocco: outer leaf 8-hole hollow clay brick (17 units/m2) + inner leaf 6-hole hollow clay brick (17 units/m2), 4 cm extruded polystyrene (XPS) cavity thermal insulation boards, masonry mortar & 2-coat external/internal cement render (CPJ 45 cement + screened sand with 1.33x dry shrinkage), galvanized cavity wall ties, facade scaffolding, and mason/plasterer crew.",
+    "optional_market_reference_range": {
+      "low": 255.0,
+      "high": 345.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://citurbarea.com/materiaux/brique-creuse-8-trous",
+      "notes": "Q4 2026 Rabat double-leaf hollow clay brick wall + 4cm XPS cavity insulation + 2-coat cement render Direct Cost to Main Contractor ex-20% TVA & ex-Main Contractor OH&P."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 11.0651,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.bkam.ma/en/Markets/Key-indicators/Foreign-exchange-market/Foreign-exchange-rates/Transfer-exchange-rate"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_double_leaf_bricks_and_xps",
+      "name": "Double-Leaf Hollow Clay Bricks (8T + 6T, Ex-VAT B2B Price) & 4 cm XPS Cavity Insulation",
+      "actor": "Moroccan Brickworks (Briqueterie) & Insulation Distributor",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "hollow_clay_bricks_double_leaf_34u",
+          "name": "Briques creuses en terre cuite double cloison 8 trous + 6 trous (34 u/m2 net — 1.88 MAD HT/u)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 34.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 1.88,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "official_index",
+          "as_of": "2026-12-18",
+          "source_url": "https://citurbarea.com/materiaux/brique-creuse-8-trous"
+        },
+        {
+          "id": "xps_cavity_insulation_4cm",
+          "name": "Panneaux isolants polystyrène extrudé XPS ép. 4 cm en lame d'air + épingles de liaison (60 MAD/m2 TTC incl. 20% TVA)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 60.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://mabani.ma/materiaux/double-cloison-en-briques-creuses-8-trous-6-trous/"
+        }
+      ]
+    },
+    {
+      "id": "s2_mortar_and_2coat_render_materials",
+      "name": "Masonry Mortar & 2-Coat Cement Render Constituents (CPJ 45 Cement & Sand, 1.33x Dry Shrinkage)",
+      "actor": "Rabat Building Materials Depot",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s1_double_leaf_bricks_and_xps"
+      ],
+      "components": [
+        {
+          "id": "cpj45_cement_mortar_render_133",
+          "name": "Ciment CPJ 45 pour mortier double cloison et enduit 2 couches (معامل انكماش 1.33 — 1,620 MAD/t TTC incl. 20% TVA)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.022,
+          "conversion_multiplier": 1.33,
+          "unit": "t",
+          "unit_cost": 1620.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.07
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "as_of": "2026-12-18",
+          "source_url": "https://construction-marrakech.net/blog/liste-prix-materiaux-construction-marrakech-maroc"
+        },
+        {
+          "id": "screened_mortar_render_sand_133",
+          "name": "Sable lavé/tamisé pour mortier de pose et enduit ciment 2 couches (0.065 m3 x 1.33 retrait — 300 MAD/m3)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.065,
+          "conversion_multiplier": 1.33,
+          "unit": "m3",
+          "unit_cost": 300.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://construction-marrakech.net/blog/liste-prix-materiaux-construction-marrakech-maroc"
+        },
+        {
+          "id": "waterproofing_admixture_mesh_ties",
+          "name": "Adjuvant hydrofuge d'enduit extérieur, grillage anti-fissure et épingles galvanisées (incl. 20% TVA)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 18.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.hzech.com/materiaux-de-construction/"
+        }
+      ]
+    },
+    {
+      "id": "s3_masonry_render_crew_scaffolding_tva20",
+      "name": "Double-Leaf Masonry & 2-Coat Render Workmanship, Facade Scaffolding & 20% Moroccan TVA",
+      "actor": "Masonry & Plastering Direct Site Crew",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_mortar_and_2coat_render_materials"
+      ],
+      "components": [
+        {
+          "id": "double_leaf_mason_render_crew",
+          "name": "Main-d'œuvre maçonnerie double cloison + pose XPS + enduit ciment 2 couches (gobetis + corps + finition)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 86.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.hzech.com/materiaux-de-construction/"
+        },
+        {
+          "id": "facade_scaffolding_mixer_lot",
+          "name": "Échafaudage de façade extérieur, bétonnière de chantier et treuil de levage (forfait 300 m2)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 6000.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.hzech.com/materiaux-de-construction/"
+        }
+      ],
+      "tax": {
+        "name": "Morocco Standard Construction TVA 20% (Art. 98 CGI — Recoverable)",
+        "pct": 0.2,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://fyn.ma/blog/taux-tva-maroc"
+      }
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SG-03",
+    "item_name": "Integrated DDC Building Management System (BACnet Controllers, BTU Meters, VFD Gateways & Commissioning)",
+    "asker_role": "Specialist Subcontractor",
+    "item_unit": "point",
+    "analysis_quantity": 450,
+    "target_currency": "SGD",
+    "location": "One-North / Jurong East, Singapore",
+    "depth_level": "L1_COMMERCIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Commercial Direct Cost to the BMS Specialist Subcontractor (strictly excluding Specialist Subcontractor OH&P!) for 450 integrated DDC Building Management System I/O & high-level BACnet points in Singapore: imported European BACnet/IP DDC field controllers & ultrasonic BTU meters (EUR FX), US BACnet/Modbus VFD protocol gateways & field sensors (USD FX), local Singapore shielded RS485/Cat6A cabling, GI conduits & IP54 DDC panels (9% GST stripped), ELV installation technicians, HTML5 SCADA graphics engineering & point-to-point Green Mark commissioning, and calibration/access test equipment.",
+    "optional_market_reference_range": {
+      "low": 510.0,
+      "high": 660.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://ensmart.ai/blog/commercial-bms-cost-benchmarking-what-a-full-building-management-system-actually",
+      "notes": "Q4 2026 Singapore commercial DDC BMS Direct Cost to Specialist Subcontractor (Excl. Specialist Subcontractor OH&P and recoverable 9% IRAS GST)."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 1.3934,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-sgd.en.html"
+    },
+    "USD": {
+      "rate": 1.3022,
+      "as_of": "2026-12-20",
+      "source_url": "https://www.xe.com/currencytables/?from=SGD"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_imported_bms_controllers",
+      "name": "Imported European/US BACnet DDC Controllers, BTU Meters & VFD Gateways (EUR/USD)",
+      "actor": "European & US BMS OEM Authorized Distributors",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "bacnet_ddc_controllers_btu_eur",
+          "name": "European BACnet/IP DDC Field Controllers, I/O Expansion Modules & Ultrasonic BTU Energy Meters (CIF Singapore)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "point",
+          "unit_cost": 68.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.05,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://nevabs.com/blog/best-building-management-systems/",
+          "as_of": "2026-12-15",
+          "notes": "Siemens Desigo / Schneider SpaceLogic equivalent OEM distributor list less 5% SI trade discount."
+        },
+        {
+          "id": "vfd_gateways_sensors_usd",
+          "name": "US BACnet/Modbus VFD Protocol Gateways, Differential Pressure Transmitters & RTD/CO2 Field Sensors (CIF Singapore)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "point",
+          "unit_cost": 42.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.04,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://ensmart.ai/blog/commercial-bms-cost-benchmarking-what-a-full-building-management-system-actually",
+          "as_of": "2026-12-15",
+          "notes": "Pro-rated high-level VFD gateways, duct/chilled-water sensors & transmitters less 4% OEM SI discount."
+        }
+      ]
+    },
+    {
+      "id": "s2_cabling_install_commissioning",
+      "name": "Shielded Cabling, Control Panels, Field Installation & Graphics Commissioning (Self-Performed)",
+      "actor": "Specialist Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_imported_bms_controllers"
+      ],
+      "components": [
+        {
+          "id": "shielded_cabling_conduits_panels",
+          "name": "Shielded Twisted-Pair RS485/BACnet Cable, Cat6A Backbone, GI Conduits & IP54 DDC Panels (Incl. 9% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "point",
+          "unit_cost": 168.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.09,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://ensmart.ai/blog/commercial-bms-cost-benchmarking-what-a-full-building-management-system-actually",
+          "as_of": "2026-12-15",
+          "notes": "Singapore electrical wholesaler supply of shielded cable, GI containment & local DDC enclosures (9% GST stripped)."
+        },
+        {
+          "id": "elv_cabling_termination_labor",
+          "name": "Singapore ELV Technicians — Cable Pulling, Conduit Mounting, Sensor Fixing & Panel Termination",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.65,
+          "conversion_multiplier": 1.0,
+          "unit": "man-day",
+          "unit_cost": 245.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.mom.gov.sg/passes-and-permits/s-pass/quota-and-levy/levy-and-quota-requirements",
+          "as_of": "2026-12-14",
+          "notes": "Direct BMS Specialist Subcontractor field crew incl. MOM S Pass / WP levy burden."
+        },
+        {
+          "id": "bms_graphics_p2p_engineering",
+          "name": "BMS Software Engineers — Control Logic, HTML5 SCADA Graphics & Point-to-Point Functional Commissioning",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.2,
+          "conversion_multiplier": 1.0,
+          "unit": "man-day",
+          "unit_cost": 340.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www1.bca.gov.sg/sustainability/greenmark/",
+          "as_of": "2026-12-14",
+          "notes": "Per-point BACnet integration, graphics tagging, alarm trending & BCA Green Mark M&V commissioning."
+        },
+        {
+          "id": "commissioning_calibrator_server_lot",
+          "name": "BMS Workstation Server License, Dry-Block Calibrators, Network Analyzer & Scissor-Lift Hire",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 22500.0,
+          "currency": "SGD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://nexumautomatics.com/en/blog/cuanto-cuesta-instalar-bms-nave-industrial",
+          "as_of": "2026-12-14",
+          "notes": "Amortized head-end workstation software license, calibrated test instruments & access hire over 450 points."
+        }
+      ],
+      "tax": {
+        "name": "Singapore Statutory Output GST (9% — IRAS, Recoverable Input Tax)",
+        "pct": 0.09,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

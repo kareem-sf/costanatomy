@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "AE-03",
+    "item_name": "Architectural Canopy Structural Steel S355JR with Hot-Dip Galvanizing & 60-Min Intumescent Fireproofing (12,000 kg, Dubai)",
+    "asker_role": "Owner / Developer",
+    "item_unit": "kg",
+    "analysis_quantity": 12000,
+    "target_currency": "AED",
+    "location": "Dubai, United Arab Emirates",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Direct Cost to the Owner / Developer (including legitimate upstream Main Contractor margin, excluding Owner's own development fee) for 12,000 kg of EN 10025 S355JR architectural canopy structural steel in Dubai: steel sections & connection plates, CNC shop fabrication & welding, batch hot-dip galvanizing (85 um ISO 1461), 60-minute UL/BS-certified intumescent fireproofing + PU topcoat (0.032 m2/kg specific surface area), mobile crane erection, and Main Contractor delivery margin.",
+    "optional_market_reference_range": {
+      "low": 14.5,
+      "high": 19.5,
+      "as_of": "2026-12-20",
+      "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne",
+      "notes": "Q4 2026 Dubai S355 architectural canopy steel + HDG + 60-min intumescent coating Direct Cost to Owner / Developer (incl. Main Contractor margin, ex-5% UAE VAT)."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.6725,
+      "as_of": "2026-12-21",
+      "source_url": "https://centralbank.ae/en/forex-eibor/exchange-rates/"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_s355_steel_supply_and_fab",
+      "name": "EN 10025 S355JR Structural Steel Supply, Connection Plates & CNC Workshop Fabrication",
+      "actor": "UAE Structural Steel Stockist & Fabrication Yard",
+      "stage_type": "fabrication",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "s355jr_structural_steel_sections",
+          "name": "EN 10025 S355JR Hot-Rolled Structural Steel Sections & Base Plates (3.78 AED/kg incl. 5% UAE VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 3.78,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.supremesteel.ae/s355lowcarbonsteel"
+        },
+        {
+          "id": "shop_cnc_fabrication_welding_bolts",
+          "name": "Tekla Detailing, CNC Drilling/Coping, Full-Penetration Welding, Grade 8.8 Bolts & NDT Weld Inspection",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 3.45,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://quotebuddy.therness.com/en/blog/structural-steel-fabrication-cost-per-tonne"
+        }
+      ]
+    },
+    {
+      "id": "s2_hdg_and_60min_intumescent",
+      "name": "Hot-Dip Galvanizing (ISO 1461) & 60-Min Intumescent Fireproofing Coating",
+      "actor": "Dubai Galvanizing Plant & Fireproofing Applicator",
+      "stage_type": "manufacturing",
+      "depends_on": [
+        "s1_s355_steel_supply_and_fab"
+      ],
+      "components": [
+        {
+          "id": "hot_dip_galvanizing_85um",
+          "name": "Batch Hot-Dip Galvanizing to ISO 1461 (85 um Zinc Coating incl. Pickling & Fettling, incl. 5% VAT)",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 1.89,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://seensteel.com/pages/hot-dip-galvanizing-cost-and-service-life"
+        },
+        {
+          "id": "intumescent_60min_coating_material",
+          "name": "60-Min Cellulosic Intumescent Fireproofing, Sweep-Blast Tie Coat & PU Topcoat (0.032 m2/kg specific surface area, incl. 5% VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.032,
+          "conversion_multiplier": 1.0,
+          "unit": "m2_surface",
+          "unit_cost": 105.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.1
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://huilicoating.com/fireproof-coating-price-per-square-meter/"
+        }
+      ]
+    },
+    {
+      "id": "s3_erection_crane_mc_margin_vat",
+      "name": "Flatbed Delivery, Mobile Crane Erection, Steel Erectors, Upstream Main Contractor Margin & 5% UAE VAT",
+      "actor": "Main Contractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_hdg_and_60min_intumescent"
+      ],
+      "components": [
+        {
+          "id": "steel_haulage_flatbed_trips",
+          "name": "Flatbed Trailer Haulage from Jebel Ali Fabrication Yard to Dubai Site (2 trips for 12 tons)",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trip",
+          "unit_cost": 1800.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.msccuae.com/services/structural-steel"
+        },
+        {
+          "id": "mobile_crane_50t_erection",
+          "name": "50-Ton Mobile Crane & Scissor-Lift Erection Shifts (3 days for 12-ton architectural canopy)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 3.0,
+          "conversion_multiplier": 1.0,
+          "unit": "day",
+          "unit_cost": 3600.0,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.msccuae.com/services/structural-steel"
+        },
+        {
+          "id": "site_steel_erection_touchup_crew",
+          "name": "Steel Erectors, Torque-Wrench Bolting, Grouting & Intumescent Touch-Up Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 1.95,
+          "currency": "AED",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.msccuae.com/services/structural-steel"
+        }
+      ],
+      "margin": {
+        "label": "Main Contractor Delivery OH&P (Legitimate Upstream Direct Cost to Owner / Developer — 9%)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.09,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "UAE Federal Tax Authority Standard Output VAT 5% (Recoverable)",
+        "pct": 0.05,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://tax.gov.ae/en/"
+      }
+    }
+  ]
+}

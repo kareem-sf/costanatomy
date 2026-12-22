@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "DE-01",
+    "item_name": "T30-RS Fire-and-Smoke-Rated Acoustic Oak Veneered Double Doorsets (EN 1634, Concealed Closers & Panic Hardware)",
+    "asker_role": "Main Contractor",
+    "item_unit": "set",
+    "analysis_quantity": 24.0,
+    "location": "Munich, Germany",
+    "target_currency": "EUR",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "24 complete T30-RS (EI2 30-S200) acoustic (Rw,P=42 dB) real oak veneered timber double doorsets (1,800 x 2,135 mm) with solid hardwood wrap-around frames, concealed overhead cam-action door closers with closing sequence selector, EN 1125 stainless panic exit bars, drop-down acoustic/smoke seals, and EN 1634 / DIN 18095 conformity documentation installed in Munich, Germany.",
+    "optional_market_reference_range": {
+      "low": 4150.0,
+      "high": 5650.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://brandschutzshop24.de/t30-zweiflueglig-rauchdicht-rs/",
+      "notes": "Munich commercial T30-RS acoustic oak double doorset installed Direct Cost to Main Contractor ex-MwSt."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_doorset_manufacturing",
+      "name": "Factory-Manufactured T30-RS Acoustic Oak Double Doorsets & Certified Fire/Smoke Hardware",
+      "actor": "German Fire-Door Manufacturer & Hardware Distributor",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_t30_oak_double_leaf",
+          "name": "T30-RS (EI2 30-S200) Acoustic 42 dB Real Oak Veneered Double Door Leaves & Hardwood Frame (1800x2135mm)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 2951.2,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.19,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://brandschutzshop24.de/brandschutztueren-holz-t30-mit-holzzarge/",
+          "as_of": "2026-12-21",
+          "notes": "German catalog T30-2-RS oak acoustic double doorset incl. 19% MwSt stripped to EUR 2,480 net"
+        },
+        {
+          "id": "c2_concealed_closers",
+          "name": "Concealed Overhead Cam-Action Fire Door Closers (EN 1154) with Closing Sequence Coordinator (EN 1158)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 553.35,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.19,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://brandschutzshop24.de/t30-zweiflueglig-rauchdicht-rs/",
+          "as_of": "2026-12-21",
+          "notes": "Dual concealed slide-channel closers + sequence coordinator (EUR 465 net ex-19% MwSt)"
+        },
+        {
+          "id": "c3_panic_hardware_seals",
+          "name": "EN 1125 Stainless Panic Exit Hardware, Anti-Panic Lockset, Intumescent & Acoustic Drop-Down Seals",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 630.7,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.19,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://brandschutzshop24.de/t30-zweiflueglig-rauchdicht-rs/",
+          "as_of": "2026-12-21",
+          "notes": "Certified EN 1125 panic bar + DIN 18095 smoke/acoustic dual drop-down floor seals (EUR 530 net ex-MwSt)"
+        }
+      ]
+    },
+    {
+      "id": "s2_munich_installation",
+      "name": "Munich Certified Joiner Installation, Fire-Rated Backfilling & EN 1634 Documentation",
+      "actor": "Specialist Architectural Joinery Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_doorset_manufacturing"
+      ],
+      "components": [
+        {
+          "id": "c4_joiner_labor",
+          "name": "Munich Certified Joiner (Tischler/Schreiner) Double Doorset Fitting, Hardware Adjustment & Smoke-Seal Tuning",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 10.5,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 68.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://www.handwerk-digitalisieren.de/stundenlohn-handwerker/",
+          "as_of": "2026-12-21",
+          "notes": "High Munich skilled Tischler hourly billing cost (EUR 68/hr net)"
+        },
+        {
+          "id": "c5_firestop_consumables",
+          "name": "A1 Mineral Wool Frame Packing, Intumescent Perimeter Mastic & Frame Anchors",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 65.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://brandschutzshop24.de/brandschutztueren-holz-t30-mit-holzzarge/",
+          "as_of": "2026-12-21",
+          "notes": "DIN 4102 / EN 1634 compliant frame-to-wall fire-and-acoustic joint sealing"
+        },
+        {
+          "id": "c6_hoist_cert_lot",
+          "name": "Site Vertical Material Hoisting, Vacuum Door Lifter & EN 1634 / U-Zeichen Handover Certification",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2640.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://brandschutzshop24.de/t30-zweiflueglig-rauchdicht-rs/",
+          "as_of": "2026-12-21",
+          "notes": "Amortized heavy acoustic leaf handling gear & fire-protection installer declaration across 24 sets"
+        }
+      ],
+      "margin": {
+        "label": "Specialist Joinery & Fire-Door Subcontractor Markup",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.09,
+        "confidence": "benchmark",
+        "source_url": "https://www.handwerk-digitalisieren.de/stundenlohn-handwerker/",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "Germany Standard VAT — 19% MwSt (UStG — Recoverable Vorsteuer)",
+        "pct": 0.19,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.firma.de/en/accountancy/umsatzsteuer-everything-you-need-to-know-about-vat-in-germany/",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

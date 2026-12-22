@@ -1,21 +1,25 @@
-"""Performance, Memory & Extreme Scaling Benchmark Suite for CostAnatomy (up to 400 stages / 2,000 components)."""
+"""Performance, Memory & Extreme Scaling Benchmark Suite for CostAnatomy v0.0.1 (36 Multi-Market References + up to 400 stages / 2,000 components)."""
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import tempfile
 import time
 import tracemalloc
+from datetime import date
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from benchmarks.generate_corpus import build_corpus  # noqa: E402
 from costanatomy.engine import analyze_cost_graph, load_and_analyze  # noqa: E402
 from costanatomy.export_html import export_to_html  # noqa: E402
 from costanatomy.export_xlsx import export_to_xlsx  # noqa: E402
+
+
+REFERENCES_DIR = REPO_ROOT / "benchmarks" / "references"
 
 
 def _make_synthetic_epc_graph(num_stages: int, comps_per_stage: int) -> dict:
@@ -30,7 +34,7 @@ def _make_synthetic_epc_graph(num_stages: int, comps_per_stage: int) -> dict:
             "target_currency": "SAR",
             "location": "Jubail, Saudi Arabia",
             "depth_level": "L3_DEEP_RAW",
-            "analysis_date": "2026-12-21",
+            "analysis_date": "2026-12-22",
         },
         "fx_rates": {"USD": 3.75, "EUR": 4.02, "CNY": 0.52, "GBP": 4.78},
         "stages": [
@@ -62,22 +66,27 @@ def _make_synthetic_epc_graph(num_stages: int, comps_per_stage: int) -> dict:
     }
 
 
-def main() -> int:
-    corpus_files = build_corpus()
-    results_dir = REPO_ROOT / "benchmarks" / "results"
-    results_dir.mkdir(parents=True, exist_ok=True)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="CostAnatomy v0.0.1 Multi-Market & Scaling Benchmark Suite")
+    parser.add_argument("--output", type=Path, default=None, help="Optional JSON output path for benchmark summary")
+    parser.add_argument("--write-results", action="store_true", help="Write summary to benchmarks/results/engine_benchmarks.json")
+    args = parser.parse_args(argv)
 
-    print("=== 1. Multi-Archetype Corpus Dissection Summary ===")
-    corpus_rows = []
-    for fp in corpus_files:
+    ref_files = sorted(REFERENCES_DIR.glob("*.json")) if REFERENCES_DIR.is_dir() else []
+
+    print(f"=== 1. Multi-Market Reference Corpus Dissection Summary ({len(ref_files)} Cost Graphs) ===")
+    reference_rows = []
+    for fp in ref_files:
         t0 = time.perf_counter()
         res = load_and_analyze(fp, include_sensitivity=True)
         ms = (time.perf_counter() - t0) * 1000.0
         s = res["summary"]
         p = res["project"]
         row = {
+            "task_id": fp.stem,
             "file": fp.name,
-            "item": p["item_name"],
+            "asker_role": p["asker_role"],
+            "depth_level": p["depth_level"],
             "stages": len(res["stages"]),
             "currency": p["target_currency"],
             "unit": p["item_unit"],
@@ -87,9 +96,9 @@ def main() -> int:
             "aace_class": s["aace_class"],
             "eval_ms": round(ms, 2),
         }
-        corpus_rows.append(row)
+        reference_rows.append(row)
         print(
-            f"  - {fp.name:<48} | Direct Cost: {row['direct_cost']:>12,.2f} {row['currency']}/{row['unit']:<4} "
+            f"  - {row['task_id']:<6} | Role: {row['asker_role']:<25} | Direct Cost: {row['direct_cost']:>12,.2f} {row['currency']}/{row['unit']:<6} "
             f"| Margins: {row['upstream_margins_pct']:>5.1f}% | {row['aace_class']} | {row['eval_ms']:>6.2f} ms"
         )
 
@@ -101,7 +110,6 @@ def main() -> int:
             total_comps = stages * cps
             graph = _make_synthetic_epc_graph(stages, cps)
 
-            # True wall-clock latency (without tracemalloc hook overhead)
             t0 = time.perf_counter()
             res = analyze_cost_graph(graph, include_sensitivity=True)
             t_engine_ms = (time.perf_counter() - t0) * 1000.0
@@ -114,11 +122,15 @@ def main() -> int:
             hp = export_to_html(res, tmp / f"scale_{total_comps}.html")
             t_html_ms = (time.perf_counter() - t2) * 1000.0
 
-            # Separate memory-profiling pass
-            tracemalloc.start()
+            already_tracing = tracemalloc.is_tracing()
+            if already_tracing:
+                tracemalloc.reset_peak()
+            else:
+                tracemalloc.start()
             _ = analyze_cost_graph(graph, include_sensitivity=True)
             _, peak_bytes = tracemalloc.get_traced_memory()
-            tracemalloc.stop()
+            if not already_tracing:
+                tracemalloc.stop()
 
             srow = {
                 "stages": stages,
@@ -139,13 +151,20 @@ def main() -> int:
             )
 
     report = {
-        "benchmark_date": "2026-12-21",
-        "corpus_results": corpus_rows,
+        "benchmark_date": date.today().isoformat(),
+        "reference_count": len(reference_rows),
+        "reference_results": reference_rows,
         "scaling_results": scale_rows,
     }
-    out_json = results_dir / "extreme_eval_summary.json"
-    out_json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"\nSaved machine-readable benchmark report -> {out_json}")
+    out_json = args.output or (
+        (REPO_ROOT / "benchmarks" / "results" / "layer1_engine_benchmarks.json") if args.write_results else None
+    )
+    if out_json is not None:
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nSaved machine-readable benchmark report -> {out_json}")
+    else:
+        print("\nCompleted benchmark run cleanly (pass --write-results or --output PATH to persist JSON).")
     return 0
 
 

@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "QA-02",
+    "item_name": "150 mm (6-inch) Fire-Fighting Wet Riser Package with Bundled 500 GPM @ 8 Bar UL/FM Fire Pump Skid & QCDD Commissioning",
+    "asker_role": "Main Contractor",
+    "item_unit": "lm",
+    "analysis_quantity": 120.0,
+    "location": "Doha, Qatar",
+    "target_currency": "QAR",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L1_COMMERCIAL",
+    "specification_summary": "Supply, installation, and Qatar Civil Defense (QCDD) commissioning of a 120 lm 150 mm (6-inch) ASTM A53 Gr.B Sch 40 seamless black steel wet riser package in Doha, bundled with one imported UL/FM-listed 500 GPM @ 8 bar electric + diesel + jockey fire pump skid with controllers, grooved couplings, landing and OS&Y gate/check valves, seismic riser supports, red epoxy painting, and 24-hour hydrostatic testing.",
+    "optional_market_reference_range": {
+      "low": 2050.0,
+      "high": 2750.0,
+      "as_of": "2026-12-15",
+      "source_url": "https://vigilant.com.qa/",
+      "notes": "Qatar 0% VAT, Ex-Main Contractor OH&P Doha QCDD fire-protection subcontract rate per lm across 120 lm inclusive of bundled 500 GPM UL/FM E+D+J pump skid."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.64,
+      "source_url": "https://wise.com/gb/currency-converter/eur-to-qar-rate/history",
+      "as_of": "2026-12-21"
+    },
+    "EUR": {
+      "rate": 3.89,
+      "source_url": "https://wise.com/gb/currency-converter/eur-to-qar-rate/history",
+      "as_of": "2026-12-19"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_imported_pump_skid_customs",
+      "name": "Imported UL/FM 500 GPM Fire Pump Skid (E+D+J) & Qatar 5% GCC Customs",
+      "actor": "Fire Pump OEM & Hamad Port Customs Broker",
+      "stage_type": "customs",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_ulfm_500gpm_pump_skid",
+          "name": "Imported UL/FM-Listed 500 GPM @ 8 Bar Electric + Diesel + Jockey Fire Pump Skid with NFPA 20 Controllers (CIF Hamad Port)",
+          "category": "material",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "skid",
+          "unit_cost": 40500.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.hyvtppumps.com/vertical-turbine-fire-pump-price-list-2024-cost-guide/",
+          "as_of": "2026-12-12",
+          "notes": "UL/FM 500 GPM @ 8 bar E+D+J skid w/ UL/FM diesel engine, Tornatech/Metron controllers, sensing lines, manifold CIF Hamad Port + port clearance/rigging ($38.5k CIF + $2.0k THC/rigging, amortized over 120 lm)."
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Qatar Integrated Customs Tariff (5% CIF — HS 8413 Fire Pumps)",
+          "pct": 0.05,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "source_url": "https://www.customs.gov.qa/English/pages/default.aspx",
+          "as_of": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "id": "s2_riser_piping_valves_supply",
+      "name": "150 mm Sch 40 Seamless Riser Pipe, UL/FM Valves, Grooved Couplings & Supports",
+      "actor": "Doha QCDD-Approved Fire-Fighting Stockist",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c3_pipe_150mm_sch40_seamless",
+          "name": "150 mm (6-inch) ASTM A53 Gr.B Schedule 40 Seamless Black Steel Riser Pipe (28.26 kg/lm)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 185.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.gccpricing.com/compare/carbon-steel-pipe-seamless-sch-40-1-in-6-m-length-price-qatar-vs-uae",
+          "as_of": "2026-12-10",
+          "notes": "Doha stockist UL/FM ASTM A53 Gr.B Sch 40 seamless 6-inch pipe (0% VAT; 5% cut/grooving waste)."
+        },
+        {
+          "id": "c4_ulfm_valves_grooved_couplings",
+          "name": "UL/FM Grooved Couplings/Fittings, Floor Landing Valves, OS&Y Gate/Check Valves & Breeching Inlet",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 245.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://vigilant.com.qa/",
+          "as_of": "2026-12-10",
+          "notes": "Prorated per riser meter across 120 lm: 6-inch UL/FM OS&Y gate valves, check valves, alarm flow switch, 10 floor landing valves & grooved couplings."
+        },
+        {
+          "id": "c5_seismic_supports_red_epoxy",
+          "name": "Seismic Riser Clamps, Heavy-Duty Anchor Brackets & 2-Coat Red Epoxy Anti-Corrosion Paint",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 82.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://vigilant.com.qa/",
+          "as_of": "2026-12-10",
+          "notes": "NFPA 13 seismic sway bracing/riser clamps (~54 QAR/lm) + zinc-phosphate primer & signal-red epoxy paint (~28 QAR/lm)."
+        }
+      ]
+    },
+    {
+      "id": "s3_fire_install_qcdd_commissioning",
+      "name": "Wet Riser Erection, Pump Hook-Up, 24-Hr Hydrotest & QCDD Flow-Witnessing",
+      "actor": "QCDD-Approved Fire Protection Subcontractor (Doha)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_imported_pump_skid_customs",
+        "s2_riser_piping_valves_supply"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c6_firefighting_install_crew",
+          "name": "QCDD-Certified Fire Pipefitters, Electricians & Riggers Installation Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lm",
+          "unit_cost": 195.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://vigilant.com.qa/",
+          "as_of": "2026-12-10",
+          "notes": "Roll-grooving, shaft riser erection, seismic bracing, pump room header & controller termination, red epoxy painting."
+        },
+        {
+          "id": "c7_hydrotest_qcdd_witnessing",
+          "name": "Roll-Groover Plant, 24-Hr Hydrostatic Pressure Test (14 Bar) & QCDD Flow-Witnessing Approval",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 14400.0,
+          "currency": "QAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://vigilant.com.qa/",
+          "as_of": "2026-12-10",
+          "notes": "Hydraulic roll-groover, calibrated hydrotest pump/gauges, pump curve flow-meter test & QCDD inspection sign-off."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.12,
+        "confidence": "benchmark",
+        "source_url": "https://vigilant.com.qa/",
+        "as_of": "2026-12-10"
+      },
+      "tax": {
+        "name": "Qatar Statutory Output VAT (0% — Qatar General Tax Authority: No VAT Enacted as of Dec 2026)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://tkamlinvest.com/en/blog/gcc-vat-rates-ecommerce/",
+        "as_of": "2026-11-18"
+      }
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SA-01",
+    "item_name": "Unitized Thermal-Break Aluminum (Italian 6063-T6 PVDF) & Glass (Turkish 8+16A+8 Low-E DGU) Curtain Wall",
+    "asker_role": "Main Contractor",
+    "depth_level": "L3_DEEP_RAW",
+    "item_unit": "m2",
+    "analysis_quantity": 500,
+    "target_currency": "SAR",
+    "location": "Riyadh, Saudi Arabia",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "SAR": 1.0,
+    "USD": 3.75,
+    "EUR": 4.01
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Imported Italian Aluminum Extrusions (3-Coat PVDF) & Turkish Double-Silver Low-E DGU Supply",
+      "actor": "Italian Aluminum Extruder & Turkish Glass Processor",
+      "components": [
+        {
+          "id": "c1",
+          "name": "Imported Italian 6063-T6 thermal-break unitized aluminum extrusions with polyamide strips & 3-coat PVDF finish (15.5 kg/m2 FOB Italy)",
+          "category": "material",
+          "quantity_per_unit": 15.5,
+          "unit": "kg",
+          "unit_cost": 31.5,
+          "currency": "SAR",
+          "losses_pct": [8.0],
+          "confidence": "benchmark",
+          "source_url": "https://qusooralsultan.sa/en/price-guide/",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c2",
+          "name": "Imported Turkish 8+16A+8mm double-silver Low-E tempered insulated glazing units (DGU, 0.88 m2 glass/m2 wall FOB Turkey)",
+          "category": "material",
+          "quantity_per_unit": 0.88,
+          "unit": "m2",
+          "unit_cost": 275.0,
+          "currency": "SAR",
+          "losses_pct": [4.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "Structural silicone glazing sealant, EPDM interlocking unitized gaskets, setting blocks and corner cleats",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 72.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Export VAT (Zero-Rated)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "International Freight, Saudi Customs Duty, SABER Conformity & Riyadh Inland Logistics",
+      "actor": "International Freight Forwarder / Saudi Customs Broker",
+      "components": [
+        {
+          "id": "c4",
+          "name": "Sea freight Italy/Turkey to Dammam Port and inland heavy flatbed haulage to Riyadh facade factory",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 88.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c5",
+          "name": "Marine cargo insurance, SASO/SABER conformity certificates and Saudi port clearance fees",
+          "category": "other",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 24.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Saudi Import Customs Duty (5% CIF)",
+        "pct": 5.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Riyadh Facade Factory Unitized Panel Assembly & Slab-Edge Anchors",
+      "actor": "Facade Fabrication Subcontractor",
+      "components": [
+        {
+          "id": "c6",
+          "name": "CNC profile machining, unitized frame assembly, structural silicone glazing, curing and factory QA inspection",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 215.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "Hot-dip galvanized 3D adjustable slab-edge anchor brackets, cast-in channels and SS fasteners",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 95.0,
+          "currency": "SAR",
+          "losses_pct": [3.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "Steel panel stillages and timed transport from Riyadh factory to tower jobsite",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 32.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 12.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Saudi Arabia ZATCA VAT (15%)",
+        "pct": 15.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s4",
+      "name": "Roof Monorail Hoist Erection, Perimeter Firestopping & Field Water Testing",
+      "actor": "Facade Erection Subcontractor",
+      "components": [
+        {
+          "id": "c9",
+          "name": "Roof-mounted monorail hoist beam setup, electric winch hire, operation and dismantling (pro-rata over 500 m2)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 85.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c10",
+          "name": "Specialist facade installation crew (laser survey, bracket fixing, unitized panel hoisting, interlocking and alignment)",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 195.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c11",
+          "name": "Perimeter slab-edge 2-hr mineral wool safing firestopping with galvanized support clips and intumescent smoke seal",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 65.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c12",
+          "name": "Field water-penetration testing (AAMA 501.2 / ASTM E1105) and third-party witness certification",
+          "category": "subcontract",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 28.0,
+          "currency": "SAR",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 12.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Saudi Arabia ZATCA VAT (15%)",
+        "pct": 15.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

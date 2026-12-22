@@ -1,0 +1,283 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "IN-02",
+    "item_name": "Post-Tensioned M45 High-Strength Concrete Transfer Slab with Unbonded 12.7mm LRPC Strands",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 250,
+    "target_currency": "INR",
+    "location": "Whitefield, Bengaluru, India",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Supply, batching, pumping, placing, and post-tensioning of 250 m3 M45 high-strength reinforced concrete transfer slab in Bengaluru: OPC 53 grade cement (410 kg/m3, HSN 2523 at 18% GST per CBIC Notification 09/2025-CT(R) effective 22 Sep 2025), 20mm/10mm crushed granite aggregate & washed M-sand (HSN 2517/2505 at 5% GST slab), PCE superplasticizer, Fe550D TMT supplementary rebar (95 kg/m3, HSN 7214 18% GST), unbonded greased-and-HDPE-sheathed 12.7mm 7-wire low-relaxation prestressing strands (28 kg/m3, HSN 7312 18% GST), live/dead anchorages, pocket grouting, heavy-duty cuplock staging/shuttering hire, concrete boom pump, hydraulic stressing jack & PT crew mobilization, and NABL cube testing.",
+    "optional_market_reference_range": {
+      "low": 18800.0,
+      "high": 24200.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://blog.tatanexarc.com/da/lrpc-wire-vs-lrpc-strand/",
+      "notes": "Q4 2026 Bengaluru M45 post-tensioned transfer slab Direct Cost to Main Contractor (Excl. Main Contractor OH&P and recoverable India GST ITC)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_m45_concrete_constituents",
+      "name": "M45 High-Strength Concrete Constituents & Dedicated Batching (Multi-Slab 5% / 18% GST)",
+      "actor": "Dedicated Batching Plant & Quarry Suppliers (Bengaluru)",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "opc_53_cement",
+          "name": "UltraTech/ACC OPC 53 Grade Cement (410 kg/m3 = 8.2 bags, HSN 2523 Incl. 18% GST post-CBIC Notif 09/2025)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 8.2,
+          "conversion_multiplier": 1.0,
+          "unit": "bag",
+          "unit_cost": 395.0,
+          "currency": "INR",
+          "commercial_discount_pct": 0.02,
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://materialbill.in/blog/gst-on-cement",
+          "as_of": "2026-12-15",
+          "notes": "CBIC Notification No. 09/2025-CT(R) reduced cement GST from 28% to 18% effective 22 Sep 2025; 18% ITC stripped."
+        },
+        {
+          "id": "granite_aggregates_msand",
+          "name": "Crushed 20mm/10mm Granite Coarse Aggregate & Washed M-Sand (HSN 2517/2505 Incl. 5% GST Slab)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.28,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 1580.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.05,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://tallysolutions.com/gst/hsn-code-2517-product-classification-gst-rate-business-filing-guide/",
+          "as_of": "2026-12-16",
+          "notes": "Multi-slab India GST: crushed stone aggregates (HSN 2517) & sand (HSN 2505) sit in the 5% recoverable ITC slab."
+        },
+        {
+          "id": "pce_admixture_batching_conv",
+          "name": "PCE Superplasticizer Admixture, Chilled Water & M45 Batching/Transit-Mixer Conversion (Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 1120.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://dir.indiamart.com/bengaluru/ready-mixed-concrete.html",
+          "as_of": "2026-12-16",
+          "notes": "Combined M45 concrete ex-GST total (~INR 5,770/m3) aligns with Dec 2026 Bengaluru M45 RMC rates."
+        }
+      ]
+    },
+    {
+      "id": "s2_rebar_and_pt_strands",
+      "name": "Fe550D Supplementary Rebar, Unbonded 12.7mm LRPC Strands & Anchorages (18% GST)",
+      "actor": "Steel Mill Distributor & PT System Supplier (Bengaluru)",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s1_m45_concrete_constituents"
+      ],
+      "components": [
+        {
+          "id": "fe550d_tmt_rebar",
+          "name": "JSW/Tata Fe550D TMT Supplementary Reinforcement Rebar (95 kg/m3, HSN 7214 Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 95.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 70.8,
+          "currency": "INR",
+          "commercial_discount_pct": 0.02,
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.indiamart.com/proddetail/fe-550d-tmt-bars-2858002051055.html",
+          "as_of": "2026-12-17",
+          "notes": "INR 60,000/MT ex-GST (INR 70,800/MT incl. 18% GST) less 2% Bengaluru project lot discount."
+        },
+        {
+          "id": "unbonded_pt_strand_12_7mm",
+          "name": "Unbonded Greased & HDPE-Sheathed 12.7mm 7-Wire LRPC Prestressing Strand (28 kg/m3, HSN 7312 Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 28.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 106.2,
+          "currency": "INR",
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://blog.tatanexarc.com/da/lrpc-wire-vs-lrpc-strand/",
+          "as_of": "2026-12-09",
+          "notes": "ASTM A416 Gr 270 12.7mm LRPC strand with factory grease & extruded HDPE sheathing (INR 90/kg ex-GST)."
+        },
+        {
+          "id": "pt_anchorages_pocket_grout",
+          "name": "Mono-Strand Live/Dead Cast-Iron Anchorages, Wedges, Pocket Formers, Chairs & Non-Shrink Pocket Grout (Incl. 18% GST)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 1650.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.18,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://dir.indiamart.com/impcat/post-tensioning-equipment.html",
+          "as_of": "2026-12-15",
+          "notes": "Cast-iron mono-strand anchors, 2-piece wedges, stressing pocket formers & shrinkage-compensated pocket grout."
+        }
+      ]
+    },
+    {
+      "id": "s3_slab_placing_pt_stressing",
+      "name": "Transfer Slab Staging, Placing, Hydraulic PT Stressing & NABL Cube Testing",
+      "actor": "Specialist Post-Tensioning Subcontractor & Concrete Crew (Bengaluru)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_rebar_and_pt_strands"
+      ],
+      "components": [
+        {
+          "id": "pt_slab_crew_labor",
+          "name": "Labor-Only Rebar Fixing, PT Tendon Profiling/Stressing, Concrete Placing & Curing Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.6,
+          "conversion_multiplier": 1.0,
+          "unit": "man-day",
+          "unit_cost": 1120.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://www.wisemonk.io/blogs/indias-minimum-wage-guide-in-usd",
+          "as_of": "2026-12-13",
+          "notes": "Labor-only crew rates (staging & shuttering systems itemized separately under equipment)."
+        },
+        {
+          "id": "heavy_staging_boom_pump",
+          "name": "Heavy-Duty Transfer-Slab Cuplock Staging, Shuttering Rental, Concrete Boom Pump & Needle Vibrators",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 1450.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://civilengghub.in/wp-content/uploads/2025/09/PLINTH_AREA_RATES_2025.pdf",
+          "as_of": "2026-12-14",
+          "notes": "Heavy-load transfer-slab shoring/cuplock hire, boom pump & concrete vibration plant."
+        },
+        {
+          "id": "pt_stressing_jack_mob",
+          "name": "Calibrated 25t Mono-Strand Hydraulic Stressing Jack, Power Pack & Specialist PT Crew Mobilization",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 240000.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://dir.indiamart.com/impcat/post-tensioning-equipment.html",
+          "as_of": "2026-12-15",
+          "notes": "Amortized hydraulic stressing jack calibration, power pack & PT engineer mobilization across 250 m3."
+        },
+        {
+          "id": "nabl_cube_testing_lot",
+          "name": "NABL-Accredited 3-Day Transfer, 7-Day & 28-Day Concrete Cube Testing & Stressing Records",
+          "category": "other",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 75000.0,
+          "currency": "INR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "source_url": "https://civilengghub.in/wp-content/uploads/2025/09/PLINTH_AREA_RATES_2025.pdf",
+          "as_of": "2026-12-14",
+          "notes": "Independent NABL concrete compressive strength verification prior to tendon stressing."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.05,
+        "confidence": "benchmark",
+        "source_url": "https://dir.indiamart.com/impcat/post-tensioning-equipment.html",
+        "as_of": "2026-12-15"
+      },
+      "tax": {
+        "name": "India Statutory Works Contract GST (18% — SAC 9954, Recoverable ITC)",
+        "pct": 0.18,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://cbic-gst.gov.in/gst-goods-services-rates.html",
+        "as_of": "2026-12-18"
+      }
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AE-03",
+  "country": "United Arab Emirates",
+  "country_code": "AE",
+  "city": "Dubai",
+  "currency": "AED",
+  "discipline": "Structural Steel & Metals",
+  "secondary_disciplines": [],
+  "is_composite": true,
+  "asker_role": "Owner / Developer",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "kg",
+  "analysis_quantity": 12000,
+  "prompt": "As a commercial property Owner / Developer in Dubai reviewing a Main Contractor variation order, determine our Direct Cost per kg for 12,000 kg of architectural entrance canopy structural steel (EN 10025 S355JR hollow sections, beams, and connection plates). The per-kg rate covers steel supply, Tekla shop detailing, CNC fabrication and welding, batch hot-dip galvanizing to ISO 1461 (85 microns), sweep-blasting and 60-minute certified intumescent fireproofing with architectural PU topcoat, delivery, and mobile crane site erection. Calculate the Direct Cost to the Owner / Developer in AED per kg as of 22 December 2026.",
+  "tax_regime": {
+    "name": "UAE FTA Standard VAT 5%",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.05,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "AED",
+    "unit": "kg",
+    "direct_cost_low": 14.5,
+    "direct_cost_high": 19.5,
+    "fx_reference": {
+      "USD": 3.6725
+    },
+    "notes": "Q4 2026 Dubai S355 structural steel canopy + HDG + 60-min intumescent Direct Cost to Owner / Developer (includes upstream Main Contractor margin, ex-5% VAT).",
+    "sources": [
+      "https://www.supremesteel.ae/s355lowcarbonsteel",
+      "https://seensteel.com/pages/hot-dip-galvanizing-cost-and-service-life",
+      "https://huilicoating.com/fireproof-coating-price-per-square-meter/",
+      "https://tax.gov.ae/en/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 35.0,
+      "material_share_max_pct": 70.0
+    },
+    "component_rules": [
+      {
+        "id": "AE03_S355_STEEL_VAT_STRIP",
+        "description": "S355 structural steel material must strip 5% UAE VAT when quoted VAT-inclusive.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "s355",
+          "structural steel",
+          "steel section",
+          "hollow section"
+        ],
+        "exclude_any": [
+          "erect",
+          "fab",
+          "galv",
+          "intumescent",
+          "crane"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "AE03_HDG_SCOPE",
+        "description": "Batch hot-dip galvanizing (ISO 1461) must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "galvaniz",
+          "hdg",
+          "zinc",
+          "iso 1461",
+          "جلفن"
+        ]
+      },
+      {
+        "id": "AE03_INTUMESCENT_SCOPE",
+        "description": "60-minute intumescent fireproofing coating must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "intumescent",
+          "fireproof",
+          "fire protection",
+          "مقاوم للحريق"
+        ]
+      }
+    ]
+  }
+}

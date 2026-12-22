@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AE-02",
+  "country": "United Arab Emirates",
+  "country_code": "AE",
+  "city": "Abu Dhabi",
+  "currency": "AED",
+  "discipline": "MEP — HVAC & Mechanical",
+  "secondary_disciplines": [],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "unit",
+  "analysis_quantity": 45,
+  "prompt": "Supply, installation, and commissioning of 45 chilled-water ceiling-concealed medium-static fan coil units (3.0 TR / 1,200 CFM nominal capacity) for a commercial office building in Abu Dhabi, UAE. Each unit rate is inclusive of an average 10 m2 of fabricated pre-insulated galvanized iron (GI) supply/return ductwork, chilled-water valve hook-up package (PICV balancing valve, motorized actuator, strainer, and isolating valves), 25 mm acoustic plenum lining, linear air grilles, thermostat, condensate drain connection, vibration isolators, and third-party Testing, Adjusting & Balancing (TAB) commissioning. Determine the Direct Cost per FCU unit to the Main Contractor in AED as of 22 December 2026.",
+  "tax_regime": {
+    "name": "UAE FTA Standard VAT 5%",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.05,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "AED",
+    "unit": "unit",
+    "direct_cost_low": 6100.0,
+    "direct_cost_high": 7950.0,
+    "fx_reference": {
+      "USD": 3.6725
+    },
+    "notes": "Q4 2026 Abu Dhabi 3.0 TR concealed CHW FCU + 10 m2 GI ductwork + valves + acoustic lining + TAB Direct Cost ex-5% VAT & ex-Main Contractor OH&P.",
+    "sources": [
+      "https://hngair.com/product-tag/finpower-chw-fan-coil-units/",
+      "https://www.emirateac.com/products",
+      "https://tax.gov.ae/en/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 55.0,
+      "material_share_max_pct": 85.0
+    },
+    "component_rules": [
+      {
+        "id": "AE02_GI_DUCTWORK",
+        "description": "Pre-insulated GI ductwork (~10 m2/unit) must be priced with compounding waste.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "duct",
+          "gi",
+          "pre-insulated",
+          "دكت"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 8.0,
+        "max_effective_qty": 14.0,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "AE02_TAB_COMMISSIONING",
+        "description": "TAB commissioning must be amortized as a lump_sum_amortized lot across the 45 units.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "tab",
+          "balanc",
+          "commission"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "labor",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "AE02_CHW_VALVE_PACKAGE_SCOPE",
+        "description": "Chilled-water PICV / balancing valve hook-up package must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "valve",
+          "picv",
+          "strainer",
+          "actuator",
+          "صمام"
+        ]
+      },
+      {
+        "id": "AE02_ACOUSTIC_LINING_SCOPE",
+        "description": "Acoustic plenum lining must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "acoustic",
+          "lining",
+          "plenum",
+          "عزل صوت"
+        ]
+      }
+    ]
+  }
+}

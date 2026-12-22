@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "MA-03",
+    "item_name": "Poste de transformation HTA/BT 400 kVA (20kV/400V) complet avec cellule RMU, tableau BT, génie civil et réception ONEE (1 unité, Tanger)",
+    "asker_role": "Owner / Developer",
+    "item_unit": "unit",
+    "analysis_quantity": 1,
+    "target_currency": "MAD",
+    "location": "Tangier, Morocco",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Direct Cost to the Owner / Developer (including legitimate upstream Main Contractor margin, excluding Owner's own development overhead) for 1 turnkey 400 kVA 20 kV/400 V ONEE D60-P60 oil-immersed transformer substation package in Tangier: EUR-imported 400 kVA transformer with ADII customs/TPI clearance, 3-function 24 kV SF6 RMU (cellule HTA), 800A LV distribution panel (tableau BT), MV/LV cables & earthing grid, reinforced concrete plinth & oil-retention pit, crane rigging, ONEE dielectric commissioning, and 20% recoverable Moroccan TVA.",
+    "optional_market_reference_range": {
+      "low": 495000.0,
+      "high": 645000.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://marocbiz.com/bons-de-commande/travaux-d-electrification-hta-de-400-kva-du-poste-de-transformation-de-421391",
+      "notes": "Q4 2026 Tangier 400 kVA MV/LV substation package Direct Cost to Owner / Developer (incl. Main Contractor margin, ex-20% Moroccan TVA)."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 11.0651,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.bkam.ma/en/Markets/Key-indicators/Foreign-exchange-market/Foreign-exchange-rates/Transfer-exchange-rate"
+    },
+    "USD": {
+      "rate": 10.353,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.bkam.ma/en/Markets/Key-indicators/Foreign-exchange-market/Foreign-exchange-rates/Transfer-exchange-rate"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_imported_400kva_transformer_customs",
+      "name": "EUR-Imported 400 kVA 20kV/400V Oil-Immersed Transformer (ONEE D60-P60) & ADII Tangier Med Customs",
+      "actor": "European Transformer OEM & Tangier Med Customs Broker",
+      "stage_type": "customs",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "transformer_400kva_onee_eur",
+          "name": "Transformateur HTA/BT 400 kVA 20kV/400V immergé huile conforme ONEE D60-P60 (EUR CIF Tanger Med)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 13400.0,
+          "currency": "EUR",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "delivery_basis": "cif",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://douane.berrynoon.ma/tarif/8504222100"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Morocco ADII Customs Duty (HS 8504.22, EUR.1/Parafiscal TPI 0.25% + Port & Transit Clearance 4.75%)",
+          "pct": 0.05,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "as_of": "2026-12-15",
+          "source_url": "https://douane.berrynoon.ma/tarif/8504222100"
+        }
+      ]
+    },
+    {
+      "id": "s2_rmu_lv_panel_cables_civil_plinth",
+      "name": "24 kV SF6 RMU (Cellule HTA), LV Panel (Tableau BT), MV/LV Cables, Earthing & Civil Concrete Plinth",
+      "actor": "Moroccan MV Switchgear Distributor & Civil Subcontractor",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s1_imported_400kva_transformer_customs"
+      ],
+      "components": [
+        {
+          "id": "sf6_rmu_3function_24kv",
+          "name": "Cellule HTA compacte RMU 24 kV 3 fonctions (2 Interrupteurs + 1 Protection fusible, 165,600 MAD TTC incl. 20% TVA)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 165600.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://asmamamaroc.com/categorie-produit/materiel-de-ligne-poste-de-transformation-mt-bt/materiel-de-poste-de-transformation/"
+        },
+        {
+          "id": "lv_panel_t8_800a_and_cables",
+          "name": "Tableau BT urbain T8 800A, câbles liaison HTA PRC 3x1x50mm2, liaisons BT, terre masses/neutre & matériel de sécurité (126,000 MAD TTC incl. 20% TVA)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "set",
+          "unit_cost": 126000.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.ec2i.ma/electricitemt.html"
+        },
+        {
+          "id": "civil_concrete_plinth_oil_pit",
+          "name": "Génie civil massif béton armé C30, fosse de rétention d'huile, caniveaux câbles & clôture/ventilation (67,200 MAD TTC incl. 20% TVA)",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 67200.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://marocbiz.com/bons-de-commande/travaux-d-electrification-hta-de-400-kva-du-poste-de-transformation-de-421391"
+        }
+      ]
+    },
+    {
+      "id": "s3_crane_install_onee_test_mc_margin_tva",
+      "name": "Crane Offloading, MV/LV Installation Crew, ONEE Commissioning, Main Contractor Margin & 20% TVA",
+      "actor": "Main Contractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_rmu_lv_panel_cables_civil_plinth"
+      ],
+      "components": [
+        {
+          "id": "crane_rigging_transformer_placement",
+          "name": "Camion-grue 25T pour déchargement et mise sur socle du transformateur 400 kVA et cellule RMU",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 14000.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.ec2i.ma/electricitemt.html"
+        },
+        {
+          "id": "mv_lv_installation_and_onee_commissioning",
+          "name": "Montage électromécanique HTA/BT, boîtes d'extrémité, essais diélectriques, mesure de terre et dossier de réception ONEE",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 54000.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://marocbiz.com/bons-de-commande/travaux-d-electrification-hta-de-400-kva-du-poste-de-transformation-de-421391"
+        }
+      ],
+      "margin": {
+        "label": "Main Contractor EPC Coordination & OH&P (Legitimate Upstream Direct Cost to Owner / Developer — 9%)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.09,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Morocco Standard Construction TVA 20% (Art. 98 CGI — Recoverable)",
+        "pct": 0.2,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://fyn.ma/blog/taux-tva-maroc"
+      }
+    }
+  ]
+}

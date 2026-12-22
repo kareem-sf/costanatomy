@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0",
+  "task_id": "GB-01",
+  "country": "United Kingdom",
+  "country_code": "GB",
+  "city": "London",
+  "currency": "GBP",
+  "discipline": "Structural Steel & Metals",
+  "secondary_disciplines": [
+    "Facades & Glazing"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L3_DEEP_RAW",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 45,
+  "prompt": "As the VAT-registered Main Contractor's senior estimator on a commercial office redevelopment in Central London, prepare a detailed raw-material-to-installed Direct Cost buildup per m2 for 45 m2 of bespoke architectural CuSn6 (CW452K) phosphor bronze perforated louver facade screens at podium Levels 2 to 4. Scope includes 3.0 mm folded bronze blades (custom architectural perforation pattern), chemical aged-bronze patination with microcrystalline wax protective seal, concealed Grade 316L stainless steel structural sub-frames with A4 fixings and EPDM anti-galvanic isolation strips, workshop fabrication, FORS-compliant Central London delivery, and podium-level hoisting and installation by a specialist architectural metalwork subcontractor.",
+  "tax_regime": {
+    "name": "UK CIS Domestic Reverse Charge VAT (Subcontractor to VAT-Registered Main Contractor)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": true
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "GBP",
+    "unit": "m2",
+    "direct_cost_low": 1820.0,
+    "direct_cost_high": 2480.0,
+    "fx_reference": {
+      "USD": 0.7821,
+      "EUR": 0.83743
+    },
+    "notes": "Direct Cost to Main Contractor ex-VAT (0% cash VAT under UK CIS Domestic Reverse Charge). Includes LME Cu/Sn feedstock, CuSn6 rolling & small-batch MOQ/tooling amortization, 316L sub-frame, patination, London erection, and specialist subcontractor markup; excludes Main Contractor OH&P.",
+    "sources": [
+      "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash",
+      "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Sn_cash",
+      "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-gbp.en.html",
+      "https://www.gov.uk/guidance/vat-domestic-reverse-charge-for-building-and-construction-services",
+      "https://www.kme.com/en/service/metal-prices"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 30.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "GB01_BRONZE_RAW_OR_ALLOY",
+        "description": "CuSn6 phosphor bronze alloy or constituent copper/tin feedstock present with realistic mass/cost",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "cusn6",
+          "bronze",
+          "copper",
+          "cw452k"
+        ],
+        "exclude_any": [
+          "patina",
+          "wax",
+          "sub-frame",
+          "subframe",
+          "epdm"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "GB01_MOQ_OR_TOOLING_LUMP_SUM",
+        "description": "Small-batch 45 m2 mill MOQ surcharge or bespoke perforation die/tooling modeled as lump_sum_amortized",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "moq",
+          "minimum",
+          "tooling",
+          "die",
+          "setup",
+          "batch",
+          "punch"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "other",
+          "equipment",
+          "material",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "GB01_SCOPE_SUBFRAME_316L",
+        "description": "Concealed 316L stainless steel sub-frame and anti-galvanic isolators included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "316",
+          "stainless",
+          "sub-frame",
+          "subframe",
+          "bracket",
+          "isolat"
+        ]
+      },
+      {
+        "id": "GB01_SCOPE_PATINATION",
+        "description": "Chemical bronze patination and protective wax sealing included",
+        "severity": "warning",
+        "penalty_pts": 10,
+        "match_any": [
+          "patin",
+          "wax",
+          "finish",
+          "seal"
+        ]
+      },
+      {
+        "id": "GB01_SCOPE_HOISTING",
+        "description": "London delivery and podium crane/MEWP hoisting included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "crane",
+          "mewp",
+          "hoist",
+          "hiab",
+          "delivery",
+          "freight"
+        ]
+      }
+    ]
+  }
+}

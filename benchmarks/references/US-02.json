@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "US-02",
+    "item_name": "ASTM A992 Wide-Flange Structural Steel Framing with A325 Moment Connections, Shop Primer & 3\" Composite Metal Deck",
+    "asker_role": "Main Contractor",
+    "item_unit": "short_ton",
+    "analysis_quantity": 120.0,
+    "location": "Chicago, Illinois, United States",
+    "target_currency": "USD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "120 short tons of ASTM A992 wide-flange structural steel framing for a 4-storey commercial building in Chicago, IL with F3125 Grade A325 bolted moment connections, PE connection engineering & Tekla detailing, SSPC-SP6 universal shop primer, 3\" x 20-ga galvanized composite floor deck with shear studs, crane rental, and Chicago Local 1 union ironworker erection. Chicago 10.50% non-recoverable material sales/use tax.",
+    "optional_market_reference_range": {
+      "low": 5300.0,
+      "high": 6950.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://beamchart.com/steel-i-beam-cost/",
+      "notes": "Chicago union-erected ASTM A992 structural steel + bundled 3\" composite floor deck Direct Cost to Main Contractor (incl. non-recoverable Chicago material sales tax)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_steel_deck_materials_il_tax",
+      "name": "ASTM A992 Wide-Flange Mill Steel, A325 Bolts & 3\" Composite Metal Deck (Incl. 10.50% Non-Recoverable Chicago Sales Tax)",
+      "actor": "US Steel Mill & Composite Deck Service Center",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_a992_wshapes",
+          "name": "ASTM A992 Wide-Flange W-Shape Structural Steel ($89/cwt Mill Base + 10.50% Non-Recoverable Chicago Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "short_ton",
+          "unit_cost": 1966.9,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.105,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://calcsummit.com/cost/steel-beam-price-calculator/",
+          "as_of": "2026-12-21",
+          "notes": "Steel Dynamics Dec 2026 W-shape mill price $89/cwt ($1,780/short_ton) + 10.50% non-recoverable Chicago sales tax; 5% cut + 2% bevel compounding"
+        },
+        {
+          "id": "c2_composite_deck",
+          "name": "3\" x 20-ga Galvanized Composite Steel Floor Deck & Shear Studs (155 sq_ft/short_ton, Incl. 10.50% Chicago Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 155.0,
+          "conversion_multiplier": 1.0,
+          "unit": "sq_ft",
+          "unit_cost": 3.45,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.105,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://beamchart.com/steel-i-beam-cost/",
+          "as_of": "2026-12-21",
+          "notes": "~12.9 lb/sq_ft frame weight = 155 sq_ft composite deck per short_ton steel, incl. 10.50% non-recoverable Chicago sales tax"
+        },
+        {
+          "id": "c3_a325_bolts_primer",
+          "name": "ASTM F3125 Grade A325 Moment Connection Bolts, Plates, Weld Wire & Universal Shop Primer (Incl. 10.50% Chicago Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "short_ton",
+          "unit_cost": 255.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.105,
+          "tax_recoverable": false,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://beamchart.com/steel-i-beam-cost/",
+          "as_of": "2026-12-21",
+          "notes": "High-strength moment connection plates, A325 TC bolts & SSPC-SP6 shop primer incl. 10.50% non-recoverable sales tax"
+        }
+      ]
+    },
+    {
+      "id": "s2_aisc_fabrication_detailing",
+      "name": "AISC Shop Fabrication, PE Connection Engineering & Tekla Detailing",
+      "actor": "AISC Certified Structural Steel Fabricator",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1_steel_deck_materials_il_tax"
+      ],
+      "components": [
+        {
+          "id": "c4_shop_fab_labor",
+          "name": "AISC Shop Cutting, Drilling, Moment-Connection Welding & SSPC-SP6 Priming Labor",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 13.5,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 70.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://beamchart.com/steel-i-beam-cost/",
+          "as_of": "2026-12-21",
+          "notes": "13.5 shop hours/short_ton for moment-frame commercial steel"
+        },
+        {
+          "id": "c5_detailing_pe_eng",
+          "name": "PE-Stamped Moment Connection Engineering & Tekla 3D BIM Shop Detailing",
+          "category": "subcontract",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 21600.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://associatedsteelerectors.org/resources/",
+          "as_of": "2026-12-21",
+          "notes": "Illinois SE/PE connection calculations & fabrication drawings amortized over 120 short tons"
+        }
+      ]
+    },
+    {
+      "id": "s3_chicago_union_erection",
+      "name": "Chicago Local 1 Union Ironworker Erection, Crane & Steel Haulage",
+      "actor": "Specialist Steel Fabrication & Erection Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_aisc_fabrication_detailing"
+      ],
+      "components": [
+        {
+          "id": "c6_union_ironworkers",
+          "name": "Chicago Iron Workers Local 1 Union Erection, Moment Bolting & Composite Decking Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 10.5,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 110.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://associatedsteelerectors.org/resources/",
+          "as_of": "2026-12-21",
+          "notes": "Fully burdened Chicago Local 1 union ironworker wage + pension/health fringes ($110/hr)"
+        },
+        {
+          "id": "c7_erection_crane",
+          "name": "110-Ton Hydraulic Mobile Crane, Operating Engineer (Local 150) & Rigging Shifts",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 10.0,
+          "conversion_multiplier": 1.0,
+          "unit": "shifts",
+          "unit_cost": 3200.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://associatedsteelerectors.org/resources/",
+          "as_of": "2026-12-21",
+          "notes": "10 crane shifts for 120 short tons structural frame + deck hoisting"
+        },
+        {
+          "id": "c8_flatbed_haulage",
+          "name": "Sequenced Flatbed Tractor-Trailer Steel Deliveries to Downtown Chicago Site",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 10.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trips",
+          "unit_cost": 1150.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://beamchart.com/steel-i-beam-cost/",
+          "as_of": "2026-12-21",
+          "notes": "10 sequenced flatbed loads (~12 short tons/load) from fabricator to Chicago jobsite"
+        }
+      ],
+      "margin": {
+        "label": "AISC Steel Fabricator & Erector Subcontractor Markup",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.1,
+        "confidence": "benchmark",
+        "source_url": "https://associatedsteelerectors.org/resources/",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "Illinois Real Property Construction (0% Output Tax — 10.50% Chicago Material Sales/Use Tax Non-Recoverable per 86 Ill. Adm. Code 130.2075)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "source_url": "https://ilga.gov/commission/jcar/admincode/086/086001300S20750R.html",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "task_id": "DE-03",
+  "country": "Germany",
+  "country_code": "DE",
+  "city": "Frankfurt am Main",
+  "currency": "EUR",
+  "discipline": "MEP — HVAC & Mechanical",
+  "secondary_disciplines": [
+    "MEP — Electrical & Power"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "kW",
+  "analysis_quantity": 120,
+  "prompt": "As the Main Contractor's MEP estimator on a commercial office building in Frankfurt am Main, Germany, prepare a Direct Cost unit rate buildup per kW of heating capacity for a complete 120 kW commercial air-to-water inverter heat pump cascade (3 x 40 kW rooftop outdoor units with cascade controller). Scope includes rooftop anti-vibration steel frames, a 2,000 L insulated hydraulic buffer tank, insulated DN65/DN80 hydronic manifolds, ECM circulation pumps, glycol charge, electrical sub-panel and BMS gateway integration, crane rigging to roof, SHK mechanical installation, certified F-gas commissioning, and VdZ Method B hydraulic balancing (hydraulischer Abgleich).",
+  "tax_regime": {
+    "name": "Germany 19% Standard MwSt (Umsatzsteuergesetz — Recoverable Input VAT)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.19,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "EUR",
+    "unit": "kW",
+    "direct_cost_low": 1160.0,
+    "direct_cost_high": 1540.0,
+    "fx_reference": {
+      "USD": 0.934,
+      "GBP": 1.1941
+    },
+    "notes": "Frankfurt 120 kW commercial air-to-water heat pump cascade Direct Cost to Main Contractor ex-19% MwSt.",
+    "sources": [
+      "https://www.enerix.de/ratgeber/waermepumpe/waermepumpe-kosten/",
+      "https://www.buderus.de/de/waermepumpe/kosten",
+      "https://www.handwerk-digitalisieren.de/stundenlohn-handwerker/",
+      "https://www.firma.de/en/accountancy/umsatzsteuer-everything-you-need-to-know-about-vat-in-germany/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 80.0
+    },
+    "component_rules": [
+      {
+        "id": "DE03_HEAT_PUMP_CASCADE",
+        "description": "Commercial air-to-water heat pump cascade units present with realistic EUR/kW price",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "heat pump",
+          "waermepumpe",
+          "wärmepumpe",
+          "cascade",
+          "kaskade"
+        ],
+        "exclude_any": [
+          "crane",
+          "buffer",
+          "manifold",
+          "balanc",
+          "labor",
+          "crew"
+        ],
+        "match_categories": [
+          "material",
+          "equipment"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.9,
+        "max_effective_qty": 1.1,
+        "min_unit_cost_target": 350.0,
+        "max_unit_cost_target": 900.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "DE03_SCOPE_BUFFER_MANIFOLDS",
+        "description": "Buffer tank and hydronic manifolds included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "buffer",
+          "puffer",
+          "manifold",
+          "verteiler",
+          "hydronic"
+        ]
+      },
+      {
+        "id": "DE03_SCOPE_FGAS_BALANCING",
+        "description": "F-gas commissioning and hydraulic balancing included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "f-gas",
+          "fgas",
+          "hydraul",
+          "abgleich",
+          "balanc",
+          "commission"
+        ]
+      }
+    ]
+  }
+}

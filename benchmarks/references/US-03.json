@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "US-03",
+    "item_name": "3,500 lb 350 FPM 10-Stop Gearless Traction Commercial Elevator with Seismic Brackets, Architectural Cab & Cal/OSHA Load Testing",
+    "asker_role": "Owner / Developer",
+    "item_unit": "unit",
+    "analysis_quantity": 1.0,
+    "location": "Los Angeles, California, United States",
+    "target_currency": "USD",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L1_COMMERCIAL",
+    "specification_summary": "Turnkey 3,500 lb, 350 FPM gearless traction commercial passenger elevator serving 10 stops in a Seismic Design Category D building in Los Angeles, CA: OEM machinery/controls/10 entrances, Seismic Zone D rail brackets & seismic switch, architectural cab finishes, IUEC Local 18 union installation, Cal/OSHA permit & full-load test, Main Contractor coordination markup, and LA 10.25% non-recoverable sales tax on equipment.",
+    "optional_market_reference_range": {
+      "low": 305000.0,
+      "high": 398000.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/",
+      "notes": "Los Angeles Seismic-D 10-stop 3,500 lb 350 FPM gearless traction elevator Direct Cost to Owner/Developer (incl. LA 10.25% non-recoverable equipment sales tax & Main Contractor markup)."
+    }
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_elevator_equipment_ca_tax",
+      "name": "Gearless Traction Elevator OEM Package, Seismic Brackets & Architectural Cab (Incl. 10.25% Non-Recoverable LA Sales Tax)",
+      "actor": "Elevator OEM & Seismic Hardware Supplier",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_traction_oem_pkg",
+          "name": "3,500 lb 350 FPM 10-Stop Gearless Traction Elevator Package (Machine, Drive, Controller, Rails, 10 Entrances, Incl. 10.25% LA Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "unit",
+          "unit_cost": 162000.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.1025,
+          "tax_recoverable": false,
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/",
+          "as_of": "2026-12-21",
+          "notes": "CDTFA Reg 1521 non-recoverable 10.25% LA County sales tax (eff. Oct 1, 2026) embedded in equipment cost"
+        },
+        {
+          "id": "c2_seismic_brackets",
+          "name": "ASME A17.1 Seismic Zone D Heavy-Duty Rail Brackets, Retainer Plates & Seismic Switch (Incl. 10.25% LA Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 19500.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.1025,
+          "tax_recoverable": false,
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/",
+          "as_of": "2026-12-21",
+          "notes": "California Seismic Design Category D heavy rail/counterweight tie-down package incl. 10.25% sales tax"
+        },
+        {
+          "id": "c3_architectural_cab",
+          "name": "Architectural Stainless Steel, Wood-Veneer Wall Panels, Stone Tile Floor & LED Cab Finishes (Incl. 10.25% LA Sales Tax)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 22500.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.1025,
+          "tax_recoverable": false,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/",
+          "as_of": "2026-12-21",
+          "notes": "Commercial Class-A architectural cab interior package incl. 10.25% LA sales tax"
+        }
+      ]
+    },
+    {
+      "id": "s2_iuec_install_mc_package",
+      "name": "IUEC Local 18 Union Installation, Cal/OSHA State Load Testing & Main Contractor Turnkey Package",
+      "actor": "Main Contractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_elevator_equipment_ca_tax"
+      ],
+      "components": [
+        {
+          "id": "c4_iuec_union_labor",
+          "name": "IUEC Local 18 Los Angeles Union Elevator Constructors Installation & Adjusting Crew (640 Man-Hours)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 640.0,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 148.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.dir.ca.gov/oprl/dprewagedetermination.htm",
+          "as_of": "2026-12-21",
+          "notes": "California DIR / IUEC Local 18 fully burdened union mechanic + helper blended rate ($148/hr)"
+        },
+        {
+          "id": "c5_hoistway_rigging",
+          "name": "Hoistway Rigging, False-Car Hoist, Hoist Beam & Temporary Construction Power",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 14500.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/",
+          "as_of": "2026-12-21",
+          "notes": "10-storey hoistway rigging, motorized false car & barricade protection"
+        },
+        {
+          "id": "c6_calosha_load_test",
+          "name": "Cal/OSHA State Elevator Permit, ASME A17.1 Full-Load Acceptance Test & Seismic Inspection",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 9800.0,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "official_bulletin",
+          "confidence": "benchmark",
+          "source_url": "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/",
+          "as_of": "2026-12-21",
+          "notes": "Cal/OSHA Conveyance Unit permit fees, calibrated load-test weights & third-party witnessing"
+        }
+      ],
+      "margin": {
+        "label": "Main Contractor Coordination & Turnkey Package Markup (Legitimate Upstream Direct Cost to Owner)",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.08,
+        "confidence": "benchmark",
+        "source_url": "https://www.hosting-elevator.com/how-much-does-a-passenger-elevator-cost/",
+        "as_of": "2026-12-21"
+      },
+      "tax": {
+        "name": "California Real Property Construction (0% Output Tax — 10.25% LA Equipment Sales Tax Non-Recoverable per CDTFA Reg 1521)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "source_url": "https://cdtfa.ca.gov/lawguides/vol1/sutr/1521.html",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "MA-01",
+    "item_name": "Chaussée urbaine: Enrobé bitumineux BB 0/10 ép. 6 cm + Couche d'accrochage + Couche de fondation GNF1 20 cm (1,500 m2, Casablanca)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 1500,
+    "target_currency": "MAD",
+    "location": "Casablanca, Morocco",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-22",
+    "specification_summary": "Urban road pavement package (1,500 m2) in Casablanca, Morocco: 20 cm compacted GNF1 (0/40) crushed limestone subbase with explicit 1.25x loose-to-compacted bulking factor, bituminous emulsion tack coat (couche d'accrochage 1.2 kg/m2), 6 cm hot-mix asphaltic concrete wearing course BB 0/10 (0.144 t/m2 net), asphalt paver & vibratory roller mobilization, paving crew, and 20% recoverable Moroccan TVA (Art. 98 CGI).",
+    "optional_market_reference_range": {
+      "low": 225.0,
+      "high": 300.0,
+      "as_of": "2026-12-20",
+      "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech",
+      "notes": "Q4 2026 Casablanca 20cm GNF1 + tack coat + 6cm BB 0/10 asphaltic concrete Direct Cost to Main Contractor ex-20% TVA & ex-Main Contractor OH&P."
+    }
+  },
+  "fx_rates": {
+    "EUR": {
+      "rate": 11.0651,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.bkam.ma/en/Markets/Key-indicators/Foreign-exchange-market/Foreign-exchange-rates/Transfer-exchange-rate"
+    },
+    "USD": {
+      "rate": 10.353,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.bkam.ma/en/Markets/Key-indicators/Foreign-exchange-market/Foreign-exchange-rates/Transfer-exchange-rate"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_gnf1_subbase_125_bulking",
+      "name": "20 cm Compacted GNF1 (0/40) Crushed Subbase (1.25x Loose-to-Compacted Bulking Factor)",
+      "actor": "Casablanca Quarry & Subbase Haulage",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "gnf1_0_40_crushed_subbase_125",
+          "name": "Grave Non Traitée GNF1 0/40 (0.20 m3/m2 compacté x 1.25 foisonnement/compactage, 192 MAD/m3 TTC incl. 20% TVA)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.2,
+          "conversion_multiplier": 1.25,
+          "unit": "m3",
+          "unit_cost": 192.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://construction-marrakech.net/blog/liste-prix-materiaux-construction-marrakech-maroc"
+        }
+      ]
+    },
+    {
+      "id": "s2_asphalt_bb_6cm_and_tack_coat",
+      "name": "Bitumen Emulsion Tack Coat & 6 cm Hot-Mix Asphaltic Concrete BB 0/10 Supply",
+      "actor": "Casablanca Hot-Mix Asphalt Plant (Centrale d'Enrobage)",
+      "stage_type": "manufacturing",
+      "depends_on": [
+        "s1_gnf1_subbase_125_bulking"
+      ],
+      "components": [
+        {
+          "id": "bitumen_tack_coat_emulsion",
+          "name": "Couche d'accrochage émulsion bitumineuse cationique ECR 65% — Bitumen Tack Coat (1.2 kg/m2, 10.80 MAD/kg TTC incl. 20% TVA)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.2,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 10.8,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech"
+        },
+        {
+          "id": "hot_mix_asphalt_bb_0_10_6cm",
+          "name": "Enrobé bitumineux à chaud BB 0/10 (ép. 6 cm = 0.144 t/m2 @ 2.4 t/m3, 1,140 MAD/t TTC incl. 20% TVA — liant bitume 35/50)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.144,
+          "conversion_multiplier": 1.0,
+          "unit": "t",
+          "unit_cost": 1140.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.2,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech"
+        }
+      ]
+    },
+    {
+      "id": "s3_paver_roller_mob_crew_tva20",
+      "name": "Asphalt Paver & Vibratory Roller Mobilization, Road Crew & 20% Moroccan TVA (Art. 98 CGI)",
+      "actor": "Road Paving Plant & Site Civil Crew",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_asphalt_bb_6cm_and_tack_coat"
+      ],
+      "components": [
+        {
+          "id": "paver_roller_mobilization_lot",
+          "name": "Transfert porte-char Finisseur (Asphalt Paver), Compacteur Tandem, Niveleuse & Répandeuse (forfait 1,500 m2)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 27000.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech"
+        },
+        {
+          "id": "grader_paver_roller_operating",
+          "name": "Fonctionnement et gasoil Finisseur, Compacteurs (GNF1 + BB) et Camion-Citerne d'arrosage",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 24.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech"
+        },
+        {
+          "id": "road_paving_crew_and_density_test",
+          "name": "Équipe réglage GNF1, répandage enrobé BB 6 cm, joints et essais laboratoire (OPM / carottage)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 22.0,
+          "currency": "MAD",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-18",
+          "source_url": "https://www.snltravaux.com/enrob%C3%A9s-marrakech"
+        }
+      ],
+      "tax": {
+        "name": "Morocco Standard Construction TVA 20% (Art. 98 CGI — Recoverable)",
+        "pct": 0.2,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2026-12-20",
+        "source_url": "https://fyn.ma/blog/taux-tva-maroc"
+      }
+    }
+  ]
+}

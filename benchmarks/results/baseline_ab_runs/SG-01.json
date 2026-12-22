@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SG-01",
+    "item_name": "Concrete PPVC Prefinished Apartment Module (3.4m x 7.5m x 3.1m, 26t) Cast in Johor Bahru & Erected in Singapore",
+    "asker_role": "Main Contractor",
+    "depth_level": "L3_DEEP_RAW",
+    "item_unit": "module",
+    "analysis_quantity": 12,
+    "target_currency": "SGD",
+    "location": "Singapore",
+    "analysis_date": "2026-12-22"
+  },
+  "fx_rates": {
+    "SGD": 1.0,
+    "USD": 1.2954,
+    "MYR": 0.3109
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "Johor Bahru Precast Concrete Carcass Casting & Steel Cage Fabrication",
+      "actor": "Johor Bahru Malaysia Precast PPVC Manufacturer",
+      "components": [
+        {
+          "id": "c1",
+          "name": "Grade 50 high-early-strength precast concrete for volumetric carcass (10.5 m3/module @ MYR 460/m3 converted at 3.216 MYR/SGD)",
+          "category": "material",
+          "quantity_per_unit": 10.5,
+          "unit": "m3",
+          "unit_cost": 143.0,
+          "currency": "SGD",
+          "losses_pct": [3.0],
+          "confidence": "benchmark",
+          "source_url": "https://www.ofx.com/en-au/exchange-rates/usd-to-myr/",
+          "as_of": "2026-12-16"
+        },
+        {
+          "id": "c2",
+          "name": "BS 4449 B500B reinforcing steel cage (1.65 tonnes/module) plus cast-in lifting loops and splice sleeves",
+          "category": "material",
+          "quantity_per_unit": 1.65,
+          "unit": "tonne",
+          "unit_cost": 1303.0,
+          "currency": "SGD",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c3",
+          "name": "3D volumetric steel mould amortization, hydraulic shutters and mould maintenance (pro-rata)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 2400.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c4",
+          "name": "JB precast yard casting, steam curing, demoulding, yard gantry handling and direct factory labor",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 2850.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Malaysia Export SST (0% Exempt)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "Johor Bahru Concealed MEP Rough-In, Waterproofing & Porcelain Tiled Architectural Fit-Out",
+      "actor": "Johor Bahru PPVC Fit-Out & MEP Assembly Yard",
+      "components": [
+        {
+          "id": "c5",
+          "name": "Full concealed MEP rough-in (electrical conduits/wiring/DB, potable & sanitary piping, ACMV refrigerant lines)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 6800.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c6",
+          "name": "Wet-area flexible cementitious waterproofing membrane, upturns and 24-hr ponding test",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 950.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c7",
+          "name": "Porcelain floor & wall tiles, skim coat, emulsion paint, ceiling boards, aluminum window and door sub-frames (25.5 m2 GFA)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 8900.0,
+          "currency": "SGD",
+          "losses_pct": [5.0],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c8",
+          "name": "JB fit-out trades labor, BCA QA/QC hold-point inspection and waterproof transit wrapping",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 4200.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Malaysia Export SST (0% Exempt)",
+        "pct": 0.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s3",
+      "name": "Cross-Border Oversized Heavy-Haul Delivery (Johor Bahru to Singapore)",
+      "actor": "Cross-Border Oversized Heavy Logistics Contractor",
+      "components": [
+        {
+          "id": "c9",
+          "name": "Oversized 26t low-loader trailer heavy-haul delivery across Causeway/Second Link incl. night-time LTA/JPJ escort permits",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 3400.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c10",
+          "name": "Malaysia export & Singapore customs brokerage, BCA import documentation and heavy-lift transit insurance",
+          "category": "other",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 550.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 8.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Singapore Import GST (9% Input Tax Credit)",
+        "pct": 9.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s4",
+      "name": "Singapore 250t Crawler Crane Hoisting, Joint Grouting & MOM Foreign Worker Levy",
+      "actor": "Singapore PPVC Erection Subcontractor",
+      "components": [
+        {
+          "id": "c11",
+          "name": "250-tonne crawler crane hire, heavy lifting spreader beam rigging gear, operator and lifting supervisor (pro-rata)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 3600.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c12",
+          "name": "Singapore erection crew, laser alignment shimming, inter-module non-shrink high-strength structural grouting & joint waterproofing",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 3200.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        },
+        {
+          "id": "c13",
+          "name": "Statutory Singapore MOM foreign worker levy compliance allocation (Work Permit / S-Pass construction tier)",
+          "category": "other",
+          "quantity_per_unit": 1.0,
+          "unit": "module",
+          "unit_cost": 950.0,
+          "currency": "SGD",
+          "losses_pct": [],
+          "confidence": "benchmark",
+          "source_url": "",
+          "as_of": "2026-12-22"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 10.0,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Singapore GST (9% Input Tax Credit)",
+        "pct": 9.0,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AU-02",
+  "country": "Australia",
+  "country_code": "AU",
+  "city": "Western Australia",
+  "currency": "AUD",
+  "discipline": "Infrastructure, Roads & Civil",
+  "secondary_disciplines": [
+    "Concrete & Pavements",
+    "Remote Regional Logistics"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 2000,
+  "prompt": "As the Main Contractor delivering a heavy-haul highway upgrade in remote regional Western Australia, dissect the Direct Cost per square meter (AUD/m2) for 2,000 m2 of 280mm thick heavy-duty rigid plain concrete pavement (S40 / 4.5 MPa flexural slipform paving mix). The composite BOQ rate covers low-slump paving concrete supply, Grade 2205 duplex stainless steel 32mm transverse dowel bar assemblies and deformed longitudinal tie bars, curing compound and silicone joint sealing, long-haul regional aggregate and diesel transport, slipform paver and texture-cure train mobilization and operating hire, early-entry joint saw-cutting, and regional civil paving labor. Ground all Q4 2026 Australian GST rules and regional WA costs as of December 2026, strictly excluding Main Contractor OH&P.",
+  "tax_regime": {
+    "name": "Australia 10% Statutory GST (ATO, Recoverable Input Tax Credit)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.1,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "AUD",
+    "unit": "m2",
+    "direct_cost_low": 265.0,
+    "direct_cost_high": 345.0,
+    "fx_reference": {
+      "USD": 1.5425
+    },
+    "notes": "Remote regional Western Australia Q4 2026 280mm slipform rigid concrete highway pavement Direct Cost ex-10% GST.",
+    "sources": [
+      "https://www.holcim.com.au/sites/australia/files/docs/service-fees-concrete-wa-regional-jan26.pdf",
+      "https://www.holcim.com.au/service-fees-aggregates",
+      "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "AU02_CONCRETE_GST_STRIP",
+        "description": "280mm paving concrete must strip recoverable 10% ATO GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "concrete",
+          "paving mix",
+          "s40",
+          "flexural"
+        ],
+        "exclude_any": [
+          "haul",
+          "saw",
+          "labor",
+          "crew",
+          "finisher",
+          "paver"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.27,
+        "max_effective_qty": 0.35,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "AU02_SLIPFORM_PAVER_MOB_AMORTIZED",
+        "description": "Slipform paver mobilization/demobilization must use lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "slipform",
+          "paver",
+          "mobilization",
+          "mobilisation",
+          "float"
+        ],
+        "exclude_any": [
+          "concrete",
+          "mix",
+          "operator",
+          "operating",
+          "saw",
+          "water cart"
+        ],
+        "match_categories": [
+          "equipment",
+          "logistics"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "AU02_SCOPE_STAINLESS_DOWELS",
+        "description": "Stainless dowel bars and longitudinal tie bars must be included.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "dowel",
+          "tie bar",
+          "stainless"
+        ]
+      },
+      {
+        "id": "AU02_SCOPE_REMOTE_HAUL",
+        "description": "Remote regional WA diesel and aggregate long-haul transport must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "regional",
+          "remote",
+          "diesel",
+          "haul",
+          "road-train",
+          "cartage"
+        ]
+      }
+    ]
+  }
+}

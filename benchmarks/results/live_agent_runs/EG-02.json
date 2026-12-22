@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-02",
+    "item_name": "Sherif Ali Hassan Panorama 52 Stick Curtain Wall (8.0 m Clear Height, Single 10 mm Clear Securit Glass)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 200.0,
+    "location": "New Cairo, Egypt",
+    "target_currency": "EGP",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L3_DEEP_RAW",
+    "specification_summary": "Supply, fabrication, and installation of 200 m2 Stick Curtain Wall using Sherif Ali Hassan (MAC) Panorama 52 profiles (5011 / 5109 / 5209) with electrostatic powder coating for an 8.0 m unbraced clear-height office facade in New Cairo (no intermediate beam), single 10 mm clear tempered Securit glass, heavy structural brackets, imported EPDM gaskets and structural silicone, structural calculations, 8 m scaffolding, and water spray testing. Deep Direct Cost traced from raw Egyptalum aluminum billet.",
+    "optional_market_reference_range": {
+      "low": 7400.0,
+      "high": 9800.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://eldarderyglass.com/%D9%88%D8%A7%D8%AC%D9%87%D8%A7%D8%AA-%D9%83%D8%B1%D8%AA%D9%86-%D9%88%D9%88%D9%84/",
+      "notes": "Ex-14% VAT & Ex-Main Contractor OH&P New Cairo facade subcontract Direct Cost band for 8.0 m unbraced-span Panorama 52 stick curtain wall with single 10 mm clear Securit glass."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.92,
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
+      "as_of": "2026-12-21"
+    },
+    "EUR": {
+      "rate": 57.74,
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
+      "as_of": "2026-12-21"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1a_domestic_billet_extrusion",
+      "name": "Egyptalum Primary Billet, Panorama 52 Extrusion & Electrostatic Coating",
+      "actor": "Egyptalum Smelter & Sherif Ali Hassan (MAC) Extruder",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_egyptalum_billet",
+          "name": "Egyptalum Primary 6063 Aluminum Billet/Cylinders (Ex-Works Nag Hammadi, Ex-VAT)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 12.6,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 205.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.egyin.com/article/166178/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D9%8A%D9%88%D9%85-12-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D9%81%D9%8A",
+          "as_of": "2026-12-12",
+          "notes": "Egyptalum Dec 2026 primary extrusion cylinders 205,000 EGP/t ex-works ex-VAT; 12.6 kg/m2 net mass for 8m-span stick mullions + 8% extrusion/cutting waste."
+        },
+        {
+          "id": "c2_panorama52_extrusion_coating",
+          "name": "Sherif Ali Hassan Panorama 52 (5011 / 5109 / 5209) Extrusion & Electrostatic Powder Coating",
+          "category": "subcontract",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 12.6,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 72.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://roayaalum.com/category/--panorama52-ok2ut?page=57",
+          "as_of": "2026-12-15",
+          "notes": "Tolling extrusion of MAC Panorama 52 deep mullion 5011, transom 5109 & cap 5209 + 60-micron electrostatic polyester powder coating (14% VAT stripped)."
+        },
+        {
+          "id": "c3_securit_10mm_clear_glass",
+          "name": "Single 10 mm Clear Tempered (Securit) Architectural Glass Cut-to-Size (Domestic)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 1480.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.05,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://glasstown-eg.com/%D8%AF%D9%84%D9%8A%D9%84-%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1/",
+          "as_of": "2026-12-15",
+          "notes": "Saint-Gobain / Sphinx Egypt 10 mm clear tempered Securit glass B2B supply (5% project discount, 14% VAT stripped, 5% cut/handling waste)."
+        }
+      ]
+    },
+    {
+      "id": "s1b_imported_brackets_silicone_epdm",
+      "name": "Imported Heavy Structural Brackets, Structural Silicone & EPDM Gaskets (FX Branch)",
+      "actor": "Imported Facade Hardware & Sealant Suppliers",
+      "stage_type": "customs",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c4_heavy_structural_brackets",
+          "name": "Imported Heavy-Duty Galvanized Steel 8 m-Span Brackets, Steel Stiffeners & Hilti Anchors",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 17.5,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://seagateexpress.com/import-duties-egypt/",
+          "as_of": "2026-12-15",
+          "notes": "Heavy-duty slab brackets, internal galvanized steel wind-load reinforcement inserts for 8.0 m unbraced span & stainless bolts (CIF Alexandria/Sokhna)."
+        },
+        {
+          "id": "c5_structural_silicone_epdm",
+          "name": "Imported Dow/Sika Structural & Weather Silicone, EPDM Gaskets & Setting Blocks",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 10.5,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.06
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://seagateexpress.com/import-duties-egypt/",
+          "as_of": "2026-12-15",
+          "notes": "Imported structural glazing silicone, weather sealant, EPDM thermal/glazing gaskets & backing foam."
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Egypt Import Customs Duty & Clearance Fees (10% Avg HS 3214/4016/7308)",
+          "pct": 0.1,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "source_url": "https://seagateexpress.com/import-duties-egypt/",
+          "as_of": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "s2_facade_fab_site_execution",
+      "name": "Structural Calculations, CNC Fabrication, 8 m Scaffolding, Erection & Water Test",
+      "actor": "Specialist Facade Subcontractor (New Cairo)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1a_domestic_billet_extrusion",
+        "s1b_imported_brackets_silicone_epdm"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c6_structural_calcs_shop_fab",
+          "name": "8 m Wind-Load Structural Calculations, Shop Drawings & CNC Workshop Fabrication",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 52000.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://eldarderyglass.com/%D9%88%D8%A7%D8%AC%D9%87%D8%A7%D8%AA-%D9%83%D8%B1%D8%AA%D9%86-%D9%88%D9%88%D9%84/",
+          "as_of": "2026-12-15",
+          "notes": "PE wind-load deflection check (L/175) for 8.0 m unbraced mullions, CNC notching/drilling & shop assembly."
+        },
+        {
+          "id": "c7_scaffolding_8m_height",
+          "name": "Certified Heavy-Duty Exterior Scaffolding for 8.0 m Free-Span Facade (Supply, Erect & Dismantle)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 68000.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://eldarderyglass.com/%D9%88%D8%A7%D8%AC%D9%87%D8%A7%D8%AA-%D9%83%D8%B1%D8%AA%D9%86-%D9%88%D9%88%D9%84/",
+          "as_of": "2026-12-15",
+          "notes": "30-day rental, transport & erection of double-ledger tubular scaffold to 8.5 m height (14% VAT stripped)."
+        },
+        {
+          "id": "c8_site_erection_glazing_labor",
+          "name": "Specialist Facade Installation, Glass Hoisting & Structural Silicone Glazing Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 520.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://eldarderyglass.com/%D9%88%D8%A7%D8%AC%D9%87%D8%A7%D8%AA-%D9%83%D8%B1%D8%AA%D9%86-%D9%88%D9%88%D9%84/",
+          "as_of": "2026-12-15",
+          "notes": "Surveying, bracket anchoring, 8 m mullion rigging, glass suction lifting, gasket/silicone sealing & cleaning."
+        },
+        {
+          "id": "c9_water_spray_test_transport",
+          "name": "AAMA 501.2 Field Water-Spray Penetration Test & New Cairo Site Delivery",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 26000.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.almasryalyoum.com/news/details/4445022",
+          "as_of": "2026-12-22",
+          "notes": "Glass A-frame & profile truck delivery to New Cairo (22.50 EGP/L diesel) + calibrated water-spray hose test."
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.14,
+        "confidence": "benchmark",
+        "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+        "as_of": "2026-12-15"
+      },
+      "tax": {
+        "name": "Egypt Standard Contracting VAT (14% — Law No. 157 of 2025 amending Law No. 67 of 2016)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://octa-tech.net/en/articles/egypt-contracting-vat-law-157-2025/",
+        "as_of": "2026-12-20"
+      }
+    }
+  ]
+}

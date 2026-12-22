@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "SA-02",
+    "item_name": "Chilled C40/20 Sulfate-Resistant (SRC) Ready-Mix Concrete (<=30 deg C Flaked Ice, Boom Pump, Vibration & Insulated Curing)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 350.0,
+    "location": "Jeddah, Saudi Arabia",
+    "target_currency": "SAR",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "Supply, boom-pump placement, mechanical vibration, and wet/insulated curing of 350 m3 of chilled C40/20 sulfate-resistant (SRC) ready-mix concrete for a hot-weather coastal raft foundation pour in Jeddah, Saudi Arabia, temperature-controlled at the batching plant with chilled water and flaked ice (max 30 deg C placement temp) plus hot-weather set retarder and polycarboxylate superplasticizer. Concrete supply and placement only (rebar and formwork excluded).",
+    "optional_market_reference_range": {
+      "low": 325.0,
+      "high": 415.0,
+      "as_of": "2026-12-10",
+      "source_url": "https://maaal.com/news/details/%D8%AA%D8%B1%D8%A7%D8%AC%D8%B9-%D8%AC%D9%85%D8%A7%D8%B9%D9%8A-%D8%B7%D9%81%D9%8A%D9%81-%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AC%D8%A7%D9%87%D8%B2%D8%A9-%D9%81%D9%8A-%D8%A3%D9%83%D8%AA%D9%88%D8%A8%D8%B1/",
+      "notes": "Ex-15% VAT & Ex-Main Contractor OH&P Jeddah Direct Cost band per m3 for chilled C40/20 SRC mass raft pour (flaked ice, SP/retarder, boom pumps, vibration, insulated curing & QC)."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 3.75,
+      "source_url": "https://www.xe.com/currencycharts/?from=EUR&to=SAR",
+      "as_of": "2026-12-20"
+    },
+    "EUR": {
+      "rate": 4.0019,
+      "source_url": "https://www.xe.com/currencycharts/?from=EUR&to=SAR",
+      "as_of": "2026-12-20"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_chilled_rmc_batching",
+      "name": "C40/20 SRC Ready-Mix Batching, Flaked-Ice Cooling & Hot-Weather Admixtures",
+      "actor": "Jeddah Ready-Mix Concrete Supplier",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_c40_src_rmc_base",
+          "name": "C40/20 Sulfate-Resistant (SRC) Ready-Mix Concrete (~410 kg/m3 SRC, Delivered Jeddah)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 264.5,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://maaal.com/news/details/%D8%AA%D8%B1%D8%A7%D8%AC%D8%B9-%D8%AC%D9%85%D8%A7%D8%B9%D9%8A-%D8%B7%D9%81%D9%8A%D9%81-%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AC%D8%A7%D9%87%D8%B2%D8%A9-%D9%81%D9%8A-%D8%A3%D9%83%D8%AA%D9%88%D8%A8%D8%B1/",
+          "as_of": "2026-12-10",
+          "notes": "SCA Oct-Dec 2026 SRC 350 kg index (221.78 SAR/m3) upgraded to C40/20 SRC coastal mix = 230 SAR/m3 ex-VAT (264.50 VAT-incl.); 3% pour/pump line waste."
+        },
+        {
+          "id": "c2_chilled_water_flaked_ice",
+          "name": "Batching Plant Chilled Water & Flaked Ice Cooling Surcharge (Max 30 deg C Delivery Temp)",
+          "category": "energy",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 36.8,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.conceptexcellence.com/media/blog/construction-material-price",
+          "as_of": "2026-12-10",
+          "notes": "Flaked ice (~50 kg/m3) + chilled mixing water & shaded aggregate cooling in Jeddah (32 SAR/m3 ex-VAT, 15% VAT stripped)."
+        },
+        {
+          "id": "c3_pce_superplasticizer_retarder",
+          "name": "Polycarboxylate Ether (PCE) Superplasticizer & Hot-Weather Set Retarder Dosing",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 25.3,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.conceptexcellence.com/media/blog/construction-material-price",
+          "as_of": "2026-12-10",
+          "notes": "Hot-weather retarder + high-range PCE water reducer (~4.5 L/m3 -> 22 SAR/m3 ex-VAT, 15% VAT stripped)."
+        }
+      ]
+    },
+    {
+      "id": "s2_boom_pump_pour_insulated_curing",
+      "name": "Boom-Pump Placement, Mechanical Vibration, Wet/Insulated Mass Curing & Lab QC",
+      "actor": "Main Contractor Direct Pouring Crew & Concrete Pump Supplier",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_chilled_rmc_batching"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c4_boom_pumps_raft_pour",
+          "name": "2 x 42 m Truck-Mounted Concrete Boom Pumps for Continuous 350 m3 Raft Pour",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "shift",
+          "unit_cost": 4370.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://rafeglobal.com/pages/concrete-en.html",
+          "as_of": "2026-12-10",
+          "notes": "2 boom pumps (duty + continuous/standby) for uninterrupted mass raft pour (~21.7 SAR/m3 ex-VAT; 15% VAT stripped)."
+        },
+        {
+          "id": "c5_vibrators_power_float",
+          "name": "High-Frequency Immersion Concrete Vibrators, Backup Generator & Laser Leveling Gear",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2875.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://rafeglobal.com/pages/concrete-en.html",
+          "as_of": "2026-12-10",
+          "notes": "4 mechanical poker vibrators + standby units + night-pour lighting towers (2,500 SAR ex-VAT)."
+        },
+        {
+          "id": "c6_placement_vibration_curing_crew",
+          "name": "Direct Concrete Placement, Mechanical Vibration, Screeding & 7-Day Curing Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 29.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.conestraco.com/pricing.html",
+          "as_of": "2026-12-10",
+          "notes": "Continuous night-shift raft pouring crew, poker vibrator operators, top-surface finishing & wet curing attendants."
+        },
+        {
+          "id": "c7_wet_insulated_curing_materials",
+          "name": "Wet Hessian Burlap, Polythene Sheeting, Thermal Curing Blankets & Sweet Water Tankers",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 18.4,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.conestraco.com/pricing.html",
+          "as_of": "2026-12-10",
+          "notes": "Thermal blankets for mass-raft core-to-surface differential control + burlap & sweet water tankers (16 SAR/m3 ex-VAT)."
+        },
+        {
+          "id": "c8_qc_cube_temp_testing",
+          "name": "Accredited Lab Compressive Strength Cubes, Slump & Digital Temperature Logging QC",
+          "category": "subcontract",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 4025.0,
+          "currency": "SAR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.15,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://www.conestraco.com/pricing.html",
+          "as_of": "2026-12-10",
+          "notes": "7/28-day cube sampling & crushing + truck-by-truck <=30 deg C thermometer verification (3,500 SAR ex-VAT)."
+        }
+      ],
+      "tax": {
+        "name": "Saudi Arabia Standard VAT (15% — ZATCA VAT Law)",
+        "pct": 0.15,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://tkamlinvest.com/en/blog/gcc-vat-rates-ecommerce/",
+        "as_of": "2026-11-18"
+      }
+    }
+  ]
+}

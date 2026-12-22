@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "task_id": "GB-03",
+  "country": "United Kingdom",
+  "country_code": "GB",
+  "city": "Birmingham",
+  "currency": "GBP",
+  "discipline": "Vertical Transportation & Elevators",
+  "secondary_disciplines": [
+    "MEP — Electrical & Power",
+    "Architectural Finishes & Masonry"
+  ],
+  "is_composite": true,
+  "asker_role": "Owner / Developer",
+  "depth_level": "L1_COMMERCIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "unit",
+  "analysis_quantity": 1,
+  "prompt": "As the commercial property Owner / Developer's cost manager in Birmingham, prepare a turnkey Direct Cost budget for 1 complete 13-person (1,000 kg), 1.6 m/s gearless Machine Room-Less (MRL) passenger lift serving 8 stops in an existing 8-storey commercial office building retrofit. The Main Contractor's package includes the EN 81-20/50 MRL lift equipment and 8 automatic landing entrances, retrofit shaft builders work (pit tanking, landing making-good, lifting beam, and dedicated 3-phase electrical feed), full-height shaft scaffolding, specialist installation, and independent LOLER thorough examination and load-test certification.",
+  "tax_regime": {
+    "name": "UK Standard Rate 20% VAT (End-User Owner / Developer — Exempt from CIS Reverse Charge)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.2,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "GBP",
+    "unit": "unit",
+    "direct_cost_low": 84000.0,
+    "direct_cost_high": 116000.0,
+    "fx_reference": {
+      "EUR": 0.83743,
+      "USD": 0.7821
+    },
+    "notes": "Direct Cost to Owner/Developer ex-VAT; standard 20% UK VAT applies (NOT CIS reverse charge because Owner is end-user), and Main Contractor markup is a valid upstream Direct Cost.",
+    "sources": [
+      "https://liftworks.co.uk/lift-installation-cost-uk/",
+      "https://www.gov.uk/hmrc-internal-manuals/vat-reverse-charge-for-building-and-construction-services-manual/vatrevcon33100"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": false,
+    "require_compounding_loss": false,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 35.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "GB03_MRL_LIFT_EQUIPMENT",
+        "description": "13-person 1,000 kg 8-stop MRL lift equipment package present",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "mrl",
+          "lift",
+          "elevator",
+          "1000",
+          "1,000",
+          "traction"
+        ],
+        "exclude_any": [
+          "scaffold",
+          "loler",
+          "inspect",
+          "builders",
+          "shaft"
+        ],
+        "match_categories": [
+          "material",
+          "equipment",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 1.0,
+        "max_effective_qty": 1.0,
+        "min_unit_cost_target": 28000.0,
+        "max_unit_cost_target": 75000.0,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "GB03_SCOPE_SHAFT_BUILDERS_WORK",
+        "description": "Retrofit shaft builders work and electrical attendance included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "shaft",
+          "builders",
+          "bwic",
+          "pit",
+          "tanking",
+          "electrical",
+          "making-good"
+        ]
+      },
+      {
+        "id": "GB03_SCOPE_LOLER",
+        "description": "LOLER statutory examination and load testing commissioning included",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "loler",
+          "thorough examination",
+          "load test",
+          "commission",
+          "ukca"
+        ]
+      }
+    ]
+  }
+}

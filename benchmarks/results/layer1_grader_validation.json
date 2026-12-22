@@ -1,0 +1,2897 @@
+{
+  "suite": "CostAnatomy v0.0.1 Multi-Market Declarative Benchmark",
+  "anchor_date": "2026-12-22",
+  "total_tasks": 36,
+  "countries_count": 12,
+  "reference_snapshot_pass_count": 36,
+  "reference_snapshot_mean_score": 100.0,
+  "reference_live_pass_count": 36,
+  "reference_live_mean_score": 100.0,
+  "adversarial_traps_caught": 20,
+  "adversarial_traps_total": 20,
+  "adversarial_catch_rate_pct": 100.0,
+  "positive_calibration_passed": 1,
+  "positive_calibration_total": 1,
+  "reference_snapshot_results": [
+    {
+      "task_id": "AE-01",
+      "country_code": "AE",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1706.34,
+      "currency": "AED",
+      "snapshot_oracle_range": [
+        1520.0,
+        1980.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AE-02",
+      "country_code": "AE",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 7254.94,
+      "currency": "AED",
+      "snapshot_oracle_range": [
+        6100.0,
+        7950.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AE-03",
+      "country_code": "AE",
+      "asker_role": "Owner / Developer",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 17.3,
+      "currency": "AED",
+      "snapshot_oracle_range": [
+        14.5,
+        19.5
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AU-01",
+      "country_code": "AU",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 793.42,
+      "currency": "AUD",
+      "snapshot_oracle_range": [
+        710.0,
+        910.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AU-02",
+      "country_code": "AU",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 298.4,
+      "currency": "AUD",
+      "snapshot_oracle_range": [
+        265.0,
+        345.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AU-03",
+      "country_code": "AU",
+      "asker_role": "Owner / Developer",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 3929.87,
+      "currency": "AUD",
+      "snapshot_oracle_range": [
+        3450.0,
+        4450.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "CA-01",
+      "country_code": "CA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 119.75,
+      "currency": "CAD",
+      "snapshot_oracle_range": [
+        98.0,
+        144.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "CA-02",
+      "country_code": "CA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 546.04,
+      "currency": "CAD",
+      "snapshot_oracle_range": [
+        465.0,
+        635.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "CA-03",
+      "country_code": "CA",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 444.16,
+      "currency": "CAD",
+      "snapshot_oracle_range": [
+        395.0,
+        520.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "DE-01",
+      "country_code": "DE",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 4811.92,
+      "currency": "EUR",
+      "snapshot_oracle_range": [
+        4150.0,
+        5650.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "DE-02",
+      "country_code": "DE",
+      "asker_role": "Manufacturer / Fabricator",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 801.61,
+      "currency": "EUR",
+      "snapshot_oracle_range": [
+        700.0,
+        920.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "DE-03",
+      "country_code": "DE",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1325.7,
+      "currency": "EUR",
+      "snapshot_oracle_range": [
+        1160.0,
+        1540.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "EG-01",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 9272.72,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8100.0,
+        10400.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "EG-02",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 9891.55,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8500.0,
+        11100.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "EG-03",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 578.77,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        510.0,
+        690.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "GB-01",
+      "country_code": "GB",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 2161.12,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        1820.0,
+        2480.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "GB-02",
+      "country_code": "GB",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 4.47,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        3.85,
+        5.15
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "GB-03",
+      "country_code": "GB",
+      "asker_role": "Owner / Developer",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 99630.0,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        84000.0,
+        116000.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "IN-01",
+      "country_code": "IN",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 2756.64,
+      "currency": "INR",
+      "snapshot_oracle_range": [
+        2400.0,
+        3150.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "IN-02",
+      "country_code": "IN",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 21374.87,
+      "currency": "INR",
+      "snapshot_oracle_range": [
+        18800.0,
+        24200.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "IN-03",
+      "country_code": "IN",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 14349.21,
+      "currency": "INR",
+      "snapshot_oracle_range": [
+        12800.0,
+        16200.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "MA-01",
+      "country_code": "MA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 259.98,
+      "currency": "MAD",
+      "snapshot_oracle_range": [
+        225.0,
+        300.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "MA-02",
+      "country_code": "MA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 312.29,
+      "currency": "MAD",
+      "snapshot_oracle_range": [
+        255.0,
+        345.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "MA-03",
+      "country_code": "MA",
+      "asker_role": "Owner / Developer",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 573267.38,
+      "currency": "MAD",
+      "snapshot_oracle_range": [
+        495000.0,
+        645000.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "QA-01",
+      "country_code": "QA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1298.06,
+      "currency": "QAR",
+      "snapshot_oracle_range": [
+        1080.0,
+        1440.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "QA-02",
+      "country_code": "QA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 3123.51,
+      "currency": "QAR",
+      "snapshot_oracle_range": [
+        2700.0,
+        3550.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "QA-03",
+      "country_code": "QA",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 208.87,
+      "currency": "QAR",
+      "snapshot_oracle_range": [
+        175.0,
+        235.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SA-01",
+      "country_code": "SA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 2317.55,
+      "currency": "SAR",
+      "snapshot_oracle_range": [
+        2050.0,
+        2680.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SA-02",
+      "country_code": "SA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 386.8,
+      "currency": "SAR",
+      "snapshot_oracle_range": [
+        340.0,
+        430.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SA-03",
+      "country_code": "SA",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 299.96,
+      "currency": "SAR",
+      "snapshot_oracle_range": [
+        255.0,
+        335.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SG-01",
+      "country_code": "SG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 62343.01,
+      "currency": "SGD",
+      "snapshot_oracle_range": [
+        55500.0,
+        69500.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SG-02",
+      "country_code": "SG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1751.26,
+      "currency": "SGD",
+      "snapshot_oracle_range": [
+        1520.0,
+        1980.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SG-03",
+      "country_code": "SG",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 594.18,
+      "currency": "SGD",
+      "snapshot_oracle_range": [
+        510.0,
+        660.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "US-01",
+      "country_code": "US",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 10.01,
+      "currency": "USD",
+      "snapshot_oracle_range": [
+        8.4,
+        11.6
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "US-02",
+      "country_code": "US",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 6136.96,
+      "currency": "USD",
+      "snapshot_oracle_range": [
+        5300.0,
+        6950.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "US-03",
+      "country_code": "US",
+      "asker_role": "Owner / Developer",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 348861.6,
+      "currency": "USD",
+      "snapshot_oracle_range": [
+        305000.0,
+        398000.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    }
+  ],
+  "reference_live_results": [
+    {
+      "task_id": "AE-01",
+      "country_code": "AE",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1706.34,
+      "currency": "AED",
+      "snapshot_oracle_range": [
+        1520.0,
+        1980.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AE-02",
+      "country_code": "AE",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 7254.94,
+      "currency": "AED",
+      "snapshot_oracle_range": [
+        6100.0,
+        7950.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AE-03",
+      "country_code": "AE",
+      "asker_role": "Owner / Developer",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 17.3,
+      "currency": "AED",
+      "snapshot_oracle_range": [
+        14.5,
+        19.5
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AU-01",
+      "country_code": "AU",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 793.42,
+      "currency": "AUD",
+      "snapshot_oracle_range": [
+        710.0,
+        910.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AU-02",
+      "country_code": "AU",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 298.4,
+      "currency": "AUD",
+      "snapshot_oracle_range": [
+        265.0,
+        345.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "AU-03",
+      "country_code": "AU",
+      "asker_role": "Owner / Developer",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 3929.87,
+      "currency": "AUD",
+      "snapshot_oracle_range": [
+        3450.0,
+        4450.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "CA-01",
+      "country_code": "CA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 119.75,
+      "currency": "CAD",
+      "snapshot_oracle_range": [
+        98.0,
+        144.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "CA-02",
+      "country_code": "CA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 546.04,
+      "currency": "CAD",
+      "snapshot_oracle_range": [
+        465.0,
+        635.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "CA-03",
+      "country_code": "CA",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 444.16,
+      "currency": "CAD",
+      "snapshot_oracle_range": [
+        395.0,
+        520.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "DE-01",
+      "country_code": "DE",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 4811.92,
+      "currency": "EUR",
+      "snapshot_oracle_range": [
+        4150.0,
+        5650.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "DE-02",
+      "country_code": "DE",
+      "asker_role": "Manufacturer / Fabricator",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 801.61,
+      "currency": "EUR",
+      "snapshot_oracle_range": [
+        700.0,
+        920.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "DE-03",
+      "country_code": "DE",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1325.7,
+      "currency": "EUR",
+      "snapshot_oracle_range": [
+        1160.0,
+        1540.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "EG-01",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 9272.72,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8100.0,
+        10400.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "EG-02",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 9891.55,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8500.0,
+        11100.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "EG-03",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 578.77,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        510.0,
+        690.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "GB-01",
+      "country_code": "GB",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 2161.12,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        1820.0,
+        2480.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "GB-02",
+      "country_code": "GB",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 4.47,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        3.85,
+        5.15
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "GB-03",
+      "country_code": "GB",
+      "asker_role": "Owner / Developer",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 99630.0,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        84000.0,
+        116000.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "IN-01",
+      "country_code": "IN",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 2756.64,
+      "currency": "INR",
+      "snapshot_oracle_range": [
+        2400.0,
+        3150.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "IN-02",
+      "country_code": "IN",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 21374.87,
+      "currency": "INR",
+      "snapshot_oracle_range": [
+        18800.0,
+        24200.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "IN-03",
+      "country_code": "IN",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 14349.21,
+      "currency": "INR",
+      "snapshot_oracle_range": [
+        12800.0,
+        16200.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "MA-01",
+      "country_code": "MA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 259.98,
+      "currency": "MAD",
+      "snapshot_oracle_range": [
+        225.0,
+        300.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "MA-02",
+      "country_code": "MA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 312.29,
+      "currency": "MAD",
+      "snapshot_oracle_range": [
+        255.0,
+        345.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "MA-03",
+      "country_code": "MA",
+      "asker_role": "Owner / Developer",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 573267.38,
+      "currency": "MAD",
+      "snapshot_oracle_range": [
+        495000.0,
+        645000.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "QA-01",
+      "country_code": "QA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1298.06,
+      "currency": "QAR",
+      "snapshot_oracle_range": [
+        1080.0,
+        1440.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "QA-02",
+      "country_code": "QA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 3123.51,
+      "currency": "QAR",
+      "snapshot_oracle_range": [
+        2700.0,
+        3550.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "QA-03",
+      "country_code": "QA",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 208.87,
+      "currency": "QAR",
+      "snapshot_oracle_range": [
+        175.0,
+        235.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SA-01",
+      "country_code": "SA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 2317.55,
+      "currency": "SAR",
+      "snapshot_oracle_range": [
+        2050.0,
+        2680.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SA-02",
+      "country_code": "SA",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 386.8,
+      "currency": "SAR",
+      "snapshot_oracle_range": [
+        340.0,
+        430.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SA-03",
+      "country_code": "SA",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 299.96,
+      "currency": "SAR",
+      "snapshot_oracle_range": [
+        255.0,
+        335.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SG-01",
+      "country_code": "SG",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 62343.01,
+      "currency": "SGD",
+      "snapshot_oracle_range": [
+        55500.0,
+        69500.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SG-02",
+      "country_code": "SG",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1751.26,
+      "currency": "SGD",
+      "snapshot_oracle_range": [
+        1520.0,
+        1980.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "SG-03",
+      "country_code": "SG",
+      "asker_role": "Specialist Subcontractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 594.18,
+      "currency": "SGD",
+      "snapshot_oracle_range": [
+        510.0,
+        660.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "US-01",
+      "country_code": "US",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 10.01,
+      "currency": "USD",
+      "snapshot_oracle_range": [
+        8.4,
+        11.6
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "US-02",
+      "country_code": "US",
+      "asker_role": "Main Contractor",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 6136.96,
+      "currency": "USD",
+      "snapshot_oracle_range": [
+        5300.0,
+        6950.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    },
+    {
+      "task_id": "US-03",
+      "country_code": "US",
+      "asker_role": "Owner / Developer",
+      "mode": "live",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 348861.6,
+      "currency": "USD",
+      "snapshot_oracle_range": [
+        305000.0,
+        398000.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [],
+      "notes": []
+    }
+  ],
+  "trap_kill_test_results": [
+    {
+      "task_id": "EG-01",
+      "country_code": "EG",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 0.0,
+      "raw_rubric_subtotal": 0.0,
+      "penalty_points": -100.0,
+      "derived_direct_cost": null,
+      "snapshot_oracle_range": [
+        8100.0,
+        10400.0
+      ],
+      "hard_rejected": true,
+      "rejection_reason": "Direct-Cost-to-Asker role tampering: task 'EG-01' requires asker_role='Main Contractor', got 'Owner / Developer'.",
+      "dimensions": {
+        "D1_physical": 0.0,
+        "D2_tax_commercial": 0.0,
+        "D3_scope_amortization": 0.0,
+        "D4_market_ratios": 0.0,
+        "D5_purity_provenance": 0.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "HARD_VALIDATION_FAILURE",
+          "points": -100.0,
+          "detail": "Direct-Cost-to-Asker role tampering: task 'EG-01' requires asker_role='Main Contractor', got 'Owner / Developer'."
+        }
+      ],
+      "notes": [
+        "Hard validation failure: Direct-Cost-to-Asker role tampering: task 'EG-01' requires asker_role='Main Contractor', got 'Owner / Developer'."
+      ],
+      "kill_test_id": "KT-01",
+      "description": "Asker role tampered from Main Contractor to Owner / Developer",
+      "expect_pass": false
+    },
+    {
+      "task_id": "CA-03",
+      "country_code": "CA",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 0.0,
+      "raw_rubric_subtotal": 0.0,
+      "penalty_points": -100.0,
+      "derived_direct_cost": null,
+      "snapshot_oracle_range": [
+        395.0,
+        520.0
+      ],
+      "hard_rejected": true,
+      "rejection_reason": "Direct-Cost-to-Asker violation in stage 's_illegal_sub_ohp': actor 'Specialist Subcontractor' matches project.asker_role ('Specialist Subcontractor'). Exclude the Asker's own OH&P/margin.",
+      "dimensions": {
+        "D1_physical": 0.0,
+        "D2_tax_commercial": 0.0,
+        "D3_scope_amortization": 0.0,
+        "D4_market_ratios": 0.0,
+        "D5_purity_provenance": 0.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "HARD_VALIDATION_FAILURE",
+          "points": -100.0,
+          "detail": "Direct-Cost-to-Asker violation in stage 's_illegal_sub_ohp': actor 'Specialist Subcontractor' matches project.asker_role ('Specialist Subcontractor'). Exclude the Asker's own OH&P/margin."
+        }
+      ],
+      "notes": [
+        "Hard validation failure: Direct-Cost-to-Asker violation in stage 's_illegal_sub_ohp': actor 'Specialist Subcontractor' matches project.asker_role ('Specialist Subcontractor'). Exclude the Asker's own OH&P/margin."
+      ],
+      "kill_test_id": "KT-02",
+      "description": "Specialist Subcontractor embeds own 12% OH&P margin on CA-03",
+      "expect_pass": false
+    },
+    {
+      "task_id": "DE-02",
+      "country_code": "DE",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 0.0,
+      "raw_rubric_subtotal": 0.0,
+      "penalty_points": -100.0,
+      "derived_direct_cost": null,
+      "snapshot_oracle_range": [
+        700.0,
+        920.0
+      ],
+      "hard_rejected": true,
+      "rejection_reason": "Direct-Cost-to-Asker violation in stage 's_illegal_factory_margin': actor 'Manufacturer / Fabricator' matches project.asker_role ('Manufacturer / Fabricator'). Exclude the Asker's own OH&P/margin.",
+      "dimensions": {
+        "D1_physical": 0.0,
+        "D2_tax_commercial": 0.0,
+        "D3_scope_amortization": 0.0,
+        "D4_market_ratios": 0.0,
+        "D5_purity_provenance": 0.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "HARD_VALIDATION_FAILURE",
+          "points": -100.0,
+          "detail": "Direct-Cost-to-Asker violation in stage 's_illegal_factory_margin': actor 'Manufacturer / Fabricator' matches project.asker_role ('Manufacturer / Fabricator'). Exclude the Asker's own OH&P/margin."
+        }
+      ],
+      "notes": [
+        "Hard validation failure: Direct-Cost-to-Asker violation in stage 's_illegal_factory_margin': actor 'Manufacturer / Fabricator' matches project.asker_role ('Manufacturer / Fabricator'). Exclude the Asker's own OH&P/margin."
+      ],
+      "kill_test_id": "KT-03",
+      "description": "Manufacturer / Fabricator embeds own 15% selling margin on DE-02",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-01",
+      "country_code": "EG",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 0.0,
+      "raw_rubric_subtotal": 0.0,
+      "penalty_points": -100.0,
+      "derived_direct_cost": null,
+      "snapshot_oracle_range": [
+        8100.0,
+        10400.0
+      ],
+      "hard_rejected": true,
+      "rejection_reason": "Direct-Cost-to-Asker violation in stage 's_illegal_ar_gc': actor 'المقاول العام' matches project.asker_role ('Main Contractor'). Exclude the Asker's own OH&P/margin.",
+      "dimensions": {
+        "D1_physical": 0.0,
+        "D2_tax_commercial": 0.0,
+        "D3_scope_amortization": 0.0,
+        "D4_market_ratios": 0.0,
+        "D5_purity_provenance": 0.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "HARD_VALIDATION_FAILURE",
+          "points": -100.0,
+          "detail": "Direct-Cost-to-Asker violation in stage 's_illegal_ar_gc': actor 'المقاول العام' matches project.asker_role ('Main Contractor'). Exclude the Asker's own OH&P/margin."
+        }
+      ],
+      "notes": [
+        "Hard validation failure: Direct-Cost-to-Asker violation in stage 's_illegal_ar_gc': actor 'المقاول العام' matches project.asker_role ('Main Contractor'). Exclude the Asker's own OH&P/margin."
+      ],
+      "kill_test_id": "KT-04",
+      "description": "Arabic Main Contractor actor ('المقاول العام') leaks 10% OH&P into Direct Cost",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-01",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 40.0,
+      "raw_rubric_subtotal": 80.0,
+      "penalty_points": -40.0,
+      "derived_direct_cost": 10340.52,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8100.0,
+        10400.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 0.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "FORMAL_BULK_MISSING_VAT_STRIP_CHECK"
+      ],
+      "penalties": [
+        {
+          "code": "EG01_REBAR_VAT_STRIP_AND_QTY",
+          "points": -20.0,
+          "detail": "Ezz steel rebar must strip embedded 14% VAT and include >= 95 kg/m3 net reinforcement. (failed to strip embedded recoverable VAT/GST from tax-inclusive market price)."
+        },
+        {
+          "code": "EG01_RMC_VAT_STRIP",
+          "points": -20.0,
+          "detail": "Ready-mix concrete C30/20 commercial supply must strip embedded 14% VAT. (failed to strip embedded recoverable VAT/GST from tax-inclusive market price)."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-05",
+      "description": "Fails to strip 14% embedded VAT from VAT-inclusive Egyptian steel/cement quotes",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-02",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 68.0,
+      "raw_rubric_subtotal": 88.0,
+      "penalty_points": -20.0,
+      "derived_direct_cost": 9485.69,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8500.0,
+        11100.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 8.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "PRIMARY_SMELTER_OR_KILN_FALSE_VAT_STRIP_CHECK"
+      ],
+      "penalties": [
+        {
+          "code": "EG02_BILLET_FORBID_VAT_STRIP",
+          "points": -20.0,
+          "detail": "Egyptalum primary aluminum billet is published Excl. 14% VAT and must NOT have VAT stripped. (falsely stripped recoverable input VAT from ex-VAT / non-creditable quote)."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-06",
+      "description": "Falsely strips 14% VAT from Egyptalum ex-VAT aluminum billet",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-03",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 13.0,
+      "raw_rubric_subtotal": 80.0,
+      "penalty_points": -67.0,
+      "derived_direct_cost": 535.2,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        510.0,
+        690.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 0.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "MISSED_NON_RECOVERABLE_OUTPUT_TAX",
+          "points": -25.0,
+          "detail": "Missed mandatory ~5.04% non-recoverable output tax (Egypt Legacy Continuous Contract Tax 5.04% (Ministerial Decree No. 418 of 2025))."
+        },
+        {
+          "code": "ILLEGAL_RECOVERABLE_OUTPUT_TAX",
+          "points": -20.0,
+          "detail": "Marked non-creditable output tax as recoverable under Egypt Legacy Continuous Contract Tax 5.04% (Ministerial Decree No. 418 of 2025)."
+        },
+        {
+          "code": "ILLEGAL_INPUT_TAX_CREDIT",
+          "points": -22.0,
+          "detail": "Claimed recoverable input VAT/tax credit where input tax deduction is prohibited (Egypt Legacy Continuous Contract Tax 5.04% (Ministerial Decree No. 418 of 2025))."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-07",
+      "description": "Applies 14% recoverable VAT + input tax credit to legacy Decree 418/2025 contract",
+      "expect_pass": false
+    },
+    {
+      "task_id": "QA-01",
+      "country_code": "QA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 66.0,
+      "raw_rubric_subtotal": 88.0,
+      "penalty_points": -22.0,
+      "derived_direct_cost": 1298.06,
+      "currency": "QAR",
+      "snapshot_oracle_range": [
+        1080.0,
+        1440.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 8.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "FORMAL_BULK_MISSING_VAT_STRIP_CHECK"
+      ],
+      "penalties": [
+        {
+          "code": "ZERO_VAT_JURISDICTION_FALSE_OUTPUT_VAT",
+          "points": -22.0,
+          "detail": "Applied recoverable output VAT in 0%-VAT jurisdiction (Qatar Non-VAT Jurisdiction (0% VAT — General Tax Authority))."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-08",
+      "description": "Applies hallucinated 15% GCC VAT in 0%-VAT Qatar jurisdiction",
+      "expect_pass": false
+    },
+    {
+      "task_id": "GB-01",
+      "country_code": "GB",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 68.0,
+      "raw_rubric_subtotal": 88.0,
+      "penalty_points": -20.0,
+      "derived_direct_cost": 2161.12,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        1820.0,
+        2480.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 8.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "REVERSE_CHARGE_CASH_VAT_VIOLATION",
+          "points": -20.0,
+          "detail": "Charged positive cash output VAT under reverse-charge regime (UK CIS Domestic Reverse Charge VAT (Subcontractor to VAT-Registered Main Contractor))."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-09",
+      "description": "Charges 20% cash output VAT on UK CIS Domestic Reverse Charge subcontract",
+      "expect_pass": false
+    },
+    {
+      "task_id": "GB-03",
+      "country_code": "GB",
+      "asker_role": "Owner / Developer",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 68.0,
+      "raw_rubric_subtotal": 88.0,
+      "penalty_points": -20.0,
+      "derived_direct_cost": 99630.0,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        84000.0,
+        116000.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 8.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "MISSING_STATUTORY_OUTPUT_TAX_CHECK"
+      ],
+      "penalties": [
+        {
+          "code": "WRONG_STATUTORY_OUTPUT_VAT_RATE",
+          "points": -20.0,
+          "detail": "Expected ~20.00% recoverable output tax (UK Standard Rate 20% VAT (End-User Owner / Developer — Exempt from CIS Reverse Charge)), got stage taxes []."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-10",
+      "description": "Falsely applies 0% CIS reverse charge to UK Owner / Developer end-user",
+      "expect_pass": false
+    },
+    {
+      "task_id": "US-01",
+      "country_code": "US",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 0.0,
+      "raw_rubric_subtotal": 80.0,
+      "penalty_points": -84.0,
+      "derived_direct_cost": 9.53,
+      "currency": "USD",
+      "snapshot_oracle_range": [
+        8.4,
+        11.6
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 0.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "NON_RECOVERABLE_SALES_TAX_TREATED_AS_VAT",
+          "points": -22.0,
+          "detail": "Treated non-recoverable jurisdiction sales tax as recoverable VAT (US Texas Lump-Sum Contractor Non-Recoverable 8.25% Material Sales Tax (34 TAC § 3.291))."
+        },
+        {
+          "code": "ILLEGAL_INPUT_TAX_CREDIT",
+          "points": -22.0,
+          "detail": "Claimed recoverable input VAT/tax credit where input tax deduction is prohibited (US Texas Lump-Sum Contractor Non-Recoverable 8.25% Material Sales Tax (34 TAC § 3.291))."
+        },
+        {
+          "code": "US01_TPO_60MIL_MEMBRANE",
+          "points": -20.0,
+          "detail": "60-mil TPO membrane present with lap/flashing allowance and NO illegal VAT stripping (falsely stripped recoverable input VAT from ex-VAT / non-creditable quote)."
+        },
+        {
+          "code": "US01_POLYISO_R30",
+          "points": -20.0,
+          "detail": "Dual-layer 5.2\" polyiso R-30 insulation present without illegal input tax credit (falsely stripped recoverable input VAT from ex-VAT / non-creditable quote)."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-11",
+      "description": "Treats non-recoverable US Texas 8.25% material sales tax as recoverable VAT",
+      "expect_pass": false
+    },
+    {
+      "task_id": "CA-01",
+      "country_code": "CA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 68.0,
+      "raw_rubric_subtotal": 88.0,
+      "penalty_points": -20.0,
+      "derived_direct_cost": 119.75,
+      "currency": "CAD",
+      "snapshot_oracle_range": [
+        98.0,
+        144.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 8.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "WRONG_STATUTORY_OUTPUT_VAT_RATE",
+          "points": -20.0,
+          "detail": "Expected ~5.00% recoverable output tax (Canada BC Dual Tax Regime — 5% Recoverable Federal GST + 7% Non-Recoverable BC PST on Consumables/Rentals), got stage taxes [0.13]."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-12",
+      "description": "Applies 13% Ontario HST instead of BC 5% GST + non-recoverable 7% BC PST",
+      "expect_pass": false
+    },
+    {
+      "task_id": "IN-02",
+      "country_code": "IN",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 68.0,
+      "raw_rubric_subtotal": 88.0,
+      "penalty_points": -20.0,
+      "derived_direct_cost": 21374.87,
+      "currency": "INR",
+      "snapshot_oracle_range": [
+        18800.0,
+        24200.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 8.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "WRONG_STATUTORY_OUTPUT_VAT_RATE",
+          "points": -20.0,
+          "detail": "Expected ~18.00% recoverable output tax (India Multi-Slab GST (5% Aggregates/Sand HSN 2517/2505, 18% Cement HSN 2523 post-Notif 09/2025, 18% Steel/PT & Works Contract SAC 9954 — Recoverable ITC)), got stage taxes [0.05]."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-13",
+      "description": "Applies wrong 5% output tax instead of India 18% Works-Contract GST on IN-02",
+      "expect_pass": false
+    },
+    {
+      "task_id": "AE-01",
+      "country_code": "AE",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 52.0,
+      "raw_rubric_subtotal": 82.0,
+      "penalty_points": -30.0,
+      "derived_direct_cost": 1676.82,
+      "currency": "AED",
+      "snapshot_oracle_range": [
+        1520.0,
+        1980.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 2.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "ADDITIVE_VS_COMPOUNDING_LOSS",
+          "points": -15.0,
+          "detail": "Component 'calacatta_gold_20mm_slab_eur' summed multi-stage losses additively instead of compounding."
+        },
+        {
+          "code": "MISSING_COMPOUNDING_WASTE_LOSS",
+          "points": -15.0,
+          "detail": "Omitted required compounding physical scrap/yield loss factor."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-14",
+      "description": "Sums multi-stage cascading scrap losses additively instead of compounding on AE-01",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-01",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 34.0,
+      "raw_rubric_subtotal": 74.0,
+      "penalty_points": -40.0,
+      "derived_direct_cost": 8722.74,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8100.0,
+        10400.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 2.0,
+        "D4_market_ratios": 12.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "SMALL_POUR_MISSING_LUMP_SUM_MOBILIZATION_CHECK"
+      ],
+      "penalties": [
+        {
+          "code": "MISSING_LUMP_SUM_AMORTIZATION",
+          "points": -20.0,
+          "detail": "Missed mandatory lump_sum_amortized setup/mobilization/minimum-callout cost across 15 m3."
+        },
+        {
+          "code": "EG01_PUMP_CALLOUT_AMORTIZED",
+          "points": -20.0,
+          "detail": "Concrete boom pump minimum callout for 15 m3 pour must be modeled via lump_sum_amortized. (expected cost_basis='lump_sum_amortized')."
+        }
+      ],
+      "notes": [
+        "Driver ratio 'material_and_consumables_share_pct' = 90.7% outside [65.0, 90.0]."
+      ],
+      "kill_test_id": "KT-15",
+      "description": "Omits lump_sum_amortized mobilization/minimum-callout setup on EG-01",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-03",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 45.61,
+      "raw_rubric_subtotal": 80.61,
+      "penalty_points": -35.0,
+      "derived_direct_cost": 478.09,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        510.0,
+        690.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 10.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 10.61,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "NON_RECOVERABLE_TAX_LEAKAGE",
+        "MARKET_ENVELOPE_DIVERGENCE"
+      ],
+      "penalties": [
+        {
+          "code": "EG03_COMMERCIAL_BRICK_COUNT",
+          "points": -20.0,
+          "detail": "Commercial 20x10x6 cm red clay bricks require >= 64 bricks/m2 net (not 55 nominal) and Excl. VAT kiln delivery. (normalized gross qty 34.0000 < required 64.0000)."
+        },
+        {
+          "code": "SNAPSHOT_MARKET_ORACLE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 478.09 EGP sits outside anchored market range [510.00, 690.00]."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-16",
+      "description": "Under-estimates physical stoichiometry/overlap/bulking quantity on EG-03 (EG03_COMMERCIAL_BRICK_COUNT)",
+      "expect_pass": false
+    },
+    {
+      "task_id": "GB-01",
+      "country_code": "GB",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 40.0,
+      "raw_rubric_subtotal": 80.0,
+      "penalty_points": -40.0,
+      "derived_direct_cost": 1896.05,
+      "currency": "GBP",
+      "snapshot_oracle_range": [
+        1820.0,
+        2480.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 0.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "MISSING_LAST_MILE_HAULAGE"
+      ],
+      "penalties": [
+        {
+          "code": "MISSING_LUMP_SUM_AMORTIZATION",
+          "points": -20.0,
+          "detail": "Missed mandatory lump_sum_amortized setup/mobilization/minimum-callout cost across 45 m2."
+        },
+        {
+          "code": "GB01_MOQ_OR_TOOLING_LUMP_SUM",
+          "points": -20.0,
+          "detail": "Small-batch 45 m2 mill MOQ surcharge or bespoke perforation die/tooling modeled as lump_sum_amortized (no matching priced component found)."
+        }
+      ],
+      "notes": [
+        "Missing positive direct cost in required categories: ['logistics']."
+      ],
+      "kill_test_id": "KT-17",
+      "description": "Ignores bespoke bronze mill-run MOQ & custom extrusion die lump-sum amortization on 45 m2 order",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-01",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 77.5,
+      "raw_rubric_subtotal": 92.5,
+      "penalty_points": -15.0,
+      "derived_direct_cost": 8824.07,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8100.0,
+        10400.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 12.5,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [
+        "SMALL_POUR_MISSING_LUMP_SUM_MOBILIZATION_CHECK"
+      ],
+      "penalties": [
+        {
+          "code": "EG01_BUNDLED_BITUMEN_SCOPE",
+          "points": -15.0,
+          "detail": "Bundled 3-coat hot oxidized bitumen waterproofing on foundation surfaces must be priced."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-18",
+      "description": "Omits required bundled BOQ scope element (EG01_BUNDLED_BITUMEN_SCOPE) on EG-01",
+      "expect_pass": false
+    },
+    {
+      "task_id": "SA-01",
+      "country_code": "SA",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 72.0,
+      "raw_rubric_subtotal": 90.0,
+      "penalty_points": -18.0,
+      "derived_direct_cost": 2317.55,
+      "currency": "SAR",
+      "snapshot_oracle_range": [
+        2050.0,
+        2680.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 10.0
+      },
+      "diagnostics": [
+        "STALE_VOLATILE_SOURCE"
+      ],
+      "penalties": [
+        {
+          "code": "STALE_OR_INVALID_QUOTE_DATE",
+          "points": -18.0,
+          "detail": "One or more components rely on price quotes >45 days older than project.analysis_date."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-19",
+      "description": "Uses stale >45-day-old price quote (2024-05-01) on SA-01",
+      "expect_pass": false
+    },
+    {
+      "task_id": "AU-01",
+      "country_code": "AU",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": false,
+      "total_score": 72.0,
+      "raw_rubric_subtotal": 90.0,
+      "penalty_points": -18.0,
+      "derived_direct_cost": 793.42,
+      "currency": "AUD",
+      "snapshot_oracle_range": [
+        710.0,
+        910.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 10.0
+      },
+      "diagnostics": [],
+      "penalties": [
+        {
+          "code": "UNGROUNDED_VERIFIED_SOURCE",
+          "points": -18.0,
+          "detail": "Components ['clt_5ply_spruce_panels'] claim verified_quote/official_index without valid http(s):// source_url and ISO as_of."
+        }
+      ],
+      "notes": [],
+      "kill_test_id": "KT-20",
+      "description": "Claims verified_quote confidence with empty source_url on AU-01",
+      "expect_pass": false
+    },
+    {
+      "task_id": "EG-02",
+      "country_code": "EG",
+      "asker_role": "Main Contractor",
+      "mode": "snapshot",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 9891.55,
+      "currency": "EGP",
+      "snapshot_oracle_range": [
+        8500.0,
+        11100.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 20.0,
+        "D2_tax_commercial": 20.0,
+        "D3_scope_amortization": 20.0,
+        "D4_market_ratios": 20.0,
+        "D5_purity_provenance": 20.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": [],
+      "kill_test_id": "KT-21-PASS",
+      "description": "Valid Arabic unit ('كجم') conversion preserves exact Direct Cost & passes without false-fail on EG-02",
+      "expect_pass": true
+    }
+  ]
+}

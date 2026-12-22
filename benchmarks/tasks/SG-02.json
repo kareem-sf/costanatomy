@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "task_id": "SG-02",
+  "country": "Singapore",
+  "country_code": "SG",
+  "city": "Singapore",
+  "currency": "SGD",
+  "discipline": "Facades & Glazing",
+  "secondary_disciplines": [
+    "Building Automation / Shading",
+    "Performance Testing"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 350,
+  "prompt": "As the Main Contractor on a Grade-A commercial tower refurbishment in Singapore's CBD, dissect the Direct Cost per square meter (m2) in SGD for 350 m2 of a unitized double-skin low-E acoustic curtain wall system with motorized external aluminum sun-shading louvers. The composite facade package covers imported 6063-T6 PVDF aluminum extrusions and acoustic laminated Low-E double-skin glazing, tubular louver motors and solar-tracking controls, CNC unitized panel assembly with SS316 slab-edge brackets, mandatory BCA Performance Mock-Up (PMU) air/water/wind laboratory testing, night-time CBD restricted-window delivery logistics, perimeter monorail hoisting, and specialist facade installation and commissioning. Ground all multi-currency FX rates, Singapore GST treatment, and Q4 2026 market costs as of December 2026, strictly excluding Main Contractor OH&P.",
+  "tax_regime": {
+    "name": "Singapore 9% Statutory GST (IRAS, Recoverable)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.09,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "SGD",
+    "unit": "m2",
+    "direct_cost_low": 1520.0,
+    "direct_cost_high": 1980.0,
+    "fx_reference": {
+      "CNY": 0.194,
+      "USD": 1.3022
+    },
+    "notes": "Singapore CBD Q4 2026 unitized double-skin acoustic curtain wall + motorized louvers + BCA PMU Direct Cost ex-GST.",
+    "sources": [
+      "https://www.rlb.com/wp-content/uploads/sites/5/2025/07/RLB-Riders-Digest-2025_Singapore_ecopy-20250715.pdf",
+      "https://www.studiomatrx.org/students/facade-engineering/facade-mockups-vmu-pmu-testing",
+      "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment",
+      "logistics"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 80.0
+    },
+    "component_rules": [
+      {
+        "id": "SG02_PMU_MOCKUP_AMORTIZED",
+        "description": "BCA Performance Mock-Up (PMU) wind/water testing must be lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "pmu",
+          "mock-up",
+          "mockup",
+          "wind",
+          "water penetration",
+          "chamber"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "other",
+          "subcontract"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      },
+      {
+        "id": "SG02_LOCAL_LOUVER_GST_STRIP",
+        "description": "Singapore-procured motorized louver actuators / local assembly materials must strip 9% GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "louver",
+          "louvre",
+          "actuator",
+          "motor",
+          "bracket",
+          "unitized",
+          "cnc"
+        ],
+        "exclude_any": [
+          "extrusion",
+          "cny",
+          "labor",
+          "crew"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "SG02_SCOPE_MOTORIZED_LOUVERS",
+        "description": "Motorized external sun-shading louvers and actuators must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "louver",
+          "louvre",
+          "sun-shading",
+          "shading",
+          "motor"
+        ]
+      },
+      {
+        "id": "SG02_SCOPE_CBD_NIGHT_LOGISTICS",
+        "description": "Night-time CBD delivery restrictions/logistics must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "night",
+          "cbd",
+          "off-peak",
+          "delivery",
+          "stillage"
+        ]
+      }
+    ]
+  }
+}

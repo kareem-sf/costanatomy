@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "task_id": "EG-01",
+  "country": "Egypt",
+  "country_code": "EG",
+  "city": "Abou Zaabal, Greater Cairo",
+  "currency": "EGP",
+  "discipline": "Concrete & Foundations",
+  "secondary_disciplines": [
+    "Waterproofing & Roofing"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m3",
+  "analysis_quantity": 15,
+  "prompt": "بالمتر المكعب توريد وصب خرسانة مسلحة لزوم القواعد المنفصلة والميد بمشروع ورشة في أبو زعبل (القاهرة الكبرى) بكمية 15 م3، خرسانة جاهزة رتبة C30/20 (جهد 300 كجم/سم2) باستخدام حديد تسليح عز بمتوسط تسليح 100 كجم/م3، والسعر يشمل الشدة الخشبية والصب بالبامب والهزاز الميكانيكي والمعالجة ومحمل على البند (مما جميعه) دهان جميع الأسطح الملامسة للتربة ثلاثة أوجه بيتومين مؤكسد ساخن 60/70. المطلوب تحليل التكلفة المباشرة للمقاول العام بالجنيه المصري بتاريخ 22 ديسمبر 2026 (عقد مقاولات جديد).",
+  "tax_regime": {
+    "name": "Egypt Standard Contracting VAT 14% (Law No. 157 of 2025)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.14,
+    "output_tax_tolerance": 0.015,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "EGP",
+    "unit": "m3",
+    "direct_cost_low": 8100.0,
+    "direct_cost_high": 10400.0,
+    "fx_reference": {
+      "USD": 53.9225
+    },
+    "notes": "Greater Cairo Q4 2026 Direct Cost ex-VAT & ex-Main Contractor OH&P for 15 m3 bundled RC footings (C30/20 RMC + 100 kg/m3 Ezz rebar + 3-coat hot bitumen + boom pump minimum callout + formwork & crew).",
+    "sources": [
+      "https://www.almasryalyoum.com/news/details/4445148",
+      "https://alsakr-gc.com/prices/concrete/",
+      "https://eta.gov.eg/ar/content/qwanyn-aldrybt-ly-alqymt-almdaft"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 3,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 65.0,
+      "material_share_max_pct": 90.0
+    },
+    "component_rules": [
+      {
+        "id": "EG01_REBAR_VAT_STRIP_AND_QTY",
+        "description": "Ezz steel rebar must strip embedded 14% VAT and include >= 95 kg/m3 net reinforcement.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "rebar",
+          "ezz",
+          "steel",
+          "حديد",
+          "تسليح",
+          "عز"
+        ],
+        "exclude_any": [
+          "wire",
+          "سلك",
+          "spacer",
+          "بسكويت"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 95.0,
+        "max_effective_qty": 130.0,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {
+          "t": 1000.0,
+          "ton": 1000.0,
+          "tonne": 1000.0,
+          "طن": 1000.0,
+          "kg": 1.0,
+          "كجم": 1.0
+        },
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "EG01_RMC_VAT_STRIP",
+        "description": "Ready-mix concrete C30/20 commercial supply must strip embedded 14% VAT.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "rmc",
+          "ready-mix",
+          "ready mix",
+          "concrete",
+          "c30",
+          "خرسانة جاهزة"
+        ],
+        "exclude_any": [
+          "pump",
+          "مضخة",
+          "بامب",
+          "spacer",
+          "بسكويت"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "EG01_PUMP_CALLOUT_AMORTIZED",
+        "description": "Concrete boom pump minimum callout for 15 m3 pour must be modeled via lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "pump",
+          "boom",
+          "مضخة",
+          "بامب"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "logistics"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "EG01_BUNDLED_BITUMEN_SCOPE",
+        "description": "Bundled 3-coat hot oxidized bitumen waterproofing on foundation surfaces must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "bitumen",
+          "بيتومين",
+          "عزل",
+          "waterproof"
+        ]
+      },
+      {
+        "id": "EG01_SHUTTERING_SCOPE",
+        "description": "Formwork / timber shuttering must be included in scope.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "formwork",
+          "shuttering",
+          "timber",
+          "شدة",
+          "خشب",
+          "نجار"
+        ]
+      }
+    ]
+  }
+}

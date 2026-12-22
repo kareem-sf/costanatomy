@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "DE-02",
+    "item_name": "Passive House Triple-Glazed Hybrid Aluminum-Timber Stick Curtain Wall (Ug <= 0.6 W/m2K)",
+    "asker_role": "Manufacturer / Fabricator",
+    "item_unit": "m2",
+    "analysis_quantity": 320.0,
+    "location": "Berlin, Germany",
+    "target_currency": "EUR",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L3_DEEP_RAW",
+    "specification_summary": "320 m2 Passive House certified (Ug = 0.5 W/m2K, Ucw <= 0.70 W/m2K) hybrid timber-aluminum stick curtain wall (laminated larch structural mullions/transoms, external thermally broken powder-coated aluminum cover caps, 48mm triple Low-E argon IGU with warm-edge spacers, Passivhaus EPDM thermal gaskets), fabricated and site-installed in Berlin. Direct Cost strictly to the Manufacturer / Fabricator.",
+    "optional_market_reference_range": {
+      "low": 700.0,
+      "high": 920.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.baupreislexikon.de/bauelement/pfosten-riegel-fassade-komplettsystem",
+      "notes": "Berlin Passive House hybrid aluminum-timber curtain wall Direct Cost to Manufacturer/Fabricator ex-MwSt and ex-manufacturer profit."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 0.934,
+      "source_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html",
+      "as_of": "2026-12-21"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_raw_aluminum_timber",
+      "name": "Primary Aluminum Ingot, Extrusion/Coating & Glulam Structural Timber Mullions",
+      "actor": "Primary Metal & Timber Suppliers",
+      "stage_type": "raw_material",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_lme_aluminum",
+          "name": "LME Primary Aluminum Ingot for External Cladding Caps & Pressure Plates (8.2 kg/m2 net)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 8.2,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 2.895,
+          "currency": "USD",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash",
+          "as_of": "2026-12-21",
+          "notes": "LME Aluminium Cash Settlement $2,895/t (Dec 21, 2026); 6% extrusion + 8% mitre cut compounding"
+        },
+        {
+          "id": "c2_extrusion_coating",
+          "name": "Aluminum Profile Extrusion, Polyamide Thermal Break & Qualicoat Powder Coating Tolling",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 8.2,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 4.45,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.06,
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "manufacturer_list",
+          "confidence": "benchmark",
+          "source_url": "https://stabalux.com/pfosten-riegel-fassade-holz-alu/",
+          "as_of": "2026-12-21",
+          "notes": "External cover cap & pressure-plate extrusion + Class 2 powder coating"
+        },
+        {
+          "id": "c3_glulam_larch",
+          "name": "Structural Glued-Laminated European Larch Mullions & Transoms (50x180mm, 3-Coat UV Finish)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.044,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 1680.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08,
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://stabalux.com/pfosten-riegel-fassade-holz-alu/",
+          "as_of": "2026-12-21",
+          "notes": "PEFC laminated facade larch profiles; 8% CNC planing + 5% length trim compounding"
+        }
+      ]
+    },
+    {
+      "id": "s2_triple_glazing_gaskets",
+      "name": "Passive House Triple-Glazed Low-E IGU, Warm-Edge Spacers & Thermal Gaskets",
+      "actor": "European Architectural Glass & EPDM Suppliers",
+      "stage_type": "manufacturing",
+      "depends_on": [
+        "s1_raw_aluminum_timber"
+      ],
+      "components": [
+        {
+          "id": "c4_triple_igu",
+          "name": "Triple-Glazed Passive House IGU (48mm 3x6mm Low-E Argon, Ug=0.5 W/m2K, Swisspacer Warm-Edge)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.88,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 225.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "manufacturer_list",
+          "confidence": "verified_quote",
+          "source_url": "https://www.baupreislexikon.de/bauelement/pfosten-riegel-fassade-komplettsystem",
+          "as_of": "2026-12-21",
+          "notes": "0.88 m2 glass-to-gross facade ratio; Swisspacer Ultimate warm-edge spacer for Passivhaus psi <= 0.031"
+        },
+        {
+          "id": "c5_passivhaus_gaskets",
+          "name": "Passivhaus Multi-Chamber EPDM Thermal-Break Gaskets, PE Insulator Cores, A4 Screws & Airtight Tape",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 68.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://stabalux.com/pfosten-riegel-fassade-holz-alu/",
+          "as_of": "2026-12-21",
+          "notes": "Continuous Passive House thermal-bridge-free glazing gaskets, setting blocks & galvanized steel slab brackets"
+        }
+      ]
+    },
+    {
+      "id": "s3_factory_and_berlin_install",
+      "name": "In-House CNC Timber-Alu Fabrication, Berlin Site Installation & 19% MwSt (Ex-Manufacturer Profit)",
+      "actor": "Manufacturer / Fabricator",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_triple_glazing_gaskets"
+      ],
+      "components": [
+        {
+          "id": "c6_factory_cnc_labor",
+          "name": "In-House 5-Axis CNC Timber Machining, Lacquering & Pre-Assembly Factory Labor",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.4,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 54.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://www.handwerk-digitalisieren.de/stundenlohn-handwerker/",
+          "as_of": "2026-12-21",
+          "notes": "Direct workshop production labor cost (excluding factory OH&P)"
+        },
+        {
+          "id": "c7_berlin_site_crew",
+          "name": "Berlin Facade Glazing & Airtightness Erection Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.6,
+          "conversion_multiplier": 1.0,
+          "unit": "hr",
+          "unit_cost": 64.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "subcontractor_quote",
+          "confidence": "verified_quote",
+          "source_url": "https://www.handwerk-digitalisieren.de/stundenlohn-handwerker/",
+          "as_of": "2026-12-21",
+          "notes": "Direct facade installation crew wages in Berlin"
+        },
+        {
+          "id": "c8_glass_crane_access",
+          "name": "Heavy Vacuum Glass Lifter, Mini-Crane & Facade Scaffolding Rental",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 17600.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.baupreislexikon.de/bauelement/pfosten-riegel-fassade-komplettsystem",
+          "as_of": "2026-12-21",
+          "notes": "600 kg vacuum glazing robot & facade access equipment amortized across 320 m2"
+        },
+        {
+          "id": "c9_factory_freight",
+          "name": "Dedicated A-Frame Glass & Timber Mullion Stillage Transport to Berlin Site",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 6.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trips",
+          "unit_cost": 1200.0,
+          "currency": "EUR",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.baupreislexikon.de/bauelement/pfosten-riegel-fassade-komplettsystem",
+          "as_of": "2026-12-21",
+          "notes": "6 dedicated articulated stillage deliveries from factory to Berlin site"
+        }
+      ],
+      "tax": {
+        "name": "Germany Standard VAT — 19% MwSt (UStG — Recoverable Vorsteuer)",
+        "pct": 0.19,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://www.firma.de/en/accountancy/umsatzsteuer-everything-you-need-to-know-about-vat-in-germany/",
+        "as_of": "2026-12-21"
+      }
+    }
+  ]
+}

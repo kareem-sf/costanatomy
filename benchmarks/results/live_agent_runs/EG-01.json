@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-01",
+    "item_name": "Reinforced Concrete C30/20 Isolated Footings & Ground Beams (100 kg/m3 Ezz Rebar + Bundled 3-Coat Hot Bitumen 60/70)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 15.0,
+    "location": "Abou Zaabal, Greater Cairo, Egypt",
+    "target_currency": "EGP",
+    "analysis_date": "2026-12-22",
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "Supply and pouring of 15 m3 C30/20 (300 kg/cm2) ready-mix reinforced concrete for isolated footings and ground beams at a workshop in Abou Zaabal (Greater Cairo) under a new contracting contract (Law No. 157 of 2025, 14% recoverable VAT), with 100 kg/m3 Ezz Steel rebar, 4-sided timber formwork, boom pump, mechanical vibration, curing, and bundled 3 coats hot oxidized bitumen 60/70 on all soil-contact surfaces.",
+    "optional_market_reference_range": {
+      "low": 9300.0,
+      "high": 11600.0,
+      "as_of": "2026-12-22",
+      "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097594/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D9%81%D9%8A-%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
+      "notes": "Ex-14% VAT & Ex-Main Contractor OH&P Greater Cairo Direct Cost per m3 for small 15 m3 C30/20 RC footings (100 kg/m3 Ezz steel, boom pump callout, formwork & 3-coat hot bitumen)."
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.92,
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
+      "as_of": "2026-12-21"
+    },
+    "EUR": {
+      "rate": 57.74,
+      "source_url": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
+      "as_of": "2026-12-21"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_rmc_rebar_bitumen_supply",
+      "name": "C30/20 Ready-Mix Concrete, Ezz Steel Rebar & Hot Bitumen 60/70 Supply",
+      "actor": "Ready-Mix Plant, Ezz Steel Distributor & Insulation Supplier",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c1_rmc_c30_20",
+          "name": "Ready-Mix Concrete Grade C30/20 (300 kg/cm2, ~375 kg/m3 OPC, Delivered Abou Zaabal)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 4380.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://ektesad.com/mag/article/reinforced-concrete-price",
+          "as_of": "2026-11-27",
+          "notes": "Derived from MHUC 2026 bulletin (C250 3,549 EGP ex-VAT) upgraded to C30/20 (3,842 EGP ex-VAT / 4,380 EGP VAT-incl., 4% pour waste)."
+        },
+        {
+          "id": "c2_ezz_steel_rebar",
+          "name": "Ezz Steel High-Tensile Deformed Rebar (100 kg/m3 Design Ratio)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.1,
+          "conversion_multiplier": 1.0,
+          "unit": "ton",
+          "unit_cost": 41800.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/22/3097594/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-%D9%81%D9%8A-%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D9%85%D9%88%D9%82%D8%B9-%D8%B1%D8%B3%D9%85%D9%8A-",
+          "as_of": "2026-12-22",
+          "notes": "Ezz Steel Dec 22, 2026 Cabinet Portal price (~41,640-42,500 EGP/t VAT-incl.); 14% VAT stripped; 5% lap/cut waste."
+        },
+        {
+          "id": "c3_binding_wire_spacers",
+          "name": "Annealed Rebar Binding Wire & Concrete Cover Spacers (Biscuits)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.2,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 95.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.borsaegy.com/",
+          "as_of": "2026-12-22",
+          "notes": "Annealed tie wire (~1.2 kg/m3) + heavy-duty cover blocks."
+        },
+        {
+          "id": "c4_hot_bitumen_60_70",
+          "name": "Hot Oxidized Bitumen 60/70 (3 Coats on Soil-Contact Surfaces, ~2.8 m2/m3 @ 1.6 kg/m2)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 4.5,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 36.4,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://alfthci.com/shop/category/lmyh-wlrtwb-1",
+          "as_of": "2026-12-15",
+          "notes": "Hot oxidized bitumen 60/70 180 kg drum @ 6,550 EGP VAT-incl. = 36.39 EGP/kg (14% VAT stripped)."
+        },
+        {
+          "id": "c5_formwork_timber_depreciation",
+          "name": "4-Sided Isolated Footing & Tie-Beam Timber Shuttering Depreciation, Bracing & Nails (3.2 m2/m3)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 3.2,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 145.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.borsaegy.com/",
+          "as_of": "2026-12-22",
+          "notes": "High perimeter shuttering ratio (~3.2 m2/m3) on small isolated footings & ground beams (Letzana/Mousky timber depreciation + nails/oil)."
+        }
+      ]
+    },
+    {
+      "id": "s2_small_pour_execution_logistics",
+      "name": "Small-Pour Mobilization, Boom Pump Callout, Labor-Only Crew & Hot Bitumen Coating",
+      "actor": "Main Contractor Direct Site Crew & Plant",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_rmc_rebar_bitumen_supply"
+      ],
+      "loss_rate": 0.0,
+      "components": [
+        {
+          "id": "c6_boom_pump_callout",
+          "name": "Concrete Boom Pump Minimum Small-Pour Callout (15 m3 Pour, Post-Dec 2026 Diesel @ 22.50 EGP/L)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 6270.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.almasryalyoum.com/news/details/4445022",
+          "as_of": "2026-12-22",
+          "notes": "Minimum boom-pump dispatch fee for <=20 m3 pour reflecting 22.50 EGP/L diesel (5,500 EGP ex-VAT / 6,270 VAT-incl.)."
+        },
+        {
+          "id": "c7_formwork_rebar_shuttle",
+          "name": "Dedicated Timber Formwork Shuttle (Round-Trip) & Rebar Light Truck Delivery to Abou Zaabal",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 3.0,
+          "conversion_multiplier": 1.0,
+          "unit": "trip",
+          "unit_cost": 2100.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.almasryalyoum.com/news/details/4445022",
+          "as_of": "2026-12-22",
+          "notes": "2 round-trip timber formwork shuttle trips + 1 light-truck trip for 1.6 t Ezz rebar & bitumen drum (post-hike 22.50 EGP/L diesel)."
+        },
+        {
+          "id": "c8_rc_labor_only_crew",
+          "name": "Labor-Only RC Crew (مصنعية يد فقط: Carpentry, Steel Fixing, Pouring, Vibrator Operation & Curing)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 720.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://kaydc-eg.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D8%B5%D9%86%D8%B9%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D8%A9-%D9%88%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1/",
+          "as_of": "2026-12-15",
+          "notes": "Labor-only rate (مصنعية يد فقط, excluding timber & pump) for isolated footings carpentry, steel fixing, pouring, mechanical vibrator & 7-day water curing."
+        },
+        {
+          "id": "c9_bitumen_melting_crew",
+          "name": "Hot Oxidized Bitumen Melting Fuel (LPG) & 3-Coat Brush Application Crew",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.8,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 55.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://alfthci.com/shop/category/lmyh-wlrtwb-1",
+          "as_of": "2026-12-15",
+          "notes": "2.8 m2 soil-contact surface per m3 x 55 EGP/m2 for cleaning, LPG heating & 3-coat hot oxidized bitumen brush application."
+        }
+      ],
+      "tax": {
+        "name": "Egypt Standard Contracting VAT (14% — Law No. 157 of 2025 amending Law No. 67 of 2016)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "source_url": "https://octa-tech.net/en/articles/egypt-contracting-vat-law-157-2025/",
+        "as_of": "2026-12-20"
+      }
+    }
+  ]
+}

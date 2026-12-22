@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "task_id": "SG-03",
+  "country": "Singapore",
+  "country_code": "SG",
+  "city": "Singapore",
+  "currency": "SGD",
+  "discipline": "MEP — Smart Building & BMS",
+  "secondary_disciplines": [
+    "Low-Voltage Cabling",
+    "Commissioning & Graphics"
+  ],
+  "is_composite": true,
+  "asker_role": "Specialist Subcontractor",
+  "depth_level": "L1_COMMERCIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "point",
+  "analysis_quantity": 450,
+  "prompt": "As the BMS Specialist Subcontractor pricing a commercial tender in Singapore, calculate your own Direct Cost per point (SGD/point) for a 450-point integrated Direct Digital Control (DDC) Building Management System. The scope encompasses imported European BACnet/IP field controllers and ultrasonic BTU energy meters, US BACnet/Modbus VFD protocol gateways and field sensors, locally sourced shielded twisted-pair RS485 and Cat6A cabling in GI conduits with IP54 DDC panels, field installation and termination labor, HTML5 SCADA graphics engineering and point-to-point functional commissioning, and head-end workstation/calibration equipment. Ground all Q4 2026 EUR/USD FX rates and Singapore GST rules as of December 2026, strictly excluding your own Specialist Subcontractor OH&P.",
+  "tax_regime": {
+    "name": "Singapore 9% Statutory GST (IRAS, Recoverable)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.09,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "SGD",
+    "unit": "point",
+    "direct_cost_low": 510.0,
+    "direct_cost_high": 660.0,
+    "fx_reference": {
+      "EUR": 1.3934,
+      "USD": 1.3022
+    },
+    "notes": "Singapore Q4 2026 450-point DDC BMS Direct Cost to Specialist Subcontractor (0% Specialist Subcontractor OH&P, ex-9% GST).",
+    "sources": [
+      "https://ensmart.ai/blog/commercial-bms-cost-benchmarking-what-a-full-building-management-system-actually",
+      "https://nevabs.com/blog/best-building-management-systems/",
+      "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 40.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "SG03_LOCAL_CABLING_GST_STRIP",
+        "description": "Singapore-procured shielded cabling, conduits & DDC panels must strip recoverable 9% GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "cable",
+          "cabling",
+          "shielded",
+          "conduit",
+          "panel"
+        ],
+        "exclude_any": [
+          "labor",
+          "labour",
+          "pulling",
+          "technician"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "SG03_SCOPE_BACNET_BTU_VFD",
+        "description": "BACnet DDC controllers, BTU meters, and VFD gateways must be included.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "bacnet",
+          "ddc",
+          "btu",
+          "vfd",
+          "gateway"
+        ]
+      },
+      {
+        "id": "SG03_SCOPE_GRAPHICS_COMMISSIONING",
+        "description": "BMS graphics engineering and point-to-point commissioning must be included.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "graphics",
+          "scada",
+          "commissioning",
+          "point-to-point"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "task_id": "QA-01",
+  "country": "Qatar",
+  "country_code": "QA",
+  "city": "Lusail / Doha",
+  "currency": "QAR",
+  "discipline": "Marine, Piling & Geotech",
+  "secondary_disciplines": [
+    "Concrete & Foundations"
+  ],
+  "is_composite": true,
+  "asker_role": "Main Contractor",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": true,
+  "anchor_date": "2026-12-22",
+  "item_unit": "lm",
+  "analysis_quantity": 240,
+  "prompt": "Supply and installation of 240 linear meters (12 piles x 20 m length) of 900 mm diameter bored cast-in-situ reinforced concrete foundation piles in coastal marine soil in Lusail, Doha, Qatar. Scope includes rotary drilling under bentonite slurry with temporary surface casing, spoil disposal, fabrication and lowering of full-length BS 4449 rebar cages (average 115 kg/lm), C40 sulfate-resistant (SRC) tremie concrete pouring, rotary piling rig and service crane mobilization, and pile integrity testing (PIT and CSL sonic logging). Determine the Direct Cost per linear meter to the Main Contractor in QAR as of 22 December 2026.",
+  "tax_regime": {
+    "name": "Qatar Non-VAT Jurisdiction (0% VAT — General Tax Authority)",
+    "output_recoverable": false,
+    "expected_output_tax_pct": 0.0,
+    "output_tax_tolerance": 0.001,
+    "allow_input_vat_credit": false,
+    "zero_vat_jurisdiction": true,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "QAR",
+    "unit": "lm",
+    "direct_cost_low": 1080.0,
+    "direct_cost_high": 1440.0,
+    "fx_reference": {
+      "USD": 3.64
+    },
+    "notes": "Q4 2026 Lusail/Doha 900 mm bored RC pile Direct Cost to Main Contractor (Qatar 0% VAT jurisdiction, ex-Main Contractor OH&P).",
+    "sources": [
+      "https://gta.gov.qa/en/taxes-info",
+      "https://www.ashghal.gov.qa/en/Services/Pages/PriceList.aspx?category=2",
+      "https://fenzemin.com/en/knowledge-centre/bored-pile-cost/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 45.0,
+      "material_share_max_pct": 78.0
+    },
+    "component_rules": [
+      {
+        "id": "QA01_CONCRETE_VOLUME_AND_NO_VAT_STRIP",
+        "description": "900 mm pile requires >= 0.60 m3/lm net C40 SRC concrete and MUST NOT strip VAT in Qatar (0% VAT).",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "concrete",
+          "src",
+          "c40",
+          "tremie",
+          "خرسانة"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": 0.6,
+        "max_effective_qty": 0.8,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": true,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "QA01_RIG_MOBILIZATION_AMORTIZED",
+        "description": "Rotary piling rig mobilization must be modeled via lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "rig",
+          "mobiliz",
+          "piling",
+          "حفار"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "equipment",
+          "logistics"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "QA01_BENTONITE_SCOPE",
+        "description": "Bentonite drilling slurry for coastal marine soil must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "bentonite",
+          "slurry",
+          "polymer",
+          "بنتونيت"
+        ]
+      },
+      {
+        "id": "QA01_INTEGRITY_TESTING_SCOPE",
+        "description": "Pile integrity testing (PIT / CSL) must be included.",
+        "severity": "fatal",
+        "penalty_pts": 15,
+        "match_any": [
+          "integrity",
+          "pit",
+          "csl",
+          "sonic",
+          "test",
+          "اختبار"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "task_id": "AU-03",
+  "country": "Australia",
+  "country_code": "AU",
+  "city": "Melbourne",
+  "currency": "AUD",
+  "discipline": "MEP — HVAC & Mechanical",
+  "secondary_disciplines": [
+    "Medical Gas Systems",
+    "Cleanroom Validation & Commissioning"
+  ],
+  "is_composite": true,
+  "asker_role": "Owner / Developer",
+  "depth_level": "L2_INDUSTRIAL",
+  "is_ab_sample": false,
+  "anchor_date": "2026-12-22",
+  "item_unit": "m2",
+  "analysis_quantity": 180,
+  "prompt": "As the Hospital Owner / Developer budgeting a 180 m2 negative-pressure ISO Class 7 cleanroom and isolation suite expansion in Parkville, Melbourne, Victoria, Australia, dissect your Direct Cost per square meter (AUD/m2) delivered under a Main Contractor. The turnkey mechanical and medical-gas package covers fully welded 316L stainless steel exhaust and supply ductwork, terminal ceiling H14 HEPA filter housings, pressure-cascade Venturi airflow valves, degreased AS 2896 medical copper gas piping with zone isolation valve boxes and alarm panels, Victorian EBA mechanical and medical-gas installation labor, independent NATA-accredited ISO 14644 cleanroom validation and HEPA DOP integrity commissioning, and Main Contractor site coordination and delivery markup. Ground all Q4 2026 Melbourne market rates and Australian GST credits as of December 2026, strictly excluding Owner / Developer internal overhead.",
+  "tax_regime": {
+    "name": "Australia 10% Statutory GST (ATO, Recoverable Input Tax Credit)",
+    "output_recoverable": true,
+    "expected_output_tax_pct": 0.1,
+    "output_tax_tolerance": 0.01,
+    "allow_input_vat_credit": true,
+    "zero_vat_jurisdiction": false,
+    "non_recoverable_sales_tax": false,
+    "reverse_charge": false
+  },
+  "snapshot_oracle": {
+    "anchor_date": "2026-12-22",
+    "currency": "AUD",
+    "unit": "m2",
+    "direct_cost_low": 3450.0,
+    "direct_cost_high": 4450.0,
+    "fx_reference": {
+      "USD": 1.5425
+    },
+    "notes": "Melbourne Q4 2026 hospital cleanroom HEPA HVAC + AS 2896 medical gas + NATA validation Direct Cost to Owner / Developer (incl. upstream Main Contractor margin, ex-10% GST).",
+    "sources": [
+      "https://www.rlb.com/oceania/insight/rlb-riders-digest-australia-2026/",
+      "https://www.camfil.com/en-au/support-and-services/services/filtration-solutions/filter-testing-and-certification/cleanroom-certification",
+      "https://goldmanplumbing.com.au/insights/medical-gas-installation-certification-as-2896",
+      "https://alphascientific.com.au/testing-certification/"
+    ]
+  },
+  "declarative_checks": {
+    "min_stages": 2,
+    "required_categories": [
+      "material",
+      "labor",
+      "equipment"
+    ],
+    "require_lump_sum_amortized": true,
+    "require_compounding_loss": true,
+    "forbid_additive_loss": true,
+    "ratio_bounds": {
+      "material_share_min_pct": 40.0,
+      "material_share_max_pct": 75.0
+    },
+    "component_rules": [
+      {
+        "id": "AU03_HVAC_MEDGAS_GST_STRIP",
+        "description": "Cleanroom SS316 HEPA ductwork & AS 2896 medical copper gas piping must strip recoverable 10% ATO GST.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "hepa",
+          "316",
+          "stainless",
+          "duct",
+          "medical",
+          "copper",
+          "as 2896"
+        ],
+        "exclude_any": [
+          "labor",
+          "labour",
+          "crew",
+          "nata",
+          "validation",
+          "lift"
+        ],
+        "match_categories": [
+          "material"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": true,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": null
+      },
+      {
+        "id": "AU03_NATA_VALIDATION_AMORTIZED",
+        "description": "NATA cleanroom validation & commissioning must be modeled as lump_sum_amortized.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "nata",
+          "validation",
+          "dop",
+          "iso 14644",
+          "certification"
+        ],
+        "exclude_any": [],
+        "match_categories": [
+          "other",
+          "equipment",
+          "subcontract",
+          "labor"
+        ],
+        "fail_if_missing": true,
+        "min_effective_qty": null,
+        "max_effective_qty": null,
+        "min_unit_cost_target": null,
+        "max_unit_cost_target": null,
+        "unit_normalizers": {},
+        "require_includes_tax_stripped": false,
+        "forbid_includes_tax_stripped": false,
+        "require_commercial_discount_or_net_below": null,
+        "require_cost_basis": "lump_sum_amortized"
+      }
+    ],
+    "scope_presence_rules": [
+      {
+        "id": "AU03_SCOPE_HEPA_STAINLESS",
+        "description": "Negative-pressure HEPA stainless steel ductwork must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "hepa",
+          "stainless",
+          "316",
+          "duct"
+        ]
+      },
+      {
+        "id": "AU03_SCOPE_MEDICAL_GAS",
+        "description": "AS 2896 medical copper gas piping must be priced.",
+        "severity": "fatal",
+        "penalty_pts": 20,
+        "match_any": [
+          "medical gas",
+          "medical copper",
+          "as 2896",
+          "copper gas",
+          "avsu"
+        ]
+      }
+    ]
+  }
+}
