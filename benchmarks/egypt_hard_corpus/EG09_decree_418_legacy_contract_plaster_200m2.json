@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-09",
+    "item_name": "بياض تخشين داخلي (محارة بؤج وأوتار سمك 2 سم + طرطشة مسمارية وشبك فايبر) — عقد مستمر قبل 18/7/2025 خاضع لقرار 418/2025 (200 م2)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 200,
+    "target_currency": "EGP",
+    "location": "القاهرة، مصر",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-21",
+    "specification_summary": "بند محارة داخلية بؤج وأوتار سمك متوسط 2 سم + طرطشة غزيرة 450 كجم أسمنت/م3 + شبك فايبر وزوايا فريسبيكو، يُنفذ ضمن عقد مستمر مبرم قبل 18 يوليو 2025 (قرار وزير المالية 418 لسنة 2025: ضريبة فعلية 5.04% بدون الحق في خصم ضريبة المدخلات!).",
+    "optional_market_reference_range": {
+      "low": 165.0,
+      "high": 235.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.taxathand.com/article/40513/Egypt/2025/Treatment-of-construction-activities-following-VAT-law-amendments",
+      "notes": "Verified 2026 Egyptian turnkey internal plastering 180-250 EGP/m2 including non-deductible Decree 418/2025 tax impact"
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.9221,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.arabfinance.com/en/news/newdetails/cbe-offers-egp-150-billion-treasury-bills-on-december-20"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_plaster_materials_non_creditable_vat",
+      "name": "خامات الطرطشة والمحارة والشبك والزوايا (ضريبة المدخلات 14% غير قابلة للخصم طبقاً لقرار 418 لسنة 2025!)",
+      "actor": "موردو الأسمنت والرمل وإكسسوارات البياض",
+      "stage_type": "raw_material",
+      "components": [
+        {
+          "id": "plaster_spatterdash_cement_non_rec",
+          "name": "أسمنت بورتلاندي للطرطشة الغزيرة والبطانة والبؤج (0.024 م3 × 1.33 معامل جفاف × 0.33 طن — 4,077 ج.م/طن شامل 14% ض.ق.م غير مستردة!)",
+          "category": "material",
+          "quantity_per_unit": 0.00792,
+          "conversion_multiplier": 1.33,
+          "unit": "t",
+          "unit_cost": 4077.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.09
+          ],
+          "loss_mode": "compounding",
+          "confidence": "official_index",
+          "as_of": "2026-12-17",
+          "source_url": "https://cementegypt.com/new/ace0bfe9-049e-49dd-02c2-08df5c16e838"
+        },
+        {
+          "id": "plaster_sand_screened",
+          "name": "رمل حرش مهزوز للطرطشة والمحارة (0.024 م3 × 1.33 معامل جفاف بسعر 620 ج.م/م3 نقدي + 10% فاقد هز وتساقط)",
+          "category": "material",
+          "quantity_per_unit": 0.024,
+          "conversion_multiplier": 1.33,
+          "unit": "m3",
+          "unit_cost": 620.0,
+          "losses_pct": [
+            0.1
+          ],
+          "loss_mode": "compounding",
+          "confidence": "official_index",
+          "as_of": "2026-12-19",
+          "source_url": "https://alamarmasr.com/sand-gravel-price-egypt/"
+        },
+        {
+          "id": "fiberglass_mesh_corner_beads",
+          "name": "شبك فايبر مقاوم للقلويات للفواصل مع الخرسانة + زوايا معدنية فريسبيكو وجبس بؤج (شامل 14% ض.ق.م غير مستردة)",
+          "category": "consumable",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 19.5,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": false,
+          "confidence": "benchmark",
+          "as_of": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "s2_plasterer_crew_and_decree_418_tax",
+      "name": "مصنعية مبيض المحارة (بؤج وأوتار) والسقالات + ضريبة مستخلص عقد مستمر 5.04% غير مستردة (قرار 418/2025)",
+      "actor": "طقم مبيضي المحارة ومصلحة الضرائب (قرار 418/2025)",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_plaster_materials_non_creditable_vat"
+      ],
+      "components": [
+        {
+          "id": "plasterer_dots_screeds_crew",
+          "name": "مصنعية طرطشة مسمارية وبؤج وأوتار وملو ودرع وتخشين ومعالجة بالرش",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 72.0,
+          "confidence": "benchmark",
+          "as_of": "2026-11-25",
+          "source_url": "https://kaydc-eg.com/%D8%AD%D8%B3%D8%A7%D8%A8-%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B1%D8%A9/"
+        },
+        {
+          "id": "plaster_scaffolding_hoist",
+          "name": "سقالات داخلية وتشوين الأسمنت والرمل ورفع المخلفات (مقطوعية لـ 200 م2)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 3400.0,
+          "confidence": "benchmark",
+          "as_of": "2026-12-10"
+        }
+      ],
+      "tax": {
+        "name": "ضريبة العقود المستمرة قبل 18/7/2025 (14% × 36% = 5.04% غير مستردة — قرار 418 لسنة 2025)",
+        "pct": 0.0504,
+        "basis": "cumulative_cost",
+        "recoverable": false,
+        "confidence": "official_index",
+        "as_of": "2025-10-24",
+        "source_url": "https://www.taxathand.com/article/40513/Egypt/2025/Treatment-of-construction-activities-following-VAT-law-amendments"
+      }
+    }
+  ]
+}

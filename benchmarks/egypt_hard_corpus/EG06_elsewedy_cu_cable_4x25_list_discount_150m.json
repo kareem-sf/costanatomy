@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-06",
+    "item_name": "توريد ومد وتوصيل كابل قوى نحاس السويدي (4×25 مم2 ترمو) شاملة الترامل والجلب واختبار الميجر (150 م.ط)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m",
+    "analysis_quantity": 150,
+    "target_currency": "EGP",
+    "location": "القاهرة الجديدة، مصر",
+    "depth_level": "L1_COMMERCIAL",
+    "analysis_date": "2026-12-21",
+    "specification_summary": "توريد وسحب وتوصيل كابل نحاس معزول السويدي قطاع 4×25 مم2 داخل مواسير/تراي موجودة شاملة سماحية التقفيص والترامل النحاسية والجلب النحاسية والترقيم واختبار عزل الميجر (ليستة نوفمبر/ديسمبر 2026 شاملة 14% ض.ق.م مع خصم موزع 2%).",
+    "optional_market_reference_range": {
+      "low": 990.0,
+      "high": 1180.0,
+      "as_of": "2026-11-10",
+      "source_url": "https://souqled.com/pricelistelsewedey/",
+      "notes": "Elsewedy 4x25 Cu list 1,070.46 Incl. 14% VAT less 2% discount = 920.22 ex-VAT + 4% slack + lugs/pulling/subcon"
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.9221,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.arabfinance.com/en/news/newdetails/cbe-offers-egp-150-billion-treasury-bills-on-december-20"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_elsewedy_cable_list_discount",
+      "name": "توريد كابل نحاس السويدي 4×25 مم2 من الموزع المعتمد (ليستة شاملة 14% ض.ق.م ناقص خصم تجاري 2%)",
+      "actor": "موزع معتمد لكابلات السويدي",
+      "stage_type": "intermediary",
+      "components": [
+        {
+          "id": "elsewedy_cu_4x25_cable",
+          "name": "كابل نحاس السويدي 4×25 مم2 ترمو (ليستة رسمية 1,070.46 ج.م/م شاملة 14% ض.ق.م بخصم تجاري 2% + 4% سماحية تقفيص وسحب)",
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "unit": "m",
+          "unit_cost": 1070.46,
+          "commercial_discount_pct": 0.02,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "confidence": "verified_quote",
+          "as_of": "2026-11-10",
+          "source_url": "https://souqled.com/pricelistelsewedey/"
+        },
+        {
+          "id": "lugs_glands_markers_150m",
+          "name": "ترامل نحاس 25 مم2 وجلب نحاسية وريكم حراري وتاجز ترقيم ونقل البكرة (موزعة على مسار 150 م.ط)",
+          "category": "consumable",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 3150.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "confidence": "benchmark",
+          "as_of": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "s2_pulling_termination_megger",
+      "name": "مصنعية سحب الكابل وكبس الترامل واختبار الميجر + هامش مقاول باطن الكهرباء",
+      "actor": "مقاول باطن أعمال كهربائية",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_elsewedy_cable_list_discount"
+      ],
+      "components": [
+        {
+          "id": "cable_pulling_crew",
+          "name": "طقم سحب الكابلات وتنظيم المسار",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m",
+          "unit_cost": 28.0,
+          "confidence": "benchmark",
+          "as_of": "2026-12-01"
+        },
+        {
+          "id": "megger_testing_termination_lot",
+          "name": "مكبس هيدروليك للترامل وجهاز اختبار العزل (Megger Test) ومهندس استلام (مقطوعية لـ 150 م.ط)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 2100.0,
+          "confidence": "benchmark",
+          "as_of": "2026-12-01"
+        }
+      ],
+      "margin": {
+        "label": "هامش مقاول باطن التركيبات الكهربائية",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.07,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Egypt Contracting Output VAT 14% (Law No. 157 of 2025 — Recoverable via E-Invoice)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2025-07-18",
+        "source_url": "https://eg.andersen.com/2026-construction-vat-amendments-egypt/"
+      }
+    }
+  ]
+}
