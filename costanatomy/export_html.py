@@ -535,3 +535,9 @@ if (typeof document !== 'undefined') {{
 </script>
 </body>
 </html>
+"""
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    return out
