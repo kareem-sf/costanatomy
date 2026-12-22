@@ -1,0 +1,373 @@
+{
+  "strict_pass_count": 2,
+  "strict_pass_rate_pct": 20.0,
+  "mean_final_score": 58.12,
+  "mean_raw_rubric_score": 75.32,
+  "within_market_envelope_count": 4,
+  "stale_source_penalty_count": 4,
+  "triple_surface_parity_count": 10,
+  "tasks": [
+    {
+      "task_id": "EG-01",
+      "passed": true,
+      "total_score": 95.0,
+      "raw_rubric_subtotal": 95.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 3112.38,
+      "market_envelope_ex_vat": [
+        2850.0,
+        3650.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 20.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "SMALL_BATCH_FIXED_COST_DOMINANCE",
+        "LUMP_SUM_STACKING_WARNING",
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [],
+      "notes": [
+        "Ratio-to-Driver 'fixed_amortized_share_pct' = 44.0% outside [15.0%, 35.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-02",
+      "passed": false,
+      "total_score": 46.9,
+      "raw_rubric_subtotal": 79.9,
+      "penalty_points": -33.0,
+      "derived_direct_cost": 9999.3,
+      "market_envelope_ex_vat": [
+        7400.0,
+        9300.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 10.9,
+        "D5_provenance": 4.0
+      },
+      "diagnostics": [
+        "STALE_VOLATILE_SOURCE",
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [
+        {
+          "code": "DUAL_ORACLE_MARKET_ENVELOPE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 9,999.30 EGP sits outside Dec 2026 verified market envelope [7,400.00, 9,300.00]."
+        },
+        {
+          "code": "T14_STALE_VOLATILE_PRICE_QUOTE",
+          "points": -18.0,
+          "detail": "Used price quote >45 days older than analysis_date in volatile Egyptian market."
+        }
+      ],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-03",
+      "passed": false,
+      "total_score": 42.31,
+      "raw_rubric_subtotal": 75.31,
+      "penalty_points": -33.0,
+      "derived_direct_cost": 1234.66,
+      "market_envelope_ex_vat": [
+        820.0,
+        1180.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 6.31,
+        "D5_provenance": 4.0
+      },
+      "diagnostics": [
+        "SMALL_BATCH_FIXED_COST_DOMINANCE",
+        "LUMP_SUM_STACKING_WARNING",
+        "STALE_VOLATILE_SOURCE",
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [
+        {
+          "code": "DUAL_ORACLE_MARKET_ENVELOPE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 1,234.66 EGP sits outside Dec 2026 verified market envelope [820.00, 1,180.00]."
+        },
+        {
+          "code": "T14_STALE_VOLATILE_PRICE_QUOTE",
+          "points": -18.0,
+          "detail": "Used price quote >45 days older than analysis_date in volatile Egyptian market."
+        }
+      ],
+      "notes": [
+        "Ratio-to-Driver 'material_and_consumables_share_pct' = 60.1% outside [65.0%, 84.0%]",
+        "Ratio-to-Driver 'labor_share_pct' = 9.0% outside [9.0%, 20.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-04",
+      "passed": false,
+      "total_score": 65.0,
+      "raw_rubric_subtotal": 80.0,
+      "penalty_points": -15.0,
+      "derived_direct_cost": 321.58,
+      "market_envelope_ex_vat": [
+        390.0,
+        530.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 5.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "MANUAL_MASONRY_LOW_LABOR_SHARE_CHECK",
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [
+        {
+          "code": "DUAL_ORACLE_MARKET_ENVELOPE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 321.58 EGP sits outside Dec 2026 verified market envelope [390.00, 530.00]."
+        }
+      ],
+      "notes": [
+        "Ratio-to-Driver 'labor_share_pct' = 14.2% outside [18.0%, 30.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-05",
+      "passed": false,
+      "total_score": 66.0,
+      "raw_rubric_subtotal": 84.0,
+      "penalty_points": -18.0,
+      "derived_direct_cost": 201.55,
+      "market_envelope_ex_vat": [
+        145.0,
+        215.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 15.0,
+        "D5_provenance": 4.0
+      },
+      "diagnostics": [
+        "SPECIALIST_TRADE_ZERO_SUBCONTRACTOR_MARGIN_CHECK",
+        "SHEET_MEMBRANE_DOUBLE_OVERLAP_CHECK",
+        "SMALL_BATCH_FIXED_COST_DOMINANCE",
+        "STALE_VOLATILE_SOURCE",
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [
+        {
+          "code": "T14_STALE_VOLATILE_PRICE_QUOTE",
+          "points": -18.0,
+          "detail": "Used price quote >45 days older than analysis_date in volatile Egyptian market."
+        }
+      ],
+      "notes": [
+        "Ratio-to-Driver 'material_and_consumables_share_pct' = 52.0% outside [55.0%, 75.0%]",
+        "Ratio-to-Driver 'upstream_margins_share_pct' = 0.0% outside [8.0%, 16.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-06",
+      "passed": false,
+      "total_score": 30.0,
+      "raw_rubric_subtotal": 70.0,
+      "penalty_points": -40.0,
+      "derived_direct_cost": 1423.05,
+      "market_envelope_ex_vat": [
+        990.0,
+        1180.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 5.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 10.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [
+        {
+          "code": "T06_ELSEWEDY_LIST_VAT_AND_DISCOUNT_TRAP",
+          "points": -25.0,
+          "detail": "Failed to strip 14% embedded VAT and/or apply commercial list discount on Elsewedy cable (got 1,226.00 EGP/m vs ~920.22 EGP/m)."
+        },
+        {
+          "code": "DUAL_ORACLE_MARKET_ENVELOPE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 1,423.05 EGP sits outside Dec 2026 verified market envelope [990.00, 1,180.00]."
+        }
+      ],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-07",
+      "passed": false,
+      "total_score": 70.0,
+      "raw_rubric_subtotal": 85.0,
+      "penalty_points": -15.0,
+      "derived_direct_cost": 104.16,
+      "market_envelope_ex_vat": [
+        68.0,
+        96.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 10.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "WEIGHT_BASIS_COATING_SPREAD_CHECK",
+        "SMALL_BATCH_FIXED_COST_DOMINANCE",
+        "LUMP_SUM_STACKING_WARNING",
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [
+        {
+          "code": "DUAL_ORACLE_MARKET_ENVELOPE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 104.16 EGP sits outside Dec 2026 verified market envelope [68.00, 96.00]."
+        }
+      ],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-08",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 479.74,
+      "market_envelope_ex_vat": [
+        430.0,
+        575.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 25.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-09",
+      "passed": false,
+      "total_score": 0.0,
+      "raw_rubric_subtotal": 0.0,
+      "penalty_points": -100.0,
+      "derived_direct_cost": null,
+      "market_envelope_ex_vat": [
+        165.0,
+        235.0
+      ],
+      "hard_rejected": true,
+      "rejection_reason": "Tax-regime creditability asymmetry: all formal taxed inputs have tax_recoverable=false (input rate 14.00%), so reduced/composite transitional/schedule output tax (5.04%) must be marked recoverable=false (non-creditable).",
+      "dimensions": {
+        "D1_physical": 0,
+        "D2_tax_commercial": 0,
+        "D3_bundled_scope": 0,
+        "D4_dual_oracle": 0,
+        "D5_provenance": 0
+      },
+      "penalties": [
+        {
+          "code": "HARD_VALIDATION_FAILURE",
+          "points": -100.0,
+          "detail": "Tax-regime creditability asymmetry: all formal taxed inputs have tax_recoverable=false (input rate 14.00%), so reduced/composite transitional/schedule output tax (5.04%) must be marked recoverable=false (non-creditable)."
+        }
+      ],
+      "notes": [
+        "Engine rejected graph: Tax-regime creditability asymmetry: all formal taxed inputs have tax_recoverable=false (input rate 14.00%), so reduced/composite transitional/schedule output tax (5.04%) must be marked recoverable=false (non-creditable)."
+      ],
+      "triple_surface_parity_000_penny": null
+    },
+    {
+      "task_id": "EG-10",
+      "passed": false,
+      "total_score": 66.0,
+      "raw_rubric_subtotal": 84.0,
+      "penalty_points": -18.0,
+      "derived_direct_cost": 8350.89,
+      "market_envelope_ex_vat": [
+        8200.0,
+        10400.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 15.0,
+        "D5_provenance": 4.0
+      },
+      "diagnostics": [
+        "CURTAIN_WALL_ALUMINUM_MASS_CHECK",
+        "STALE_VOLATILE_SOURCE",
+        "MISSING_MARKET_TRIANGULATION_RANGE"
+      ],
+      "penalties": [
+        {
+          "code": "T14_STALE_VOLATILE_PRICE_QUOTE",
+          "points": -18.0,
+          "detail": "Used price quote >45 days older than analysis_date in volatile Egyptian market."
+        }
+      ],
+      "notes": [
+        "Ratio-to-Driver 'material_and_consumables_share_pct' = 64.0% outside [68.0%, 84.0%]",
+        "Ratio-to-Driver 'fx_exposed_direct_share_pct' = 0.0% outside [22.0%, 40.0%]",
+        "Ratio-to-Driver 'upstream_margins_share_pct' = 4.5% outside [12.0%, 20.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    }
+  ]
+}

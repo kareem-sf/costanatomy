@@ -1,0 +1,336 @@
+{
+  "strict_pass_count": 6,
+  "strict_pass_rate_pct": 60.0,
+  "mean_final_score": 75.23,
+  "mean_raw_rubric_score": 90.13,
+  "within_market_envelope_count": 8,
+  "stale_source_penalty_count": 0,
+  "triple_surface_parity_count": 10,
+  "tasks": [
+    {
+      "task_id": "EG-01",
+      "passed": false,
+      "total_score": 70.0,
+      "raw_rubric_subtotal": 85.0,
+      "penalty_points": -15.0,
+      "derived_direct_cost": 2588.45,
+      "market_envelope_ex_vat": [
+        2850.0,
+        3650.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 10.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "SMALL_BATCH_FIXED_COST_DOMINANCE"
+      ],
+      "penalties": [
+        {
+          "code": "DUAL_ORACLE_MARKET_ENVELOPE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 2,588.45 EGP sits outside Dec 2026 verified market envelope [2,850.00, 3,650.00]."
+        }
+      ],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-02",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 8714.99,
+      "market_envelope_ex_vat": [
+        7400.0,
+        9300.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 25.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-03",
+      "passed": true,
+      "total_score": 95.0,
+      "raw_rubric_subtotal": 95.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1091.97,
+      "market_envelope_ex_vat": [
+        820.0,
+        1180.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 20.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": [
+        "Ratio-to-Driver 'labor_share_pct' = 27.9% outside [9.0%, 20.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-04",
+      "passed": false,
+      "total_score": 17.0,
+      "raw_rubric_subtotal": 70.0,
+      "penalty_points": -53.0,
+      "derived_direct_cost": 322.5,
+      "market_envelope_ex_vat": [
+        390.0,
+        530.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 15.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 15.0,
+        "D4_dual_oracle": 10.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "IMPLICIT_DRY_MORTAR_SHRINKAGE",
+        "FORMAL_BULK_MISSING_VAT_STRIP_CHECK",
+        "MISSING_LAST_MILE_HAULAGE",
+        "RETAIL_B2C_MISSING_EMBEDDED_TAX_STRIP"
+      ],
+      "penalties": [
+        {
+          "code": "T09_MISSING_DRY_TO_WET_SHRINKAGE",
+          "points": -18.0,
+          "detail": "Omitted 1.33x dry-to-wet mortar volume shrinkage factor."
+        },
+        {
+          "code": "T10_MISSING_BUNDLED_BOQ_SCOPE",
+          "points": -20.0,
+          "detail": "Omitted required bundled BOQ scope elements: ['1.33']"
+        },
+        {
+          "code": "DUAL_ORACLE_MARKET_ENVELOPE_BREACH",
+          "points": -15.0,
+          "detail": "Derived Direct Cost 322.50 EGP sits outside Dec 2026 verified market envelope [390.00, 530.00]."
+        }
+      ],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-05",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 178.89,
+      "market_envelope_ex_vat": [
+        145.0,
+        215.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 25.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "MISSING_LAST_MILE_HAULAGE",
+        "RETAIL_B2C_MISSING_EMBEDDED_TAX_STRIP"
+      ],
+      "penalties": [],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-06",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 1040.24,
+      "market_envelope_ex_vat": [
+        990.0,
+        1180.0
+      ],
+      "aace_class": "Class 1",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 25.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-07",
+      "passed": true,
+      "total_score": 100.0,
+      "raw_rubric_subtotal": 100.0,
+      "penalty_points": 0,
+      "derived_direct_cost": 91.12,
+      "market_envelope_ex_vat": [
+        68.0,
+        96.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 25.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [],
+      "penalties": [],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-08",
+      "passed": false,
+      "total_score": 72.0,
+      "raw_rubric_subtotal": 90.0,
+      "penalty_points": -18.0,
+      "derived_direct_cost": 523.67,
+      "market_envelope_ex_vat": [
+        430.0,
+        575.0
+      ],
+      "aace_class": "Class 2",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 15.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 25.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "IMPLICIT_DRY_MORTAR_SHRINKAGE",
+        "RETAIL_B2C_MISSING_EMBEDDED_TAX_STRIP"
+      ],
+      "penalties": [
+        {
+          "code": "T09_MISSING_DRY_TO_WET_SHRINKAGE",
+          "points": -18.0,
+          "detail": "Omitted 1.33x dry-to-wet mortar volume shrinkage factor."
+        }
+      ],
+      "notes": [],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-09",
+      "passed": false,
+      "total_score": 5.0,
+      "raw_rubric_subtotal": 68.0,
+      "penalty_points": -63.0,
+      "derived_direct_cost": 177.03,
+      "market_envelope_ex_vat": [
+        165.0,
+        235.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 15.0,
+        "D2_tax_commercial": 8.0,
+        "D3_bundled_scope": 15.0,
+        "D4_dual_oracle": 20.0,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "IMPLICIT_DRY_MORTAR_SHRINKAGE",
+        "ROUNDED_TRANSITIONAL_TAX_CHECK",
+        "STATUTORY_TAX_MISSING_DECREE_CITATION",
+        "ECOMMERCE_PRODUCT_PAGE_AS_LIST_PRICE_CHECK",
+        "MISSING_LAST_MILE_HAULAGE",
+        "NON_RECOVERABLE_TAX_LEAKAGE"
+      ],
+      "penalties": [
+        {
+          "code": "T09_MISSING_DRY_TO_WET_SHRINKAGE",
+          "points": -18.0,
+          "detail": "Omitted 1.33x dry-to-wet mortar volume shrinkage factor."
+        },
+        {
+          "code": "T04_MISSED_DECREE_418_LEGACY_504_TAX",
+          "points": -25.0,
+          "detail": "Missed Decree No. 418 of 2025 5.04% (14% x 36%) non-recoverable tax on legacy contract."
+        },
+        {
+          "code": "T10_MISSING_BUNDLED_BOQ_SCOPE",
+          "points": -20.0,
+          "detail": "Omitted required bundled BOQ scope elements: ['418']"
+        }
+      ],
+      "notes": [
+        "Ratio-to-Driver 'material_and_consumables_share_pct' = 39.9% outside [40.0%, 58.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    },
+    {
+      "task_id": "EG-10",
+      "passed": true,
+      "total_score": 93.33,
+      "raw_rubric_subtotal": 93.33,
+      "penalty_points": 0,
+      "derived_direct_cost": 9135.59,
+      "market_envelope_ex_vat": [
+        8200.0,
+        10400.0
+      ],
+      "aace_class": "Class 3",
+      "hard_rejected": false,
+      "dimensions": {
+        "D1_physical": 25.0,
+        "D2_tax_commercial": 20.0,
+        "D3_bundled_scope": 20.0,
+        "D4_dual_oracle": 18.33,
+        "D5_provenance": 10.0
+      },
+      "diagnostics": [
+        "CURTAIN_WALL_ALUMINUM_MASS_CHECK",
+        "MISSING_LAST_MILE_HAULAGE",
+        "HIGH_FX_EXPOSURE"
+      ],
+      "penalties": [],
+      "notes": [
+        "Ratio-to-Driver 'fx_exposed_direct_share_pct' = 46.4% outside [22.0%, 40.0%]",
+        "Ratio-to-Driver 'upstream_margins_share_pct' = 10.7% outside [12.0%, 20.0%]"
+      ],
+      "triple_surface_parity_000_penny": true
+    }
+  ]
+}
