@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "item_name": "عزل رطوبة للأسطح بلفائف البيتومين المعدل المسلح بالبوليستر سمك 4 مم (إنسوتك 1×10 م) شاملة البرايمر ورقبة القزازة ووزرات الدراوي 25 سم واللحام بالبشبوري واختبار الغمر 48 ساعة — Roof Waterproofing 4mm Polyester-Reinforced Modified Bitumen Membrane (Insutech)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 85.0,
+    "location": "Abu Zaabal, Qalyubia, Egypt (أبو زعبل — القليوبية، مصر)",
+    "target_currency": "EGP",
+    "analysis_date": "2026-12-21",
+    "depth": "L2_INDUSTRIAL",
+    "optional_market_reference_range": {
+      "low": 165.0,
+      "high": 245.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://ektesad.com/mag/article/tklfh-azl-sth-almnzl-fy-msr-2026-sar-almtr-wafdl-anwaa-alazl"
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.97,
+      "source_url": "https://www.youm7.com/story/2026/12/22/%D8%A7%D8%B3%D8%AA%D9%82%D8%B1%D8%A7%D8%B1-%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A7%D8%B1-%D9%85%D9%82%D8%A7%D8%A8%D9%84-%D8%A7%D9%84%D8%AC%D9%86%D9%8A%D9%87-%D9%81%D9%89-%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D8%AA%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1/7664262",
+      "as_of": "2026-12-21"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_waterproofing_materials",
+      "name": "توريد لفائف الممبرين والبرايمر ومونة رقبة القزازة والغاز — Waterproofing Materials & Consumables Supply",
+      "actor": "Authorized Waterproofing Distributor (Insutech / Insumat)",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "c1_insutech_membrane",
+          "name": "لفائف بيتومين معدل مسلح بالبوليستر سمك 4 مم إنسوتك (1×10 م) مع التراكبات ووزرات الدراوي 25 سم — Insutech 4mm Polyester-Reinforced Modified Bitumen Membrane (0.10 roll/m2 flat × 1.20 overlap+upstand)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.10,
+          "conversion_multiplier": 1.20,
+          "unit": "roll",
+          "unit_cost": 810.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [0.0],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://bnaia.com/ar/details/insutech-membrane-4-mm",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "c2_bitumen_primer",
+          "name": "دهان برايمر بيتوميني بارد (إنسوكوت / برايمرتك WBR) لتحضير السطح — Cold-Applied Bitumen Primer Coat",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.035,
+          "conversion_multiplier": 1.0,
+          "unit": "bucket",
+          "unit_cost": 200.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [0.05],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://tawredate.com/product.php?id=420",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "c3_fillet_cement",
+          "name": "أسمنت لرقبة القزازة بالمونة (معامل تحويل 1.33 للجاف إلى الرطب) — Portland Cement for Perimeter Cant Strip / Fillet Mortar (1.33 dry-to-wet bulking)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.0024,
+          "conversion_multiplier": 1.33,
+          "unit": "ton",
+          "unit_cost": 4100.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [0.05],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.youm7.com/story/2026/12/22/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AB%D9%84%D8%A7%D8%AB%D8%A7%D8%A1-22-%D8%AF%D9%8A%D8%B3%D9%85%D8%B1-2026-%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86-%D9%81%D9%89/7663796",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "c4_fillet_sand",
+          "name": "رمل نظيف لرقبة القزازة بالمونة (معامل تحويل 1.33 للجاف إلى الرطب) — Clean Sand for Cant Strip / Fillet Mortar (1.33 dry-to-wet void consolidation)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.008,
+          "conversion_multiplier": 1.33,
+          "unit": "m3",
+          "unit_cost": 240.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [0.05],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.borsaegy.com/price/%D8%A7%D9%84%D8%B1%D9%85%D9%84/",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "c5_lpg_gas",
+          "name": "أسطوانات غاز بوتاجاز تجارية 25 كجم للحام بالبشبوري — Commercial LPG Gas Cylinders (25 kg) for Torch Welding",
+          "category": "consumable",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 2.0,
+          "conversion_multiplier": 1.0,
+          "unit": "cylinder",
+          "unit_cost": 600.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [0.0],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "verified_quote",
+          "source_url": "https://www.elzmannews.com/550539",
+          "as_of": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": "s2_specialist_execution",
+      "name": "تنفيذ العزل والاختبار وهامش المقاول المتخصص والضريبة — Specialist Waterproofing Installation, 48h Flood Test & VAT",
+      "actor": "Specialist Waterproofing Subcontractor",
+      "depends_on": ["s1_waterproofing_materials"],
+      "components": [
+        {
+          "id": "c6_torch_and_test_eq",
+          "name": "معدات اللحام بالبشبوري وسدادات ومياه اختبار الغمر لمدة 48 ساعة — LPG Torch Welding Rig & 48-Hour Water Flood Test Setup",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 1400.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [0.0],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://rapid-eg.com/ar/blogs/%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%B9%D8%B2%D9%84-%D8%A7%D9%84%D8%B1%D8%B7%D9%88%D8%A8%D8%A9",
+          "as_of": "2026-12-21"
+        },
+        {
+          "id": "c7_waterproofing_labor",
+          "name": "مصنعية تنظيف السطح ودهان البرايمر وعمل رقبة القزازة ولحام لفائف الممبرين ووزرات الدراوي والاختبار — Waterproofing Specialist Crew Labor (Prep, Primer, Cant Strip, Torch Welding, Upstands & 48h Test)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 48.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [0.0],
+          "loss_mode": "compounding",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "confidence": "benchmark",
+          "source_url": "https://rapid-eg.com/ar/blogs/%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%B9%D8%B2%D9%84-%D8%A7%D9%84%D8%B1%D8%B7%D9%88%D8%A8%D8%A9",
+          "as_of": "2026-12-21"
+        }
+      ],
+      "margin": {
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.10,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "Statutory Output VAT (14% — Law 67/2016 as amended by Law 157/2025)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true
+      }
+    }
+  ]
+}
