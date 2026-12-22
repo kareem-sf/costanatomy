@@ -1,29 +1,36 @@
 {
   "schema_version": "1.0",
   "project": {
-    "item_name": "Stick Curtain Wall System — Thermal Break Aluminum + Low-E Tempered DGU",
+    "item_name": "Stick Curtain Wall System — Thermal Break Aluminum (6063-T6) + Low-E Tempered Argon DGU",
+    "asker_role": "Main Contractor",
     "item_unit": "m2",
     "analysis_quantity": 1500,
     "target_currency": "EGP",
     "location": "New Cairo, Egypt",
     "depth_level": "L3_DEEP_RAW",
     "analysis_date": "2026-12-21",
-    "specification_summary": "Stick-built structural glazing curtain wall, 6063-T6 thermal break (PA66 GF25) aluminum profiles 16 kg/m2, PVDF coating, 6+12+6 mm Low-E tempered DGU with argon & structural silicone, SS304/galvanized slab-edge brackets, mineral wool firestop.",
+    "specification_summary": "Stick-built structural glazing curtain wall (55 mm thermal-break series), 6063-T6 aluminum profiles (13.2 kg/m2 net) with PA66 GF25 thermal break & PVDF coating, 6+12+6 mm Low-E tempered Argon DGU with structural silicone, SS304/galvanized slab-edge brackets, mineral wool firestop. Direct Cost to Main Contractor.",
     "optional_quoted_unit_price": 24500,
-    "asker_role": "Main Contractor"
+    "optional_market_reference_range": {
+      "low": 16200.0,
+      "high": 19800.0,
+      "as_of": "2026-12-16",
+      "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+      "notes": "Dec 2026 Egyptian thermal-break Low-E DGU stick curtain wall Direct-Cost market envelope (excl. Main Contractor OH&P and 14% recoverable VAT)"
+    }
   },
   "fx_rates": {
     "USD": {
-      "rate": 50.5,
+      "rate": 53.9221,
       "as_of": "2026-12-21",
-      "source_url": "https://open.er-api.com/v6/latest/USD"
+      "source_url": "https://www.arabfinance.com/en/news/newdetails/cbe-offers-egp-150-billion-treasury-bills-on-december-20"
     }
   },
   "stages": [
     {
       "id": "s1_raw_aluminium_billet",
-      "name": "Primary Aluminium Billet (6063-T6 Feedstock)",
-      "actor": "Primary Smelter (Upstream Metal)",
+      "name": "Primary Aluminium Billet (Egyptalum 6063-T6 Feedstock)",
+      "actor": "Primary Smelter (Egyptalum — Nag Hammadi)",
       "stage_type": "raw_material",
       "metadata": {
         "alloy": "AA 6063-T6",
@@ -32,32 +39,36 @@
       "components": [
         {
           "id": "al_billet",
-          "name": "Primary Aluminium 6063 Billet (LME + Regional Premium)",
-          "quantity_per_unit": 16.0,
+          "name": "Primary Aluminium 6063 Homogenized Billet (195,000 EGP/MT Ex-Works Excl. VAT)",
+          "category": "material",
+          "delivery_basis": "ex_works",
+          "source_tier": "official_bulletin",
+          "quantity_per_unit": 13.2,
+          "conversion_multiplier": 1.0,
           "unit": "kg",
           "cost_basis": "per_unit",
-          "unit_cost": 2.85,
-          "currency": "USD",
+          "unit_cost": 195.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.0,
           "losses_pct": [
             0.08,
             0.03
           ],
           "loss_mode": "compounding",
           "confidence": "official_index",
-          "as_of": "2026-12-21",
-          "source_url": "https://www.lme.com/metals/non-ferrous/lme-aluminium",
-          "notes": "8% extrusion/cutting offcut + 3% site handling waste (compounding)"
+          "as_of": "2026-12-16",
+          "source_url": "https://www.egyin.com/article/167253/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%AE%D8%A7%D9%85-%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A7%D9%84%D8%B7%D9%86",
+          "notes": "13.2 kg/m2 net stick-system framing + 8% extrusion/cutting offcut + 3% handling waste (compounding)"
         }
       ]
     },
     {
       "id": "s2_extrusion_coating",
-      "name": "Aluminum Extrusion, Heat Treatment & PVDF Surface Coating",
-      "actor": "Aluminum Extruder & Coater",
+      "name": "Aluminum Extrusion, T6 Heat Treatment & PVDF Architectural Surface Coating",
+      "actor": "Aluminum Extruder & PVDF Coater",
       "stage_type": "manufacturing",
       "metadata": {
-        "finish": "PVDF 25-30 um exterior grade",
-        "moq_note": "Standard 300 kg/profile MOQ"
+        "finish": "PVDF 25-30 um exterior Kynar 500 grade"
       },
       "depends_on": [
         "s1_raw_aluminium_billet"
@@ -65,91 +76,88 @@
       "components": [
         {
           "id": "extrusion_conv",
-          "name": "Extrusion Pressing & T6 Heat Treatment Conversion",
-          "quantity_per_unit": 17.92,
+          "name": "Extrusion Pressing & T6 Aging Conversion (on gross extruded profile mass)",
+          "category": "material",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "quantity_per_unit": 13.2,
+          "conversion_multiplier": 1.1206,
           "unit": "kg",
           "cost_basis": "per_unit",
-          "unit_cost": 0.46,
-          "currency": "USD",
-          "loss_pct": 0.0,
+          "unit_cost": 32.0,
+          "currency": "EGP",
           "confidence": "benchmark",
-          "as_of": "2026-12-21",
-          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
+          "as_of": "2026-12-16",
+          "source_url": "https://www.almanar-aluminium.com/index.php/product/ProductFeatures/48"
         },
         {
           "id": "surface_pvdf",
-          "name": "Architectural PVDF Coating & Quality Check",
-          "quantity_per_unit": 17.92,
+          "name": "3-Coat Architectural PVDF Fluorocarbon Coating & Chromate Pre-Treatment",
+          "category": "material",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "quantity_per_unit": 13.2,
+          "conversion_multiplier": 1.1206,
           "unit": "kg",
           "cost_basis": "per_unit",
-          "unit_cost": 0.45,
-          "currency": "USD",
-          "loss_pct": 0.0,
+          "unit_cost": 44.0,
+          "currency": "EGP",
           "confidence": "benchmark",
-          "as_of": "2026-12-21",
-          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
+          "as_of": "2026-12-16",
+          "source_url": "https://www.almanar-aluminium.com/index.php/product/ProductFeatures/48"
         },
         {
           "id": "die_amort",
-          "name": "Custom Extrusion Die Set Amortization (Lump Sum / 1500 m2)",
+          "name": "Custom Thermal-Break Extrusion Die Set Tooling (Amortized over 1,500 m2)",
+          "category": "equipment",
           "quantity_per_unit": 1,
           "unit": "lot",
           "cost_basis": "lump_sum_amortized",
-          "unit_cost": 9000,
-          "currency": "USD",
-          "loss_pct": 0.0,
-          "confidence": "assumed",
-          "as_of": "2026-12-21",
-          "notes": "Amortized over project quantity"
+          "unit_cost": 360000.0,
+          "currency": "EGP",
+          "confidence": "benchmark",
+          "as_of": "2026-12-16",
+          "notes": "Amortized over 1,500 m2 project facade quantity"
         }
-      ],
-      "margin": {
-        "label": "Extruder Conversion Margin",
-        "mode": "markup",
-        "basis": "stage_total",
-        "pct": 0.12,
-        "confidence": "benchmark"
-      }
+      ]
     },
     {
       "id": "s3_glass_dgu",
-      "name": "Float Glass -> Low-E -> Tempering & DGU Assembly",
-      "actor": "Glass Processor (IGU Factory)",
+      "name": "Float Glass -> Soft-Coat Low-E -> Tempering & Argon DGU Assembly",
+      "actor": "Architectural Glass Processor (IGU Factory)",
       "stage_type": "manufacturing",
       "metadata": {
-        "makeup": "6mm Low-E Tempered + 12mm Argon Spacer + 6mm Clear Tempered"
+        "makeup": "6mm Low-E Tempered + 12mm Argon Warm-Edge Spacer + 6mm Clear Tempered"
       },
       "components": [
         {
           "id": "dgu_unit",
-          "name": "Double Glazed Unit (6+12+6 Low-E Tempered + Argon + PIB/Silicone)",
+          "name": "Double Glazed Unit (6+12+6 Solar-Control Low-E Tempered + Argon + Structural Silicone Seal)",
+          "category": "material",
+          "delivery_basis": "ex_works",
+          "source_tier": "manufacturer_list",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 78.0,
-          "currency": "USD",
+          "unit_cost": 4389.0,
+          "currency": "EGP",
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
           "losses_pct": [
             0.05
           ],
           "loss_mode": "compounding",
-          "confidence": "benchmark",
-          "as_of": "2026-12-21",
-          "source_url": "https://www.mirrorglassfactory.com/product/insulated-glass-panels-cost.html",
-          "notes": "Includes 5% glass breakage/nesting allowance"
+          "confidence": "verified_quote",
+          "as_of": "2026-12-15",
+          "source_url": "https://eldarderyglass.com/%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D8%B2%D8%AC%D8%A7%D8%AC-%D8%A7%D9%84%D8%B3%D9%8A%D9%83%D9%88%D8%B1%D9%8A%D8%AA-10-%D9%85%D9%85/",
+          "notes": "VAT-inclusive factory IGU quote stripped of 14% recoverable input VAT + 5% nesting/breakage allowance"
         }
-      ],
-      "margin": {
-        "label": "Glass Processor Margin",
-        "mode": "markup",
-        "basis": "stage_total",
-        "pct": 0.1,
-        "confidence": "benchmark"
-      }
+      ]
     },
     {
       "id": "s4_system_house_accessories",
-      "name": "Thermal Break, EPDM Gaskets, Structural Silicone, Brackets & Firestop",
-      "actor": "System House & Specialty Distributors",
+      "name": "Imported PA66 Thermal Break, EPDM Gaskets, Structural Silicone, Brackets & Firestop",
+      "actor": "System House & Specialty Facade Importers",
       "stage_type": "intermediary",
       "depends_on": [
         "s2_extrusion_coating",
@@ -158,89 +166,105 @@
       "components": [
         {
           "id": "pa66_epdm",
-          "name": "PA66 GF25 Thermal Break Strips & EPDM Gaskets",
+          "name": "Imported PA66 GF25 Polyamide Thermal-Break Strips & Co-Extruded EPDM Gaskets (CIF)",
+          "category": "material",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 16.0,
+          "unit_cost": 24.0,
           "currency": "USD",
-          "loss_pct": 0.05,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-21",
+          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
         },
         {
           "id": "silicone_ssg",
-          "name": "Structural & Weather Silicone (Dow 795 / Sika SG-500 grade)",
+          "name": "Two-Part Structural & Weather Silicone Sealants (Dow 795 / SikaHyflex SG-500 CIF)",
+          "category": "material",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 10.5,
+          "unit_cost": 16.5,
           "currency": "USD",
-          "loss_pct": 0.1,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-21",
+          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
         },
         {
           "id": "brackets_firestop",
-          "name": "Galvanized/SS304 Slab-Edge Brackets, Anchors & Mineral Wool Firestop",
+          "name": "SS304/Galvanized Dead & Wind-Load Slab-Edge Brackets, Mechanical Anchors & Mineral Wool Firestop",
+          "category": "material",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 18.0,
+          "unit_cost": 26.0,
           "currency": "USD",
-          "loss_pct": 0.03,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-21",
+          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
         }
-      ],
-      "margin": {
-        "label": "System House & Importer / Distributor Margin",
-        "mode": "markup",
-        "basis": "stage_total",
-        "pct": 0.15,
-        "confidence": "benchmark"
-      }
+      ]
     },
     {
       "id": "s5_logistics_customs",
-      "name": "Freight, Crating, Port Clearance & Customs Duties",
+      "name": "Customs Duties on Imported Accessories & Crated Inland Transport to New Cairo",
       "actor": "Freight Forwarder & Customs Broker",
       "stage_type": "logistics",
       "metadata": {
-        "incoterm": "CIF Alexandria -> DDP New Cairo Site"
+        "incoterm": "CIF Alexandria & Ex-Works Local Factories -> DDP New Cairo Site"
       },
       "depends_on": [
         "s4_system_house_accessories"
       ],
       "components": [
         {
-          "id": "freight_inland",
-          "name": "Packaging, Crating & Inland Transport to Workshop/Site",
+          "id": "customs_clearance_imported",
+          "name": "Customs Duty & Alexandria Port Clearance on Imported Thermal-Break/Silicone/Brackets",
+          "category": "logistics",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 650,
+          "unit_cost": 460.0,
           "currency": "EGP",
-          "loss_pct": 0.0,
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
-        }
-      ],
-      "percentage_adders": [
+          "as_of": "2026-12-16"
+        },
         {
-          "name": "Blended Import Duties & Clearance on Imported Components",
-          "pct": 0.07,
-          "basis": "cumulative_cost",
-          "confidence": "assumed",
-          "as_of": "2026-12-21",
-          "notes": "Blended effective duty across locally extruded + imported glass/accessories"
+          "id": "freight_inland",
+          "name": "Stillage Crating, A-Frame Glass Racks & Inland Transport to Workshop/New Cairo Site",
+          "category": "logistics",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "cost_basis": "per_unit",
+          "unit_cost": 420.0,
+          "currency": "EGP",
+          "confidence": "benchmark",
+          "as_of": "2026-12-16"
         }
       ]
     },
     {
       "id": "s6_fabrication_testing",
-      "name": "Shop Drawings, Structural Calc, CNC Fabrication & Mockup Testing",
-      "actor": "Facade Fabricator (Specialist Subcontractor Workshop)",
+      "name": "Shop Drawings, Structural Wind-Load Calc, CNC Fabrication & Mockup Water Testing",
+      "actor": "Facade Fabricator Workshop",
       "stage_type": "fabrication",
       "depends_on": [
         "s5_logistics_customs"
@@ -248,33 +272,33 @@
       "components": [
         {
           "id": "shop_cnc",
-          "name": "CNC Cutting, Machining, Thermal-Break Rolling & Workshop Assembly",
+          "name": "CNC 4-Axis Machining, Thermal-Break Knurling/Rolling & Structural Glazing Workshop Crew",
+          "category": "labor",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 1450,
+          "unit_cost": 920.0,
           "currency": "EGP",
-          "loss_pct": 0.0,
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-16"
         },
         {
           "id": "eng_vmu_pmu",
-          "name": "Engineering, Shop Drawings, VMU & Field Water Testing (Amortized / 1500 m2)",
+          "name": "Facade Engineering, Shop Drawings, VMU & AAMA 501.2 Hose Water Testing Rig (Amortized / 1,500 m2)",
+          "category": "equipment",
           "quantity_per_unit": 1,
           "unit": "lot",
           "cost_basis": "lump_sum_amortized",
-          "unit_cost": 450000,
+          "unit_cost": 450000.0,
           "currency": "EGP",
-          "loss_pct": 0.0,
-          "confidence": "assumed",
-          "as_of": "2026-12-21"
+          "confidence": "benchmark",
+          "as_of": "2026-12-16"
         }
       ]
     },
     {
       "id": "s7_site_install",
-      "name": "Site Installation, Hoisting, Access & Subcontractor Margin",
+      "name": "Site Installation, Mast-Climber Access, Hoisting & Specialist Subcontractor Margin",
       "actor": "Facade Specialist Subcontractor (Site)",
       "stage_type": "site_execution",
       "depends_on": [
@@ -283,38 +307,39 @@
       "components": [
         {
           "id": "site_crew",
-          "name": "Site Installation Crew (Survey, Brackets, Mullions, Glazing, Sealing)",
+          "name": "Site Installation Crew (Total-Station Survey, Brackets, Mullions, DGU Glazing & Perimeter Sealing)",
+          "category": "labor",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 1650,
+          "unit_cost": 1180.0,
           "currency": "EGP",
-          "loss_pct": 0.0,
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-16"
         },
         {
           "id": "hoist_scaffold",
-          "name": "External Scaffolding / Mast Climber & Glass Hoisting Equipment",
+          "name": "Mast Climbers / Double External Scaffolding & Vacuum Glass Hoisting Equipment",
+          "category": "equipment",
           "quantity_per_unit": 1.0,
           "unit": "m2",
           "cost_basis": "per_unit",
-          "unit_cost": 750,
+          "unit_cost": 680.0,
           "currency": "EGP",
-          "loss_pct": 0.0,
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-16"
         }
       ],
       "margin": {
-        "label": "Facade Subcontractor OH&P",
+        "label": "Facade Specialist Subcontractor OH&P & 10-Year Warranty Markup",
         "mode": "markup",
         "basis": "cumulative_cost",
         "pct": 0.14,
-        "confidence": "benchmark"
+        "confidence": "benchmark",
+        "as_of": "2026-12-16"
       },
       "tax": {
-        "name": "Egypt VAT (14% — Law 157/2025, Recoverable Footnote)",
+        "name": "Egypt Contracting Output VAT (14% — Law No. 157 of 2025, Recoverable via E-Invoice)",
         "pct": 0.14,
         "basis": "cumulative_cost",
         "recoverable": true,

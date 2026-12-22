@@ -9,7 +9,14 @@
     "location": "أبو زعبل (مصنع 18) — القليوبية، مصر",
     "depth_level": "L3_DEEP_RAW",
     "analysis_date": "2026-12-21",
-    "specification_summary": "مقايسة محطة رفع الصرف الصحي (غرفة الحارس) بمجمع مصانع أبو زعبل — بند 2/1 بكمية 10 م3: توريد وصب خرسانة عادية للأساسات نوع (20/20) عيار 300 كجم أسمنت بورتلاندي عادي CEM I 42.5N + 0.80 م3 زلط + 0.40 م3 رمل حرش شاملة الشدة الخشبية والدمك والمعالجة. Direct Cost للمقاول العام بدون هامش ربحه وبدون 14% VAT المستردة."
+    "specification_summary": "مقايسة محطة رفع الصرف الصحي (غرفة الحارس) بمجمع مصانع أبو زعبل — بند 2/1 بكمية 10 م3: توريد وصب خرسانة عادية للأساسات نوع (20/20) عيار 300 كجم أسمنت بورتلاندي عادي CEM I 42.5N + 0.80 م3 زلط + 0.40 م3 رمل حرش شاملة الشدة الخشبية والدمك والمعالجة. Direct Cost للمقاول العام بدون هامش ربحه وبدون 14% VAT المستردة.",
+    "optional_market_reference_range": {
+      "low": 2850.0,
+      "high": 3650.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://kaydc-eg.com/%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D8%A9-%D8%A7%D9%84%D8%AC%D8%A7%D9%87%D8%B2%D8%A9/",
+      "notes": "نطاق التكلفة المباشرة لصب خرسانة عادية 300 كجم/م3 بكمية صغيرة 10 م3 شاملة الشدة الخشبية والمصنعية (بدون هامش المقاول العام وبدون 14% ض.ق.م)"
+    }
   },
   "fx_rates": {
     "USD": {
@@ -28,12 +35,18 @@
         {
           "id": "limestone_clay_gypsum",
           "name": "خامات محجر الأسمنت (حجر جيري + طفلة + 5% جبس) وإهلاك الخطوط (لـ 0.30 طن أسمنت)",
+          "category": "material",
+          "delivery_basis": "quarry",
           "quantity_per_unit": 0.30,
+          "conversion_multiplier": 1.0,
           "unit": "t",
           "cost_basis": "per_unit",
           "unit_cost": 780.0,
           "currency": "EGP",
-          "losses_pct": [0.02, 0.04],
+          "losses_pct": [
+            0.02,
+            0.04
+          ],
           "loss_mode": "compounding",
           "confidence": "benchmark",
           "as_of": "2026-12-21",
@@ -43,12 +56,17 @@
         {
           "id": "kiln_fuel_power",
           "name": "وقود أفران الكلنكر (فحم/غاز صناعي) وكهرباء الطواحين",
+          "category": "energy",
           "quantity_per_unit": 0.30,
+          "conversion_multiplier": 1.0,
           "unit": "t",
           "cost_basis": "per_unit",
           "unit_cost": 1750.0,
           "currency": "EGP",
-          "losses_pct": [0.02, 0.04],
+          "losses_pct": [
+            0.02,
+            0.04
+          ],
           "loss_mode": "compounding",
           "confidence": "benchmark",
           "as_of": "2026-12-09",
@@ -62,7 +80,7 @@
         "pct": 0.245,
         "confidence": "official_index",
         "as_of": "2026-12-21",
-        "source_url": "https://www.youm7.com/story/2026/12/21/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D9%8A-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A7%D8%AB%D9%86%D9%8A%D9%86-21-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A7%D9%84%D8%B7%D9%86-%D8%A8%D9%804000-%D8%AC%D9%86%D9%8A%D9%87/7663066"
+        "source_url": "https://www.youm7.com/story/2026/12/21/%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A7%D8%AB%D9%86%D9%8A%D9%86-21-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A7%D9%84%D8%B7%D9%86-%D8%A8%D9%804000-%D8%AC%D9%86%D9%8A%D9%87/7663066"
       }
     },
     {
@@ -70,19 +88,23 @@
       "name": "نقل وتوزيع الأسمنت السائب من المصنع لمحطة الخلط",
       "actor": "ناقل/وكيل الأسمنت السائب",
       "stage_type": "logistics",
-      "depends_on": ["s1_cement_factory_origin"],
+      "depends_on": [
+        "s1_cement_factory_origin"
+      ],
       "components": [
         {
           "id": "cement_silo_haul",
-          "name": "نولون شاحنات السيلو (Bulk Cement Tanker) لمحطة الخلط",
-          "quantity_per_unit": 0.3189,
+          "name": "نولون شاحنات السيلو (Bulk Cement Tanker) لمحطة الخلط بعد تحريك السولار 22.50 ج.م/لتر",
+          "category": "logistics",
+          "quantity_per_unit": 0.30,
+          "conversion_multiplier": 1.0629,
           "unit": "t",
           "cost_basis": "per_unit",
-          "unit_cost": 210.0,
+          "unit_cost": 225.0,
           "currency": "EGP",
           "confidence": "benchmark",
-          "as_of": "2026-12-21",
-          "source_url": "https://www.elwatannews.com/news/details/8421464"
+          "as_of": "2026-12-14",
+          "source_url": "https://www.enerdata.net/publications/daily-energy-news/egypt-raises-fuel-prices-19-second-hike-2026.html"
         }
       ],
       "margin": {
@@ -90,7 +112,8 @@
         "mode": "markup",
         "basis": "stage_total",
         "pct": 0.08,
-        "confidence": "benchmark"
+        "confidence": "benchmark",
+        "as_of": "2026-12-14"
       }
     },
     {
@@ -102,12 +125,18 @@
         {
           "id": "gravel_quarry",
           "name": "زلط/سن نظيف تسليم أرض المحجر بدون نقل (قراءة 21 ديسمبر 2026)",
+          "category": "material",
+          "delivery_basis": "quarry",
           "quantity_per_unit": 0.80,
+          "conversion_multiplier": 1.0,
           "unit": "m3",
           "cost_basis": "per_unit",
           "unit_cost": 275.0,
           "currency": "EGP",
-          "losses_pct": [0.03, 0.04],
+          "losses_pct": [
+            0.03,
+            0.04
+          ],
           "loss_mode": "compounding",
           "confidence": "official_index",
           "as_of": "2026-12-21",
@@ -116,12 +145,18 @@
         {
           "id": "sand_quarry",
           "name": "رمل حرش نظيف تسليم أرض المحجر بدون نقل (قراءة 21 ديسمبر 2026)",
+          "category": "material",
+          "delivery_basis": "quarry",
           "quantity_per_unit": 0.40,
+          "conversion_multiplier": 1.0,
           "unit": "m3",
           "cost_basis": "per_unit",
           "unit_cost": 125.0,
           "currency": "EGP",
-          "losses_pct": [0.04, 0.04],
+          "losses_pct": [
+            0.04,
+            0.04
+          ],
           "loss_mode": "compounding",
           "confidence": "official_index",
           "as_of": "2026-12-21",
@@ -129,8 +164,10 @@
         },
         {
           "id": "tipper_haul_tolls",
-          "name": "نولون القلابات وكارتة الطرق والتحميل من المحجر لمحطة الخلط (لإجمالي 1.29 م3 ركام)",
-          "quantity_per_unit": 1.29,
+          "name": "نولون القلابات وكارتة الطرق والتحميل من المحجر لمحطة الخلط (لإجمالي 1.20 م3 صافي × 1.0776)",
+          "category": "logistics",
+          "quantity_per_unit": 1.20,
+          "conversion_multiplier": 1.0776,
           "unit": "m3",
           "cost_basis": "per_unit",
           "unit_cost": 185.0,
@@ -145,7 +182,8 @@
         "mode": "markup",
         "basis": "stage_total",
         "pct": 0.10,
-        "confidence": "benchmark"
+        "confidence": "benchmark",
+        "as_of": "2026-12-19"
       }
     },
     {
@@ -153,39 +191,59 @@
       "name": "تشغيل محطة الخرسانة الجاهزة والإضافات ونقل الخلاطة للموقع (أبو زعبل)",
       "actor": "محطة الخرسانة الجاهزة (RMC Supplier)",
       "stage_type": "manufacturing",
-      "depends_on": ["s2_cement_bulk_logistics", "s3_quarry_aggregates"],
+      "depends_on": [
+        "s2_cement_bulk_logistics",
+        "s3_quarry_aggregates"
+      ],
       "components": [
         {
           "id": "water_admixture",
           "name": "مياه خلط معالجة + إضافات ملدنة (Plasticizer) وضبط جودة المكعبات",
-          "quantity_per_unit": 1.0417,
+          "category": "material",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0417,
           "unit": "m3",
           "cost_basis": "per_unit",
-          "unit_cost": 55.0,
+          "unit_cost": 58.0,
           "currency": "EGP",
           "confidence": "benchmark",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-15"
         },
         {
           "id": "plant_mixer_op",
-          "name": "تكلفة تشغيل وإهلاك المحطة ونقل عربات الخلاطة (2 نقلة لـ 10 م3 صب مباشر/مزراب)",
-          "quantity_per_unit": 1.0417,
+          "name": "تشغيل المحطة ونقل عربات الخلاطة (صب مباشر بالمزراب بدون مضخة)",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0417,
           "unit": "m3",
           "cost_basis": "per_unit",
-          "unit_cost": 330.0,
+          "unit_cost": 335.0,
           "currency": "EGP",
           "confidence": "benchmark",
-          "as_of": "2026-10-10",
+          "as_of": "2026-12-12",
+          "source_url": "https://alsakr-gc.com/prices/concrete/"
+        },
+        {
+          "id": "short_load_fee",
+          "name": "رسوم حمولة خلاطة ثانية ناقصة (Short-Load Fee لصب 10 م3 على نقلتين)",
+          "category": "logistics",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "cost_basis": "lump_sum_amortized",
+          "unit_cost": 850.0,
+          "currency": "EGP",
+          "confidence": "benchmark",
+          "as_of": "2026-12-12",
           "source_url": "https://alsakr-gc.com/prices/concrete/"
         }
       ],
       "margin": {
-        "label": "هامش محطة الخرسانة الجاهزة (15% Margin على سعر بيع الخرسانة)",
+        "label": "هامش محطة الخرسانة الجاهزة (14% Margin على سعر بيع الخرسانة)",
         "mode": "margin",
         "basis": "cumulative_cost",
-        "pct": 0.15,
+        "pct": 0.14,
         "confidence": "benchmark",
-        "as_of": "2026-10-10",
+        "as_of": "2026-12-12",
         "source_url": "https://alsakr-gc.com/prices/concrete/"
       }
     },
@@ -194,15 +252,19 @@
       "name": "إهلاك خشب الشدة لجناب الأساسات ونقل العدة والمسامير",
       "actor": "مغلق/تاجر الأخشاب ونقل العدة",
       "stage_type": "intermediary",
-      "depends_on": ["s4_rmc_plant_mixing_delivery"],
+      "depends_on": [
+        "s4_rmc_plant_mixing_delivery"
+      ],
       "components": [
         {
           "id": "swedish_timber_depr",
-          "name": "إهلاك خشب موسكي/سويدي للجناب والدكم (19,000 ج.م/م3 موزعة على ~11 مرة استخدام)",
-          "quantity_per_unit": 0.0042,
+          "name": "إهلاك خشب موسكي/سويدي لجناب القواعد المنفصلة والدكم (19,500 ج.م/م3 موزعة على ~11 استخداماً)",
+          "category": "consumable",
+          "quantity_per_unit": 0.0046,
+          "conversion_multiplier": 1.0,
           "unit": "m3",
           "cost_basis": "per_unit",
-          "unit_cost": 19000.0,
+          "unit_cost": 19500.0,
           "currency": "EGP",
           "confidence": "official_index",
           "as_of": "2026-12-21",
@@ -211,6 +273,7 @@
         {
           "id": "nails_wire_oil",
           "name": "مسامير خرسانة وشنبر وزيت فك شدات",
+          "category": "consumable",
           "quantity_per_unit": 1.0,
           "unit": "m3",
           "cost_basis": "per_unit",
@@ -221,15 +284,16 @@
         },
         {
           "id": "formwork_trucking_10m3",
-          "name": "نقل عدة الخشب ذهاباً وإياباً للموقع (3,000 ج.م مقطوعية موزعة على كمية المقايسة 10 م3)",
+          "name": "نقل عدة الخشب ذهاباً وإياباً بسيارة ربع/نصف نقل للموقع (مقطوعية موزعة على 10 م3)",
+          "category": "logistics",
           "quantity_per_unit": 1,
           "unit": "lot",
           "cost_basis": "lump_sum_amortized",
-          "unit_cost": 3000.0,
+          "unit_cost": 2400.0,
           "currency": "EGP",
-          "confidence": "assumed",
-          "as_of": "2026-12-21",
-          "notes": "فخ الكمية الصغيرة 10 م3: النقل الثابت يضيف 300 ج.م/م3"
+          "confidence": "benchmark",
+          "as_of": "2026-12-14",
+          "notes": "نقل ثابت لعدة النجارة ذهاباً وإياباً موزعة على كمية المقايسة 10 م3"
         }
       ]
     },
@@ -238,19 +302,34 @@
       "name": "مصنعية نجارة الجناب والصب والدمك بالهزاز والمعالجة بالمياه",
       "actor": "طقم مصنعية النجارة والصب بالموقع",
       "stage_type": "site_execution",
-      "depends_on": ["s5_formwork_timber_consumables"],
+      "depends_on": [
+        "s5_formwork_timber_consumables"
+      ],
       "components": [
         {
-          "id": "carpenter_pour_daywork",
-          "name": "طقم نجار مسلح + مساعد + 2 فرمجية صب وفك + هزاز ميكانيكي ومعالجة (مقطوعية لـ 10 م3)",
-          "quantity_per_unit": 1,
-          "unit": "lot",
-          "cost_basis": "lump_sum_amortized",
-          "unit_cost": 3800.0,
+          "id": "vibrator_curing_plant",
+          "name": "إيجار هزاز خرسانة ميكانيكي وموتور مياه المعالجة",
+          "category": "equipment",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "cost_basis": "per_unit",
+          "unit_cost": 65.0,
+          "currency": "EGP",
+          "confidence": "benchmark",
+          "as_of": "2026-12-14"
+        },
+        {
+          "id": "carpenter_pour_crew",
+          "name": "مصنعية نجار مسلح ومساعد وفرمجية صب وفك جناب وتعتيق ومعالجة (يد فقط بدون خشب)",
+          "category": "labor",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "cost_basis": "per_unit",
+          "unit_cost": 315.0,
           "currency": "EGP",
           "confidence": "benchmark",
           "as_of": "2026-12-06",
-          "source_url": "https://aqaar24.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%AD%D8%AF/"
+          "source_url": "https://aqaar24.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%84%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%AD%D8%AF/"
         }
       ],
       "tax": {
