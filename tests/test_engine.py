@@ -42,10 +42,12 @@ class TestCostAnatomyEngine(unittest.TestCase):
             ],
         }
         res_comp = analyze_cost_graph(base, include_sensitivity=False)
+        # 1 / (0.9 * 0.9) = 1.2345679... * 1000 = 1234.57
         self.assertAlmostEqual(res_comp["summary"]["net_unit_rate_ex_recoverable_tax"], 1234.57, places=2)
 
         base["stages"][0]["components"][0]["loss_mode"] = "additive"
         res_add = analyze_cost_graph(base, include_sensitivity=False)
+        # (1 + 0.10 + 0.10) * 1000 = 1200.00
         self.assertAlmostEqual(res_add["summary"]["net_unit_rate_ex_recoverable_tax"], 1200.00, places=2)
 
     def test_margin_vs_markup_and_recoverable_vat(self) -> None:
@@ -73,7 +75,9 @@ class TestCostAnatomyEngine(unittest.TestCase):
             ],
         }
         res = analyze_cost_graph(graph, include_sensitivity=False)
+        # Margin of 20% on 100 => selling = 100 / 0.8 = 125.00
         self.assertAlmostEqual(res["summary"]["net_unit_rate_ex_recoverable_tax"], 125.00, places=2)
+        # Recoverable VAT = 125 * 0.14 = 17.50; Gross = 142.50
         self.assertAlmostEqual(res["summary"]["recoverable_tax_per_unit"], 17.50, places=2)
         self.assertAlmostEqual(res["summary"]["gross_unit_rate_incl_tax"], 142.50, places=2)
 
@@ -105,6 +109,7 @@ class TestCostAnatomyEngine(unittest.TestCase):
             xlsx_path = export_to_xlsx(res, Path(tmp) / "out.xlsx")
             html_path = export_to_html(res, Path(tmp) / "out.html")
 
+            # Verify valid ZIP/OOXML structure and live formulas
             self.assertTrue(xlsx_path.exists())
             with zipfile.ZipFile(xlsx_path, "r") as zf:
                 names = set(zf.namelist())

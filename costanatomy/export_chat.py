@@ -1,7 +1,8 @@
 """Clean Markdown report formatter for Chat-Only output mode.
 
 Reads strictly from deterministic engine.py output — zero LLM arithmetic.
-Reports Direct Cost to Asker (includes all upstream actor margins, strictly excludes Asker's own OH&P).
+Reports Direct Cost to Asker (includes all upstream actor margins, strictly excludes Asker's own OH&P),
+plus AACE RP 110R-20 market triangulation & practitioner diagnostics when present.
 """
 
 from __future__ import annotations
@@ -36,6 +37,11 @@ def render_chat_markdown(result: dict[str, Any]) -> str:
         f"- **Upstream Actor Margins Embedded in Direct Cost:** {summ['total_actor_margins_per_unit']:,.2f} {cur}/{unit} "
         f"({summ['total_actor_margins_share_pct']:.1f}% of Direct Cost)"
     )
+    non_rec_total = summ["non_recoverable_tax_per_unit"] + summ.get("embedded_non_recoverable_input_tax_per_unit", 0.0)
+    if non_rec_total > 0:
+        lines.append(
+            f"- **Non-Recoverable / Non-Creditable Tax Embedded in Direct Cost:** {non_rec_total:,.2f} {cur}/{unit}"
+        )
     if summ["recoverable_tax_per_unit"] > 0:
         lines.append(
             f"- **Recoverable Tax Footnote (VAT — Excl. from Direct Cost):** {summ['recoverable_tax_per_unit']:,.2f} {cur}/{unit} "
@@ -46,6 +52,15 @@ def render_chat_markdown(result: dict[str, Any]) -> str:
         f"80% Confidence Band: **{summ['confidence_band_low_rate']:,.2f} to {summ['confidence_band_high_rate']:,.2f} {cur}/{unit}**"
     )
     lines.append("")
+
+    if result.get("market_reconciliation"):
+        mr = result["market_reconciliation"]
+        lines.append("## Independent Market Reality Triangulation (AACE RP 110R-20)")
+        lines.append(
+            f"- **Independent Market Envelope:** {mr['market_low']:,.2f} – {mr['market_high']:,.2f} {cur}/{unit} "
+            f"| **Status:** `{mr['status']}` (Position: {mr['position_in_envelope_pct']:.1f}%)"
+        )
+        lines.append("")
 
     if result.get("quote_check"):
         qc = result["quote_check"]
@@ -69,6 +84,12 @@ def render_chat_markdown(result: dict[str, Any]) -> str:
             f"{st['stage_net_addition']:,.2f} | {st['cumulative_net_cost']:,.2f} | {st['share_of_net_rate_pct']:.1f}% |"
         )
     lines.append("")
+
+    if result.get("diagnostics"):
+        lines.append("## Cold-Eye Risk & Volatility Diagnostics (AACE RP 31R-03)")
+        for diag in result["diagnostics"]:
+            lines.append(f"- **`{diag['code']}`:** {diag['message']}")
+        lines.append("")
 
     if result.get("sensitivity"):
         lines.append("## Top Sensitivity Drivers (Impact on Direct Cost)")

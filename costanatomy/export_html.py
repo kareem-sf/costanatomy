@@ -1,6 +1,10 @@
 """Single-file offline Basic Black & White interactive HTML exporter for CostAnatomy.
 
 Zero external dependencies (100% Python 3 Standard Library).
+Features:
+  - Minimalist monochrome B&W aesthetic (#FAFAFA ground, #171717 ink, hairline borders)
+  - Full client-side HTML escaping (`escHtml`) preventing XSS and `<20mm` BOQ tag breakage
+  - Exact ROUND_HALF_UP per-line 2-decimal math matching Python engine & Excel OOXML to 0.00
 """
 
 from __future__ import annotations
@@ -29,7 +33,12 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     cur = proj["target_currency"]
     unit = proj["item_unit"]
 
-    safe_json = json.dumps(result, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = (
+        json.dumps(result, ensure_ascii=False)
+        .replace("</", "<\\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
 
     quote_card_html = ""
     if result.get("quote_check"):
@@ -317,82 +326,111 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
   </footer>
 </div>
 
-<script>
+<script id="costanatomy-runtime">
 const BASE_DATA = {safe_json};
 let state = JSON.parse(JSON.stringify(BASE_DATA));
+
+function escHtml(str) {{
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}}
+
+function round2(val) {{
+  const n = Number(val);
+  if (!Number.isFinite(n) || n === 0) return 0;
+  const sign = n < 0 ? -1 : 1;
+  return sign * Math.round((Math.abs(n) + 1e-12) * 100) / 100;
+}}
 
 function fmt(n) {{
   return Number(n).toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
 }}
 
-function recomputeAndRender() {{
-  const cur = state.project.target_currency;
-  const unit = state.project.item_unit;
+function computeGraphState(curState) {{
   let runningNet = 0;
   let totalRecTax = 0;
   let totalMargins = 0;
 
-  const computedStages = state.stages.map((st) => {{
+  const computedStages = curState.stages.map((st) => {{
     let stageDirect = 0;
     const comps = st.components.map((c) => {{
       const grossQty = c.net_qty_per_unit * c.loss_multiplier;
-      const cost = grossQty * c.unit_cost_native * c.fx_rate;
-      stageDirect += cost;
+      const cost = round2(grossQty * c.unit_cost_native * c.fx_rate);
+      stageDirect = round2(stageDirect + cost);
       return {{ ...c, grossQty, cost }};
     }});
 
     let addersTotal = 0;
     const adders = (st.percentage_adders || []).map((a) => {{
       let base = stageDirect;
-      if (a.basis === 'stage_total') base = stageDirect + addersTotal;
-      else if (a.basis === 'cumulative_cost') base = runningNet + stageDirect + addersTotal;
-      const amt = base * a.pct;
-      addersTotal += amt;
+      if (a.basis === 'stage_total') base = round2(stageDirect + addersTotal);
+      else if (a.basis === 'cumulative_cost') base = round2(runningNet + stageDirect + addersTotal);
+      const amt = round2(base * a.pct);
+      addersTotal = round2(addersTotal + amt);
       return {{ ...a, amt }};
     }});
 
-    const preMargin = stageDirect + addersTotal;
+    const preMargin = round2(stageDirect + addersTotal);
     let marginAmt = 0;
     if (st.margin && st.margin.pct > 0) {{
-      let mbase = runningNet + preMargin;
+      let mbase = round2(runningNet + preMargin);
       if (st.margin.basis === 'stage_direct') mbase = stageDirect;
       else if (st.margin.basis === 'stage_total') mbase = preMargin;
-      marginAmt = st.margin.mode === 'markup'
+      const rawM = st.margin.mode === 'markup'
         ? mbase * st.margin.pct
         : (mbase / (1 - st.margin.pct)) - mbase;
-      totalMargins += marginAmt;
+      marginAmt = round2(rawM);
+      totalMargins = round2(totalMargins + marginAmt);
     }}
 
     let nonRecTax = 0;
     let recTax = 0;
     if (st.tax && st.tax.pct > 0) {{
-      let tbase = runningNet + preMargin + marginAmt;
+      let tbase = round2(runningNet + preMargin + marginAmt);
       if (st.tax.basis === 'stage_direct') tbase = stageDirect;
-      else if (st.tax.basis === 'stage_total') tbase = preMargin + marginAmt;
-      const tamt = tbase * st.tax.pct;
-      if (st.tax.recoverable) {{ recTax = tamt; totalRecTax += tamt; }}
+      else if (st.tax.basis === 'stage_total') tbase = round2(preMargin + marginAmt);
+      const tamt = round2(tbase * st.tax.pct);
+      if (st.tax.recoverable) {{ recTax = tamt; totalRecTax = round2(totalRecTax + tamt); }}
       else {{ nonRecTax = tamt; }}
     }}
 
-    const stageNet = preMargin + marginAmt + nonRecTax;
-    runningNet += stageNet;
+    const stageNet = round2(preMargin + marginAmt + nonRecTax);
+    runningNet = round2(runningNet + stageNet);
     return {{ ...st, comps, adders, marginAmt, recTax, nonRecTax, stageNet, cumNet: runningNet }};
   }});
 
+  return {{
+    runningNet,
+    totalRecTax,
+    grossRate: round2(runningNet + totalRecTax),
+    totalMargins,
+    lowRate: round2(runningNet * (1 + curState.summary.confidence_band_low_pct / 100)),
+    highRate: round2(runningNet * (1 + curState.summary.confidence_band_high_pct / 100)),
+    computedStages,
+  }};
+}}
+
+function recomputeAndRender() {{
+  const cur = state.project.target_currency;
+  const unit = state.project.item_unit;
+  const res = computeGraphState(state);
+  const {{ runningNet, totalRecTax, grossRate, totalMargins, lowRate, highRate, computedStages }} = res;
+
   document.getElementById('kpi-net').textContent = fmt(runningNet) + ' ' + cur;
-  document.getElementById('kpi-gross').textContent = fmt(runningNet + totalRecTax) + ' ' + cur;
+  document.getElementById('kpi-gross').textContent = fmt(grossRate) + ' ' + cur;
   document.getElementById('kpi-tax').textContent = 'Recoverable Tax: ' + fmt(totalRecTax) + ' ' + cur;
   const mShare = runningNet > 0 ? (totalMargins / runningNet) * 100 : 0;
   document.getElementById('kpi-margins').textContent = mShare.toFixed(1) + '%';
   document.getElementById('kpi-margins-amt').textContent = fmt(totalMargins) + ' ' + cur + '/' + unit;
-
-  const lowR = runningNet * (1 + state.summary.confidence_band_low_pct / 100);
-  const highR = runningNet * (1 + state.summary.confidence_band_high_pct / 100);
-  document.getElementById('kpi-band').textContent = Math.round(lowR).toLocaleString() + ' – ' + Math.round(highR).toLocaleString();
+  document.getElementById('kpi-band').textContent = Math.round(lowRate).toLocaleString() + ' – ' + Math.round(highRate).toLocaleString();
 
   if (state.quote_check) {{
     const q = state.quote_check.quoted_unit_price;
-    const vAmt = q - runningNet;
+    const vAmt = round2(q - runningNet);
     const vPct = runningNet > 0 ? (vAmt / runningNet) * 100 : 0;
     const elV = document.getElementById('kpi-variance');
     const elS = document.getElementById('kpi-variance-sub');
@@ -406,8 +444,8 @@ function recomputeAndRender() {{
     return `
       <div class="flow-row">
         <div class="step-num">#${{st.order}}</div>
-        <div><strong>${{st.name}}</strong></div>
-        <div class="meta">${{st.actor}}</div>
+        <div><strong>${{escHtml(st.name)}}</strong></div>
+        <div class="meta">${{escHtml(st.actor)}}</div>
         <div class="bar-track"><div class="bar-fill" style="width:${{Math.min(100, Math.max(1, share))}}%"></div></div>
         <div class="num"><strong>${{fmt(st.stageNet)}}</strong></div>
         <div class="num mono">${{share.toFixed(1)}}%</div>
@@ -417,55 +455,58 @@ function recomputeAndRender() {{
   const tbody = document.getElementById('dissection-body');
   let htmlRows = '';
   computedStages.forEach((st, sIdx) => {{
-    htmlRows += `<tr class="stage-hdr"><td colspan="9">Stage ${{st.order}}: ${{st.name}} &mdash; ${{st.actor}}</td></tr>`;
+    htmlRows += `<tr class="stage-hdr"><td colspan="9">Stage ${{st.order}}: ${{escHtml(st.name)}} &mdash; ${{escHtml(st.actor)}}</td></tr>`;
     st.comps.forEach((c, cIdx) => {{
+      const qtyDisp = c.net_qty_per_unit < 0.001 && c.net_qty_per_unit > 0
+        ? c.net_qty_per_unit.toExponential(2)
+        : c.net_qty_per_unit.toFixed(4);
       htmlRows += `
         <tr>
-          <td>${{c.name}} <span class="meta">(${{c.unit}})</span></td>
-          <td>${{st.actor}}</td>
-          <td class="num">${{c.net_qty_per_unit.toFixed(3)}}</td>
-          <td class="num">${{c.loss_multiplier.toFixed(3)}}</td>
+          <td>${{escHtml(c.name)}} <span class="meta">(${{escHtml(c.unit)}})</span></td>
+          <td>${{escHtml(st.actor)}}</td>
+          <td class="num">${{qtyDisp}}</td>
+          <td class="num">${{c.loss_multiplier.toFixed(4)}}</td>
           <td class="num"><input class="edit-num" type="number" step="any" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{c.unit_cost_native}}"/></td>
-          <td class="mono">${{c.currency}}</td>
-          <td class="num">${{c.fx_rate.toFixed(2)}}</td>
+          <td class="mono">${{escHtml(c.currency)}}</td>
+          <td class="num">${{c.fx_rate.toFixed(4)}}</td>
           <td class="num">${{fmt(c.cost)}}</td>
-          <td class="mono">${{c.confidence}}</td>
+          <td class="mono">${{escHtml(c.confidence)}}</td>
         </tr>`;
     }});
     st.adders.forEach((a) => {{
       htmlRows += `
         <tr>
-          <td>${{a.name}} <span class="meta">(${{(a.pct*100).toFixed(1)}}% on ${{a.basis}})</span></td>
-          <td>${{st.actor}}</td>
+          <td>${{escHtml(a.name)}} <span class="meta">(${{(a.pct*100).toFixed(1)}}% on ${{escHtml(a.basis)}})</span></td>
+          <td>${{escHtml(st.actor)}}</td>
           <td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td>
           <td class="mono">%</td><td class="num">&mdash;</td>
           <td class="num">${{fmt(a.amt)}}</td>
-          <td class="mono">${{a.confidence}}</td>
+          <td class="mono">${{escHtml(a.confidence)}}</td>
         </tr>`;
     }});
     if (st.margin && st.margin.pct > 0) {{
       htmlRows += `
         <tr>
-          <td>${{st.margin.label}} <span class="meta">(${{(st.margin.pct*100).toFixed(1)}}% ${{st.margin.mode}})</span></td>
-          <td>${{st.actor}}</td>
+          <td>${{escHtml(st.margin.label)}} <span class="meta">(${{(st.margin.pct*100).toFixed(1)}}% ${{escHtml(st.margin.mode)}})</span></td>
+          <td>${{escHtml(st.actor)}}</td>
           <td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td>
           <td class="mono">%</td><td class="num">&mdash;</td>
           <td class="num">${{fmt(st.marginAmt)}}</td>
-          <td class="mono">${{st.margin.confidence}}</td>
+          <td class="mono">${{escHtml(st.margin.confidence)}}</td>
         </tr>`;
     }}
     htmlRows += `
       <tr class="stage-sub">
-        <td colspan="7">Subtotal &mdash; ${{st.name}} (Cumulative: ${{fmt(st.cumNet)}} ${{cur}})</td>
+        <td colspan="7">Subtotal &mdash; ${{escHtml(st.name)}} (Cumulative: ${{fmt(st.cumNet)}} ${{escHtml(cur)}})</td>
         <td class="num">${{fmt(st.stageNet)}}</td>
         <td></td>
       </tr>`;
     if (st.recTax > 0) {{
       htmlRows += `
         <tr>
-          <td colspan="7">${{st.tax.name}} (Recoverable &mdash; tracked separately)</td>
+          <td colspan="7">${{escHtml(st.tax.name)}} (Recoverable &mdash; tracked separately)</td>
           <td class="num">${{fmt(st.recTax)}}</td>
-          <td class="mono">${{st.tax.confidence}}</td>
+          <td class="mono">${{escHtml(st.tax.confidence)}}</td>
         </tr>`;
     }}
   }});
@@ -476,7 +517,7 @@ function recomputeAndRender() {{
       const sIdx = Number(e.target.dataset.s);
       const cIdx = Number(e.target.dataset.c);
       const val = parseFloat(e.target.value);
-      if (!Number.isNaN(val) && val >= 0) {{
+      if (Number.isFinite(val) && val >= 0) {{
         state.stages[sIdx].components[cIdx].unit_cost_native = val;
         recomputeAndRender();
       }}
@@ -484,12 +525,13 @@ function recomputeAndRender() {{
   }});
 }}
 
-document.getElementById('btn-reset').addEventListener('click', () => {{
-  state = JSON.parse(JSON.stringify(BASE_DATA));
+if (typeof document !== 'undefined') {{
+  document.getElementById('btn-reset').addEventListener('click', () => {{
+    state = JSON.parse(JSON.stringify(BASE_DATA));
+    recomputeAndRender();
+  }});
   recomputeAndRender();
-}});
-
-recomputeAndRender();
+}}
 </script>
 </body>
 </html>

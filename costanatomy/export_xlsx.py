@@ -1,6 +1,6 @@
 """Pure Python Standard Library OOXML (.xlsx) exporter for CostAnatomy.
 
-ZERO external dependencies (uses only zipfile + xml.sax.saxutils).
+ZERO external dependencies (uses only zipfile + re + xml.sax.saxutils).
 Produces a clean Basic Black & White workbook with LIVE Excel formulas:
   - Sheet 1: Summary & Waterfall
   - Sheet 2: Cost Dissection
@@ -9,10 +9,26 @@ Produces a clean Basic Black & White workbook with LIVE Excel formulas:
 
 from __future__ import annotations
 
+import re
 import zipfile
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
+
+
+# Illegal XML 1.0 control characters (\x00-\x08, \x0B, \x0C, \x0E-\x1F)
+_ILLEGAL_XML_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+_ILLEGAL_SHEET_CHARS_RE = re.compile(r"[:\\/?*\[\]]")
+
+
+def _clean_xml_text(value: Any) -> str:
+    txt = _ILLEGAL_XML_RE.sub("", str(value))
+    return escape(txt, {'"': "&quot;", "'": "&apos;"})
+
+
+def _clean_sheet_name(name: str) -> str:
+    cleaned = _ILLEGAL_SHEET_CHARS_RE.sub("-", _ILLEGAL_XML_RE.sub("", name)).strip("'")
+    return (cleaned or "Sheet")[:31]
 
 
 def _col_letter(idx: int) -> str:
@@ -28,7 +44,7 @@ class _SheetBuilder:
     """Minimal pure-stdlib OOXML worksheet builder supporting inline strings, numbers, and formulas."""
 
     def __init__(self, name: str, col_widths: list[float], freeze_row: int = 0) -> None:
-        self.name = name[:31]
+        self.name = _clean_sheet_name(name)
         self.col_widths = col_widths
         self.freeze_row = freeze_row
         self.rows: list[tuple[int, list[str]]] = []
@@ -39,6 +55,11 @@ class _SheetBuilder:
         return self._cur_row
 
     def add_row(self, cells: list[tuple[str, Any, int]], row_idx: int | None = None) -> int:
+        """Add a row of cells.
+
+        Each cell tuple is (kind, value, style_id):
+          kind in {'s' (inline string), 'n' (number), 'f' (formula string without leading '=')}
+        """
         r = row_idx if row_idx is not None else self.next_row()
         if r > self._cur_row:
             self._cur_row = r
@@ -50,12 +71,14 @@ class _SheetBuilder:
                 continue
             ref = f"{_col_letter(c_idx)}{r}"
             if kind == "s":
-                txt = escape(str(val))
-                xml_cells.append(f'<c r="{ref}" t="inlineStr" s="{style_id}"><is><t>{txt}</t></is></c>')
+                txt = _clean_xml_text(val)
+                xml_cells.append(
+                    f'<c r="{ref}" t="inlineStr" s="{style_id}"><is><t xml:space="preserve">{txt}</t></is></c>'
+                )
             elif kind == "n":
-                xml_cells.append(f'<c r="{ref}" s="{style_id}"><v>{val}</v></c>')
+                xml_cells.append(f'<c r="{ref}" s="{style_id}"><v>{repr(float(val))}</v></c>')
             elif kind == "f":
-                formula = escape(str(val).lstrip("="))
+                formula = _clean_xml_text(str(val).lstrip("="))
                 xml_cells.append(f'<c r="{ref}" s="{style_id}"><f>{formula}</f></c>')
         self.rows.append((r, xml_cells))
         return r
@@ -85,6 +108,7 @@ class _SheetBuilder:
         )
 
 
+# Basic Black & White Stylesheet (includes standard Normal cellStyle so openpyxl/Excel emit 0 warnings)
 STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <numFmts count="3">
@@ -133,6 +157,9 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <xf numFmtId="166" fontId="2" fillId="0" borderId="1" xfId="0"><alignment horizontal="right" vertical="center"/></xf>
     <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0"/>
   </cellXfs>
+  <cellStyles count="1">
+    <cellStyle name="Normal" xfId="0" builtinId="0"/>
+  </cellStyles>
 </styleSheet>
 """
 
@@ -165,7 +192,7 @@ def _write_xlsx_package(sheets: list[_SheetBuilder], output_path: Path) -> None:
     )
 
     wb_sheets = "".join(
-        f'<sheet name="{escape(s.name)}" sheetId="{i}" r:id="rId{i}"/>'
+        f'<sheet name="{_clean_xml_text(s.name)}" sheetId="{i}" r:id="rId{i}"/>'
         for i, s in enumerate(sheets, start=1)
     )
     workbook_xml = (
@@ -211,7 +238,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
 
     s2 = _SheetBuilder(
         "Cost Dissection",
-        col_widths=[10, 26, 20, 28, 11, 11, 12, 12, 10, 11, 15, 14, 28],
+        col_widths=[10, 26, 20, 28, 12, 11, 12, 12, 10, 11, 15, 14, 28],
         freeze_row=4,
     )
     s2.add_row([("s", f"CostAnatomy — Detailed Cost Dissection: {proj['item_name']}", 1)])
@@ -253,6 +280,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         sid = st["id"]
         first_line_row = s2._cur_row + 1
 
+        # Components — keep full unrounded intermediate precision in E, F, G=E*F, H, J; round K to 2 decimals!
         for comp in st["components"]:
             r = s2.next_row()
             notes_txt = f"{comp['unit']} ({comp['cost_basis']})"
@@ -266,7 +294,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     ("s", notes_txt, 4),
                     ("n", comp["net_qty_per_unit"], 6),
                     ("n", comp["loss_multiplier"], 6),
-                    ("f", f"ROUND(E{r}*F{r},4)", 6),
+                    ("f", f"E{r}*F{r}", 6),
                     ("n", comp["unit_cost_native"], 5),
                     ("s", comp["currency"], 4),
                     ("n", comp["fx_rate"], 6),
@@ -282,15 +310,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
 
         for adder in st["percentage_adders"]:
             r = s2.next_row()
-            if adder["basis"] == "stage_direct" and has_comps:
-                base_expr = f"SUM(K{first_line_row}:K{last_comp_row})"
-            elif adder["basis"] == "stage_total" and r > first_line_row:
-                base_expr = f"SUM(K{first_line_row}:K{r-1})"
+            if adder["basis"] == "stage_direct":
+                base_expr = f"SUM(K{first_line_row}:K{last_comp_row})" if has_comps else "0"
+            elif adder["basis"] == "stage_total":
+                base_expr = f"SUM(K{first_line_row}:K{r-1})" if r > first_line_row else "0"
             else:
-                prev_parts = list(running_cum_refs)
+                prev_parts = [f"SUM({running_cum_refs[0]}:{running_cum_refs[-1]})"] if len(running_cum_refs) == 1 else list(running_cum_refs)
                 if r > first_line_row:
                     prev_parts.append(f"SUM(K{first_line_row}:K{r-1})")
-                base_expr = "+".join(prev_parts) if prev_parts else "0"
+                base_expr = "SUM(" + ",".join(prev_parts) + ")" if prev_parts else "0"
 
             s2.add_row(
                 [
@@ -315,15 +343,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             m = st["margin"]
             r = s2.next_row()
             stage_margin_rows.append(r)
-            if m["basis"] == "stage_direct" and has_comps:
-                base_expr = f"SUM(K{first_line_row}:K{last_comp_row})"
-            elif m["basis"] == "stage_total" and r > first_line_row:
-                base_expr = f"SUM(K{first_line_row}:K{r-1})"
+            if m["basis"] == "stage_direct":
+                base_expr = f"SUM(K{first_line_row}:K{last_comp_row})" if has_comps else "0"
+            elif m["basis"] == "stage_total":
+                base_expr = f"SUM(K{first_line_row}:K{r-1})" if r > first_line_row else "0"
             else:
                 prev_parts = list(running_cum_refs)
                 if r > first_line_row:
                     prev_parts.append(f"SUM(K{first_line_row}:K{r-1})")
-                base_expr = "+".join(prev_parts) if prev_parts else "0"
+                base_expr = "SUM(" + ",".join(prev_parts) + ")" if prev_parts else "0"
 
             if m["mode"] == "markup":
                 m_formula = f"ROUND(({base_expr})*H{r},2)"
@@ -356,10 +384,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 rec_tax_info = t
             else:
                 r = s2.next_row()
-                prev_parts = list(running_cum_refs)
-                if r > first_line_row:
-                    prev_parts.append(f"SUM(K{first_line_row}:K{r-1})")
-                base_expr = "+".join(prev_parts) if prev_parts else "0"
+                if t["basis"] == "stage_direct":
+                    base_expr = f"SUM(K{first_line_row}:K{last_comp_row})" if has_comps else "0"
+                elif t["basis"] == "stage_total":
+                    base_expr = f"SUM(K{first_line_row}:K{r-1})" if r > first_line_row else "0"
+                else:
+                    prev_parts = list(running_cum_refs)
+                    if r > first_line_row:
+                        prev_parts.append(f"SUM(K{first_line_row}:K{r-1})")
+                    base_expr = "SUM(" + ",".join(prev_parts) + ")" if prev_parts else "0"
                 s2.add_row(
                     [
                         ("n", st["order"], 4),
@@ -406,11 +439,16 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         if rec_tax_info:
             r = s2.next_row()
             stage_rec_tax_rows.append(r)
-            base_expr = "+".join(running_cum_refs)
+            if rec_tax_info["basis"] == "stage_direct":
+                base_expr = f"SUM(K{first_line_row}:K{last_comp_row})" if has_comps else "0"
+            elif rec_tax_info["basis"] == "stage_total":
+                base_expr = f"K{sub_row}"
+            else:
+                base_expr = "SUM(" + ",".join(running_cum_refs) + ")"
             s2.add_row(
                 [
                     ("n", st["order"], 4),
-                    ("s", f"{rec_tax_info['name']} (Recoverable — Excl. from Net)", 4),
+                    ("s", f"{rec_tax_info['name']} (Recoverable — Excl. from Direct Cost)", 4),
                     ("s", st["actor"], 4),
                     ("s", f"Recoverable tax on {rec_tax_info['basis']}", 4),
                     ("n", 1, 5),
@@ -428,6 +466,14 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
 
     s2.next_row()
     net_total_row = s2.next_row()
+    # Chunk SUM arguments if >200 stages so Excel's 255-argument limit is never exceeded!
+    def _chunked_sum(refs: list[str], prefix: str = "") -> str:
+        if not refs:
+            return "0"
+        prefixed = [f"{prefix}{ref}" for ref in refs]
+        chunks = [f"SUM({','.join(prefixed[i:i+200])})" for i in range(0, len(prefixed), 200)]
+        return "+".join(chunks)
+
     s2.add_row(
         [
             ("s", "", 8),
@@ -440,7 +486,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("s", "", 8),
             ("s", cur, 8),
             ("s", "", 8),
-            ("f", "+".join(running_cum_refs) if running_cum_refs else "0", 9),
+            ("f", _chunked_sum(running_cum_refs), 9),
             ("s", summ["aace_class"], 8),
             ("s", "", 8),
         ],
@@ -448,7 +494,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     )
 
     rec_tax_total_row = s2.next_row()
-    rec_tax_formula = "+".join(f"K{r}" for r in stage_rec_tax_rows) if stage_rec_tax_rows else "0"
+    rec_tax_refs = [f"K{r}" for r in stage_rec_tax_rows]
     s2.add_row(
         [
             ("s", "", 4),
@@ -461,7 +507,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("s", "", 4),
             ("s", cur, 4),
             ("s", "", 4),
-            ("f", rec_tax_formula, 5),
+            ("f", _chunked_sum(rec_tax_refs), 5),
             ("s", "", 4),
             ("s", "", 4),
         ],
@@ -513,7 +559,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     r_net = s1.add_row([("s", "Direct Cost to Asker (Excl. Asker OH&P & Recoverable Tax)", 8), ("f", f"'Cost Dissection'!K{net_total_row}", 9), ("s", f"{cur}/{unit}", 4)])
     s1.add_row([("s", "Recoverable Tax (VAT)", 4), ("f", f"'Cost Dissection'!K{rec_tax_total_row}", 5), ("s", f"{cur}/{unit}", 4)])
     s1.add_row([("s", "Cash Outlay Incl. Recoverable Tax (Footnote)", 8), ("f", f"'Cost Dissection'!K{gross_total_row}", 9), ("s", f"{cur}/{unit}", 4)])
-    margins_formula = "+".join(f"'Cost Dissection'!K{r}" for r in stage_margin_rows) if stage_margin_rows else "0"
+    margin_refs = [f"K{r}" for r in stage_margin_rows]
+    margins_formula = _chunked_sum(margin_refs, prefix="'Cost Dissection'!")
     r_marg = s1.add_row([("s", "Upstream Actor Margins Embedded in Direct Cost", 4), ("f", margins_formula, 5), ("s", f"{cur}/{unit}", 4)])
     s1.add_row([("s", "Margins Share of Direct Cost", 4), ("f", f"IF(B{r_net}>0,B{r_marg}/B{r_net},0)", 7), ("s", "of Direct Cost", 4)])
     s1.add_row([("s", "AACE 56R-08 Estimate Class", 4), ("s", f"{summ['aace_class']} — {summ['aace_label']}", 4), ("s", f"80% CI: {summ['confidence_band_low_pct']:+.0f}% to {summ['confidence_band_high_pct']:+.0f}%", 4)])
