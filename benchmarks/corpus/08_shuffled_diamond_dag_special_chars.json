@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "item_name": "Adversarial Diamond DAG — Aggregate <20mm & Slump >100mm (Quotes \"A\" & 'B')",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 700,
+    "target_currency": "EGP",
+    "location": "Cairo, Egypt",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-21",
+    "optional_quoted_unit_price": 9500.0
+  },
+  "fx_rates": {
+    "USD": 53.9221,
+    "EUR": 57.65
+  },
+  "stages": [
+    {
+      "id": "s4_site_subcon",
+      "name": "Stage 4 (Listed First!): Site Install <8m & >4m",
+      "actor": "Specialist Subcontractor",
+      "depends_on": [
+        "s2_branch_a",
+        "s3_branch_b"
+      ],
+      "components": [
+        {
+          "id": "c4",
+          "name": "Crew & Hoist (<10t crane)",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 950.0,
+          "currency": "EGP",
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "c4_lump",
+          "name": "Odd-Divisor Lump Sum (450,000 / 700 m2)",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 450000.0,
+          "currency": "EGP",
+          "confidence": "verified_quote"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Site Access Adder (4% on cumulative)",
+          "pct": 0.04,
+          "basis": "cumulative_cost",
+          "confidence": "benchmark"
+        }
+      ],
+      "margin": {
+        "label": "Subcon Margin (15% selling margin)",
+        "mode": "margin",
+        "basis": "cumulative_cost",
+        "pct": 0.15,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "14% Recoverable VAT",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s3_branch_b",
+      "name": "Stage 3: Glass Branch B (Depends on Root)",
+      "actor": "Glass Processor & Co.",
+      "depends_on": [
+        "s1_root_feedstock"
+      ],
+      "components": [
+        {
+          "id": "c3",
+          "name": "Tempered Panel <12mm & >8mm",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 38.5,
+          "currency": "EUR",
+          "losses_pct": [
+            0.06
+          ],
+          "confidence": "verified_quote"
+        }
+      ],
+      "margin": {
+        "label": "Glass Markup 10%",
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.1,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s2_branch_a",
+      "name": "Stage 2: Metal Branch A (Depends on Root)",
+      "actor": "Extruder \"Prime\"",
+      "depends_on": [
+        "s1_root_feedstock"
+      ],
+      "components": [
+        {
+          "id": "c2",
+          "name": "Extrusion Conversion 'T6'",
+          "quantity_per_unit": 14.5,
+          "unit": "kg",
+          "unit_cost": 0.65,
+          "currency": "USD",
+          "confidence": "benchmark"
+        }
+      ],
+      "tax": {
+        "name": "2% Non-Recoverable Stamp",
+        "pct": 0.02,
+        "basis": "stage_total",
+        "recoverable": false,
+        "confidence": "official_index"
+      }
+    },
+    {
+      "id": "s1_root_feedstock",
+      "name": "Stage 1 (Listed Last!): Primary Metal Root",
+      "actor": "Primary Smelter",
+      "components": [
+        {
+          "id": "c1",
+          "name": "Primary Ingot 99.7% Al",
+          "quantity_per_unit": 13.0,
+          "unit": "kg",
+          "unit_cost": 2.9,
+          "currency": "USD",
+          "losses_pct": [
+            0.07,
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "confidence": "official_index"
+        }
+      ]
+    }
+  ]
+}

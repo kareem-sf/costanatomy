@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "item_name": "Bookmatched Italian Statuario Venato 20mm Dry-Hung Mechanical Marble Wall Cladding",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 650,
+    "target_currency": "AED",
+    "location": "Dubai, UAE",
+    "depth_level": "L3_DEEP_RAW",
+    "analysis_date": "2026-12-21"
+  },
+  "fx_rates": {
+    "EUR": 3.94,
+    "USD": 3.6725
+  },
+  "stages": [
+    {
+      "id": "s1_quarry_slab_yield",
+      "name": "Carrara Quarry Block Extraction, Gang-Sawing & Bookmatch Waterjet Nesting",
+      "actor": "Italian Quarry & Stone Mill",
+      "stage_type": "raw_material",
+      "components": [
+        {
+          "id": "marble_cascade",
+          "name": "Prime Statuario Block Equivalent (25% Gang-Saw + 28% Bookmatch Nesting + 4% Shipping + 5% Site Loss = 2.0298x)",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 165.0,
+          "currency": "EUR",
+          "losses_pct": [
+            0.25,
+            0.28,
+            0.04,
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "resin_polish",
+          "name": "Vacuum Epoxy Resin Backing Mesh & Mirror Honing/Polishing",
+          "quantity_per_unit": 1.3889,
+          "unit": "m2",
+          "unit_cost": 24.0,
+          "currency": "EUR",
+          "confidence": "benchmark"
+        }
+      ],
+      "margin": {
+        "label": "Italian Stone Processor Margin",
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.15,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s2_freight_uae_customs",
+      "name": "A-Frame Timber Fumigated Crating, Jebel Ali Sea Freight & 5% GCC Duty",
+      "actor": "Stone Importer & Logistics",
+      "stage_type": "logistics",
+      "depends_on": [
+        "s1_quarry_slab_yield"
+      ],
+      "components": [
+        {
+          "id": "crating_sea",
+          "name": "Fumigated Timber Bundles & Container Freight Carrara -> Jebel Ali",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 22.0,
+          "currency": "EUR",
+          "confidence": "benchmark"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "UAE 5% Customs Duty on CIF",
+          "pct": 0.05,
+          "basis": "cumulative_cost",
+          "confidence": "official_index"
+        }
+      ],
+      "margin": {
+        "label": "UAE Stone Importer / Dry-Lay Yard Margin",
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.12,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s3_ss316_mechanical_install",
+      "name": "SS316 Undercut Anchors, Aluminum Sub-Frame & Dry-Fix Specialist Crew",
+      "actor": "Marble Fit-Out Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s2_freight_uae_customs"
+      ],
+      "components": [
+        {
+          "id": "ss316_subframe",
+          "name": "Aluminum T-Rail Subframe & SS316 Keil/Mechanical Undercut Anchors",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 145.0,
+          "currency": "AED",
+          "losses_pct": [
+            0.05
+          ],
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "sealer_crew",
+          "name": "6-Side Fluorochemical Sealer + Master Stone Mason Dry-Fix Crew",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 190.0,
+          "currency": "AED",
+          "confidence": "benchmark"
+        }
+      ],
+      "margin": {
+        "label": "Fit-Out Subcontractor OH&P",
+        "mode": "margin",
+        "basis": "cumulative_cost",
+        "pct": 0.15,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "UAE 5% Recoverable VAT",
+        "pct": 0.05,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "item_name": "High-Rise Unitized Curtain Wall — Triple-Silver Low-E HST Laminated DGU + PVDF Split Mullions",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 12000,
+    "target_currency": "SAR",
+    "location": "Riyadh, Saudi Arabia",
+    "depth_level": "L3_DEEP_RAW",
+    "analysis_date": "2026-12-21",
+    "optional_quoted_unit_price": 2450.0
+  },
+  "fx_rates": {
+    "USD": 3.75,
+    "EUR": 4.02,
+    "CNY": 0.52
+  },
+  "stages": [
+    {
+      "id": "s01_bauxite_alumina",
+      "name": "Bauxite Mining & Bayer Alumina Refining",
+      "actor": "Alumina Refinery",
+      "stage_type": "raw_material",
+      "components": [
+        {
+          "id": "alumina",
+          "name": "Metallurgical Alumina Feedstock (~1.93 kg/kg Al)",
+          "quantity_per_unit": 38.6,
+          "unit": "kg",
+          "unit_cost": 0.405,
+          "currency": "USD",
+          "losses_pct": [
+            0.03
+          ],
+          "confidence": "official_index",
+          "as_of": "2026-12-21",
+          "source_url": "https://www.lme.com/metals/non-ferrous/lme-alumina_"
+        }
+      ]
+    },
+    {
+      "id": "s02_smelting_billet",
+      "name": "Hall-Heroult Electrolysis & AA 6063-T6 Billet Casting",
+      "actor": "Primary GCC Smelter",
+      "stage_type": "raw_material",
+      "depends_on": [
+        "s01_bauxite_alumina"
+      ],
+      "components": [
+        {
+          "id": "smelt_conv",
+          "name": "Smelting Power, Carbon Anode & Billet Homogenization",
+          "quantity_per_unit": 20.0,
+          "unit": "kg",
+          "unit_cost": 1.98,
+          "currency": "USD",
+          "losses_pct": [
+            0.09,
+            0.02
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "id": "s03_extrusion_pvdf",
+      "name": "Split Male/Female Mullion Extrusion & 3-Coat PVDF (30 um)",
+      "actor": "Regional Aluminum Extruder",
+      "stage_type": "manufacturing",
+      "depends_on": [
+        "s02_smelting_billet"
+      ],
+      "components": [
+        {
+          "id": "ext_t6",
+          "name": "Precision Hollow Split-Mullion Extrusion + T6",
+          "quantity_per_unit": 22.44,
+          "unit": "kg",
+          "unit_cost": 0.52,
+          "currency": "USD",
+          "confidence": "benchmark"
+        },
+        {
+          "id": "pvdf_3c",
+          "name": "3-Coat PVDF Architectural Fluoropolymer Finish",
+          "quantity_per_unit": 22.44,
+          "unit": "kg",
+          "unit_cost": 0.55,
+          "currency": "USD",
+          "confidence": "benchmark"
+        },
+        {
+          "id": "custom_dies",
+          "name": "14 Custom Split-Unitized Extrusion Dies (Amortized / 12,000 m2)",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 14,
+          "unit": "die",
+          "unit_cost": 1850,
+          "currency": "USD",
+          "confidence": "verified_quote"
+        }
+      ],
+      "margin": {
+        "label": "Extruder Margin",
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.1,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s04_float_glass_dgu",
+      "name": "Triple-Silver Low-E + Heat-Soak Tested (HST) Laminated DGU",
+      "actor": "Architectural Glass Processor",
+      "stage_type": "manufacturing",
+      "components": [
+        {
+          "id": "dgu_hst",
+          "name": "8mm Triple-Silver Low-E Tempered HST + 16mm Argon Warm-Edge + 6.6.2 SGP Laminated",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 680.0,
+          "currency": "CNY",
+          "losses_pct": [
+            0.06
+          ],
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "hst_cert",
+          "name": "EN 14179 Heat-Soak Testing Furnace Cycle",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 10.5,
+          "currency": "USD",
+          "confidence": "benchmark"
+        }
+      ],
+      "margin": {
+        "label": "Glass Factory Margin",
+        "mode": "margin",
+        "basis": "stage_total",
+        "pct": 0.12,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s05_european_thermal_gaskets",
+      "name": "German PA66 GF25 Thermal Struts, EPDM & SSG Silicone",
+      "actor": "European System House & Sealant OEM",
+      "stage_type": "intermediary",
+      "depends_on": [
+        "s03_extrusion_pvdf",
+        "s04_float_glass_dgu"
+      ],
+      "components": [
+        {
+          "id": "pa66_epdm_eu",
+          "name": "PA66 GF25 Insulating Bars & Peroxide-Cured EPDM Gaskets",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 22.5,
+          "currency": "EUR",
+          "losses_pct": [
+            0.05
+          ],
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "ssg_2part",
+          "name": "2-Part Structural Glazing Silicone & Weather Sealant",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 11.8,
+          "currency": "EUR",
+          "losses_pct": [
+            0.08
+          ],
+          "confidence": "verified_quote"
+        }
+      ],
+      "margin": {
+        "label": "System House Royalty & Margin",
+        "mode": "markup",
+        "basis": "stage_total",
+        "pct": 0.18,
+        "confidence": "benchmark"
+      }
+    },
+    {
+      "id": "s06_brackets_firestop",
+      "name": "3D Serrated Slab-Edge Cast/Steel Brackets, Cast-in Channels & Firestop",
+      "actor": "Fixings & Firestop Specialist Supplier",
+      "stage_type": "manufacturing",
+      "components": [
+        {
+          "id": "brackets_3d",
+          "name": "Hot-Dip Galvanized 3-Way Adjustable Brackets + SS316 Bolts",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 135.0,
+          "currency": "SAR",
+          "losses_pct": [
+            0.02
+          ],
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "firestop_2hr",
+          "name": "2-Hour Mineral Wool Perimeter Firestop + Smoke Seal Spray",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 65.0,
+          "currency": "SAR",
+          "losses_pct": [
+            0.05
+          ],
+          "confidence": "verified_quote"
+        }
+      ]
+    },
+    {
+      "id": "s07_freight_customs_saber",
+      "name": "Ocean/Inland 3D Stillage Freight, SABER & 5% GCC Customs Duty",
+      "actor": "Freight Forwarder & Saudi Customs",
+      "stage_type": "logistics",
+      "depends_on": [
+        "s05_european_thermal_gaskets",
+        "s06_brackets_firestop"
+      ],
+      "components": [
+        {
+          "id": "freight_racks",
+          "name": "Steel Returnable Stillage Racks & Sea/Inland Haulage to Riyadh",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 95.0,
+          "currency": "SAR",
+          "confidence": "benchmark"
+        },
+        {
+          "id": "saber_clearance",
+          "name": "SABER CoC, Port Handling & Broker Clearance (Lump Sum / 12,000 m2)",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 84000,
+          "currency": "SAR",
+          "confidence": "official_index"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "GCC Common External Tariff (5% on Imported Upstream Value)",
+          "pct": 0.035,
+          "basis": "cumulative_cost",
+          "confidence": "official_index"
+        }
+      ]
+    },
+    {
+      "id": "s08_eng_wind_pmu",
+      "name": "BIM LOD400 Shop Drawings, Wind-Tunnel & Accredited Lab PMU",
+      "actor": "Facade Engineering & Accredited Testing Lab",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s07_freight_customs_saber"
+      ],
+      "components": [
+        {
+          "id": "eng_lod400",
+          "name": "Structural/Thermal Calculations & BIM Shop Drawings",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 360000,
+          "currency": "SAR",
+          "confidence": "benchmark"
+        },
+        {
+          "id": "pmu_aama",
+          "name": "Full-Scale Lab PMU (AAMA 501.1/501.4 Dynamic/Seismic) + VMU",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 550000,
+          "currency": "SAR",
+          "confidence": "verified_quote"
+        }
+      ]
+    },
+    {
+      "id": "s09_unitized_factory_line",
+      "name": "5-Axis CNC Machining, Automated SSG Glazing & Curing Line",
+      "actor": "Unitized Facade Factory",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s08_eng_wind_pmu"
+      ],
+      "components": [
+        {
+          "id": "cnc_assy",
+          "name": "5-Axis CNC Profile Machining, Crimping, SSG Bonding & Curing",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 215.0,
+          "currency": "SAR",
+          "confidence": "benchmark"
+        }
+      ]
+    },
+    {
+      "id": "s10_site_monorail_install",
+      "name": "Total-Station Bracket Survey, Monorail Hoisting & Field Water Test",
+      "actor": "Facade Specialist Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s09_unitized_factory_line"
+      ],
+      "components": [
+        {
+          "id": "monorail_crane",
+          "name": "Floor-Mounted Monorail System, Spider Mini-Crane & Rigging",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 88.0,
+          "currency": "SAR",
+          "confidence": "benchmark"
+        },
+        {
+          "id": "site_gang_ksa",
+          "name": "Site Survey, Panel Hanging, Interlock Sealing (1.20x GCC Summer Heat Factor)",
+          "quantity_per_unit": 1.0,
+          "unit": "m2",
+          "unit_cost": 165.0,
+          "currency": "SAR",
+          "confidence": "benchmark"
+        },
+        {
+          "id": "field_hose_test",
+          "name": "AAMA 501.2 Field Nozzle Water Testing (5% Zones)",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 60000,
+          "currency": "SAR",
+          "confidence": "verified_quote"
+        }
+      ],
+      "margin": {
+        "label": "Facade Subcontractor OH&P (Margin on Selling Price)",
+        "mode": "margin",
+        "basis": "cumulative_cost",
+        "pct": 0.14,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "KSA 15% VAT (Recoverable Input VAT)",
+        "pct": 0.15,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index"
+      }
+    }
+  ]
+}

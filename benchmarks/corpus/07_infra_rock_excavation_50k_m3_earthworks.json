@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "item_name": "Hard Basalt Rock Excavation by Hydraulic Breaker & 15km Off-Site Disposal (50,000 m3)",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 50000,
+    "target_currency": "SAR",
+    "location": "NEOM / Tabuk, Saudi Arabia",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-21"
+  },
+  "fx_rates": {
+    "USD": 3.75
+  },
+  "stages": [
+    {
+      "id": "s1_fleet_ownership_wear",
+      "name": "50t Excavator + Hydraulic Breaker Depreciation, Chisel Wear & Diesel Fuel",
+      "actor": "Heavy Plant Fleet & Fuel/Wear Suppliers",
+      "stage_type": "raw_material",
+      "components": [
+        {
+          "id": "fleet_mob_50k",
+          "name": "Heavy Low-Bed Fleet Mobilization & Site Workshop Setup (2,500,000 SAR / 50,000 m3 = 50.00 SAR/m3)",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1,
+          "unit": "lot",
+          "unit_cost": 2500000.0,
+          "currency": "SAR",
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "breaker_plant",
+          "name": "50t Excavator + Heavy Breaker Ownership/Maint (0.065 hr/m3 @ 380 SAR/hr)",
+          "quantity_per_unit": 0.065,
+          "unit": "hr",
+          "unit_cost": 380.0,
+          "currency": "SAR",
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "diesel_chisels",
+          "name": "Diesel Burn (3.4 L/m3) + Moil Point Chisel & Undercarriage Wear",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 11.8,
+          "currency": "SAR",
+          "confidence": "official_index"
+        }
+      ]
+    },
+    {
+      "id": "s2_load_haul_subcon",
+      "name": "Bullduck/Loader + 24m3 Tippers (1.35x Rock Swell Factor) & Earthworks Subcontractor",
+      "actor": "Earthworks Specialist Subcontractor",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_fleet_ownership_wear"
+      ],
+      "components": [
+        {
+          "id": "tipper_haul",
+          "name": "Wheel Loader + 15km Dump Truck Haulage (1.35x Bulking Factor)",
+          "quantity_per_unit": 1.35,
+          "unit": "loose_m3",
+          "unit_cost": 14.5,
+          "currency": "SAR",
+          "confidence": "verified_quote"
+        },
+        {
+          "id": "operators_survey",
+          "name": "Operators, Banksmen, Dust Suppression Water Tanker & Drone Survey",
+          "quantity_per_unit": 1.0,
+          "unit": "m3",
+          "unit_cost": 8.2,
+          "currency": "SAR",
+          "confidence": "verified_quote"
+        }
+      ],
+      "margin": {
+        "label": "Earthworks Subcontractor Gross Margin",
+        "mode": "margin",
+        "basis": "cumulative_cost",
+        "pct": 0.12,
+        "confidence": "benchmark"
+      }
+    }
+  ]
+}
