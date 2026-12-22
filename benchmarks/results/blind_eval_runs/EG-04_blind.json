@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-04",
+    "item_name": "مباني طوب طفلي أحمر مفرغ سمك نصف طوبة (20×10×6 سم) بمونة 300 كجم أسمنت/م3 شاملة الأعتاب والكانات والسقالات والرش بالمياه",
+    "asker_role": "Main Contractor",
+    "item_unit": "m2",
+    "analysis_quantity": 120,
+    "target_currency": "EGP",
+    "location": "القاهرة الجديدة، مصر",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-21",
+    "specification_summary": "Supply and lay 10 cm (half-brick) hollow red clay brick walls (Cairo commercial size 20x10x6 cm) in 300 kg Portland cement/m3 coarse sand mortar, including RC lintels for openings, galvanized steel wall ties, scaffolding, and water curing (120 m2, New Cairo, Egypt)."
+  },
+  "fx_rates": {},
+  "stages": [
+    {
+      "id": "s1_brick_supply",
+      "name": "تصنيع وتوريد الطوب الطفلي الأحمر (20×10×6 سم) شامل النقل والتعتيق للقاهرة",
+      "actor": "مصنع الطوب الطفلي (العمار مصر — البدرشين/الجيزة)",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "red_clay_brick_20x10x6",
+          "name": "طوب طفلي أحمر مفرغ مقاس تجاري 20×10×6 سم (شامل النقل والتعتيق للقاهرة، غير شامل ض.ق.م 14%)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.068,
+          "conversion_multiplier": 1.0,
+          "unit": "thousand_bricks",
+          "unit_cost": 2500.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-20",
+          "source_url": "https://alamarmasr.com/brick-laying-labor-cost-egypt/"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": null
+    },
+    {
+      "id": "s2_mortar_materials",
+      "name": "توريد خامات المونة الأسمنتية (عيار 300 كجم أسمنت/م3 رمل حرش)",
+      "actor": "مورد أسمنت ورمل القاهرة الجديدة",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "portland_cement",
+          "name": "أسمنت بورتلاندي عادي تسليم للمستهلك (متوسط السوق المصري 21 ديسمبر 2026، شامل ض.ق.م 14%)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.0084,
+          "conversion_multiplier": 1.0,
+          "unit": "t",
+          "unit_cost": 4100.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "official_index",
+          "as_of": "2026-12-21",
+          "source_url": "https://www.almasryalyoum.com/news/details/4443806"
+        },
+        {
+          "id": "coarse_sand",
+          "name": "رمل حرش نظيف للمونة (معامل تحويل جاف/رطب 1.33، شراء جملة غير شامل فاتورة ضريبية إلكترونية)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.028,
+          "conversion_multiplier": 1.33,
+          "unit": "m3",
+          "unit_cost": 260.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.07
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-03",
+          "source_url": "https://alamarmasr.com/sand-gravel-price-egypt/"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": null
+    },
+    {
+      "id": "s3_lintels_ties",
+      "name": "الأعتاب الخرسانية المسلحة للفتحات والكانات المجلفنة المحملة على المتر المسطح",
+      "actor": "مورد خرسانة وحديد تسليح وإكسسوارات مباني",
+      "stage_type": "fabrication",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "lintel_concrete",
+          "name": "خرسانة أعتاب مسلحة للفتحات محملة على م2 مباني (نحو 0.0025 م3/م2)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.0025,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 2200.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://www.almasryalyoum.com/news/details/4443806"
+        },
+        {
+          "id": "lintel_rebar",
+          "name": "حديد تسليح أعتاب عز أطوال (أرض المصنع، نحو 0.25 كجم/م2 محملة)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.00025,
+          "conversion_multiplier": 1.0,
+          "unit": "t",
+          "unit_cost": 40850.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "official_index",
+          "as_of": "2026-12-21",
+          "source_url": "https://www.youm7.com/story/2026/12/21/%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86-%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A5%D8%AB%D9%86%D9%8A%D9%86-21-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026/7663068"
+        },
+        {
+          "id": "galvanized_wall_ties",
+          "name": "كانات حديد مجلفن ومثبتات للربط مع الأعمدة الخرسانية (مقطوعية محملة على 120 م2)",
+          "category": "consumable",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 1200.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.03
+          ],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": "https://alamarmasr.com/brick-laying-labor-cost-egypt/"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": null
+    },
+    {
+      "id": "s4_site_execution",
+      "name": "مصنعية البناء والسقالات والرش بالمياه (القاهرة الجديدة)",
+      "actor": "مقاول باطن مصنعية مباني",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_brick_supply",
+        "s2_mortar_materials",
+        "s3_lintels_ties"
+      ],
+      "components": [
+        {
+          "id": "masonry_labor",
+          "name": "مصنعية بناء طوب طفلي 20×10×6 سم (حساب بالألف طوبة، سوق القاهرة)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.068,
+          "conversion_multiplier": 1.0,
+          "unit": "thousand_bricks",
+          "unit_cost": 450.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-20",
+          "source_url": "https://alamarmasr.com/brick-laying-labor-cost-egypt/"
+        },
+        {
+          "id": "scaffolding_lot",
+          "name": "إيجار وتركيب وفك السقالات لأعمال المباني (مقطوعية موزعة على 120 م2)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 3600.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": "https://alamarmasr.com/brick-laying-labor-cost-egypt/"
+        },
+        {
+          "id": "water_curing_handling",
+          "name": "رش بالمياه ومعالجة المباني وتشوين داخلي ومساعد",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 15.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": "https://alamarmasr.com/brick-laying-labor-cost-egypt/"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": {
+        "name": "ضريبة القيمة المضافة على أعمال المقاولات (قانون 157 لسنة 2025 — السعر العام 14%)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2025-07-18",
+        "source_url": "https://octa-tech.net/articles/egypt-contracting-vat-law-157-2025/"
+      }
+    }
+  ]
+}

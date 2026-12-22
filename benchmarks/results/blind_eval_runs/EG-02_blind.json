@@ -1,0 +1,337 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-02",
+    "item_name": "بند 3/1 — توريد وصب خرسانة مسلحة للقواعد والميد (رتبة 30/20 جهد 300 كجم/سم2) شاملة حديد عز 95 كجم/م3 صافي والشدة والصب بالمضخة و3 أوجه بيتومين مؤكسد ساخن",
+    "asker_role": "Main Contractor",
+    "item_unit": "m3",
+    "analysis_quantity": 15,
+    "target_currency": "EGP",
+    "location": "أبو زعبل / المنوفية، مصر",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-21",
+    "specification_summary": "Reinforced concrete footings and ground beams (grade B300 / 300 kg/cm2), 95 kg/m3 net Ezz Steel rebar, timber formwork, boom-pump pour, and 3 coats of hot oxidized bitumen on soil-contact surfaces (~5.5 m2/m3). Quantity: 15 m3."
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.9294,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.google.com/finance/quote/USD-EGP"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1_rebar_supply",
+      "name": "توريد حديد التسليح (حديد عز أطوال) وسلك الرباط والنقل للموقع",
+      "actor": "موزع حديد عز المعتمد",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "ezz_rebar_bars",
+          "name": "حديد تسليح عز أطوال تسليم أرض المصنع (شامل ضريبة القيمة المضافة 14%)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.095,
+          "conversion_multiplier": 1.0,
+          "unit": "t",
+          "unit_cost": 40850.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "official_index",
+          "as_of": "2026-12-21",
+          "source_url": "https://www.youm7.com/story/2026/12/21/%D8%A8%D9%83%D9%85-%D8%A7%D9%84%D8%B7%D9%86-%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A5%D8%AB%D9%86%D9%8A%D9%86-21-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026/7663068"
+        },
+        {
+          "id": "tie_wire",
+          "name": "سلك رباط مجلفن/محمر لتثبيت حديد التسليح (1.5 كجم/م3)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.5,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 75.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://mawanmasr.com/product/%D8%B3%D9%84%D9%83-%D8%B1%D8%A8%D8%A7%D8%B7/"
+        },
+        {
+          "id": "rebar_haulage_lump",
+          "name": "نقل وتعتيق كمية الحديد (~1.5 طن) من المخزن للموقع",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2250.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://alamarmasr.com/steel-rebar-price-egypt/"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": null
+    },
+    {
+      "id": "s2_readymix_pump",
+      "name": "توريد خرسانة جاهزة جهد 300 كجم/سم2 والصب بمضخة متحركة",
+      "actor": "محطة الخرسانة الجاهزة",
+      "stage_type": "manufacturing",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "rmc_b300",
+          "name": "خرسانة جاهزة رتبة B300 (جهد 300 كجم/سم2 — شامل ضريبة 14% وفق المؤشر المرجعي)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 3900.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.04
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-10-10",
+          "source_url": "https://alsakr-gc.com/prices/concrete/"
+        },
+        {
+          "id": "pump_callout_lump",
+          "name": "رسوم استدعاء وتشغيل مضخة خرسانة متحركة (حد أدنى للكميات الصغيرة 15 م3)",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 5500.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": "https://ektesad.com/mag/article/reinforced-concrete-price"
+        },
+        {
+          "id": "short_load_delivery",
+          "name": "فرق نقل سيارات الخلاطة (ميكسر) لكمية 15 م3 غير مكتملة الحمولة",
+          "category": "logistics",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 2500.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.14,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": "https://alsakr-gc.com/prices/concrete/"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": null
+    },
+    {
+      "id": "s3_site_execution",
+      "name": "مصنعيات النجارة والحدادة وإيجار الشدة الخشبية والصب والهز والمعالجة",
+      "actor": "مقاول باطن الهيكل الخرساني",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s1_rebar_supply",
+        "s2_readymix_pump"
+      ],
+      "components": [
+        {
+          "id": "formwork_rental_rc",
+          "name": "إيجار خشب الشدة الخشبية للقواعد والميد وبسكوت خرساني ومسامير",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 450.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://filcatalog.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AE%D8%B4%D8%A8-%D8%A7%D9%84%D9%8A%D9%88%D9%85/"
+        },
+        {
+          "id": "carpentry_steel_pour_labor",
+          "name": "مصنعيات نجارة وحدادة مسلحة وفرمجة صب بالمضخة للقواعد والميد",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 850.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://kaydc-eg.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D9%85%D8%B5%D9%86%D8%B9%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D8%A9-%D9%88%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1/"
+        },
+        {
+          "id": "vibrator_curing_lump",
+          "name": "إيجار هزاز خرسانة ومياه معالجة بالموقع",
+          "category": "equipment",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "lot",
+          "unit_cost": 1500.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": "https://alsakr-gc.com/prices/concrete/"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": null
+    },
+    {
+      "id": "s4_bitumen_waterproofing",
+      "name": "دهان الأسطح الملامسة للتربة 3 أوجه بيتومين مؤكسد ساخن (~5.5 م2/م3)",
+      "actor": "مقاول باطن أعمال العزل",
+      "stage_type": "site_execution",
+      "depends_on": [
+        "s3_site_execution"
+      ],
+      "components": [
+        {
+          "id": "oxidized_bitumen",
+          "name": "بيتومين مؤكسد ساخن 60/70 (معدل ~2.2 كجم/م2 للثلاثة أوجه × 5.5 م2/م3 — من برميل 180 كجم بسعر 6,550 ج)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 12.1,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 36.39,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-21",
+          "source_url": "https://alfthci.com/shop/category/lmyh-wlrtwb-1"
+        },
+        {
+          "id": "bitumen_heating_consumables",
+          "name": "غاز تسخين (أسطوانة بوتاجاز 300 ج) وفرش دهان",
+          "category": "energy",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "m3",
+          "unit_cost": 45.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://www.elzmannews.com/550438"
+        },
+        {
+          "id": "bitumen_labor",
+          "name": "مصنعية تنظيف السطح ودهان 3 أوجه بيتومين ساخن (5.5 م2/م3)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 5.5,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 35.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "losses_pct": [
+            0.0
+          ],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": "https://alfthci.com/shop/category/lmyh-wlrtwb-1"
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": {
+        "name": "ضريبة القيمة المضافة للمقاولات (قانون 157 لسنة 2025 المعدّل لقانون 67 لسنة 2016)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2025-07-18",
+        "source_url": "https://wts-global.com/publishing-article/20250930-egypt-vat-update~publishing-article"
+      }
+    }
+  ]
+}
