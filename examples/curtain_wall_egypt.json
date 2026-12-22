@@ -2,7 +2,6 @@
   "schema_version": "1.0",
   "project": {
     "item_name": "Stick Curtain Wall System — Thermal Break Aluminum + Low-E Tempered DGU",
-    "asker_role": "Main Contractor",
     "item_unit": "m2",
     "analysis_quantity": 1500,
     "target_currency": "EGP",
@@ -10,11 +9,12 @@
     "depth_level": "L3_DEEP_RAW",
     "analysis_date": "2026-12-21",
     "specification_summary": "Stick-built structural glazing curtain wall, 6063-T6 thermal break (PA66 GF25) aluminum profiles 16 kg/m2, PVDF coating, 6+12+6 mm Low-E tempered DGU with argon & structural silicone, SS304/galvanized slab-edge brackets, mineral wool firestop.",
-    "optional_quoted_unit_price": 22000
+    "optional_quoted_unit_price": 24500,
+    "asker_role": "Main Contractor"
   },
   "fx_rates": {
     "USD": {
-      "rate": 53.9221,
+      "rate": 50.5,
       "as_of": "2026-12-21",
       "source_url": "https://open.er-api.com/v6/latest/USD"
     }
@@ -38,7 +38,10 @@
           "cost_basis": "per_unit",
           "unit_cost": 2.85,
           "currency": "USD",
-          "losses_pct": [0.08, 0.03],
+          "losses_pct": [
+            0.08,
+            0.03
+          ],
           "loss_mode": "compounding",
           "confidence": "official_index",
           "as_of": "2026-12-21",
@@ -56,7 +59,9 @@
         "finish": "PVDF 25-30 um exterior grade",
         "moq_note": "Standard 300 kg/profile MOQ"
       },
-      "depends_on": ["s1_raw_aluminium_billet"],
+      "depends_on": [
+        "s1_raw_aluminium_billet"
+      ],
       "components": [
         {
           "id": "extrusion_conv",
@@ -66,6 +71,7 @@
           "cost_basis": "per_unit",
           "unit_cost": 0.46,
           "currency": "USD",
+          "loss_pct": 0.0,
           "confidence": "benchmark",
           "as_of": "2026-12-21",
           "source_url": "https://hts-alu.com/aluminum-profiles-price/"
@@ -78,6 +84,7 @@
           "cost_basis": "per_unit",
           "unit_cost": 0.45,
           "currency": "USD",
+          "loss_pct": 0.0,
           "confidence": "benchmark",
           "as_of": "2026-12-21",
           "source_url": "https://hts-alu.com/aluminum-profiles-price/"
@@ -90,8 +97,10 @@
           "cost_basis": "lump_sum_amortized",
           "unit_cost": 9000,
           "currency": "USD",
+          "loss_pct": 0.0,
           "confidence": "assumed",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-21",
+          "notes": "Amortized over project quantity"
         }
       ],
       "margin": {
@@ -107,6 +116,9 @@
       "name": "Float Glass -> Low-E -> Tempering & DGU Assembly",
       "actor": "Glass Processor (IGU Factory)",
       "stage_type": "manufacturing",
+      "metadata": {
+        "makeup": "6mm Low-E Tempered + 12mm Argon Spacer + 6mm Clear Tempered"
+      },
       "components": [
         {
           "id": "dgu_unit",
@@ -116,18 +128,21 @@
           "cost_basis": "per_unit",
           "unit_cost": 78.0,
           "currency": "USD",
-          "losses_pct": [0.05],
+          "losses_pct": [
+            0.05
+          ],
           "loss_mode": "compounding",
           "confidence": "benchmark",
           "as_of": "2026-12-21",
-          "source_url": "https://www.mirrorglassfactory.com/product/insulated-glass-panels-cost.html"
+          "source_url": "https://www.mirrorglassfactory.com/product/insulated-glass-panels-cost.html",
+          "notes": "Includes 5% glass breakage/nesting allowance"
         }
       ],
       "margin": {
         "label": "Glass Processor Margin",
         "mode": "markup",
         "basis": "stage_total",
-        "pct": 0.10,
+        "pct": 0.1,
         "confidence": "benchmark"
       }
     },
@@ -136,7 +151,10 @@
       "name": "Thermal Break, EPDM Gaskets, Structural Silicone, Brackets & Firestop",
       "actor": "System House & Specialty Distributors",
       "stage_type": "intermediary",
-      "depends_on": ["s2_extrusion_coating", "s3_glass_dgu"],
+      "depends_on": [
+        "s2_extrusion_coating",
+        "s3_glass_dgu"
+      ],
       "components": [
         {
           "id": "pa66_epdm",
@@ -158,7 +176,7 @@
           "cost_basis": "per_unit",
           "unit_cost": 10.5,
           "currency": "USD",
-          "loss_pct": 0.10,
+          "loss_pct": 0.1,
           "confidence": "benchmark",
           "as_of": "2026-12-21"
         },
@@ -188,7 +206,12 @@
       "name": "Freight, Crating, Port Clearance & Customs Duties",
       "actor": "Freight Forwarder & Customs Broker",
       "stage_type": "logistics",
-      "depends_on": ["s4_system_house_accessories"],
+      "metadata": {
+        "incoterm": "CIF Alexandria -> DDP New Cairo Site"
+      },
+      "depends_on": [
+        "s4_system_house_accessories"
+      ],
       "components": [
         {
           "id": "freight_inland",
@@ -198,6 +221,7 @@
           "cost_basis": "per_unit",
           "unit_cost": 650,
           "currency": "EGP",
+          "loss_pct": 0.0,
           "confidence": "benchmark",
           "as_of": "2026-12-21"
         }
@@ -208,7 +232,8 @@
           "pct": 0.07,
           "basis": "cumulative_cost",
           "confidence": "assumed",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-21",
+          "notes": "Blended effective duty across locally extruded + imported glass/accessories"
         }
       ]
     },
@@ -217,7 +242,9 @@
       "name": "Shop Drawings, Structural Calc, CNC Fabrication & Mockup Testing",
       "actor": "Facade Fabricator (Specialist Subcontractor Workshop)",
       "stage_type": "fabrication",
-      "depends_on": ["s5_logistics_customs"],
+      "depends_on": [
+        "s5_logistics_customs"
+      ],
       "components": [
         {
           "id": "shop_cnc",
@@ -227,6 +254,7 @@
           "cost_basis": "per_unit",
           "unit_cost": 1450,
           "currency": "EGP",
+          "loss_pct": 0.0,
           "confidence": "benchmark",
           "as_of": "2026-12-21"
         },
@@ -238,6 +266,7 @@
           "cost_basis": "lump_sum_amortized",
           "unit_cost": 450000,
           "currency": "EGP",
+          "loss_pct": 0.0,
           "confidence": "assumed",
           "as_of": "2026-12-21"
         }
@@ -248,7 +277,9 @@
       "name": "Site Installation, Hoisting, Access & Subcontractor Margin",
       "actor": "Facade Specialist Subcontractor (Site)",
       "stage_type": "site_execution",
-      "depends_on": ["s6_fabrication_testing"],
+      "depends_on": [
+        "s6_fabrication_testing"
+      ],
       "components": [
         {
           "id": "site_crew",
@@ -258,6 +289,7 @@
           "cost_basis": "per_unit",
           "unit_cost": 1650,
           "currency": "EGP",
+          "loss_pct": 0.0,
           "confidence": "benchmark",
           "as_of": "2026-12-21"
         },
@@ -269,6 +301,7 @@
           "cost_basis": "per_unit",
           "unit_cost": 750,
           "currency": "EGP",
+          "loss_pct": 0.0,
           "confidence": "benchmark",
           "as_of": "2026-12-21"
         }
