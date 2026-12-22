@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "task_id": "EG-07",
+    "item_name": "توريد وتصنيع وتركيب مظلة حديدية محمل عليها صاج مجلفن معرج 0.7 مم ودهان سلاقون و3 أوجه زيت",
+    "asker_role": "Main Contractor",
+    "item_unit": "kg",
+    "analysis_quantity": 1000,
+    "target_currency": "EGP",
+    "location": "أبو زعبل — القليوبية، مصر",
+    "depth_level": "L2_INDUSTRIAL",
+    "analysis_date": "2026-12-21",
+    "specification_summary": "بالكيلوجرام توريد وتصنيع وتركيب مظلة حديدية من قطاعات وبليتات الحديد الأسود شاملة جوايط التثبيت واللحام والونش ومحمل عليها تغطية السقف بصاج مجلفن معرج 0.7 مم والدهان ببادئ سلاقون و3 أوجه بوية زيت — 1,000 كجم.",
+    "optional_market_reference_range": {
+      "low": 82.0,
+      "high": 98.0,
+      "as_of": "2026-12-18",
+      "source_url": "https://cncplasmaborg.com/truss-prices/"
+    }
+  },
+  "fx_rates": {
+    "USD": {
+      "rate": 53.9771,
+      "as_of": "2026-12-21",
+      "source_url": "https://www.google.com/finance/quote/USD-EGP"
+    }
+  },
+  "stages": [
+    {
+      "id": "s1",
+      "name": "توريد خامات الحديد والصاج المجلفن والدهان Raw Steel, Roof Sheet & Paint Supply",
+      "actor": "Steel & Building Materials Wholesale Supplier",
+      "stage_type": "intermediary",
+      "depends_on": [],
+      "components": [
+        {
+          "id": "mat_steel",
+          "name": "قطاعات حديد sections وبليتات حديد أسود Black steel sections & plates (5% cut/weld waste)",
+          "category": "material",
+          "delivery_basis": "ex_works",
+          "source_tier": "b2b_wholesale",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 42.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.05
+          ],
+          "loss_mode": "compounding",
+          "confidence": "verified_quote",
+          "as_of": "2026-12-18",
+          "source_url": "https://cncplasmaborg.com/truss-prices/"
+        },
+        {
+          "id": "mat_anchors_weld",
+          "name": "جوايط تثبيت وأسلاك لحام Anchor bolts, welding electrodes & cutting consumables",
+          "category": "consumable",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "assumed",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 3.5,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": null
+        },
+        {
+          "id": "mat_roof_sheet",
+          "name": "صاج مجلفن galvanized sheet معرج 0.7 مم محمل Corrugated galvanized roof sheet 0.7mm (~0.035 m2/kg, 8% lap)",
+          "category": "material",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "b2b_wholesale",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.035,
+          "conversion_multiplier": 1.0,
+          "unit": "m2",
+          "unit_cost": 275.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [
+            0.08
+          ],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://injazeg.com/ar/%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D8%B5%D8%A7%D8%AC-%D9%84%D9%84%D8%B3%D9%82%D9%81/"
+        },
+        {
+          "id": "mat_paint",
+          "name": "سلاقون primer مقاوم للصدأ + 3 أوجه بوية زيت Anti-rust primer + 3 coats oil paint materials",
+          "category": "material",
+          "delivery_basis": "regional_wholesale",
+          "source_tier": "assumed",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 3.2,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": null
+        }
+      ],
+      "percentage_adders": [],
+      "margin": null,
+      "tax": null
+    },
+    {
+      "id": "s2",
+      "name": "التصنيع والدهان والونش والنقل والتركيب Fabrication, Crane Lift, Transport & Erection",
+      "actor": "Steel Fabrication Subcontractor",
+      "stage_type": "fabrication",
+      "depends_on": [
+        "s1"
+      ],
+      "components": [
+        {
+          "id": "lab_fab_erect",
+          "name": "مصنعية تصنيع ودهان وتغطية صاج وتركيب Bundled workshop fab, painting, sheeting & erection labor",
+          "category": "labor",
+          "delivery_basis": "site_delivered",
+          "source_tier": "subcontractor_quote",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 18.0,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "benchmark",
+          "as_of": "2026-12-21",
+          "source_url": "https://cncplasmaborg.com/download-canopy-catalog/"
+        },
+        {
+          "id": "eq_crane_share",
+          "name": "ونش crane نصف يوم مشترك لرفع المظلة Shared half-day Hiab/crane lift (1-ton canopy, Abu Zaabal)",
+          "category": "equipment",
+          "delivery_basis": "site_delivered",
+          "source_tier": "assumed",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 3.5,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": null
+        },
+        {
+          "id": "log_transport",
+          "name": "نقل الهيكل الحديدي لموقع أبو زعبل Fabricated steel transport to Abu Zaabal site",
+          "category": "logistics",
+          "delivery_basis": "site_delivered",
+          "source_tier": "assumed",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "conversion_multiplier": 1.0,
+          "unit": "kg",
+          "unit_cost": 1.5,
+          "currency": "EGP",
+          "commercial_discount_pct": 0.0,
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "losses_pct": [],
+          "loss_mode": "compounding",
+          "confidence": "assumed",
+          "as_of": "2026-12-21",
+          "source_url": null
+        }
+      ],
+      "percentage_adders": [],
+      "margin": {
+        "label": "Steel Fabrication Subcontractor OH&P",
+        "mode": "markup",
+        "basis": "cumulative_cost",
+        "pct": 0.08,
+        "confidence": "benchmark"
+      },
+      "tax": {
+        "name": "VAT 14% (Law 157/2025)",
+        "pct": 0.14,
+        "basis": "cumulative_cost",
+        "recoverable": true,
+        "confidence": "official_index",
+        "as_of": "2025-07-18",
+        "source_url": "https://wts-global.com/publishing-article/20250930-egypt-vat-update~publishing-article"
+      }
+    }
+  ]
+}
