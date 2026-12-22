@@ -10,49 +10,47 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Attribution Allowlist & Test Suite (Python ${{ matrix.python-version }})
+  attribution-allowlist:
+    name: Attribution, Domain Allowlist & Skill Parity Gate
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12"]
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Verify personal attribution & email domain allowlist
+      - name: Verify maintainer attribution, email domain allowlist & skill sync
         run: |
           python3 - <<'PY'
           import pathlib, re, subprocess, sys
+
           ALLOWED_MAINTAINER_EMAILS = {
               "kareemsf1995@gmail.com",
               "kareem@kareemsafwat.com",
               "noreply@github.com",
           }
           log = subprocess.check_output(
-              ["git", "log", "--all", "--format=%H|%an|%ae|%cn|%ce"], text=True
+              ["git", "log", "HEAD", "--format=%H%x00%an%x00%ae%x00%cn%x00%ce%x1e"],
+              text=True,
           )
-          for line in log.splitlines():
-              sha, an, ae, cn, ce = line.split("|", 4)
+          for rec in log.split("\x1e"):
+              rec = rec.strip("\r\n")
+              if not rec:
+                  continue
+              sha, an, ae, cn, ce = rec.split("\x00", 4)
               for name, email in ((an, ae), (cn, ce)):
-                  if "kareem" in name.lower():
-                      if email not in ALLOWED_MAINTAINER_EMAILS and not re.fullmatch(
-                          r"[0-9]+\+kareem-sf@users\.noreply\.github\.com", email
+                  norm_name = " ".join(name.lower().split())
+                  norm_email = email.strip().lower()
+                  if "kareem safwat" in norm_name or norm_name == "kareem-sf":
+                      if norm_email not in ALLOWED_MAINTAINER_EMAILS and not re.fullmatch(
+                          r"[0-9]+\+kareem-sf@users\.noreply\.github\.com", norm_email
                       ):
                           sys.exit(f"Disallowed maintainer email in {sha}: {email}")
+
           ALLOWED_DOMAINS = {
               "kareemsafwat.com",
               "gmail.com",
@@ -60,20 +58,31 @@ jobs:
               "github.com",
               "example.com",
           }
-          for rel in (
+          GOVERNANCE_AND_SKILL_FILES = (
               "LICENSE",
               "COMMERCIAL-LICENSE.md",
               "CLA.md",
               "NOTICE",
               "TRADEMARKS.md",
+              "CONTRIBUTING.md",
+              "CHANGELOG.md",
               "SECURITY.md",
-              "pyproject.toml",
+              "SKILL.md",
+              "skills/costanatomy/SKILL.md",
+              "llms.txt",
+              "AGENTS.md",
+              "CLAUDE.md",
+              "GEMINI.md",
               "README.md",
               "README.ar.md",
-          ):
+              "pyproject.toml",
+              ".claude-plugin/plugin.json",
+              "gemini-extension.json",
+          )
+          for rel in GOVERNANCE_AND_SKILL_FILES:
               p = pathlib.Path(rel)
               if not p.is_file():
-                  continue
+                  sys.exit(f"Missing required repository file: {rel}")
               txt = p.read_text(encoding="utf-8")
               if re.search(r"Copyright\s+20[0-9]{2}\s+Kareem\s+Safwat\s+\((?!https://kareemsafwat\.com\))", txt):
                   sys.exit(f"Non-personal parenthetical attribution in {rel}")
@@ -81,8 +90,68 @@ jobs:
                   dom = m.group(1).lower()
                   if dom not in ALLOWED_DOMAINS:
                       sys.exit(f"Disallowed email domain in {rel}: {dom}")
-          print("Attribution allowlist verified.")
+
+          if pathlib.Path("SKILL.md").read_bytes() != pathlib.Path("skills/costanatomy/SKILL.md").read_bytes():
+              sys.exit("SKILL.md and skills/costanatomy/SKILL.md are out of sync!")
+          print("Attribution allowlist and skill parity verified.")
           PY
 
-      - name: Run zero-dependency test suite
-        run: python -m unittest discover -s tests -v
+  verify:
+    name: Package, Unit Tests & Layer-1 Evals (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+          - os: macos-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.12"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install CostAnatomy package (zero runtime dependencies)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+
+      - name: Verify CLI entrypoint
+        run: costanatomy --version
+
+      - name: Build & verify self-contained offline Agent Skill archive
+        run: python scripts/build_skill_zip.py
+
+      - name: Run unit test suite
+        run: python -m unittest -v
+
+      - name: Run Layer-1 behavioral & zero-dependency AST evals
+        run: python benchmarks/run_eitl_behavioral_evals.py
+
+      - name: Run Layer-1 metamorphic volatility evals
+        run: python benchmarks/run_metamorphic_volatility_evals.py
+
+      - name: Run Layer-1 Triple-Surface Parity & fuzz evals
+        run: python benchmarks/run_accuracy_and_defect_evals.py
+
+      - name: Run Layer-1 multi-market declarative grader & trap kill-tests
+        run: python benchmarks/grade_submission.py --run-all
+
+      - name: Run Layer-1 scaling & memory benchmarks
+        run: python benchmarks/run_benchmarks.py

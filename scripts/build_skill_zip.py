@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Builds the self-contained, offline-ready CostAnatomy Agent Skill archive (dist/costanatomy-skill.zip).
+
+Zero external dependencies (100% Python 3 Standard Library).
+Compatible with:
+- ChatGPT (Plugins -> Skills -> Upload from your computer, <= 25 MB)
+- Claude (Customize -> Skills -> Upload a skill, <= 30 MB, description <= 200 chars)
+- Gemini (Skills -> Upload skill, <= 100 files / 100 MB)
+
+Archive structure:
+  costanatomy/SKILL.md
+  costanatomy/LICENSE
+  costanatomy/COMMERCIAL-LICENSE.md
+  costanatomy/NOTICE
+  costanatomy/scripts/costanatomy_run.py
+  costanatomy/scripts/costanatomy/__init__.py
+  costanatomy/scripts/costanatomy/__main__.py
+  costanatomy/scripts/costanatomy/connectors.py
+  costanatomy/scripts/costanatomy/engine.py
+  costanatomy/scripts/costanatomy/export_chat.py
+  costanatomy/scripts/costanatomy/export_html.py
+  costanatomy/scripts/costanatomy/export_xlsx.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import zipfile
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+RUNNER_SCRIPT = '''#!/usr/bin/env python3
+"""Self-contained CostAnatomy runner for offline Agent Skills (ChatGPT, Claude, Gemini, and local terminals)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+
+def main() -> int:
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from costanatomy.__main__ import main as cli_main
+
+    return int(cli_main())
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+
+
+def build_skill_zip(out_zip: Path) -> Path:
+    root_skill = REPO_ROOT / "SKILL.md"
+    nested_skill = REPO_ROOT / "skills" / "costanatomy" / "SKILL.md"
+    if not root_skill.is_file() or not nested_skill.is_file():
+        raise FileNotFoundError("Missing SKILL.md or skills/costanatomy/SKILL.md")
+
+    root_bytes = root_skill.read_bytes()
+    nested_bytes = nested_skill.read_bytes()
+    if root_bytes != nested_bytes:
+        raise ValueError("SKILL.md and skills/costanatomy/SKILL.md must be byte-identical.")
+
+    skill_text = root_bytes.decode("utf-8")
+    desc_found = False
+    for line in skill_text.splitlines():
+        if line.startswith("description:"):
+            desc = line.split(":", 1)[1].strip().strip('"').strip("'")
+            desc_found = True
+            if len(desc) > 200:
+                raise ValueError(
+                    f"SKILL.md description is {len(desc)} chars (must be <= 200 chars for Claude/ChatGPT/Gemini compatibility)."
+                )
+            break
+    if not desc_found:
+        raise ValueError("SKILL.md frontmatter is missing 'description:'.")
+
+    pkg_dir = REPO_ROOT / "costanatomy"
+    py_files = sorted(p for p in pkg_dir.glob("*.py") if p.is_file())
+    if not py_files:
+        raise FileNotFoundError(f"No Python modules found under {pkg_dir}")
+
+    entries: list[tuple[Path, str]] = [
+        (nested_skill, "costanatomy/SKILL.md"),
+        (REPO_ROOT / "LICENSE", "costanatomy/LICENSE"),
+        (REPO_ROOT / "COMMERCIAL-LICENSE.md", "costanatomy/COMMERCIAL-LICENSE.md"),
+        (REPO_ROOT / "NOTICE", "costanatomy/NOTICE"),
+    ]
+    for py_path in py_files:
+        entries.append((py_path, f"costanatomy/scripts/costanatomy/{py_path.name}"))
+
+    out_zip.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(str(out_zip), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for src_file, arcname in entries:
+            if not src_file.is_file():
+                raise FileNotFoundError(f"Missing required asset for skill archive: {src_file}")
+            zf.write(str(src_file), arcname=arcname)
+
+        runner_info = zipfile.ZipInfo("costanatomy/scripts/costanatomy_run.py")
+        runner_info.compress_type = zipfile.ZIP_DEFLATED
+        runner_info.external_attr = 0o755 << 16
+        zf.writestr(runner_info, RUNNER_SCRIPT.encode("utf-8"))
+
+    size_kb = out_zip.stat().st_size / 1024.0
+    size_mb = size_kb / 1024.0
+    with zipfile.ZipFile(str(out_zip), "r") as zf:
+        file_count = len(zf.namelist())
+    if file_count > 100:
+        raise RuntimeError(f"Skill ZIP has {file_count} files (exceeds 100-file Gemini limit).")
+    if size_mb > 25.0:
+        raise RuntimeError(f"Skill ZIP is {size_mb:.2f} MB (exceeds 25 MB ChatGPT limit).")
+
+    print(f"Built {out_zip} ({size_kb:.1f} KB, {file_count} files)")
+    return out_zip
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description="Build self-contained costanatomy-skill.zip for ChatGPT, Claude, and Gemini"
+    )
+    ap.add_argument(
+        "-o",
+        "--out",
+        default=str(REPO_ROOT / "dist" / "costanatomy-skill.zip"),
+        help="Output path for costanatomy-skill.zip (default: dist/costanatomy-skill.zip)",
+    )
+    args = ap.parse_args(argv)
+    build_skill_zip(Path(args.out).resolve())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

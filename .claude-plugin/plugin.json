@@ -5,5 +5,10 @@
   "author": {
     "name": "Kareem Safwat",
     "url": "https://kareemsafwat.com"
-  }
+  },
+  "repository": "https://github.com/kareem-sf/costanatomy",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "skills": [
+    "./skills/costanatomy"
+  ]
 }

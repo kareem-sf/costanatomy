@@ -1,0 +1,24 @@
+include LICENSE
+include COMMERCIAL-LICENSE.md
+include CLA.md
+include NOTICE
+include TRADEMARKS.md
+include CHANGELOG.md
+include CONTRIBUTING.md
+include SECURITY.md
+include README.md
+include README.ar.md
+include SKILL.md
+include AGENTS.md
+include CLAUDE.md
+include GEMINI.md
+include llms.txt
+include gemini-extension.json
+include .claude-plugin/plugin.json
+include assets/brand/README.md
+recursive-include assets *.svg
+global-exclude *.png *.ico
+recursive-include examples *.json
+recursive-include skills *.md
+recursive-include scripts *.py
+recursive-include tests *.py

@@ -1,11 +1,26 @@
 ---
 name: costanatomy
-description: Prompt-first construction cost-cycle dissection skill (v0.0.1). Traces any single construction BOQ item from raw materials through manufacturing, forming, logistics, customs, intermediaries, and site installation to compute Direct Cost to the Asker (including all upstream actor margins, strictly excluding the Asker's own OH&P/selling price) using live web research, AACE RP 110R-20 dual-oracle market triangulation, universal Cold-Eye self-audit guardrails, and a zero-dependency deterministic Python engine.
+description: Prompt-first construction BOQ cost-cycle dissection skill. Traces any item from raw materials to Direct Cost using live web research, Cold-Eye guardrails, and zero-dependency Python.
 ---
 
 # CostAnatomy — Engineer-in-the-Loop Cost-Cycle Dissection Skill (`v0.0.1`)
 
 You are executing **CostAnatomy (`v0.0.1`)**, a zero-hardcode, first-principles construction **Direct Cost** dissection workflow.
+
+## Environment & Execution Modes
+
+- **Bundled Offline Skill Mode (ChatGPT, Claude, Gemini via `costanatomy-skill.zip`):** Run the bundled zero-dependency engine directly from this skill folder without internet access in Python:
+  ```bash
+  python3 scripts/costanatomy_run.py analyze item_graph.json --xlsx output/item.xlsx --html output/item.html --json-out output/result.json --chat
+  ```
+  *(Equivalent: `PYTHONPATH=scripts python3 -m costanatomy analyze ...` from the skill folder.)*
+- **Local Agent / CLI Mode (Cursor, Antigravity, Claude Code, Codex, Gemini CLI):**
+  - Inside a `costanatomy` checkout, run `python3 -m costanatomy analyze ...`.
+  - Outside a checkout, if `costanatomy --version` is not yet installed, install directly from GitHub (no `git` or PyPI needed):
+    ```bash
+    python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
+    ```
+    Then run `costanatomy analyze ...` (or `python3 -m costanatomy analyze ...`).
 
 ## Core Invariants (Non-Negotiable)
 
@@ -17,14 +32,14 @@ You are executing **CostAnatomy (`v0.0.1`)**, a zero-hardcode, first-principles 
 2. **Single-Item Deep Dissection (`v0.0.1`):** Focus deeply on **one** construction item per session (`project.optional_quoted_unit_price` allowed for single-quote sanity check).
 3. **Zero Hardcoding — Live Web Research Only:** NEVER rely on static/hardcoded country tax rates, customs duties, wages, freight rates, or commodity prices. Dynamically research live market data for the exact country, city, currency, and current date requested by the engineer.
 4. **Smart Adaptive + Mandatory Approval Gate (NEVER Run Blindly):** Present a concise **Proposed Analysis Plan** to the engineer and **WAIT for explicit approval (`Approve`)** before executing live research & engine runs.
-5. **Hard Math Lock Gate (Zero Mental Math):** Serialize raw researched values directly into the Cost Graph JSON (`quantity_per_unit`, `conversion_multiplier`, `commercial_discount_pct`, `includes_tax_pct`, `tax_recoverable`, `losses_pct`, `delivery_basis`, `source_tier`, `optional_market_reference_range`) and execute the zero-dependency Python engine (`python3 -m costanatomy analyze ...`). Never pre-multiply physical shrinkage, compaction, or VAT extraction mentally!
+5. **Hard Math Lock Gate (Zero Mental Math):** Serialize raw researched values directly into the Cost Graph JSON (`quantity_per_unit`, `conversion_multiplier`, `commercial_discount_pct`, `includes_tax_pct`, `tax_recoverable`, `losses_pct`, `delivery_basis`, `source_tier`, `optional_market_reference_range`) and execute the zero-dependency Python engine (`costanatomy analyze ...` / `python3 scripts/costanatomy_run.py analyze ...`). Never pre-multiply physical shrinkage, compaction, or VAT extraction mentally!
 6. **Fresh-OS / Zero-Dependency Portability:** `costanatomy` uses **100% Python 3 Standard Library** (`dependencies = []`).
 
 ---
 
 ## Step 1: Smart Intake & Mandatory Approval Gate
 
-1. Confirm `asker_role` (default `"Main Contractor"`), recommended depth (`L1_COMMERCIAL` | `L2_INDUSTRIAL` | `L3_DEEP_RAW`), bundled BOQ ancillaries, live variables to research, and output format (`Chat-Only` | `.xlsx` | `.html` | `Both`).
+1. Confirm `asker_role` (default `"Main Contractor"`), recommended `depth_level` (`L1_COMMERCIAL` | `L2_INDUSTRIAL` | `L3_DEEP_RAW`), bundled BOQ ancillaries, live variables to research, and output format (`Chat-Only` | `.xlsx` | `.html` | `Both`).
 2. **STOP and wait for explicit `Approve`.**
 
 ---
@@ -51,14 +66,15 @@ When researching and building the Cost Graph JSON, enforce these **7 Universal F
    - Tag components with `source_tier` (`"manufacturer_list"` | `"b2b_wholesale"` | `"official_bulletin"` | `"retail_b2c"` | `"subcontractor_quote"` | `"assumed"`).
    - **Official Manufacturer Price-List Tables (`/pricelist`) vs. Marked-Up B2C `/product/` E-Commerce Pages:** Never mistake a single-SKU e-commerce `/product/` retail cut-by-the-meter webshop listing (`+15%–25%` B2C cut markup!) for a manufacturer's official published price-list bulletin (`قائمة الأسعار الرسمية للمصنع` / `/pricelist`). Always search for the **official published manufacturer price-list table** (applying order-volume-sized dealer list discount `commercial_discount_pct`, e.g., `2%–4%` on small `<500 m` cut-length cable orders), OR if only a B2C `/product/` webshop listing exists, tag it `"retail_b2c"` and apply a `15%–20%` B2B wholesale trade discount.
    - **VAT-Inclusive Commercial Bulletins vs. Ex-VAT Primary Smelters/Kilns:** Published commercial bulletins for **ready-mix concrete (`RMC`)**, **deformed steel rebar**, **bagged/bulk cement**, **power cables**, **ceramic tiles**, and **waterproofing rolls** in VAT jurisdictions are **VAT-inclusive (`includes_tax_pct: 0.14` in Egypt)** — ALWAYS strip embedded VAT via `includes_tax_pct`, whereas primary aluminum smelter billets, ex-kiln clay bricks (`includes_tax_pct: 0.0`), and informal cash quarry/day-labor quotes carry `includes_tax_pct: 0.0`.
-4. **Crew-Bundling, Small-Pour Formwork Logistics & Labor-Only vs. Turnkey Formwork Distinction:**
-   - Use `cost_basis: "lump_sum_amortized"` (with discrete integer trip/day/lot count `1.0` or `2.0` — NEVER pre-divide `1/Q` into fractional `per_unit` quantities!) for dedicated plant/transport mobilizations (crane shift, concrete boom-pump minimum callout, tipper/pickup delivery trucks, drum-mixer day rental).
+4. **Crew-Bundling, Small-Batch / Setup-Lot Amortization & Labor-Only vs. Turnkey Formwork Distinction:**
+   - Use `cost_basis: "lump_sum_amortized"` (with discrete integer trip/day/lot count `1.0` or `2.0` — NEVER pre-divide `1/Q` into fractional `per_unit` quantities!) for dedicated plant, transport, testing, geotechnical, or custom-tooling setup lots — including crane shifts, concrete boom-pump minimum callouts, tipper/pickup delivery trucks, drum-mixer day rentals, shoring/excavation/piling rig mobilizations, **testing & commissioning setups** (TAB air/hydronic balancing, hydrostatic/pressure testing, system validation), and **bespoke die/perforation/tooling or mill MOQ setup charges**.
    - **Small Isolated Footing Pours (`<= 20 m³`):**
      - On **tiny plain-concrete footing pours (`~10 m³`)**, 4-sided perimeter shuttering area is `~3.0–3.5 m²/m³` (or timber depreciation + **dedicated timber formwork delivery/return shuttle truck `نقل عدة الخشب ذهاباً وإياباً`**) plus **manual cement/wood offloading (`تعتيق وتشوين`)** and a full carpentry + pouring crew day-lot (and always use current post-hike diesel prices!).
      - **NEVER Double-Count Formwork inside Concrete Labor (`مصنعية يد فقط` vs. `مصنعية بالخشب والعدة`):** When you itemize timber shuttering depreciation (`شدة خشبية`) and vibrators/pumps as separate components on reinforced concrete footings, price human carpentry + steel-fixing + pouring crew at **labor-only (`مصنعية يد فقط`, `~650–750 EGP/m³`)**, NOT turnkey formwork-inclusive subcontractor rates (`950+ EGP/m³`), and do not stack extra equipment day-lots on top of a concrete boom-pump callout!
    - Separate mechanized equipment (helicopter power-trowels, floor saws, cranes, mixers, scaffolding, test rigs) into `"category": "equipment"` and human crew wages into `"category": "labor"`.
-5. **Tax-Regime Creditability Symmetry & Implementing Ministerial Decrees:**
+5. **Tax-Regime Creditability Symmetry, Domestic Reverse-Charge VAT & Implementing Ministerial Decrees:**
    - Under standard credit-invoice VAT, formal tax-invoiced inputs use `tax_recoverable: true` and final cumulative output VAT uses `recoverable: true` (informal cash quarry/day-labor inputs lacking tax invoices carry `includes_tax_pct: 0.0, tax_recoverable: false`).
+   - **Domestic Reverse-Charge VAT on B2B Construction Subcontracts:** When a jurisdiction applies **Domestic Reverse-Charge VAT** on B2B construction subcontracts (e.g., UK CIS Section 55A / EU §13b) between a subcontractor and a VAT-registered `Main Contractor` (or upstream VAT-registered contractor), the subcontractor invoices **`0%` (`"pct": 0.0`) cash output VAT** — record `"tax": {"name": "Domestic Reverse Charge VAT (0% cash output VAT)", "pct": 0.0, "basis": "cumulative_cost", "recoverable": true}` while still stripping recoverable input VAT on formal taxed purchases (`tax_recoverable: true`). Conversely, packages billed directly to an end-user `Owner / Developer` (outside B2B reverse charge) carry the standard statutory output VAT rate.
    - **Transitional / Legacy Contracts & Implementing Decrees:** When a contract predates a VAT amendment and falls under a transitional/legacy non-creditable regime (`tax_recoverable: false` on formal taxed inputs, `recoverable: false` on output tax), search explicitly for the **Implementing Ministerial Decree / Executive Circular (`القرار الوزاري / التعليمات التنفيذية`)**, verify the exact **composite statutory formula** (e.g., *standard VAT rate $\times$ statutory deemed taxable value ratio*, preserving exact decimal precision like `0.0504` for `5.04%`), and cite the exact Decree number in `tax.name`.
 6. **Macro-Shock Cutoff & STRICT ZERO-STALE (`<=45`-Day) Volatility Freshness:**
    - First search for the latest fuel/diesel (e.g. `22.50 EGP/L` in Dec 2026, never stale `17.50`!), industrial energy, tariff, or FX shock prior to `project.analysis_date`.
@@ -82,16 +98,26 @@ Always populate `project.optional_market_reference_range` (mandatory for AACE RP
     "location": "New Cairo, Egypt",
     "target_currency": "EGP",
     "analysis_date": "2026-12-21",
-    "depth": "L2_INDUSTRIAL",
-    "optional_market_reference_range": {"low": 850.0, "high": 1150.0, "as_of": "2026-12-21", "source_url": "https://..."}
+    "depth_level": "L2_INDUSTRIAL",
+    "specification_summary": "Detailed BOQ scope, bundled ancillaries, and execution conditions.",
+    "optional_quoted_unit_price": 1020.0,
+    "optional_market_reference_range": {
+      "low": 850.0,
+      "high": 1150.0,
+      "as_of": "2026-12-21",
+      "source_url": "https://...",
+      "notes": "Ex-VAT & Ex-Main Contractor OH&P scope-matched Direct Cost band"
+    }
   },
   "fx_rates": {"USD": {"rate": 53.92, "source_url": "https://...", "as_of": "2026-12-21"}},
   "stages": [
     {
       "id": "s1_supply",
-      "name": "Upstream Material Supply",
+      "name": "Upstream Material Supply & Customs",
       "actor": "Authorized Distributor",
+      "stage_type": "intermediary",
       "depends_on": [],
+      "loss_rate": 0.0,
       "components": [
         {
           "id": "c1_primary",
@@ -112,6 +138,17 @@ Always populate `project.optional_market_reference_range` (mandatory for AACE RP
           "source_tier": "manufacturer_list",
           "confidence": "verified_quote",
           "source_url": "https://...",
+          "as_of": "2026-12-21",
+          "notes": "Official bulletin price less 2% B2B trade discount"
+        }
+      ],
+      "percentage_adders": [
+        {
+          "name": "Import Customs Duty",
+          "pct": 0.0,
+          "basis": "stage_direct",
+          "confidence": "official_index",
+          "source_url": "https://...",
           "as_of": "2026-12-21"
         }
       ]
@@ -120,14 +157,26 @@ Always populate `project.optional_market_reference_range` (mandatory for AACE RP
       "id": "s2_site_execution",
       "name": "Specialist Execution & Statutory Output VAT",
       "actor": "Specialist Subcontractor",
+      "stage_type": "site_execution",
       "depends_on": ["s1_supply"],
       "components": [],
       "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.10, "confidence": "benchmark"},
-      "tax": {"name": "Statutory Output VAT (14%)", "pct": 0.14, "basis": "cumulative_cost", "recoverable": true}
+      "tax": {"name": "Statutory Output VAT (14%)", "pct": 0.14, "basis": "cumulative_cost", "recoverable": true, "confidence": "official_index"}
     }
   ]
 }
 ```
+
+#### Strict Enum & Field Reference (Validated by `costanatomy/engine.py`)
+- **`component.category`** (strict enum — unlisted strings raise `ValidationError`): `"material"` | `"labor"` | `"equipment"` | `"logistics"` | `"energy"` | `"consumable"` | `"subcontract"` | `"other"`.
+- **`confidence`** (strict enum on components, adders, margin, tax): `"verified_quote"` | `"official_index"` | `"benchmark"` | `"assumed"` (`"verified_quote"` and `"official_index"` count as grounded data toward AACE Class 1–2).
+- **`component.cost_basis`**: `"per_unit"` | `"lump_sum_amortized"`.
+- **`component.delivery_basis`**: `"ex_works"` | `"quarry"` | `"regional_wholesale"` | `"fob"` | `"cif"` | `"site_delivered"`.
+- **`component.source_tier`**: `"manufacturer_list"` | `"b2b_wholesale"` | `"official_bulletin"` | `"retail_b2c"` | `"subcontractor_quote"` | `"assumed"`.
+- **`loss_mode`** (root, stage, or component): `"compounding"` (`1 / (1 - w)`, default) | `"additive"` (`1 + sum(w)`). Stage-level `loss_rate` or `losses_pct` is automatically inherited by `per_unit` `"material"` / `"consumable"` components when component-level `losses_pct` is omitted.
+- **`stage.stage_type`**: `"raw_material"` | `"manufacturing"` | `"forming"` | `"intermediary"` | `"logistics"` | `"customs"` | `"fabrication"` | `"site_execution"`.
+- **`margin.mode`**: `"markup"` (`base * pct`) | `"margin"` (`base / (1 - pct) - base`).
+- **`basis`** (shared by `percentage_adders[]`, `margin`, and `tax`): `"stage_direct"` | `"stage_total"` | `"cumulative_cost"` (in branched DAGs, any stage using `"cumulative_cost"` must topologically dominate all non-descendant stages).
 
 ---
 
@@ -135,9 +184,9 @@ Always populate `project.optional_market_reference_range` (mandatory for AACE RP
 
 **NEVER deliver a first-draft Cost Graph blindly.** Before finalizing:
 1. Research a **scope-matched** independent top-down market Direct-Cost unit-rate range (matching exact single- vs. double-glazing, bundled BOQ ancillaries, and small-batch mobilization, while **excluding** Main Contractor OH&P and recoverable 14% VAT!) and populate `project.optional_market_reference_range`.
-2. Run `python3 -m costanatomy analyze item_graph.json` and inspect `market_reconciliation`, `ratio_to_driver`, and `diagnostics`.
+2. Run the CostAnatomy `analyze` command and inspect `market_reconciliation`, `ratio_to_driver`, and `diagnostics`.
 3. Resolve **every** actionable warning before delivery (your final graph MUST have **ZERO** actionable `CHECK` / `WARNING` diagnostics, leaving only informational structural notices such as `NON_RECOVERABLE_TAX_LEAKAGE`, `SMALL_BATCH_FIXED_COST_DOMINANCE`, or `HIGH_FX_EXPOSURE` when physically inherent):
-   - `MISSING_STATUTORY_OUTPUT_TAX_CHECK`: ALWAYS attach the statutory output `tax` object on the final cumulative stage (`recoverable: true` for standard credit-invoice contracting VAT, or `recoverable: false` for non-creditable legacy/schedule tax)!
+   - `MISSING_STATUTORY_OUTPUT_TAX_CHECK`: ALWAYS attach the statutory output `tax` object on the final cumulative stage (`recoverable: true` with the standard VAT rate, `recoverable: true` with `pct: 0.0` for B2B Domestic Reverse-Charge VAT subcontracts or 0%-VAT jurisdictions, or `recoverable: false` for non-creditable legacy/schedule/sales tax)!
    - `MISSING_MARKET_TRIANGULATION_RANGE`: ALWAYS populate `project.optional_market_reference_range`!
    - `STALE_VOLATILE_SOURCE`: MUST be **eliminated (`0` occurrences)** using `<=45`-day quotes!
    - `FORMAL_BULK_MISSING_VAT_STRIP_CHECK` / `RETAIL_B2C_MISSING_EMBEDDED_TAX_STRIP` / `PRIMARY_SMELTER_OR_KILN_FALSE_VAT_STRIP_CHECK`: strip embedded VAT (`includes_tax_pct: 0.14`) on VAT-inclusive RMC, steel rebar, cement, cable, tile, and membrane bulletins!
@@ -161,11 +210,17 @@ Always populate `project.optional_market_reference_range` (mandatory for AACE RP
 ## Step 3: Deterministic Python Execution & Delivery
 
 ```bash
+# Installed CLI / local repository mode (use `python3 scripts/costanatomy_run.py` in bundled skill mode):
 python3 -m costanatomy analyze item_graph.json \
   --xlsx output/item_costanatomy.xlsx \
   --html output/item_costanatomy.html \
   --json-out output/item_result.json \
   --chat
+
+# Optional flags & live FX reference helper (internet-enabled local environments):
+#   --no-sensitivity                         Skip ±10%/+20% Tornado sensitivity pass
+#   python3 -m costanatomy fx --base USD --target EGP
+#   python3 -m costanatomy --version
 ```
 
 Report strictly the verified numbers returned by Python: Direct Cost to Asker + AACE Confidence Band, Independent Market Reality Triangulation & Cold-Eye Diagnostics, Upstream Margins Embedded in Direct Cost, End-to-End Waterfall, and Top Sensitivity Drivers.
