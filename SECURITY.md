@@ -1,18 +1,23 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
 | Version | Supported |
 | :--- | :--- |
 | `0.0.x` | Yes |
 
-## Local & Private Processing
+## Local processing and network scope
 
-- **Zero Third-Party Supply-Chain Attack Surface:** `costanatomy` uses **0** external PyPI runtime dependencies (`dependencies = []`, 100% Python 3 Standard Library).
-- **Offline Deterministic Core (`costanatomy analyze`):** All Cost-Graph calculations and `.xlsx` / `.html` / Markdown exports run locally inside your Python environment or AI sandbox without transmitting BOQ data, prices, or generated reports to external servers.
-- **Optional FX Reference Helper (`costanatomy fx`):** Only when `costanatomy fx` (`costanatomy/connectors.py`) is explicitly invoked does the CLI issue a read-only HTTPS `GET` request to `https://open.er-api.com/v6/latest/<BASE>` (enforcing 3-letter ISO currency codes, HTTPS-only same-host connection handling, and bounded response reads), falling back gracefully when offline.
-- **XML, HTML & Markdown Escaping:** `export_xlsx.py` (OOXML), `export_html.py` (HTML5 + embedded JSON), and `export_chat.py` sanitize untrusted strings, illegal XML control/non-character code points, and script breakout sequences.
+`costanatomy` declares zero external PyPI runtime dependencies (`dependencies = []`) and runs only on the Python 3 standard library.
 
-## Reporting a Vulnerability
+Running `costanatomy analyze` executes locally in your Python environment or AI sandbox. It does not send BOQ inputs, prices, or generated `.xlsx`, `.html`, or Markdown files to external servers.
 
-Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/kareem-sf/costanatomy/security/advisories/new) or by email to **kareem@kareemsafwat.com** rather than opening a public issue.
+The CLI makes a network request only when you explicitly run `costanatomy fx` (`costanatomy/connectors.py`). That command sends a read-only HTTPS `GET` request to `https://open.er-api.com/v6/latest/<BASE>`, validates 3-letter ISO currency codes, restricts connections to HTTPS on the same host, bounds response size, and falls back cleanly when offline.
+
+## Output escaping
+
+`costanatomy/export_xlsx.py` (OOXML), `costanatomy/export_html.py` (HTML5 and embedded JSON), and `costanatomy/export_chat.py` (Markdown) escape untrusted strings, strip illegal XML control and non-character code points, and prevent `<script>` breakout sequences.
+
+## Reporting a vulnerability
+
+Report security issues privately through [GitHub Security Advisories](https://github.com/kareem-sf/costanatomy/security/advisories/new) or by email to `kareem@kareemsafwat.com`. Do not open a public issue for an undisclosed vulnerability.

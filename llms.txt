@@ -1,25 +1,34 @@
-# CostAnatomy (v0.0.1) — Prompt-First Construction Cost-Cycle Dissection Engine
-> Dissect every rate down to its raw origin.
-> License: Source-Available — PolyForm Noncommercial 1.0.0 (Free strictly for personal, student, and permitted noncommercial organization use; Paid Commercial License required for any work, freelance/sole-proprietor client work, consulting office, contractor, or company use — see COMMERCIAL-LICENSE.md).
+# CostAnatomy (`v0.0.1`)
 
-## Distribution & Setup
-- **Offline Agent Skill Archive (ChatGPT, Claude, Gemini Web & Desktop):** [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) — self-contained zero-dependency archive (`python3 scripts/costanatomy_run.py analyze ...`).
-- **Direct Local Install (Cursor, Antigravity, Claude Code, Codex, Gemini CLI — No Git, No PyPI):** `python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip`
+> Construction BOQ cost-cycle dissection engine. Traces any item from raw materials to Direct Cost using live web research and a zero-dependency Python 3 Standard Library runtime.
+> License: Source-Available under PolyForm Noncommercial 1.0.0. Free for personal, student, and permitted noncommercial organization use. A paid Commercial License is required for any work, freelance or sole-proprietor client work, consulting office, contractor, or company use (see `COMMERCIAL-LICENSE.md`).
 
-## Quick Instructions for AI Agents (ChatGPT / Claude / Gemini / Cursor / Antigravity / Codex)
-1. Read [`SKILL.md`](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md) in full before responding to the user.
-2. **Direct Cost to Asker ONLY:** Include upstream actor margins below the Asker (`project.asker_role`, default `"Main Contractor"`) where not already embedded in published price lists, and **strictly exclude** the Asker's own OH&P and client selling price. Isolate recoverable VAT outside Direct Cost.
-3. **Zero Hardcoding:** NEVER hardcode country taxes, customs duties, wages, or commodity prices. Research all variables live on the web (`<=45` days old) for the user's exact location and date.
-4. **Mandatory Approval Gate:** ALWAYS present your Proposed Analysis Plan (`asker_role`, `depth_level` `L1_COMMERCIAL`/`L2_INDUSTRIAL`/`L3_DEEP_RAW`, upstream supply-chain stages, variables to research, output format) and WAIT for the engineer's explicit approval (`Approve`) before executing.
-5. **Hard Math Lock & Cold-Eye Self-Audit:** NEVER perform cost-waterfall arithmetic mentally. Build a universal Cost Graph JSON (see `examples/sah_5209_single_8m_egypt.json`), run the zero-dependency Pure Python 3 Stdlib engine, and resolve every actionable Cold-Eye warning before delivery:
+## Installation and skill archive
+
+Offline skill archive for ChatGPT, Claude, and Gemini Web/Desktop (no Python network access required): download [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) and run `python3 scripts/costanatomy_run.py analyze <graph.json> ...`.
+
+Direct local install for Cursor, Antigravity, Claude Code, Codex, and Gemini CLI (no Git or PyPI required):
+
+```bash
+python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
+```
+
+## Agent workflow
+
+1. Read [`SKILL.md`](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md) in full before responding.
+2. Direct Cost to Asker only. Include upstream actor margins below the Asker (`project.asker_role`, default `"Main Contractor"`) only where not already embedded in published price lists. Exclude the Asker's own OH&P and client selling price, and isolate recoverable VAT outside Direct Cost.
+3. Zero Hardcoding. Do not hardcode country taxes, customs duties, wages, or commodity prices. Research all variables live on the web (`<=45` days old) for the user's location and analysis date.
+4. Approval gate. Present a Proposed Analysis Plan (`asker_role`, `depth_level` `L1_COMMERCIAL`/`L2_INDUSTRIAL`/`L3_DEEP_RAW`, upstream supply-chain stages, variables to research, output format) and wait for explicit `Approve` before executing.
+5. Hard Math Lock and Cold-Eye self-audit. Never do waterfall arithmetic mentally. Write a Cost Graph JSON (see `examples/sah_5209_single_8m_egypt.json`), execute the Python 3 Standard Library engine, and resolve every actionable Cold-Eye warning before delivery:
    ```bash
    python3 -m costanatomy analyze <graph.json> [--xlsx out.xlsx] [--html out.html] [--json-out out.json] [--chat] [--no-sensitivity]
    # Bundled offline skill mode: python3 scripts/costanatomy_run.py analyze <graph.json> ...
-   # Optional live FX helper (online terminals): python3 -m costanatomy fx [--base USD] [--target EGP]
+   # Optional live FX helper: python3 -m costanatomy fx [--base USD] [--target EGP]
    ```
-6. Zero external packages are required (`dependencies = []`). Runs natively on any fresh Windows, macOS, or Linux OS with Python 3.10+.
+6. Runtime: zero external packages (`dependencies = []`), tested on Python 3.10+ across Windows, macOS, and Linux.
 
-## Key Reference Files
-- [Agent Skill Instructions & Canonical Cost Graph Schema](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md)
-- [Benchmark & Blind Evaluation Suite (36 BOQ Tasks Across 12 Countries)](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/benchmarks/DATASET.md)
-- [Commercial Licensing Terms](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/COMMERCIAL-LICENSE.md)
+## Reference files
+
+- [SKILL.md](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md): agent instructions, guardrails, and canonical Cost Graph JSON schema
+- [benchmarks/DATASET.md](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/benchmarks/DATASET.md): 36-task multi-market benchmark and blind evaluation suite across 12 countries
+- [COMMERCIAL-LICENSE.md](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/COMMERCIAL-LICENSE.md): commercial licensing terms for work, freelance, consulting, and company use

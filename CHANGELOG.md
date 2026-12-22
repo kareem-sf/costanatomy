@@ -1,19 +1,22 @@
 # Changelog
 
-All notable changes to **CostAnatomy** will be documented in this file.
+All notable changes to CostAnatomy are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.0.1] - 2026-12-22
 
 ### Added
-- Zero-dependency Pure Python 3 Standard Library deterministic Cost-Graph engine (`costanatomy/engine.py`) using `decimal.Decimal` and hardened FX reference connector (`costanatomy/connectors.py`, `costanatomy fx`).
-- Direct-Cost-to-Asker calculation model (includes upstream supply-chain actor margins where not already embedded in published lists; strictly excludes the Asker's own OH&P and isolates recoverable VAT).
-- Stoichiometric `conversion_multiplier`, `commercial_discount_pct`, `includes_tax_pct`, `tax_recoverable`, `delivery_basis`, `source_tier`, stage-level `loss_rate` inheritance, topological dominator DAG validation for `cumulative_cost`, and bidirectional Tax-Regime Creditability Symmetry enforcement.
-- AACE International RP 31R-03 & RP 110R-20 Dual-Oracle market triangulation (`optional_market_reference_range`), `ratio_to_driver` diagnostics, and 20+ universal Cold-Eye physical, commercial, and statutory tax self-audit checks.
-- Compounding vs. additive waste/loss math, Margin vs. Markup separation, lump-sum amortization with live `1/Q` quantity scaling, cycle detection, Tornado sensitivity (`-10%`, `+10%`, `+20%`), and automated AACE 56R-08 confidence classification.
-- Pure-stdlib native OOXML `.xlsx` exporter (`costanatomy/export_xlsx.py`) and offline interactive Basic Black & White `.html` exporter (`costanatomy/export_html.py`) with `0.00`-penny Triple-Surface Execution Parity (`Python Decimal == LibreOffice Calc == Node.js V8`), plus sanitized Markdown chat exporter (`costanatomy/export_chat.py`).
-- Self-contained offline Agent Skill archive builder (`scripts/build_skill_zip.py` -> `dist/costanatomy-skill.zip`) for air-gapped ChatGPT, Claude, and Gemini sandboxes alongside multi-agent instructions (`SKILL.md`, `skills/costanatomy/SKILL.md`, `llms.txt`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude-plugin/plugin.json`, `gemini-extension.json`).
-- Multi-market deterministic & live cost-engineering evaluation suite (`benchmarks/` — 36 BOQ tasks and reference Cost Graphs across 12 countries, declarative `snapshot` & `live` rubric grader with adversarial trap kill-tests, multi-market metamorphic volatility checks, `0.00`-penny Triple-Surface Execution Parity verification, behavioral protocol checks, and 2,000-component scaling benchmarks).
-- Light/dark vector Exploded Cross-Section brand assets (`assets/`), bilingual documentation (`README.md`, `README.ar.md`), zero-warning end-to-end examples (`examples/`), multi-OS Python 3.10–3.13 CI & release workflows (`.github/workflows/ci.yml`, `.github/workflows/release.yml`), PEP 639 packaging (`pyproject.toml`, `MANIFEST.in`), unit test suite (`tests/`), and verbatim PolyForm Noncommercial 1.0.0 + Commercial dual-licensing (`LICENSE`, `COMMERCIAL-LICENSE.md`, `NOTICE`, `TRADEMARKS.md`, `CLA.md`).
+
+- Deterministic Cost Graph engine (`costanatomy/engine.py`) built on Python 3.10+ standard library only (`dependencies = []`) using `decimal.Decimal`.
+- Direct-Cost-to-Asker waterfall model covering upstream actor margins while excluding the asker's own overhead and profit and isolating recoverable VAT.
+- Supply-chain math primitives: compounding and additive loss rates, stage-level `loss_rate` inheritance, `conversion_multiplier`, `commercial_discount_pct`, `includes_tax_pct`, `tax_recoverable`, `delivery_basis`, `source_tier`, Margin vs. Markup separation, and `lump_sum_amortized` `1/Q` quantity scaling.
+- Directed acyclic graph cycle detection, topological dominator validation for `cumulative_cost` stages, and bidirectional tax-regime creditability symmetry checks.
+- Diagnostic and risk tooling: Tornado sensitivity (`-10%`, `+10%`, `+20%`), AACE RP 56R-08 estimate classification, AACE RP 31R-03 and RP 110R-20 market triangulation (`optional_market_reference_range`), `ratio_to_driver` checks, and 20+ Cold-Eye engineering self-audit rules.
+- Optional online FX reference helper (`costanatomy/connectors.py`, `costanatomy fx`) querying `open.er-api.com` over HTTPS with bounded reads and offline fallback.
+- Pure-stdlib native OOXML Excel exporter (`costanatomy/export_xlsx.py`) in classic black-and-white with live formulas.
+- Offline interactive HTML exporter (`costanatomy/export_html.py`) using the warm editorial palette (`#FAF9F5` / `#141413` / `#C96442`), live unit-cost and amortization editing, and `0.00`-penny parity with Python `Decimal` and Excel.
+- Sanitized Markdown chat exporter (`costanatomy/export_chat.py`).
+- Offline Agent Skill archive builder (`scripts/build_skill_zip.py` producing `dist/costanatomy-skill.zip`, ~68 KB) plus agent instructions (`SKILL.md`, `skills/costanatomy/SKILL.md`, `llms.txt`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude-plugin/plugin.json`, `gemini-extension.json`).
+- Multi-market evaluation suite (`benchmarks/`) with 36 BOQ tasks and reference graphs across 12 countries, declarative `snapshot` and `live` rubric grading, 20 adversarial trap tests, volatility checks, triple-surface parity checks, and 2,000-component scaling tests.
+- Sliced C-Section warm editorial brand kit (`assets/brand/`), report preview (`assets/report_preview.png`), bilingual docs (`README.md`, `README.ar.md`), end-to-end examples (`examples/`), CI and release workflows (`.github/workflows/`), PEP 639 packaging (`pyproject.toml`, `MANIFEST.in`), unit tests (`tests/`), and dual-licensing files (`LICENSE`, `COMMERCIAL-LICENSE.md`, `NOTICE`, `TRADEMARKS.md`, `CLA.md`).

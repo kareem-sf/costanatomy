@@ -1,18 +1,27 @@
 # Contributing to CostAnatomy
 
-Thank you for helping improve **CostAnatomy**.
+Thanks for helping improve CostAnatomy.
 
-## Engineering Standards
-- **Zero External Dependencies:** Keep the core runtime (`costanatomy/`) and offline skill builder (`scripts/build_skill_zip.py`) strictly on the **Python 3.10+ Standard Library** (`dependencies = []`) so CostAnatomy runs on any fresh OS and inside locked AI sandboxes without third-party packages.
-- **Zero Trade/Country Hardcoding:** Never hardcode country taxes, customs duties, or trade-specific prices inside Python. Keep `engine.py` 100% universal and deterministic (`decimal.Decimal`).
-- **Skill Mirror & Frontmatter Limit:** Keep `SKILL.md` and `skills/costanatomy/SKILL.md` byte-identical, with the YAML frontmatter `description` strictly `<= 200` characters for Claude, ChatGPT, and Gemini Skill uploader compatibility.
-- **Verification Before Opening a PR:**
-  ```bash
-  python3 -m unittest -v
-  python3 benchmarks/run_eitl_behavioral_evals.py
-  python3 scripts/build_skill_zip.py
-  ```
-- **Conventional Commits & PRs:** Use clear Conventional Commit messages (`feat:`, `fix:`, `docs:`, `test:`) and open a Pull Request against `main`.
+## Engineering standards
 
-## Contributor License Agreement (CLA)
-Because CostAnatomy is dual-licensed (`PolyForm Noncommercial 1.0.0` + `Commercial License`), please read [CLA.md](CLA.md) and check the required CLA sign-off box in your Pull Request description.
+Keep the core package (`costanatomy/`) and offline skill builder (`scripts/build_skill_zip.py`) on the Python 3.10+ standard library only (`dependencies = []`). CostAnatomy must run on a fresh OS and inside offline AI sandboxes without third-party packages.
+
+Never hardcode country tax rates, customs duties, or trade prices in Python. Keep `costanatomy/engine.py` universal and deterministic using `decimal.Decimal`.
+
+Keep `SKILL.md` and `skills/costanatomy/SKILL.md` byte-identical. Keep the YAML frontmatter `description` in `SKILL.md` at or under 200 characters so ChatGPT, Claude, and Gemini skill uploaders accept the archive.
+
+## Verification
+
+Run these checks before opening a pull request:
+
+```bash
+python3 -m unittest -v
+python3 benchmarks/run_eitl_behavioral_evals.py
+python3 scripts/build_skill_zip.py
+```
+
+## Pull requests and CLA
+
+Use Conventional Commit prefixes (`feat:`, `fix:`, `docs:`, `test:`) and open pull requests against `main`.
+
+CostAnatomy is dual-licensed under PolyForm Noncommercial 1.0.0 and a Commercial License. Read [CLA.md](CLA.md) and check the CLA sign-off box in your pull request description before submitting.
