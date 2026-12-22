@@ -1,8 +1,1 @@
-<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CostAnatomy logo">
-  <rect x="6" y="6" width="36" height="36" stroke="#171717" stroke-width="2.5"/>
-  <line x1="6" y1="34" x2="34" y2="6" stroke="#171717" stroke-width="2.5"/>
-  <line x1="16" y1="42" x2="42" y2="16" stroke="#171717" stroke-width="1.4" stroke-dasharray="3 3"/>
-  <line x1="6" y1="20" x2="20" y2="20" stroke="#171717" stroke-width="1.4"/>
-  <line x1="28" y1="28" x2="42" y2="28" stroke="#171717" stroke-width="1.4"/>
-  <circle cx="24" cy="24" r="3.2" fill="#171717"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="CostAnatomy mark"><title>CostAnatomy mark</title><path fill="#141413" d="M83.11,81.11A44.00,44.00 0 0,1 25.58,85.19L35.77,74.99A29.80,29.80 0 0,0 73.07,71.07Z M16.81,76.42A44.00,44.00 0 0,1 78.42,14.81L68.23,25.01A29.80,29.80 0 0,0 27.01,66.23Z"/><path fill="#C96442" d="M68.69,66.69A23.60,23.60 0 0,1 40.10,70.38L46.37,64.12A15.20,15.20 0 0,0 62.75,60.75Z M31.62,61.90A23.60,23.60 0 0,1 63.90,29.62L57.63,35.88A15.20,15.20 0 0,0 37.88,55.63Z M15.02,83.02L85.02,13.02L88.98,16.98L18.98,86.98Z"/><circle cx="52.0" cy="50.0" r="8.2" fill="#C96442"/></svg>
