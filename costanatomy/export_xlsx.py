@@ -700,8 +700,13 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         if is_rtl
         else f"Engineering Rate Build-Up Card: {proj['item_name']}"
     )
+    date_meta = (
+        wrap_ltr_math(date_disp)
+        if not re.search(r"[\u0600-\u06FF]", str(date_disp))
+        else date_disp
+    )
     meta_txt = (
-        f"الجهة الطالبة: {_loc_txt(asker)} | الموقع: {_loc_txt(loc_disp)} | وحدة المقايسة: 1 {unit_disp} | العملة: {cur_disp} | التاريخ: {wrap_ltr_math(date_disp) if not re.search(r'[\\u0600-\\u06FF]', str(date_disp)) else date_disp}"
+        f"الجهة الطالبة: {_loc_txt(asker)} | الموقع: {_loc_txt(loc_disp)} | وحدة المقايسة: 1 {unit_disp} | العملة: {cur_disp} | التاريخ: {date_meta}"
         if is_rtl
         else f"Role: {asker} | Location: {loc_disp} | BOQ Unit: 1 {unit_disp} | Currency: {cur} | Date: {date_disp}"
     )
