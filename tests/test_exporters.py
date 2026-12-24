@@ -1004,10 +1004,55 @@ console.log(JSON.stringify({
                     self.assertLess(p["urbanNet"], p["incityNet"])
                     self.assertAlmostEqual(p["remoteNet"], p["baseNet"], places=2)
 
+    def test_html_injected_shared_tables_match_python_sources(self) -> None:
+        from costanatomy._buildup import AR_CURRENCY_LABELS, PILLAR_DEFS, _UNIT_MAP_AR, _UNIT_MAP_EN
+        from costanatomy.engine import AACE_BANDS
+
+        res = analyze_cost_graph(
+            {
+                "project": {"item_name": "Shared Tables Test", "item_unit": "m2", "target_currency": "EGP"},
+                "stages": [
+                    {
+                        "id": "s1",
+                        "name": "Stage 1",
+                        "actor": "Supplier",
+                        "components": [
+                            {"id": "c1", "name": "Mat", "category": "material", "quantity_per_unit": 1, "unit": "m2", "unit_cost": 100}
+                        ],
+                    }
+                ],
+            },
+            include_sensitivity=False,
+        )
+        with tempfile.TemporaryDirectory() as tmp_s:
+            hp = export_to_html(res, Path(tmp_s) / "shared_tables.html")
+            html_txt = hp.read_text(encoding="utf-8")
+
+        def _extract_js_const(name: str) -> dict:
+            m = re.search(rf"const {name} = (\{{.*?\}});", html_txt)
+            self.assertIsNotNone(m, f"Missing JS constant {name} in exported HTML")
+            return json.loads(m.group(1))
+
+        self.assertEqual(
+            _extract_js_const("PILLAR_DEFS"),
+            {str(pid): {"ar": pinfo["title_ar"], "en": pinfo["title_en"]} for pid, pinfo in PILLAR_DEFS.items()},
+        )
+        self.assertEqual(
+            _extract_js_const("AACE_BANDS"),
+            {
+                cls_name: {
+                    "label": info["label"],
+                    "lowPct": int(info["low_pct"] * 100),
+                    "highPct": int(info["high_pct"] * 100),
+                }
+                for cls_name, info in AACE_BANDS.items()
+            },
+        )
+        self.assertEqual(_extract_js_const("AR_CURRENCIES"), AR_CURRENCY_LABELS)
+        self.assertEqual(_extract_js_const("UNIT_MAP_AR"), _UNIT_MAP_AR)
+        self.assertEqual(_extract_js_const("UNIT_MAP_EN"), _UNIT_MAP_EN)
+        self.assertEqual(_extract_js_const("UNIT_MAP_AR").get("lump sum"), "مقطوعية")
+
 
 if __name__ == "__main__":
     unittest.main()
-
-
-
-

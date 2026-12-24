@@ -33,7 +33,7 @@ Scoped rules for editing the core Python 3.10+ standard-library package (`depend
 ## Triple-surface parity & exporter gotchas (`export_*.py`)
 
 - **0.00-penny parity**: Python `Decimal` (`ROUND_HALF_UP`), OOXML `ROUND(..., 2|4|12)`, and JS 24-decimal `BigInt` (`export_html.py`: `round2Scaled` with IEEE-754 `>=16384` ULP nudge, `q12Div`) must agree to `0.00` pennies on initial load and live edits.
-- **Cross-file duplicated tables**: Keep currency labels, EN/AR unit maps, `PILLAR_DEFS`, `AACE_BANDS`, RTL sanitizers, and component table routing aligned between Python (`_buildup.py` / `export_xlsx.py`) and JS (`export_html.py`).
+- **Cross-file synced logic**: `PILLAR_DEFS`, `AACE_BANDS`, `AR_CURRENCY_LABELS`, `_UNIT_MAP_AR`, and `_UNIT_MAP_EN` are injected into `export_html.py` from `_buildup.py` / `engine.py` via `_safe_embed_json()` (single source of truth). Keep RTL sanitizers (`sanitize_rtl_text`, `wrap_rtl_math`) and component table routing aligned manually between Python (`_buildup.py` / `export_xlsx.py`) and JS (`export_html.py`).
 - **OOXML (`export_xlsx.py`)**:
   - Preserve strict ECMA-376 XSD tag order in `workbook.xml` and `sheet*.xml` (with rows sorted strictly ascending by row index).
   - Every `<f>` formula cell MUST carry an accurate cached `<v>` value; chunk `SUM(...)` via `_chunked_sum()` (`<= 200` args/chunk); keep Sheet 1 anchor cells `$C$4` (BOQ qty) and `$G$4` (`engineering_to_boq_factor`); keep `_clean_sheet_name` (`<= 31` chars, no `"History"`).

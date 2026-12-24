@@ -19,6 +19,41 @@ from typing import Any
 from urllib.parse import quote
 
 from . import __version__
+from ._buildup import AR_CURRENCY_LABELS, PILLAR_DEFS, _UNIT_MAP_AR, _UNIT_MAP_EN
+from .engine import AACE_BANDS
+
+
+def _safe_embed_json(obj: Any) -> str:
+    return (
+        json.dumps(obj, ensure_ascii=False)
+        .replace("\u2014", "-")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+_PILLAR_DEFS_JS = _safe_embed_json(
+    {
+        str(pid): {"ar": pinfo["title_ar"], "en": pinfo["title_en"]}
+        for pid, pinfo in PILLAR_DEFS.items()
+    }
+)
+_AACE_BANDS_JS = _safe_embed_json(
+    {
+        cls_name: {
+            "label": info["label"],
+            "lowPct": int(info["low_pct"] * 100),
+            "highPct": int(info["high_pct"] * 100),
+        }
+        for cls_name, info in AACE_BANDS.items()
+    }
+)
+_AR_CURRENCIES_JS = _safe_embed_json(AR_CURRENCY_LABELS)
+_UNIT_MAP_AR_JS = _safe_embed_json(_UNIT_MAP_AR)
+_UNIT_MAP_EN_JS = _safe_embed_json(_UNIT_MAP_EN)
 
 
 LOGO_SVG_INLINE = (
@@ -57,15 +92,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     html_lang = "ar" if is_rtl else "en"
     html_dir = "rtl" if is_rtl else "ltr"
 
-    safe_json = (
-        json.dumps(result, ensure_ascii=False)
-        .replace("\u2014", "-")
-        .replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
-        .replace("\u2028", "\\u2028")
-        .replace("\u2029", "\\u2029")
-    )
+    safe_json = _safe_embed_json(result)
 
     title_clean = _clean_text(proj.get("item_name", "Rate Build-Up"))
     ver_clean = _clean_text(__version__)
@@ -823,14 +850,7 @@ let rangeMode = 'mean';
 let sitePreset = 'remote';
 let themePref = 'system';
 
-const PILLAR_DEFS = {{
-  1: {{ ar: 'المحور الأول: الخامات الأساسية ونولون النقل والتعتيق والتشوين', en: 'Pillar 1: Core Materials, Freight & Site Handling' }},
-  2: {{ ar: 'المحور الثاني: إكسسوارات ومستهلكات التثبيت والربط واللحام', en: 'Pillar 2: Trade Fixings, Fasteners & Joint Accessories' }},
-  3: {{ ar: 'المحور الثالث: معدات التنفيذ والدمك والمعالجة واختبارات المعمل ونقل العدة', en: 'Pillar 3: Execution Plant, Curing, Lab QC & Gear Mobilization' }},
-  4: {{ ar: 'المحور الرابع: أجور الطواقم محمّلة بالسكن والمواصلات والإعاشة والعدد ومعامل وقت الموقع', en: 'Pillar 4: Fully Burdened Crew Wages, Housing, Transport, Subsistence, PPE & Site Hours' }},
-  5: {{ ar: 'المحور الخامس: السهرات والعمل خارج مواعيد العميل والإنارة الليلية والإشراف والمساحة', en: 'Pillar 5: Off-Hours / Overtime, Night Lighting, Direct Supervision & Surveying' }},
-  6: {{ ar: 'المحور السادس: الأعباء النظامية والتمويلية وهامش مقاول الباطن', en: 'Pillar 6: Statutory Levies, Retention Financing & Subcontractor Margin' }},
-}};
+const PILLAR_DEFS = {_PILLAR_DEFS_JS};
 
 const I18N = {{
   ar: {{
@@ -1018,13 +1038,7 @@ const CENTS_DIV = 10n ** 22n;
 const HALF_CENT = CENTS_DIV / 2n;
 const MAX_ULP_NUDGE = CENTS_DIV / 1000n;
 
-const AACE_BANDS = {{
-  'Class 1': {{ label: 'Check / Pre-Bid (65-100% def)', lowPct: -5, highPct: 10 }},
-  'Class 2': {{ label: 'Control / Tender (30-75% def)', lowPct: -10, highPct: 15 }},
-  'Class 3': {{ label: 'Budget / Semi-Detailed (10-40% def)', lowPct: -15, highPct: 20 }},
-  'Class 4': {{ label: 'Feasibility / Study (1-15% def)', lowPct: -20, highPct: 30 }},
-  'Class 5': {{ label: 'Concept Screening (0-2% def)', lowPct: -30, highPct: 50 }},
-}};
+const AACE_BANDS = {_AACE_BANDS_JS};
 
 function escHtml(str) {{
   return String(str == null ? '' : str)
@@ -1113,41 +1127,9 @@ function round2(val) {{
   return scaledToNum2(toScaled(val));
 }}
 
-const AR_CURRENCIES = {{
-  EGP: 'ج.م', SAR: 'ر.س', AED: 'د.إ', KWD: 'د.ك', QAR: 'ر.ق', OMR: 'ر.ع',
-  BHD: 'د.ب', JOD: 'د.أ', IQD: 'د.ع', LBP: 'ل.ل', MAD: 'د.م', TND: 'د.ت',
-  DZD: 'د.ج', LYD: 'د.ل', SDG: 'ج.س', SYP: 'ل.س', YER: 'ر.ي',
-  USD: 'دولار', EUR: 'يورو', GBP: 'جنيه إسترليني',
-}};
-
-const UNIT_MAP_AR = {{
-  'm3': 'م³', 'm^3': 'م³', 'cbm': 'م³', 'م3': 'م³', 'م^3': 'م³', 'م³': 'م³', 'متر مكعب': 'م³',
-  'm2': 'م²', 'm^2': 'م²', 'sqm': 'م²', 'م2': 'م²', 'م^2': 'م²', 'م²': 'م²', 'متر مربع': 'م²', 'متر مسطح': 'م²',
-  'cm3': 'سم³', 'سم3': 'سم³', 'سم³': 'سم³', 'cm2': 'سم²', 'سم2': 'سم²', 'سم²': 'سم²',
-  'mm3': 'مم³', 'مم3': 'مم³', 'مم³': 'مم³', 'mm2': 'مم²', 'مم2': 'مم²', 'مم²': 'مم²',
-  'm': 'م', 'م': 'م', 'lm': 'م.ط', 'م.ط': 'م.ط', 'متر طولي': 'م.ط',
-  'ton': 'طن', 'tons': 'طن', 't': 'طن', 'طن': 'طن', 'kg': 'كجم', 'كجم': 'كجم',
-  'g': 'جم', 'جم': 'جم', 'l': 'لتر', 'liter': 'لتر', 'litre': 'لتر', 'liters': 'لتر', 'لتر': 'لتر',
-  'day': 'يوم', 'days': 'يوم', 'd': 'يوم', 'يوم': 'يوم', 'hr': 'ساعة', 'hour': 'ساعة', 'ساعة': 'ساعة',
-  'month': 'شهر', 'شهر': 'شهر', 'week': 'أسبوع', 'أسبوع': 'أسبوع',
-  'crew-day': 'يومية طاقم', 'equip-day': 'يومية معدة', 'person-day': 'فرد لكل يوم', 'فرد/يوم': 'فرد لكل يوم',
-  'lot': 'مقطوعية', 'ls': 'مقطوعية', 'مقطوعية': 'مقطوعية', 'trip': 'نقلة', 'نقلة': 'نقلة',
-  'pcs': 'قطعة', 'piece': 'قطعة', 'قطعة': 'قطعة', 'point': 'نقطة', 'نقطة': 'نقطة',
-  'roll': 'لفة', 'rolls': 'لفة', 'لفة': 'لفة', 'رول': 'لفة',
-  'kit': 'طقم', 'set': 'طقم', 'طقم': 'طقم',
-  'shift': 'وردية', 'وردية': 'وردية', 'meal': 'وجبة', 'وجبة': 'وجبة', 'test': 'اختبار', 'اختبار': 'اختبار',
-}};
-
-const UNIT_MAP_EN = {{
-  'm3': 'm³', 'm^3': 'm³', 'م3': 'm³', 'م^3': 'm³', 'م³': 'm³', 'متر مكعب': 'm³',
-  'm2': 'm²', 'm^2': 'm²', 'م2': 'm²', 'م^2': 'm²', 'م²': 'm²', 'متر مربع': 'm²', 'متر مسطح': 'm²',
-  'cm3': 'cm³', 'سم3': 'cm³', 'سم³': 'cm³', 'cm2': 'cm²', 'سم2': 'cm²', 'سم²': 'cm²',
-  'mm3': 'mm³', 'مم3': 'mm³', 'مم³': 'mm³', 'mm2': 'mm²', 'مم2': 'mm²', 'مم²': 'mm²',
-  'م': 'm', 'م.ط': 'lm', 'متر طولي': 'lm', 'طن': 'ton', 'كجم': 'kg', 'جم': 'g', 'لتر': 'L',
-  'يوم': 'day', 'ساعة': 'hr', 'شهر': 'month', 'أسبوع': 'week', 'مقطوعية': 'lot',
-  'نقلة': 'trip', 'قطعة': 'pc', 'نقطة': 'pt', 'فرد/يوم': 'person-day',
-  'لفة': 'roll', 'رول': 'roll', 'طقم': 'kit', 'وردية': 'shift', 'وجبة': 'meal', 'اختبار': 'test',
-}};
+const AR_CURRENCIES = {_AR_CURRENCIES_JS};
+const UNIT_MAP_AR = {_UNIT_MAP_AR_JS};
+const UNIT_MAP_EN = {_UNIT_MAP_EN_JS};
 
 const RLM = '\\u200f';
 

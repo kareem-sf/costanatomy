@@ -4,6 +4,25 @@ All notable changes to CostAnatomy are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Dual-mode root `AGENTS.md` (separating BOQ cost-dissection skill execution from repository development) and scoped `AGENTS.md` files for `costanatomy/`, `benchmarks/`, and `tests/`.
+- Unit test `test_html_injected_shared_tables_match_python_sources` in `tests/test_exporters.py` locking HTML-injected lookup tables to their canonical Python sources.
+
+### Changed
+
+- Converted `CLAUDE.md` into a thin `@AGENTS.md` wrapper that preserves Claude plugin context and behavioral eval invariants while avoiding instruction drift.
+- Eliminated manual duplication of `PILLAR_DEFS`, `AACE_BANDS`, `AR_CURRENCY_LABELS`, `_UNIT_MAP_AR`, and `_UNIT_MAP_EN` in `costanatomy/export_html.py` by injecting them from `_buildup.py` and `engine.py` via `_safe_embed_json()`.
+- Updated `CONTRIBUTING.md` with full CI verification commands, Python 3.10-3.13 compatibility guidance, style/em-dash rules, and pointers to the scoped `AGENTS.md` guides.
+
+### Fixed
+
+- Fixed Python 3.10/3.11 f-string compatibility in `costanatomy/export_xlsx.py`.
+- Restored the missing `"lump sum"` Arabic unit alias in HTML exports via single-source table injection from `_buildup.py`.
+- Resolved five minor documentation and help-text drifts across `benchmarks/DATASET.md` (4 examples / 40 graphs), `SECURITY.md` (QS Mind HTTPS network and disk-cache scope), `benchmarks/run_benchmarks.py` (`--write-results` output path), `scripts/build_skill_zip.py` (`_buildup.py` listing), and `benchmarks/grade_submission.py` (docstring em-dash removal).
+
 ## [0.0.1] - 2026-12-24
 
 ### Added
