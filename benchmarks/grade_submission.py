@@ -4,7 +4,7 @@ Evaluates Cost Graph JSON submissions against declarative task specifications in
 across two explicit modes:
   1. `snapshot` (default): Full 5-dimension 100-pt rubric (D1..D5, 20 pts each) + declarative trap penalties
      + anchored Dec 2026 market envelope (`snapshot_oracle.direct_cost_low..high`) and unit-cost bounds.
-  2. `live`: Future-proof live evaluation — enforces D1, D2, D3, D5, all declarative physical/tax/scope/role
+  2. `live`: Future-proof live evaluation: enforces D1, D2, D3, D5, all declarative physical/tax/scope/role
      traps, <=45-day quote freshness relative to the candidate's own `analysis_date`, grounded `http(s)://`
      provenance on `verified_quote`/`official_index`, and internal `market_reconciliation` consistency
      without breaking against historical frozen price levels.

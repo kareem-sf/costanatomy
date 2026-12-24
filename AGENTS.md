@@ -1,27 +1,61 @@
 # CostAnatomy Agent Instructions (`v0.0.1`)
 
-Read and follow [`SKILL.md`](SKILL.md) (mirrored at [`skills/costanatomy/SKILL.md`](skills/costanatomy/SKILL.md), or `https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md` when invoked outside a local repository checkout) before running any cost-cycle dissection.
+## Mode router (check task intent first)
 
-## Setup and execution
+This repository has two distinct modes. Pick one before responding:
 
-In bundled skill mode (ChatGPT, Claude, or Gemini via `costanatomy-skill.zip`), run the offline zero-dependency engine directly from the skill folder:
+1. **Mode A - BOQ / Cost-Cycle Dissection** (user asks to price, dissect, or analyze a construction BOQ item):
+   - Read and follow [`SKILL.md`](SKILL.md) (mirrored at [`skills/costanatomy/SKILL.md`](skills/costanatomy/SKILL.md), or `https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md` outside a checkout) before replying.
+   - Enforce **Direct Cost** to Asker only (`project.asker_role`, default `"Main Contractor"`; include upstream actor margins only where not already embedded in price lists; exclude Asker OH&P, client selling price, and recoverable VAT).
+   - Keep an engineer-to-engineer tone with zero coding jargon, raw file extensions, or em-dashes (`\u2014`). Present a clean Proposed Analysis Plan (Chat step-by-step calculations + Excel workbook + Interactive Web Page; hide scratch `.json`/`.md` mechanics) and wait for explicit **`Approve`** (or `موافق` / `اعتمد`) before executing.
+   - Never hardcode country taxes, duties, or prices. Run a live Market Price Survey (QS Mind dynamically first for covered markets, then open web), record ranges (`market_quotes`) priced at exact arithmetic mean, enforce `"enforce_six_pillars": true` (`pillar: 1..6`), apply Hard Math Lock (no mental arithmetic; Bidi-proof RTL/LTR equations matching `--chat`), and resolve actionable Cold-Eye warnings in at most one correction pass.
+   - Execution commands:
+     - Bundled offline skill (`costanatomy-skill.zip`): `python3 scripts/costanatomy_run.py analyze <graph.json> [--xlsx out.xlsx] [--html out.html] [--json-out out.json] [--chat] [--no-sensitivity]`
+     - Local checkout: `python3 -m costanatomy analyze <graph.json> ...` (optional live helpers: `qsmind summary`, `qsmind prices --country egypt --query "rebar"`, `qsmind dir`, `fx --base USD --target EGP`; add `--no-cache` to bypass 15-min cache)
+     - External directory: `python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip`, then `costanatomy analyze ...`
+
+2. **Mode B - Repository Development** (user asks to edit code, fix bugs, add tests, update docs, or release):
+   - Skip the Mode A BOQ Approval Gate and non-jargon prose restrictions.
+   - Follow the engineering, sync, and governance rules below, and read the scoped `AGENTS.md` in any directory you modify:
+     - [`costanatomy/AGENTS.md`](costanatomy/AGENTS.md) - engine math, buildup resolution, exporters, connectors, CLI
+     - [`benchmarks/AGENTS.md`](benchmarks/AGENTS.md) - declarative grader, parity/volatility/behavioral evals, scaling
+     - [`tests/AGENTS.md`](tests/AGENTS.md) - stdlib `unittest` suite, fixture locks, mocking hooks
+
+## Hard engineering invariants
+
+- **Zero external runtime dependencies (`dependencies = []`)**: All `.py` files under `costanatomy/`, `benchmarks/`, `tests/`, and `scripts/` must import only Python 3.10+ standard library modules and intra-repo packages (verified by AST scan in `tests/test_packaging_and_skills.py` and `benchmarks/run_eitl_behavioral_evals.py`).
+- **Python 3.10-3.13 + multi-OS parity**: CI tests Python 3.10-3.13 on Ubuntu and Python 3.12 on Windows (`PYTHONUTF8=1`). Never use PEP 701 f-string syntax (no backslashes or identical nested quotes inside `{...}`; bind locals first) and avoid Python 3.11+-only stdlib APIs (`tomllib`, `datetime.UTC`, `StrEnum`, `Self`, `ExceptionGroup`).
+- **Zero hardcoding**: Never hardcode country tax/social-insurance rates, customs duties, wages, or commodity prices in Python.
+
+## Sync, packaging & version rules
+
+- **`SKILL.md` byte parity**: `SKILL.md` and `skills/costanatomy/SKILL.md` must stay byte-identical with LF line endings (checked by CI, `scripts/build_skill_zip.py`, `test_packaging_and_skills.py`, and `run_eitl_behavioral_evals.py`).
+- **Skill frontmatter & ZIP bounds**: Keep `SKILL.md` YAML `description:` at `<= 200` characters. `scripts/build_skill_zip.py` packs all `costanatomy/*.py`, `skills/costanatomy/SKILL.md`, `LICENSE`, `COMMERCIAL-LICENSE.md`, `NOTICE`, and `costanatomy_run.py` into `dist/costanatomy-skill.zip` (`<= 100` files, `<= 25 MB`).
+- **Cross-agent manifests**: Keep `GEMINI.md` lean and end-user skill-focused (`gemini-extension.json` loads it globally). Keep `"Direct Cost"` and `"Approve"` present in `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and `llms.txt` (asserted in `run_eitl_behavioral_evals.py`).
+- **Version bump footprint (`0.0.1`)**: Update `costanatomy/__init__.py` (`__version__`), `pyproject.toml`, `.claude-plugin/plugin.json`, `gemini-extension.json`, `SKILL.md`, `skills/costanatomy/SKILL.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `llms.txt`, `README.md`, `README.ar.md`, `CHANGELOG.md`, `benchmarks/DATASET.md`, and suite headers in `benchmarks/*.py`.
+
+## Governance, style & brand rules
+
+- **Strict em-dash ban (`U+2014`)**: Never output em-dashes in code comments, docs, exporter outputs, or commit messages. Use commas, colons, parentheses, or ASCII hyphens (`-`).
+- **Formatting & commits**: Follow `.editorconfig` (UTF-8, LF, final newline, trim trailing whitespace; 4 spaces / 120 cols for `*.py`, 2 spaces default) and Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
+- **CI attribution & legal guard (`.github/workflows/ci.yml`)**:
+  - Commits whose author/committer name contains `Kareem Safwat` or equals `kareem-sf` must use an allowlisted email (`kareemsf1995@gmail.com`, `kareem@kareemsafwat.com`, `noreply@github.com`, or `<id>+kareem-sf@users.noreply.github.com`).
+  - All 19 governance/skill files checked in `ci.yml` must remain present, use only allowlisted email domains (`kareemsafwat.com`, `gmail.com`, `users.noreply.github.com`, `github.com`, `example.com`), and keep `(https://kareemsafwat.com)` on copyright parentheticals.
+  - Never alter verbatim PolyForm Noncommercial 1.0.0 terms in `LICENSE` or legal text in `COMMERCIAL-LICENSE.md`, `CLA.md`, `NOTICE`, or `TRADEMARKS.md`.
+- **Brand identity (`assets/brand/README.md`)**: Keep the warm editorial Sliced C-Section palette (`#141413` Charcoal, `#FAF9F5` Cream, `#F3F1EA`/`#E8E6DC` Sand, `#6E6A61`/`#B0AEA5`/`#262522` Taupe, `#C96442` Terracotta, `#D97757` Coral) consistent across `export_html.py`, `export_xlsx.py` (`STYLES_XML`), and the 4 root `assets/*.svg` files (`<title>`, lockup `viewBox` width `>= 276`).
+
+## Verification workflow
+
+- While iterating, run the fast targeted tests listed in the directory's `AGENTS.md`.
+- Never pass `--write-results` or overwrite committed artifacts under `benchmarks/results/` unless explicitly requested.
+- Before finishing any repository change, run the full CI gate locally:
 
 ```bash
-python3 scripts/costanatomy_run.py analyze <graph.json> [--xlsx out.xlsx] [--html out.html] [--json-out out.json] [--chat] [--no-sensitivity]
+python3 scripts/build_skill_zip.py
+python3 -m unittest -v
+python3 benchmarks/run_eitl_behavioral_evals.py
+python3 benchmarks/run_metamorphic_volatility_evals.py
+python3 benchmarks/run_accuracy_and_defect_evals.py
+python3 benchmarks/grade_submission.py --run-all
+python3 benchmarks/run_benchmarks.py
 ```
-
-In local agent or CLI mode (Cursor, Antigravity, Claude Code, Codex, Gemini CLI), run `python3 -m costanatomy analyze <graph.json> ...` inside a repository checkout. Outside a checkout, if `costanatomy --version` is not installed, install directly from GitHub without `git` or PyPI:
-
-```bash
-python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
-```
-
-Then run `costanatomy analyze <graph.json> [--xlsx out.xlsx] [--html out.html] [--json-out out.json] [--chat] [--no-sensitivity]` (optional live helpers: `costanatomy qsmind summary`, `costanatomy qsmind prices --country egypt --query "rebar"`, `costanatomy fx --base USD --target EGP`).
-
-## Core rules
-
-1. Direct Cost to Asker only. Include upstream supply-chain actor margins below the Asker (`project.asker_role`, default `"Main Contractor"`) only where not already embedded in published price lists. Exclude the Asker's own OH&P and client selling price, and keep recoverable VAT outside Direct Cost.
-2. Approval gate & engineer-to-engineer tone. Speak concisely and directly without coding jargon, raw file extensions, or em-dashes (`\u2014`). Present a clean Proposed Analysis Plan (scope, role, plain-language depth mode, execution stages, deliverables: Chat step-by-step calculations + Excel workbook + Interactive Web Page; never expose `.json` or `.md` files or survey mechanics) and wait for explicit `Approve` (or `موافق` / `اعتمد`) before starting.
-3. Zero Hardcoding, Range/Mean Market Price Survey & 6-Pillar Every-Pound Rate Build-Up. Do not use static country tax, customs, or price presets. Conduct a live Market Price Survey (`استقصاء أسعار السوق`) prioritizing the newest verified data (checking QS Mind dynamically first for covered markets, then open web survey), record each variable input's range (`market_quotes`) and price at the exact arithmetic mean, and enforce `"enforce_six_pillars": true` (`pillar: 1..6`) covering: (1) core materials, `freight_trip` haulage, site unloading/handling & physical `loss_breakdown`, (2) trade fixings & accessories, (3) execution plant, curing, lab QC & gear mobilization, (4) crew wages (`crew_productivity` + `site_hours`) loaded with housing, transport, meals/water & PPE (`worker_allowance`), (5) off-hours/overtime (`overtime_shift`), lighting, supervision & surveying, and (6) statutory levies, financing & subcontractor margin.
-4. Hard Math Lock, Bidi-proof equations, and single-pass verification gate. Never do arithmetic mentally and never invent unsourced assumed numbers. Keep Arabic and Mixed Arabic/English outputs strictly RTL and pure English outputs LTR; never put Arabic words/units or mixed slashes (`EGP/م2`, `42.5/م3`) inside equation code spans (keep pure numbers/operators RLM-guarded right-to-left inside `` `...` `` for Arabic/Mixed RTL so `= <result>` lands on the left directly next to `ج.م لكل م³`, and left-to-right for pure English LTR, matching `--chat` verbatim). Run `costanatomy analyze` on a hidden scratch JSON and resolve any actionable verification or Cold-Eye warning in at most one correction pass (`dependencies = []`, Python 3 Standard Library only).
-

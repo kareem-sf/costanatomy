@@ -69,7 +69,11 @@ def _make_synthetic_epc_graph(num_stages: int, comps_per_stage: int) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CostAnatomy v0.0.1 Multi-Market & Scaling Benchmark Suite")
     parser.add_argument("--output", type=Path, default=None, help="Optional JSON output path for benchmark summary")
-    parser.add_argument("--write-results", action="store_true", help="Write summary to benchmarks/results/engine_benchmarks.json")
+    parser.add_argument(
+        "--write-results",
+        action="store_true",
+        help="Write summary to benchmarks/results/layer1_engine_benchmarks.json",
+    )
     args = parser.parse_args(argv)
 
     ref_files = sorted(REFERENCES_DIR.glob("*.json")) if REFERENCES_DIR.is_dir() else []

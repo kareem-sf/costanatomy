@@ -15,6 +15,7 @@ Archive structure:
   costanatomy/scripts/costanatomy_run.py
   costanatomy/scripts/costanatomy/__init__.py
   costanatomy/scripts/costanatomy/__main__.py
+  costanatomy/scripts/costanatomy/_buildup.py
   costanatomy/scripts/costanatomy/connectors.py
   costanatomy/scripts/costanatomy/engine.py
   costanatomy/scripts/costanatomy/export_chat.py

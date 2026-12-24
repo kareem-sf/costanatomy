@@ -12,7 +12,7 @@
 
 Running `costanatomy analyze` executes locally in your Python environment or AI sandbox. It does not send BOQ inputs, prices, or generated `.xlsx`, `.html`, or Markdown files to external servers.
 
-The CLI makes a network request only when you explicitly run `costanatomy fx` (`costanatomy/connectors.py`). That command sends a read-only HTTPS `GET` request to `https://open.er-api.com/v6/latest/<BASE>`, validates 3-letter ISO currency codes, restricts connections to HTTPS on the same host, bounds response size, and falls back cleanly when offline.
+The CLI makes network requests only when you explicitly run `costanatomy qsmind` or `costanatomy fx` (`costanatomy/connectors.py`). `costanatomy qsmind` sends read-only HTTPS `GET` requests to `https://qsmind.app` (with a 16 MiB raw and decompressed gzip cap and an optional 15-minute local disk cache bypassable via `--no-cache`), while `costanatomy fx` checks QS Mind for USD pairs first (unless `--no-qsmind` is passed) and falls back to `https://open.er-api.com/v6/latest/<BASE>` (1 MiB cap). Both validate inputs strictly, restrict redirects to same-host HTTPS (loopback HTTP allowed only for local `COSTANATOMY_QSMIND_BASE_URL` testing), and degrade cleanly when offline.
 
 ## Output escaping
 
