@@ -7,9 +7,17 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from . import __version__
-from .connectors import fetch_fx_rates
+from .connectors import (
+    fetch_fx_rates,
+    fetch_qsmind_dir,
+    fetch_qsmind_fx_rate,
+    fetch_qsmind_history,
+    fetch_qsmind_prices,
+    fetch_qsmind_summary,
+)
 from .engine import ValidationError, load_and_analyze
 from .export_chat import render_chat_markdown
 from .export_html import export_to_html
@@ -32,21 +40,30 @@ def _ensure_utf8_stdio() -> None:
                 pass
 
 
+def _emit_connector_result(res: dict[str, Any]) -> int:
+    status = res.get("status")
+    if status == "ok":
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+    print(json.dumps(res, indent=2, ensure_ascii=False), file=sys.stderr)
+    return 2 if status == "error" else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="costanatomy",
-        description="CostAnatomy — Zero-dependency construction cost-cycle dissection engine.",
+        description="CostAnatomy - Zero-dependency construction Rate Build-Up and Direct Cost dissection engine.",
     )
     parser.add_argument("--version", action="version", version=f"costanatomy {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_an = sub.add_parser("analyze", help="Validate and deterministically analyze a Cost Graph JSON file.")
     p_an.add_argument("input_json", help="Path to Cost Graph JSON file.")
-    p_an.add_argument("--xlsx", help="Optional output path for Basic B&W formula-driven .xlsx workbook.")
-    p_an.add_argument("--html", help="Optional output path for Basic B&W interactive offline .html report.")
+    p_an.add_argument("--xlsx", help="Optional output path for formula-driven QS Rate Build-Up .xlsx workbook.")
+    p_an.add_argument("--html", help="Optional output path for minimalist warm interactive .html report.")
     p_an.add_argument("--json-out", help="Optional output path for computed result JSON.")
-    p_an.add_argument("--chat", action="store_true", help="Print Markdown summary to stdout for Chat-Only mode.")
-    p_an.add_argument("--no-sensitivity", action="store_true", help="Skip ±10%/+20% sensitivity pass.")
+    p_an.add_argument("--chat", action="store_true", help="Print step-by-step Rate Build-Up summary to stdout.")
+    p_an.add_argument("--no-sensitivity", action="store_true", help="Skip +/-10%/+20% sensitivity pass.")
 
     p_fx = sub.add_parser("fx", help="Optional helper: fetch live reference FX rates (requires internet).")
     p_fx.add_argument(
@@ -58,6 +75,54 @@ def build_parser() -> argparse.ArgumentParser:
         "--target",
         help="Optional target/project ISO-4217 currency code to print (e.g. EGP for fx_rates.USD).",
     )
+    p_fx.add_argument(
+        "--lang",
+        default="en",
+        help="2-letter language code for QS Mind citation URLs when matched (default: en).",
+    )
+    p_fx.add_argument(
+        "--no-qsmind",
+        action="store_true",
+        help="Skip QS Mind central-bank FX discovery and query open.er-api.com directly.",
+    )
+    p_fx.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Bypass the 15-minute local disk cache when querying QS Mind FX.",
+    )
+
+    p_qs = sub.add_parser(
+        "qsmind",
+        help="Optional helper: query QS Mind (qsmind.app) public market prices, history, and supplier directory.",
+    )
+    qs_sub = p_qs.add_subparsers(dest="qsmind_command", required=True)
+
+    p_qs_sum = qs_sub.add_parser("summary", help="List markets, categories, and central-bank FX published on QS Mind.")
+    p_qs_sum.add_argument("--lang", default="en", help="2-letter language code (default: en).")
+    p_qs_sum.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
+
+    p_qs_pr = qs_sub.add_parser("prices", help="Fetch QS Mind market prices for a country slug or ISO-2 alias.")
+    p_qs_pr.add_argument(
+        "--country",
+        required=True,
+        help="Country slug or ISO-2 alias (e.g. egypt/eg, saudi/sa, uae/ae, or any market in summary).",
+    )
+    p_qs_pr.add_argument("--query", help="Optional bilingual search filter (English or Arabic).")
+    p_qs_pr.add_argument("--lang", default="en", help="2-letter language code (default: en).")
+    p_qs_pr.add_argument("--limit", type=int, default=25, help="Max items to return (1..500; default: 25).")
+    p_qs_pr.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
+
+    p_qs_hist = qs_sub.add_parser("history", help="Fetch price history for a QS Mind item UUID.")
+    p_qs_hist.add_argument("--id", required=True, dest="item_id", help="QS Mind item UUID.")
+    p_qs_hist.add_argument("--lang", default="en", help="2-letter language code (default: en).")
+    p_qs_hist.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
+
+    p_qs_dir = qs_sub.add_parser("dir", help="Search QS Mind directory of contractors, subcontractors, and suppliers.")
+    p_qs_dir.add_argument("--query", required=True, help="Search query (trade, material, or company name).")
+    p_qs_dir.add_argument("--country", help="Optional country slug or ISO-2 alias filter.")
+    p_qs_dir.add_argument("--lang", default="en", help="2-letter language code (default: en).")
+    p_qs_dir.add_argument("--limit", type=int, default=10, help="Max hits to return (1..30; default: 10).")
+    p_qs_dir.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
 
     return parser
 
@@ -67,7 +132,59 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
+    if args.command == "qsmind":
+        use_cache = not getattr(args, "no_cache", False)
+        if args.qsmind_command == "summary":
+            return _emit_connector_result(fetch_qsmind_summary(lang=args.lang, use_cache=use_cache))
+        if args.qsmind_command == "prices":
+            return _emit_connector_result(
+                fetch_qsmind_prices(
+                    country=args.country,
+                    query=args.query,
+                    lang=args.lang,
+                    limit=args.limit,
+                    use_cache=use_cache,
+                )
+            )
+        if args.qsmind_command == "history":
+            return _emit_connector_result(
+                fetch_qsmind_history(item_id=args.item_id, lang=args.lang, use_cache=use_cache)
+            )
+        if args.qsmind_command == "dir":
+            return _emit_connector_result(
+                fetch_qsmind_dir(
+                    query=args.query,
+                    country=args.country,
+                    lang=args.lang,
+                    limit=args.limit,
+                    use_cache=use_cache,
+                )
+            )
+        return 1
+
     if args.command == "fx":
+        base_norm = args.base.strip().upper()
+        if args.target is not None:
+            tgt = args.target.strip().upper()
+            if not _CURRENCY_RE.fullmatch(tgt):
+                err_out = {
+                    "status": "error",
+                    "base": base_norm,
+                    "target": tgt,
+                    "error": f"Unknown or invalid target ISO-4217 currency code: {args.target!r}.",
+                }
+                print(json.dumps(err_out, indent=2, ensure_ascii=False), file=sys.stderr)
+                return 2
+            if base_norm == "USD" and not args.no_qsmind:
+                qs_fx = fetch_qsmind_fx_rate(
+                    tgt,
+                    lang=args.lang,
+                    use_cache=not getattr(args, "no_cache", False),
+                )
+                if qs_fx.get("status") == "ok":
+                    print(json.dumps(qs_fx, indent=2, ensure_ascii=False))
+                    return 0
+
         res = fetch_fx_rates(args.base)
         if res.get("status") != "ok":
             print(json.dumps(res, indent=2, ensure_ascii=False), file=sys.stderr)

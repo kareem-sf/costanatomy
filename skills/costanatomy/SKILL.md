@@ -1,22 +1,21 @@
 ---
 name: costanatomy
-description: Dissect construction BOQ items from raw materials to Direct Cost using live web research, Cold-Eye validation, and a zero-dependency Python engine.
+description: Dissect construction BOQ items from primary inputs to Direct Cost via Market Price Survey, first-principles Rate Build-Up, and a zero-dependency Python engine.
 ---
 
 # CostAnatomy (`v0.0.1`)
 
-CostAnatomy (`v0.0.1`) is a first-principles construction Direct Cost dissection workflow backed by a zero-dependency Python 3 Standard Library engine.
+CostAnatomy (`v0.0.1`) is a first-principles construction Direct Cost and Rate Build-Up workflow backed by a zero-dependency Python 3 Standard Library engine.
 
 ## Runtime
 
 CostAnatomy has zero external runtime dependencies (`dependencies = []`, Python 3.10+ stdlib only) and runs in two modes:
 
-1. Bundled offline skill mode (ChatGPT, Claude, Gemini via `costanatomy-skill.zip`). Run the bundled engine directly from the skill folder with no Python network access:
+1. Bundled offline skill mode (ChatGPT, Claude, Gemini via `costanatomy-skill.zip`). Keep intermediate JSON files inside a temporary/scratch folder and generate user-facing Excel and Interactive Web deliverables:
    ```bash
-   python3 scripts/costanatomy_run.py analyze item_graph.json \
-     --xlsx output/item.xlsx \
-     --html output/item.html \
-     --json-out output/result.json \
+   python3 scripts/costanatomy_run.py analyze /tmp/costanatomy_graph.json \
+     --xlsx output/item_rate_buildup.xlsx \
+     --html output/item_rate_buildup.html \
      --chat
    ```
    Equivalent from the skill folder: `PYTHONPATH=scripts python3 -m costanatomy analyze ...`.
@@ -27,151 +26,270 @@ CostAnatomy has zero external runtime dependencies (`dependencies = []`, Python 
    ```
    Then run `costanatomy analyze ...` (or `python3 -m costanatomy analyze ...`).
 
+## Communication, language, and deliverable standards
+
+1. **Engineer-to-engineer professional tone:** Write concisely and directly as a Senior Cost Engineer / Quantity Surveyor speaking to a fellow engineer. Never expose internal schema tokens (`raw_material`, `L1_COMMERCIAL`, `L2_INDUSTRIAL`, `L3_DEEP_RAW`, `asker_role`, `cost_basis`) or raw file extensions (`.json`, `.html`, `.xlsx`, `.md`) in conversation; say `"ملف إكسيل"` / `"Excel workbook"`, `"صفحة ويب تفاعلية"` / `"Interactive web report"`, and `"رد مختصر في المحادثة"` / `"Chat summary"`.
+2. **Strict ban on em-dash:** Never use the em-dash character (`\u2014`) anywhere in chat responses, plans, component names, notes, or exported deliverables.
+3. **Professional terminology:** Use **"استقصاء أسعار السوق"** (`Market Price Survey`) instead of generic words like "search / بحث".
+4. **Automatic RTL / LTR direction & Bidi-proof equations (CRITICAL):**
+   - Pure Arabic or Mixed (Arabic + English technical terms/units) -> **100% RTL** with full Arabic UI headings across Chat, Excel, and the Interactive Web Page.
+   - Pure 100% English (zero Arabic characters) -> **100% LTR** with full English UI headings.
+   - **Never mix Arabic words or units inside mathematical equations or Markdown inline code spans (`` `...` ``), and match equation flow to document direction:** Unicode Bidirectional Algorithm (`UAX #9`) and host Chat `code { direction: ltr }` stylesheets reverse equations or detach units whenever Arabic words (`طن`, `معامل هالك`, `نجار`) or mixed slashes (`EGP/م2`, `42.5/م3`) enter an equation, or when an LTR formula sits inside an RTL line. Always keep labels and factor descriptions outside in prose, keep **100% pure numbers, brackets, `%`, and math operators (`+`, `-`, `×`, `÷`, `=`)** inside `` `...` `` on a dedicated indented sub-line, and in **Arabic/Mixed RTL** guard operators and brackets with **`RLM` (`\u200F`, `wrap_rtl_math`, emitted automatically by `--chat`)** so the equation flows **Right-to-Left** (first operand on the right -> `= <result>` on the left -> localized Arabic unit `ج.م لكل م³` / `ج.م لكل م²` immediately to the left of the result), whereas in **Pure English LTR** keep formulas **Left-to-Right** (`first operand` on the left -> `= <result>` on the right -> `EGP/m³` immediately to the right of the result). Always preserve `--chat` output verbatim.
+5. **Engineer-only deliverables:** Never deliver or mention `.json` or `.md` files to the engineer (keep the Cost Graph JSON in a hidden temporary/scratch path). Unless the engineer asks for a single specific format, deliver all three standard outputs: the concise 3-part Chat build-up + the **Excel workbook** + the **Interactive Web Page**.
+
 ## Core rules
 
-1. Direct Cost to Asker only. Compute the Direct Cost that the Asker (`project.asker_role`, default `"Main Contractor"`) enters directly into the BOQ. Include real market margins of upstream actors below the Asker only where they are not already embedded in published market prices (for example, a specialist waterproofing, MEP, steel-fabrication, or curtain-wall subcontractor package markup on bare materials and crew, or a raw-quarry-to-batching conversion stage). Never double-stack dealer margins on top of published manufacturer, distributor, or ready-mix price lists. Exclude the Asker's own Overhead & Profit (OH&P) and client selling price; the Asker applies OH&P across the full tender BOQ. Keep recoverable VAT outside Direct Cost (tracked only as a cashflow footnote) and retain non-recoverable or non-creditable tax inside Direct Cost.
-2. Single-item scope (`v0.0.1`). Dissect one construction item per session. You may include `project.optional_quoted_unit_price` for a single-quote sanity check.
-3. Zero Hardcoding. Never use static or hardcoded country tax rates, customs duties, wages, freight rates, or commodity prices. Research live market data on the web for the requested country, city, currency, and analysis date.
-4. Approval gate. Confirm the Proposed Analysis Plan in Step 1 and wait for explicit `Approve` before starting live web research or running the engine.
-5. Hard Math Lock. Never perform waterfall arithmetic, physical shrinkage, compaction, or VAT extraction mentally. Serialize raw researched values into the Cost Graph JSON and run the Python engine.
+1. **Direct Cost to Asker only.** Compute the Direct Cost that the Asker (`project.asker_role`, default `"Main Contractor"`) enters directly into the BOQ. Include real market margins of upstream actors below the Asker only where they are not already embedded in published market prices (for example, a specialist waterproofing, MEP, steel-fabrication, or curtain-wall subcontractor markup on bare materials and crew, or a raw-quarry-to-batching conversion stage). Never double-stack dealer margins on top of published manufacturer, distributor, or ready-mix price lists. Exclude the Asker's own Overhead & Profit (OH&P) and client selling price. Keep recoverable VAT isolated outside Direct Cost and retain non-recoverable or non-creditable tax inside Direct Cost.
+2. **Single-item scope (`v0.0.1`).** Dissect one construction BOQ item per session. You may include `project.optional_quoted_unit_price` for a single-quote sanity check.
+3. **Zero Hardcoding.** Never use static or hardcoded country tax rates, customs duties, wages, freight rates, or commodity prices. Conduct a live Market Price Survey for the requested country, city, currency, and analysis date.
+4. **Approval gate.** Present a clean Proposed Analysis Plan in Step 1 and wait for explicit approval (`Approve`, `Approved`, `موافق`, `اعتمد`) before starting the Market Price Survey or running calculations.
+5. **Hard Math Lock & Zero Assumed Numbers.** Never perform waterfall arithmetic, crew division, waste compounding, or VAT extraction mentally, and never invent unsourced lump-sum rates. Every number in CostAnatomy must be either a **sourced primary input** or **deterministically calculated by formula from sourced primary inputs** inside the Python engine.
 
-## Step 1: Intake and approval gate
+## Step 1: Clean engineering intake and approval gate
 
-Present a short Proposed Analysis Plan confirming `asker_role` (default `"Main Contractor"`), recommended `depth_level` (`L1_COMMERCIAL`, `L2_INDUSTRIAL`, or `L3_DEEP_RAW`), upstream supply-chain stages and bundled BOQ ancillaries, live variables to research, and output format (`Chat-Only`, `.xlsx`, `.html`, or `Both`; `.html` produces an interactive offline report with warm editorial styling). Stop and wait for explicit `Approve`.
+If essential technical scope is missing (dimensions/thickness, grade/mix, execution method, BOQ unit and quantity, project location, requesting role, or analysis mode), ask brief, direct numbered engineering questions.
 
-## Step 2: Live research and cost-engineering guardrails
+Once scope is clear, present a **short Proposed Analysis Plan** containing **ONLY**:
+1. Item description, technical specification, BOQ unit, quantity, and project location.
+2. Requesting party role (mapped internally to `asker_role`, default `"Main Contractor"` / `"المقاول الرئيسي"`).
+3. Selected analysis depth (mapped internally to `"depth_level"` `L1_COMMERCIAL`, `L2_INDUSTRIAL`, or `L3_DEEP_RAW`, explained in plain engineering terms without internal code names):
+   - **Standard Execution Rate Build-Up / بناء سعر التنفيذ القياسي** (`L2_INDUSTRIAL`): dissects the BOQ item into primary materials (at market range & arithmetic mean), labor crews (headcount, daily wages, and daily productivity), equipment/formwork reuses, logistics, and upstream subcontractor markup if subcontracted.
+   - **Full Factory Raw-Material Dissection / التفكيك الصناعي الكامل من خامات المصنع الأولية** (`L3_DEEP_RAW`): additionally dissects factory-manufactured products themselves (such as rebar, cement, aluminum profiles, or ready-mix) down to quarry/ore/scrap/billet feedstocks, industrial energy, and plant conversion stages.
+4. Execution stages and bundled ancillaries included in the rate.
+5. Deliverables (concise Chat step-by-step calculations + Excel workbook + Interactive Web Page).
 
-Enforce these seven universal first-principles guardrails across every country and trade when researching prices and building the Cost Graph JSON.
+**Important:** Never mention market survey mechanics, tiers, QS Mind, web queries, JSON schemas, or "running the engine" in the Proposed Analysis Plan. Stop and wait for explicit `Approve` (or `موافق` / `اعتمد`).
 
-### 1. Stoichiometry, `conversion_multiplier`, mass ratios, and brick formats
+## Step 2: Live Market Price Survey and First-Principles Rate Build-Up
 
-Keep `quantity_per_unit` equal to the net geometric in-place wet or compacted design dimension, and put every physical state, consolidation, overlap, or perimeter conversion explicitly in `conversion_multiplier`:
+### Adaptive Market Price Survey Waterfall (Internal Execution Only)
 
-- Wet-mixed cementitious mortar, plaster, screed, or tile bedding: enter net wet mortar volume or cement ratio in `quantity_per_unit`, set `conversion_multiplier: 1.33` (dry-to-wet void consolidation and bulking) on dry cement and sand constituents, and include `"1.33"` in the component `name`.
-- Compacted granular sub-base: enter compacted design thickness in `quantity_per_unit` and loose-to-compacted bulking (`~1.25`) in `conversion_multiplier`.
-- Sheet or membrane overlaps and bundled perimeter upstands or skirtings: enter net flat area (`1.0 m2` or `0.10 roll/m2`) in `quantity_per_unit` and put the overlap plus upstand or skirting ratio (`~1.20-1.25` for membrane laps and upstands; `~1.10` for 10 cm floor skirting) in `conversion_multiplier` (or `losses_pct`).
-- Weight-denominated structural steel items (`kg` or `ton`), coatings, and bundled sheet cladding:
-  - Coatings and paints: multiply specific surface area (`~0.030-0.040 m²/kg` for hot-rolled structural sections) by liquid paint spread rate (`~0.12-0.15 kg/m²/coat`, giving `~0.004-0.016 kg_paint/kg_steel`). Never enter `m²/kg` directly as `kg_paint/kg_steel`.
-  - Bundled roof or wall cladding sheets (`m²/kg`): structural steel canopy or shed framing (columns, trusses or rafters, purlins, plates) weighs `~22-28 kg/m²` of plan roof area, so bundled corrugated sheet cladding per kg of structural steel is `1 / 24 ≈ 0.038-0.046 m²/kg` (plus sheet lap waste), never `0.15-0.25 m²/kg` (which implies an impossible `4-6 kg/m²` structural steel frame). Price standard hot-rolled black steel sections and plates at wholesale mill or dealer section prices rather than retail laser-cut heavy plate rates, and size transport for small `~1-ton` batches to a light 4-ton pickup/NPR truck rather than a 30-ton semi-trailer.
-- Stick-system curtain wall aluminum framing mass (`kg/m²`): slim 50-60 mm stick-system aluminum curtain walls use `~11.0-13.5 kg/m²` net aluminum profile weight (even on double-height `6-8 m` unbraced spans with heavy steel brackets). Masses `>15 kg/m²` belong to heavy unitized or double-skin facades; do not over-specify `16+ kg/m²` on a stick system, and match the market reference envelope to the specified glazing (single 10 mm tempered glass vs. double-glazed DGU Low-E).
-- Commercial masonry brick dimensions vs. textbook nominal sizes: where kiln or commercial clay bricks are physically smaller than nominal textbook `25×12×6 cm` bricks (for example, actual commercial format `20×10×6 cm`, requiring `~68 bricks/m²` net for a half-brick wall rather than `55/m²`), use the actual `20×10×6 cm` commercial unit count (`0.068` thousand/m²) paired with the metropolitan site-delivered factory list price and full masonry plus bundled RC lintel, wall-tie, and scaffolding crew labor (`18%-28%` labor share).
+Resolve all live market inputs using this adaptive 3-tier waterfall without hardcoding country, currency, or tax presets:
 
-### 2. Delivery basis, anti-duplicate freight, and anti-double-margin
+1. **Tier 1 - QS Mind Prices & FX (Dynamic Market Discovery):**
+   - Check `https://qsmind.app/data/prices/summary.json` (CLI: `python3 -m costanatomy qsmind summary`) to dynamically discover every market and currency covered on QS Mind.
+   - Whenever `project.location` falls in a covered QS Mind market, check QS Mind Prices first for materials, labor wages, equipment rentals, and central-bank FX:
+     - **Local CLI / agent mode:** run `python3 -m costanatomy qsmind prices --country <slug_or_iso> --query "<term>" --lang <en|ar>` (note `price_stats_by_unit`, which provides outlier-filtered `low`, `high`, and `mean` across matched items of the same unit) and `python3 -m costanatomy fx --base USD --target <CUR>`. QS Mind JSON responses are automatically cached locally on disk for 15 minutes (`900s` TTL, gzip-compressed) for instant repeat lookups within a session; pass `--no-cache` to force a fresh live fetch.
+     - **Bundled offline skill mode:** fetch `https://qsmind.app/data/prices/{country}.json?lang={lang}` or `https://qsmind.app/{lang}/prices/{country}` (or query `site:qsmind.app/{lang}/prices`).
+   - **Adaptive tax basis:** read `ex_vat` dynamically from the payload (`recommended_price_tax_basis`): when `ex_vat: true`, set `price_tax_basis: "ex_vat"` and `includes_tax_pct: 0.0`; if `ex_vat: false`, set `price_tax_basis: "vat_inclusive"` and strip the verified statutory VAT rate via `includes_tax_pct`.
+   - **Canonical citation rule:** pass QS Mind's canonical URL directly into `source_url` (`item["urls"][lang]` / `item["source_url"]`, `exchange_rate["source_url"]`). Tag `source_tier: "official_bulletin"`, `confidence: "official_index"`, `as_of: item.price_date`, and map `item_type: "labour"` -> `"labor"`.
+2. **Tier 2 - QS Mind Directory (Suppliers, Manufacturers & Subcontractors):**
+   - For specialist packages or vetted local suppliers/contractors in covered markets, check `python3 -m costanatomy qsmind dir --query "<trade>" --country <slug> --lang <en|ar>` (or `https://qsmind.app/{lang}/dir/{country}`) and cite `company["source_url"]` (`https://qsmind.app/{lang}/dir/company/{slug}`).
+3. **Tier 3 - Open Live Market Price Survey (Always Newest Data, Global):**
+   - Survey the open web freely across the target market without restricting queries to whitelisted sites and without a 45-day cutoff, always prioritizing the **newest verifiable market quotes** as of `project.analysis_date`:
+     - For any input not covered by QS Mind, and for all countries outside QS Mind.
+     - Whenever a newer verified manufacturer bulletin or macro tariff update supersedes an older `price_date` (newest verified rate always wins).
+     - For independent top-down market Direct-Cost triangulation (`project.optional_market_reference_range`).
 
-Tag material components with `delivery_basis` (`"ex_works"`, `"quarry"`, `"regional_wholesale"`, `"fob"`, `"cif"`, or `"site_delivered"`).
+### Market Range & Exact Arithmetic Mean Rule
 
-- Anti-duplicate freight: if material quotes (`delivery_basis: "site_delivered"`) already include supplier or dealer delivery to the project zone, do not add a separate `logistics` delivery truck trip on top. When using ex-quarry or ex-works prices, size discrete `lump_sum_amortized` truck trips to realistic payload (`10-18 tons/trip`) and include manual offloading (`تعتيق وتشوين`).
-- Anti-double-margin: published RMC, steel rebar, cement, ceramic, membrane, and cable bulletins already embed manufacturer and dealer margins. Apply a stage `margin` at most once where an upstream conversion stage or specialist subcontractor executes the trade (`4%-6%` for standard MEP cable pulling or raw-aggregate batching supply; `8%-11%` for waterproofing or structural steel fabrication packages; `14%-16%` for engineered curtain-wall facade subcontractors covering shop drawings, structural wind-load warranty, and CNC fabrication overhead; `0%` when the Main Contractor buys published RMC, rebar, tile, or brick lists and hires direct site crews).
+- For every market-variable input (cement brands, aggregates, timber, cables, trade daily wages, plant rentals), collect spec-matched quotes for the same unit and delivery basis, exclude non-comparable outliers, and pass the accepted quotes in `market_quotes: [q1, q2, q3, ...]` (omit `unit_cost`, or set `unit_cost` to the exact arithmetic mean).
+- The engine records the full **Range (Min to Max)** and automatically prices every line item at the **exact Arithmetic Mean** of all accepted quotes (never at the minimum or maximum; overriding `unit_cost` away from the mean triggers `NON_MEAN_MARKET_QUOTE_CHECK`).
+- For single government-regulated tariffs (official diesel/electricity tariffs, statutory taxes, central-bank FX), pass the single verified rate and set `"is_regulated_tariff": true`.
 
-### 3. B2B `source_tier`, official price lists vs. B2C webshops, and VAT stripping
+### Mandatory 6-Pillar "Every-Pound" Rate Build-Up Rules
 
-Tag components with `source_tier` (`"manufacturer_list"`, `"b2b_wholesale"`, `"official_bulletin"`, `"retail_b2c"`, `"subcontractor_quote"`, or `"assumed"`).
+Set `"strict_primary_buildup": true` and `"enforce_six_pillars": true` on `project`, tag every component, percentage adder, and stage margin with `"pillar": 1..6`, and load all real on-site execution costs onto Direct Cost by default (Excel and the Interactive Web Page expose live editable/zeroable inputs for site preliminaries such as housing, shuttle transport, and evening overtime):
 
-- Official manufacturer price lists (`/pricelist`) vs. marked-up B2C `/product/` webshops: do not mistake a single-SKU e-commerce `/product/` retail cut-by-the-meter listing (`+15%-25%` B2C cut markup) for a manufacturer's official published price-list bulletin (`قائمة الأسعار الرسمية للمصنع` or `/pricelist`). Search for the official published manufacturer price-list table and apply an order-volume dealer list discount (`commercial_discount_pct`, such as `2%-4%` on small `<500 m` cut-length cable orders). If only a B2C `/product/` listing exists, tag it `"retail_b2c"` and apply a `15%-20%` B2B wholesale trade discount.
-- VAT-inclusive commercial bulletins vs. ex-VAT primary smelters and kilns: published commercial bulletins for ready-mix concrete (`RMC`), deformed steel rebar, bagged or bulk cement, power cables, ceramic tiles, and waterproofing rolls in VAT jurisdictions are VAT-inclusive (`includes_tax_pct: 0.14` in Egypt). Always strip embedded VAT via `includes_tax_pct`. Primary aluminum smelter billets, ex-kiln clay bricks (`includes_tax_pct: 0.0`), and informal cash quarry or day-labor quotes are ex-VAT and carry `includes_tax_pct: 0.0`.
+- **Pillar 1 (`pillar: 1`) - Core Materials, Freight & Site Handling:**
+  - Tag every material's exact `delivery_basis` (`"ex_factory"`, `"ex_works"`, `"quarry"`, `"warehouse"`, `"regional_wholesale"`, `"fob"`, `"cif"`, `"site_delivered"`). Whenever a primary material is not `"site_delivered"` (for example, ex-factory bulk/bagged cement or ex-quarry aggregates), build dedicated haulage via `"buildup": {"type": "freight_trip", "material_qty_per_output": ..., "payload_capacity": ..., "payload_unit": ..., "market_quotes": [...], "unloading_cost_per_trip": ...}` (`trip_cost / payload_capacity`). Never duplicate freight on `"site_delivered"` quotes.
+  - Include site unloading, stacking, and horizontal/vertical on-site distribution (`تعتيق وتشوين وتوزيع بالموقع`), and decompose waste into physical reasons via `loss_breakdown: [{"reason": "...", "pct": 0.02}, ...]`.
+- **Pillar 2 (`pillar: 2`) - Trade Fixings, Fasteners & Joint Accessories:**
+  - Never hide trade consumables inside lump-sum guesses. Price primary trade accessories explicitly (for example: carpentry nails `مسمار خشابي`, steel strapping `شنبر حزم صاج`, tie wire `سلك رباط`, steel stakes `أوتاد حديد`, form release oil `زيت فك`, chalk string `خيط علام`, polyethylene joint tape `شريط لحام المشمع`, spacers, welding rods, sealants).
+- **Pillar 3 (`pillar: 3`) - Execution Plant, Compaction, Curing, Lab QC & Gear Mobilization:**
+  - Build continuous plant via `"buildup": {"type": "equipment_productivity", "equipment_count": ..., "market_quotes": [...], "daily_fuel_liters": ..., "fuel_price_per_liter": ..., "daily_operator_cost": ..., "daily_output": ..., "output_unit": ...}` (including concrete pumps, mechanical vibrators + fuel, curing water tankers + spray pumps/hoses).
+  - In Full Factory Raw-Material Dissection (`L3_DEEP_RAW`) of ready-mix or factory-converted products, model commercial plant/factory fixed overhead & standby capacity (plant depreciation, land lease, standby mixer fleet, summer water chilling, plant QC lab, working-capital financing) as an explicit, zeroable `equipment_productivity` component so the dissected rate reconciles transparently with commercial delivered market prices while letting the engineer zero it out in Excel or the Interactive Web Page to inspect bare site-plant operating cost.
+  - Build timber/metal shuttering depreciation via `"buildup": {"type": "reuses", "material_qty_per_use": ..., "reuses_count": ..., "output_unit": ...}`, discrete gear/formwork mobilization & demobilization trips via `cost_basis: "lump_sum_amortized"`, and mandatory accredited lab QC tests (e.g. concrete cube crushing tests).
+- **Pillar 4 (`pillar: 4`) - Fully Burdened Crew Build-Up & Net Site Hours:**
+  - Build base trade crews via `"buildup": {"type": "crew_productivity", "output_unit": ..., "daily_output": ..., "site_hours": {"paid_shift_hours": 8.0, "net_productive_hours": 6.5, "loss_reason": "..."}, "crew": [...]}` so security gate access, morning safety briefing, and truck/pump waiting losses are modeled explicitly (`paid_shift_hours / net_productive_hours`).
+  - Because published daily trade wages are bare shift wages excluding accommodation, transport, meals, and PPE, build explicit `"worker_allowance"` components (`{"type": "worker_allowance", "allowance_kind": "housing|transport|subsistence|ppe_tools", "market_quotes": [...], "extra_period_cost": ..., "workers_shared": ..., "days_per_period": ..., "crew_headcount": ..., "daily_output": ..., "site_factor": ...}`) for: (a) shared worker apartment + utilities, (b) daily crew shuttle microbus, (c) daily meal + chilled drinking water, and (d) PPE + personal hand tools amortization.
+- **Pillar 5 (`pillar: 5`) - Off-Hours / Night-Pour Overtime, Night Lighting, Supervision & Surveying:**
+  - Model evening/off-hours pour continuation or restricted-access shifts via `"buildup": {"type": "overtime_shift", "crew_daily_wage_quotes": [...], "standard_shift_hours": 8.0, "overtime_hours": ..., "overtime_multiplier": 1.5, "crew_headcount": ..., "evening_meal_per_worker": ..., "occurrence_share": ..., "daily_output": ..., "output_unit": ...}`, alongside night lighting/generator rental, direct gang foreman (`ريس عمال`), and leveling surveyor (`فني مساحة`).
+- **Pillar 6 (`pillar: 6`) - Statutory Levies, Retention Financing & Subcontractor Margin:**
+  - Include statutory contracting levies (such as Contractors' Social Insurance `تأمينات المقاولات`, non-recoverable withholding tax differential `فرق خصم المنبع` on informal crews, and progress-payment / retention financing cost) as sourced `percentage_adders`, apply net subcontractor profit/risk `margin` once on subcontracted packages (`0%` for in-house direct execution), and keep recoverable statutory output VAT isolated on the final cumulative stage.
+  - Whenever site execution is subcontracted (`stage_type: "site_execution"` with subcontractor levies or margin), also survey the country's statutory employer social insurance rate on permanent direct payroll and pass `project.direct_labor_social_insurance_pct` (plus `direct_labor_social_insurance_label` and `direct_labor_social_insurance_source_url`, never hardcoded). The engine automatically builds a side-by-side **Execution Method Comparison (Subcontractor vs. In-House Direct Labor)** across Chat, Excel (Sheet 1 Table E with editable blue `%` cell), and the Interactive Web Page, alongside automatic **Economies-of-Scale Quantity Breakpoints (25% / 100% / 250%)** in Excel Sheet 3 and HTML and **3 Site-Type Presets** (`Remote Site` / `In-City` / `Urban Site`) in HTML.
 
-### 4. Crew bundling, `lump_sum_amortized` setups, and labor-only vs. turnkey formwork
+### Physical Stoichiometry, Engineering Unit Conversion & Tax Symmetry
 
-- Use `cost_basis: "lump_sum_amortized"` with discrete integer trip, day, or lot counts (`1.0`, `2.0`, etc.; never pre-divide `1/Q` into fractional `per_unit` quantities) for dedicated plant, transport, testing, geotechnical, or custom-tooling setup lots. This covers crane shifts, concrete boom-pump minimum callouts, tipper or pickup delivery trucks, drum-mixer day rentals, shoring/excavation/piling rig mobilizations, testing and commissioning setups (TAB air/hydronic balancing, hydrostatic or pressure testing, system validation), and bespoke die/perforation/tooling or mill MOQ setup charges.
-- Small isolated footing pours (`<= 20 m³`): on small plain-concrete footing pours (`~10 m³`), 4-sided perimeter shuttering area is `~3.0-3.5 m²/m³` (or timber depreciation plus a dedicated timber formwork delivery and return shuttle truck, `نقل عدة الخشب ذهاباً وإياباً`), plus manual cement and wood offloading (`تعتيق وتشوين`) and a full carpentry and pouring crew day-lot priced with current post-hike diesel rates.
-- Labor-only vs. turnkey formwork (`مصنعية يد فقط` vs. `مصنعية بالخشب والعدة`): when timber shuttering depreciation (`شدة خشبية`) and vibrators or pumps are itemized as separate components on reinforced concrete footings, price human carpentry, steel-fixing, and pouring crews at labor-only (`مصنعية يد فقط`, `~650-750 EGP/m³`), not turnkey formwork-inclusive subcontractor rates (`950+ EGP/m³`), and do not stack extra equipment day-lots on top of a concrete boom-pump callout.
-- Put mechanized equipment (helicopter power-trowels, floor saws, cranes, mixers, scaffolding, test rigs) in `"category": "equipment"` and human crew wages in `"category": "labor"`.
+1. **Natural Engineering Unit -> BOQ Unit (`engineering_unit` & `engineering_to_boq_factor`):**
+   - When the natural mix/crew engineering unit differs from the BOQ unit (for example, `1 m3` concrete mix and pouring crew for a `10 cm` blinding layer measured in `m2`), set `"engineering_unit": "م3"` (or `"m3"`), `"engineering_to_boq_factor": 0.10`, and `"basis_unit": "engineering"` on `per_unit` components measured per `1 m3`. The engine builds all equations per `1 m3` first and performs an explicit final conversion step (`× 0.10`) to the BOQ unit (`1 m2`) and total BOQ quantity.
+2. **Physical Stoichiometry, `conversion_multiplier`, Mass Ratios & Brick Formats:**
+   - Keep `quantity_per_unit` equal to net geometric design quantity and place physical state/overlap conversions in `conversion_multiplier`:
+     - Wet cementitious mortar/plaster/screed/bedding: `conversion_multiplier: 1.33` (include `"1.33"` in component `name`).
+     - Compacted granular sub-base: `conversion_multiplier: 1.25`.
+     - Membrane rolls (`1x10 m`): `quantity_per_unit: 0.10` roll/m2 flat ratio with `conversion_multiplier: 1.18-1.22` for overlaps and 25 cm upstands (never double-count laps in both `quantity_per_unit` and `losses_pct`). Flooring with bundled perimeter skirting (`وزرات محملة`): `conversion_multiplier: 1.10` plus `5%-6%` cutting waste (`gross >= 1.15 m2/m2`).
+     - Weight-denominated structural steel (`kg` or `ton`): paint/coatings `~0.030-0.040 m2/kg * 0.12-0.15 kg/m2/coat = 0.004-0.016 kg_paint/kg_steel`; bundled corrugated cladding on `~22-28 kg/m2` steel canopy frames `~0.038-0.046 m2/kg`.
+     - Stick-system 50-60 mm curtain wall aluminum framing: `11.0-13.5 kg/m2` net profile mass (match market envelope to single-glazed vs DGU Low-E spec).
+     - Commercial shrunk clay bricks (e.g. `20x10x6 cm` vs nominal `25x12x6 cm`): use actual `0.068` thousand/m2 (`68 bricks/m2`, naming `20x10x6`) with full masonry, lintel, tie, and hoisting crew (`18%-28%` labor share).
+3. **Source Tier & Fiscal Symmetry:**
+   - Verify `source_tier` (`"manufacturer_list"` `/pricelist` vs `"retail_b2c"` `/product/` webshops carrying `+15%-25%` retail cut markups) and verify `price_tax_basis` (`"ex_vat"` vs `"vat_inclusive"`) dynamically from each source.
+   - Keep credit-invoice VAT symmetric (`tax_recoverable: true` on formal tax-invoiced inputs, `recoverable: true` on final cumulative statutory output `tax`, or `pct: 0.0, recoverable: true` under B2B Domestic Reverse-Charge VAT; cite exact Law/Ministerial Decree numbers and exact composite decimals like `0.0504` on non-creditable transitional regimes).
+   - Keep domestic local-currency bulletins in local target currency and genuinely imported components in native `"USD"`/`"EUR"` with verified `fx_rates`.
 
-### 5. Tax creditability symmetry, Domestic Reverse-Charge VAT, and implementing decrees
+### Canonical Cost Graph JSON Schema (`schema_version: "1.0"`)
 
-- Under standard credit-invoice VAT, formal tax-invoiced inputs use `tax_recoverable: true` and final cumulative output VAT uses `recoverable: true`. Informal cash quarry or day-labor inputs lacking tax invoices carry `includes_tax_pct: 0.0` and `tax_recoverable: false`.
-- Domestic Reverse-Charge VAT on B2B construction subcontracts: when a jurisdiction applies Domestic Reverse-Charge VAT on B2B construction subcontracts (such as UK CIS Section 55A or EU §13b) between a subcontractor and a VAT-registered `Main Contractor` (or upstream VAT-registered contractor), the subcontractor invoices `0%` (`"pct": 0.0`) cash output VAT. Record `"tax": {"name": "Domestic Reverse Charge VAT (0% cash output VAT)", "pct": 0.0, "basis": "cumulative_cost", "recoverable": true}` while still stripping recoverable input VAT on formal taxed purchases (`tax_recoverable: true`). Packages billed directly to an end-user `Owner / Developer` (outside B2B reverse charge) carry the standard statutory output VAT rate.
-- Transitional or legacy contracts and implementing decrees: when a contract predates a VAT amendment and falls under a transitional or legacy non-creditable regime (`tax_recoverable: false` on formal taxed inputs, `recoverable: false` on output tax), search explicitly for the Implementing Ministerial Decree or Executive Circular (`القرار الوزاري / التعليمات التنفيذية`), verify the exact composite statutory formula (standard VAT rate multiplied by the statutory deemed taxable value ratio, preserving exact decimal precision such as `0.0504` for `5.04%`), and cite the exact decree number in `tax.name`.
-
-### 6. Macro-shock cutoff and 45-day quote freshness
-
-- First check for the latest fuel or diesel rate (for example, `22.50 EGP/L` in Dec 2026 rather than stale `17.50`), industrial energy tariff, customs duty, or FX change prior to `project.analysis_date`.
-- Every non-statutory component must use a verified current quote with `as_of` within `<= 45` days of `project.analysis_date` (zero `STALE_VOLATILE_SOURCE` warnings).
-
-### 7. Domestic local-currency producers vs. imported FX inputs
-
-- Keep domestically produced primary metals and materials sold on local-currency ex-warehouse bulletins (domestic primary aluminum smelter billets, domestic extrusion and coating, local steel and glass) in the local target currency.
-- Keep genuinely imported or foreign-currency-indexed components (imported heavy facade brackets and anchors, structural silicones, EPDM gaskets) in their native foreign currency (`"USD"` or `"EUR"`, targeting a realistic `22%-38%` FX share on stick curtain walls) with a verified live rate in `fx_rates`.
-
-### Canonical Cost Graph JSON schema (`schema_version: "1.0"`)
-
-Always populate `project.optional_market_reference_range` (required for AACE RP 110R-20 triangulation) and emit a DAG of `stages[]` using fractional decimal percentages (`0.14` for `14%`, never `14.0`), `"loss_mode": "compounding"`, and explicit `conversion_multiplier`:
+Save the Cost Graph JSON to a hidden temporary/scratch path, populate `project.optional_market_reference_range`, `"strict_primary_buildup": true`, and `"enforce_six_pillars": true`, and use fractional decimal percentages (`0.14` for `14%`):
 
 ```json
 {
   "schema_version": "1.0",
   "project": {
-    "item_name": "...",
+    "item_name": "خرسانة عادية لزوم النظافة سمك 10 سم (إجهاد 200 كجم/سم2)",
     "asker_role": "Main Contractor",
-    "item_unit": "m2",
-    "analysis_quantity": 100.0,
-    "location": "New Cairo, Egypt",
+    "item_unit": "م2",
+    "engineering_unit": "م3",
+    "engineering_to_boq_factor": 0.10,
+    "analysis_quantity": 1000.0,
+    "location": "العاصمة الإدارية الجديدة، مصر",
     "target_currency": "EGP",
-    "analysis_date": "2026-12-21",
+    "analysis_date": "2026-12-23",
     "depth_level": "L2_INDUSTRIAL",
-    "specification_summary": "Detailed BOQ scope, bundled ancillaries, and execution conditions.",
-    "optional_quoted_unit_price": 1020.0,
+    "strict_primary_buildup": true,
+    "enforce_six_pillars": true,
+    "specification_summary": "توريد وصب خرسانة عادية سمك 10 سم شاملة المشمع وشدة الحواف والإكسسوارات والمعدات والاختبارات والعمالة المحملة بالسكن والمواصلات والإعاشة والسهرات والتأمينات",
     "optional_market_reference_range": {
-      "low": 850.0,
-      "high": 1150.0,
-      "as_of": "2026-12-21",
+      "low": 310.0,
+      "high": 410.0,
+      "as_of": "2026-12-23",
       "source_url": "https://...",
-      "notes": "Ex-VAT & Ex-Main Contractor OH&P scope-matched Direct Cost band"
+      "notes": "نطاق التكلفة المباشرة الكاملة للمتر المسطح سمك 10 سم بدون أرباح المقاول الرئيسي والضريبة المستردة"
     }
   },
-  "fx_rates": {"USD": {"rate": 53.92, "source_url": "https://...", "as_of": "2026-12-21"}},
+  "fx_rates": {},
   "stages": [
     {
-      "id": "s1_supply",
-      "name": "Upstream Material Supply & Customs",
-      "actor": "Authorized Distributor",
+      "id": "s1_materials_and_plant",
+      "name": "توريد الخامات والإكسسوارات ومعدات الصب والمعالجة والاختبارات",
+      "actor": "موردو المواد والمعدات والمعمل المعتمد",
       "stage_type": "intermediary",
       "depends_on": [],
-      "loss_rate": 0.0,
       "components": [
         {
-          "id": "c1_primary",
-          "name": "Primary Material",
+          "id": "cement_opc",
+          "pillar": 1,
+          "name": "أسمنت بورتلاندي عادي CEM I 42.5N (تسليم أرض المصنع)",
           "category": "material",
           "cost_basis": "per_unit",
-          "quantity_per_unit": 1.0,
-          "conversion_multiplier": 1.0,
-          "unit": "m2",
-          "unit_cost": 900.0,
+          "basis_unit": "engineering",
+          "quantity_per_unit": 0.25,
+          "unit": "طن",
+          "market_quotes": [3245.61, 3399.12, 3552.63],
           "currency": "EGP",
-          "commercial_discount_pct": 0.02,
-          "includes_tax_pct": 0.14,
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
           "tax_recoverable": true,
-          "losses_pct": [0.05],
-          "loss_mode": "compounding",
-          "delivery_basis": "site_delivered",
-          "source_tier": "manufacturer_list",
-          "confidence": "verified_quote",
-          "source_url": "https://...",
-          "as_of": "2026-12-21",
-          "notes": "Official bulletin price less 2% B2B trade discount"
-        }
-      ],
-      "percentage_adders": [
-        {
-          "name": "Import Customs Duty",
-          "pct": 0.0,
-          "basis": "stage_direct",
+          "loss_breakdown": [{"reason": "تطاير وترسيب بالصومعة والخلط", "pct": 0.015}],
+          "loss_mode": "additive",
+          "delivery_basis": "ex_factory",
+          "source_tier": "official_bulletin",
           "confidence": "official_index",
+          "source_url": "https://qsmind.app/ar/prices/egypt/cement",
+          "as_of": "2026-12-23"
+        },
+        {
+          "id": "cement_silo_freight",
+          "pillar": 1,
+          "name": "نولون نقل وتفريغ الأسمنت السائب بشاحنة سيلو (حمولة 40 طن)",
+          "category": "logistics",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "نقلة",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
           "source_url": "https://...",
-          "as_of": "2026-12-21"
+          "as_of": "2026-12-23",
+          "buildup": {
+            "type": "freight_trip",
+            "material_qty_per_output": 0.2538,
+            "payload_capacity": 40.0,
+            "payload_unit": "طن",
+            "market_quotes": [8500.0, 9500.0, 10500.0],
+            "unloading_cost_per_trip": 400.0,
+            "output_unit": "م3"
+          }
         }
       ]
     },
     {
-      "id": "s2_site_execution",
-      "name": "Specialist Execution & Statutory Output VAT",
-      "actor": "Specialist Subcontractor",
+      "id": "s2_subcontractor_execution",
+      "name": "مصنعيات التنفيذ المحملة بالسكن والمواصلات والإعاشة والسهرات والتأمينات",
+      "actor": "مقاول باطن مصنعيات خرسانة",
       "stage_type": "site_execution",
-      "depends_on": ["s1_supply"],
-      "components": [],
-      "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.10, "confidence": "benchmark"},
-      "tax": {"name": "Statutory Output VAT (14%)", "pct": 0.14, "basis": "cumulative_cost", "recoverable": true, "confidence": "official_index"}
+      "depends_on": ["s1_materials_and_plant"],
+      "components": [
+        {
+          "id": "pouring_crew",
+          "pillar": 4,
+          "name": "طاقم نجارة حواف وصب ودمك وتسوية الخرسانة العادية",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+          "as_of": "2026-12-23",
+          "buildup": {
+            "type": "crew_productivity",
+            "output_unit": "م3",
+            "daily_output": 30.0,
+            "site_hours": {
+              "paid_shift_hours": 8.0,
+              "net_productive_hours": 6.5,
+              "loss_reason": "تفتيش البوابات وتصاريح السلامة وانتظار سيارات الخرسانة"
+            },
+            "productivity_source": "معدل إنتاجية طاقم صب فرشة نظافة بالمضخة",
+            "productivity_source_url": "https://...",
+            "crew": [
+              {"role": "نجار مسلح", "count": 1, "market_quotes": [650.0, 700.0, 750.0], "source_url": "https://...", "as_of": "2026-12-23"},
+              {"role": "فورمجي خرسانة", "count": 2, "market_quotes": [600.0, 650.0, 700.0], "source_url": "https://...", "as_of": "2026-12-23"},
+              {"role": "عامل عادي", "count": 5, "market_quotes": [400.0, 450.0, 500.0], "source_url": "https://...", "as_of": "2026-12-23"}
+            ]
+          }
+        },
+        {
+          "id": "worker_housing",
+          "pillar": 4,
+          "name": "سكن عمال مشترك بمدينة بدر شاملاً المرافق",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "شهر",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://...",
+          "as_of": "2026-12-23",
+          "buildup": {
+            "type": "worker_allowance",
+            "allowance_kind": "housing",
+            "period_unit": "شهر",
+            "market_quotes": [5000.0, 6500.0, 8000.0],
+            "extra_period_cost": 900.0,
+            "workers_shared": 8.0,
+            "days_per_period": 26.0,
+            "crew_headcount": 8.0,
+            "daily_output": 30.0,
+            "site_factor": 1.230769,
+            "output_unit": "م3"
+          }
+        }
+      ],
+      "percentage_adders": [
+        {"id": "social_ins", "pillar": 6, "name": "تأمينات المقاولات الاجتماعية على المصنعيات", "basis": "stage_direct", "pct": 0.11, "confidence": "official_index", "source_url": "https://...", "as_of": "2026-12-23"}
+      ],
+      "margin": {"pillar": 6, "mode": "markup", "basis": "stage_total", "pct": 0.10, "confidence": "benchmark", "source_url": "https://...", "as_of": "2026-12-23"},
+      "tax": {"name": "ضريبة القيمة المضافة للمخرجات (14%)", "pct": 0.14, "basis": "cumulative_cost", "recoverable": true, "confidence": "official_index"}
     }
   ]
 }
@@ -181,56 +299,45 @@ Always populate `project.optional_market_reference_range` (required for AACE RP 
 
 Validated by `costanatomy/engine.py`:
 
-- `component.category` (strict enum; unlisted strings raise `ValidationError`): `"material"` | `"labor"` | `"equipment"` | `"logistics"` | `"energy"` | `"consumable"` | `"subcontract"` | `"other"`.
-- `confidence` (strict enum on components, adders, margin, tax): `"verified_quote"` | `"official_index"` | `"benchmark"` | `"assumed"`. Both `"verified_quote"` and `"official_index"` count as grounded data toward AACE Class 1-2.
+- `project.enforce_six_pillars` (optional boolean): enforces all 6 engineering pillars (`1..6`) and 6-pillar completeness checks.
+- `project.direct_labor_social_insurance_pct` (optional decimal in `[0, 1]`, default `0.0`): live-surveyed employer social insurance rate on permanent direct payroll used for side-by-side Subcontractor vs. In-House Direct Labor comparison (with optional `direct_labor_social_insurance_label` and `direct_labor_social_insurance_source_url`).
+- `pillar` (optional integer `1..6` on `stage`, `component`, `percentage_adder`, `margin`): maps line items to Pillars 1 through 6.
+- `component.category`: `"material"` | `"labor"` | `"equipment"` | `"logistics"` | `"energy"` | `"consumable"` | `"subcontract"` | `"other"`.
+- `confidence`: `"verified_quote"` | `"official_index"` | `"benchmark"` | `"assumed"`.
 - `component.cost_basis`: `"per_unit"` | `"lump_sum_amortized"`.
-- `component.delivery_basis`: `"ex_works"` | `"quarry"` | `"regional_wholesale"` | `"fob"` | `"cif"` | `"site_delivered"`.
+- `component.basis_unit` (optional, default `"boq"`): `"boq"` | `"engineering"`.
+- `component.buildup.type` (optional): `"crew_productivity"` (with optional `site_hours`) | `"equipment_productivity"` | `"reuses"` | `"freight_trip"` | `"worker_allowance"` | `"overtime_shift"`.
+- `component.loss_breakdown` (optional): list of `{"reason": "...", "pct": 0.02}` objects converted automatically into `losses_pct`.
+- `component.market_quotes` (optional): non-empty list of spec-matched numeric quotes; automatically computes range and exact arithmetic mean.
+- `component.delivery_basis`: `"ex_factory"` | `"ex_works"` | `"quarry"` | `"warehouse"` | `"regional_wholesale"` | `"fob"` | `"cif"` | `"site_delivered"`.
 - `component.source_tier`: `"manufacturer_list"` | `"b2b_wholesale"` | `"official_bulletin"` | `"retail_b2c"` | `"subcontractor_quote"` | `"assumed"`.
-- `loss_mode` (root, stage, or component): `"compounding"` (`1 / (1 - w)`, default) | `"additive"` (`1 + sum(w)`). Stage-level `loss_rate` or `losses_pct` is inherited by `per_unit` `"material"` and `"consumable"` components when component-level `losses_pct` is omitted.
+- `component.price_tax_basis`: `"ex_vat"` | `"vat_inclusive"` | `"unspecified"`.
+- `loss_mode`: `"compounding"` (`1 / (1 - w)`, default) | `"additive"` (`1 + sum(w)`).
 - `stage.stage_type`: `"raw_material"` | `"manufacturing"` | `"forming"` | `"intermediary"` | `"logistics"` | `"customs"` | `"fabrication"` | `"site_execution"`.
-- `margin.mode`: `"markup"` (`base * pct`) | `"margin"` (`base / (1 - pct) - base`).
-- `basis` (shared by `percentage_adders[]`, `margin`, and `tax`): `"stage_direct"` | `"stage_total"` | `"cumulative_cost"`. In branched DAGs, any stage using `"cumulative_cost"` must topologically dominate all non-descendant stages.
+- `margin.mode`: `"markup"` | `"margin"`.
+- `basis`: `"stage_direct"` | `"stage_total"` | `"cumulative_cost"`.
 
-## Step 2.5: Cold-Eye self-audit
+## Step 2.5: Bounded single-pass verification gate (Zero loops)
 
-Never deliver a first-draft Cost Graph blindly. Before finalizing:
+Never deliver an unchecked draft, and never enter an open-ended retry loop:
 
-1. Research a scope-matched independent top-down market Direct-Cost unit-rate range (matching exact single- vs. double-glazing, bundled BOQ ancillaries, and small-batch mobilization, while excluding Main Contractor OH&P and recoverable 14% VAT) and populate `project.optional_market_reference_range`.
-2. Run the CostAnatomy `analyze` command and inspect `market_reconciliation`, `ratio_to_driver`, and `diagnostics`.
-3. Resolve every actionable `CHECK` or `WARNING` diagnostic before delivery, leaving only informational structural notices (`NON_RECOVERABLE_TAX_LEAKAGE`, `SMALL_BATCH_FIXED_COST_DOMINANCE`, or `HIGH_FX_EXPOSURE`) when physically inherent:
-   - `MISSING_STATUTORY_OUTPUT_TAX_CHECK`: attach the statutory output `tax` object on the final cumulative stage (`recoverable: true` with the standard VAT rate, `recoverable: true` with `pct: 0.0` for B2B Domestic Reverse-Charge VAT subcontracts or 0%-VAT jurisdictions, or `recoverable: false` for non-creditable legacy/schedule/sales tax).
-   - `MISSING_MARKET_TRIANGULATION_RANGE`: populate `project.optional_market_reference_range`.
-   - `STALE_VOLATILE_SOURCE`: eliminate all occurrences using `<= 45`-day quotes.
-   - `FORMAL_BULK_MISSING_VAT_STRIP_CHECK` / `RETAIL_B2C_MISSING_EMBEDDED_TAX_STRIP` / `PRIMARY_SMELTER_OR_KILN_FALSE_VAT_STRIP_CHECK`: strip embedded VAT (`includes_tax_pct: 0.14`) on VAT-inclusive RMC, steel rebar, cement, cable, tile, and membrane bulletins, and keep ex-VAT smelters and kilns at `0.0`.
-   - `ECOMMERCE_PRODUCT_PAGE_AS_LIST_PRICE_CHECK`: switch from marked-up B2C `/product/` webshop SKU pages to the manufacturer's official published price-list table (`قائمة الأسعار الرسمية` or `/pricelist`, with `2%-4%` list discount on `<500 m` cables or B2B distributor pallet pricing on rolls), or apply a `15%-20%` B2B trade discount off the B2C `/product/` retail price.
-   - `SMALL_POUR_MISSING_LUMP_SUM_MOBILIZATION_CHECK`: on small concrete pours (`<= 25 m³`), model discrete `cost_basis: "lump_sum_amortized"` full-load truck and formwork-shuttle trips, mixer or boom-pump callouts, and 4-sided isolated footing perimeter shuttering (`~3.0-3.5 m²/m³`).
-   - `SHEET_MEMBRANE_DOUBLE_OVERLAP_CHECK` / `SHEET_MEMBRANE_UNDER_LAP_CHECK`: avoid under-counting (`<0.118`) or double-counting (`>0.123`) roll overlap in both `quantity_per_unit` (`0.111`) and `losses_pct` (`10%+`). Enter `0.10` roll/m² flat geometric ratio with `conversion_multiplier: 1.18-1.22` (`gross <= 0.122` rolls/m²).
-   - `SITE_DELIVERED_DUPLICATE_FREIGHT_WARNING`: remove duplicate `logistics` delivery trips when all materials are already `site_delivered`.
-   - `STACKED_MULTI_STAGE_MARGINS_WARNING`: remove duplicate dealer markups on published commercial lists.
-   - `FORMWORK_AND_TURNKEY_LABOR_OVERLAP_CHECK`: switch concrete crew pricing to labor-only (`مصنعية يد فقط`) when formwork timber and plant are itemized separately.
-   - `WEIGHT_BASIS_COATING_SPREAD_CHECK` / `WEIGHT_BASIS_CLADDING_AREA_RATIO_CHECK` / `CURTAIN_WALL_ALUMINUM_MASS_CHECK`: fix specific-area (`~0.038-0.046 m²/kg` roof sheet on a steel canopy; `~0.004-0.016 kg/kg` paint) or stick-facade aluminum mass (`11-13.5 kg/m²`).
-   - `NOMINAL_VS_COMMERCIAL_BRICK_FORMAT_CHECK` / `MANUAL_MASONRY_LOW_LABOR_SHARE_CHECK`: use actual shrunk commercial brick format (`20×10×6 cm` = `68 bricks/m²` or `0.068 thousand/m²`, naming `20×10×6` explicitly rather than nominal `24×11×6` / `25×12×6` `55-57/m²`) and full masonry plus bundled lintel, tie, and hoisting labor (`18%-28%` labor share).
-   - `BUNDLED_SKIRTING_GROSS_AREA_CHECK`: when flooring bundles perimeter skirting (`وزرات محملة`), set `conversion_multiplier: 1.10` (`+10%` room perimeter skirting) plus `5%-6%` laser-cut and skirting rip-cutting waste (`gross_qty_per_unit >= 1.15 m²/m²`).
-   - `STATUTORY_TAX_MISSING_DECREE_CITATION` / `ROUNDED_TRANSITIONAL_TAX_CHECK`: cite the exact Implementing Ministerial Decree or Law number in `tax.name` (for example, `Ministerial Decree No. 418 of 2025`) with exact composite decimal precision (`0.0504`).
-   - `SPECIALIST_TRADE_ZERO_SUBCONTRACTOR_MARGIN_CHECK`: include a single specialist subcontractor stage `margin` (`~10%` on warranty torch-membrane and flood test; `~14%` on engineered stick curtain-wall facade packages, naming the exact architectural profile series in the profile/extrusion component `name`) when `asker_role` is `"Main Contractor"`.
-   - `HIGH_ASSUMED_COST_SHARE_WARNING`: keep `'assumed'` cost share `<= 25%` (AACE Class 1-3) by grounding major workmanship, equipment, and haulage rates in verified B2B market benchmarks.
-   - `IMPLICIT_DRY_MORTAR_SHRINKAGE` / `PRE_DIVIDED_FIXED_CALLOUT_WARNING` / `SMALL_BATCH_FRACTIONAL_HAULAGE_CHECK`: fix physical conversion or lump-sum structure.
-   - `MARKET_ENVELOPE_DIVERGENCE`: reconcile bottom-up inputs until Direct Cost sits cleanly inside the scope-matched market reality band.
+1. Run `analyze` once on the temporary Cost Graph JSON and inspect `verification_gate` (`zero_assumed_inputs`, `range_mean_pricing`, `crew_productivity_buildup`, `six_pillar_completeness`, `unit_and_tax_consistency`, `market_envelope_reconciliation`) and `diagnostics`.
+2. Resolve any actionable warning or `verification_gate.blocking_issues` (`NON_MEAN_MARKET_QUOTE_CHECK`, `UNSOURCED_ASSUMED_INPUT_CHECK`, `EX_WORKS_MISSING_FREIGHT_CHECK`, `MISSING_SITE_HANDLING_CHECK`, `BARE_WAGE_MISSING_BURDEN_CHECK`, `MISSING_ACCESSORIES_OR_QC_CHECK`, `MISSING_STATUTORY_OUTPUT_TAX_CHECK`, `MISSING_MARKET_TRIANGULATION_RANGE`, `FORMAL_BULK_MISSING_VAT_STRIP_CHECK`, `TAX_BASIS_CONTRADICTION`, `ECOMMERCE_PRODUCT_PAGE_AS_LIST_PRICE_CHECK`, `SITE_DELIVERED_DUPLICATE_FREIGHT_WARNING`, `STACKED_MULTI_STAGE_MARGINS_WARNING`, `FORMWORK_AND_TURNKEY_LABOR_OVERLAP_CHECK`, `SMALL_POUR_MISSING_LUMP_SUM_MOBILIZATION_CHECK`, `SHEET_MEMBRANE_DOUBLE_OVERLAP_CHECK`, `NOMINAL_VS_COMMERCIAL_BRICK_FORMAT_CHECK`, `BUNDLED_SKIRTING_GROSS_AREA_CHECK`, `STATUTORY_TAX_MISSING_DECREE_CITATION`, `SPECIALIST_TRADE_ZERO_SUBCONTRACTOR_MARGIN_CHECK`, `MARKET_ENVELOPE_DIVERGENCE`) in **at most ONE single correction pass** (`max_fix_passes = 1`), then re-run `analyze` once to generate final deliverables.
 
-## Step 3: Deterministic execution and delivery
+## Step 3: Concise step-by-step delivery
 
 ```bash
 # Installed CLI or local checkout (use `python3 scripts/costanatomy_run.py` in bundled skill mode):
-python3 -m costanatomy analyze item_graph.json \
-  --xlsx output/item_costanatomy.xlsx \
-  --html output/item_costanatomy.html \
-  --json-out output/item_result.json \
+python3 -m costanatomy analyze /tmp/costanatomy_graph.json \
+  --xlsx output/item_rate_buildup.xlsx \
+  --html output/item_rate_buildup.html \
   --chat
-
-# Optional flags and live FX helper (internet-enabled local environments):
-#   --no-sensitivity                         Skip ±10%/+20% Tornado sensitivity pass
-#   python3 -m costanatomy fx --base USD --target EGP
-#   python3 -m costanatomy --version
 ```
 
-Report only the verified numbers returned by Python: Direct Cost to Asker and AACE confidence band, independent market reality triangulation and Cold-Eye diagnostics, upstream margins embedded in Direct Cost, end-to-end waterfall, and top sensitivity drivers.
+Present the concise engineering response directly from `--chat` (with zero em-dashes, zero coding jargon, and zero Arabic words or mixed slashes inside equation code spans):
+1. **Approved Primary Inputs Grouped by the 6 Engineering Pillars (Net Ex-VAT):** each primary input with its localized unit (`م³`, `م²`, `طن`, `يوم`, `نقلة`, `شهر`), market range (Min to Max), approved arithmetic mean, and source.
+2. **Step-by-Step Rate Build-Up Equations Across All 6 Pillars:** sequential numbered steps (`الخطوة 1`, `الخطوة 2`, ...) with explicit pillar subtotals where the title and factor basis stay outside in prose, the inline code span `` `...` `` sits on its own indented sub-line containing **only pure numbers, brackets, and math operators** (`RLM`-guarded right-to-left via `wrap_rtl_math` in Arabic/Mixed RTL so `= <result>` lands on the left directly next to the Arabic unit `ج.م لكل م³`, or left-to-right in pure English LTR so `= <result>` lands on the right directly next to `EGP/m³`), matching `--chat` verbatim.
+3. **Final Direct Cost Summary & 6-Pillar Breakdown:** Net Direct Cost per BOQ unit (and per engineering unit when applicable), 6-pillar breakdown table, Total Direct Cost for full BOQ quantity, isolated recoverable VAT line, and links to the generated **Excel workbook** and **Interactive Web Page**.
+4. **Execution Method Comparison (when subcontracted):** concise side-by-side comparison of Labor-Only Subcontractor vs. In-House Direct Labor (keeping Economies-of-Scale Quantity Breakpoints exclusively in Excel Sheet 3 and the Interactive Web Page to keep Chat concise).
+
+

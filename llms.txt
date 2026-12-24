@@ -17,13 +17,17 @@ python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/hea
 
 1. Read [`SKILL.md`](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md) in full before responding.
 2. Direct Cost to Asker only. Include upstream actor margins below the Asker (`project.asker_role`, default `"Main Contractor"`) only where not already embedded in published price lists. Exclude the Asker's own OH&P and client selling price, and isolate recoverable VAT outside Direct Cost.
-3. Zero Hardcoding. Do not hardcode country taxes, customs duties, wages, or commodity prices. Research all variables live on the web (`<=45` days old) for the user's location and analysis date.
-4. Approval gate. Present a Proposed Analysis Plan (`asker_role`, `depth_level` `L1_COMMERCIAL`/`L2_INDUSTRIAL`/`L3_DEEP_RAW`, upstream supply-chain stages, variables to research, output format) and wait for explicit `Approve` before executing.
-5. Hard Math Lock and Cold-Eye self-audit. Never do waterfall arithmetic mentally. Write a Cost Graph JSON (see `examples/sah_5209_single_8m_egypt.json`), execute the Python 3 Standard Library engine, and resolve every actionable Cold-Eye warning before delivery:
+3. Zero Hardcoding, Market Price Survey & 6-Pillar Rate Build-Up. Do not hardcode country taxes, social insurance rates, customs duties, wages, or commodity prices. Conduct a live Market Price Survey prioritizing the newest verifiable market prices (checking [QS Mind](https://qsmind.app) dynamically first for covered markets, cached locally for 15 minutes with `--no-cache` bypass, then open web survey globally), report market ranges (`market_quotes`) and price at the exact arithmetic mean, and enforce `"enforce_six_pillars": true` (`pillar: 1..6`) covering materials/freight/handling, fixings, plant/curing/QC, burdened crew wages + housing/transport/meals/PPE, off-hours overtime/supervision, and statutory levies/margin (plus live-surveyed `project.direct_labor_social_insurance_pct` for Subcontractor vs. In-House Direct Labor comparison).
+4. Clean approval gate. Speak concisely engineer-to-engineer without coding jargon, raw file extensions, or em-dashes. Present a clean Proposed Analysis Plan and wait for explicit `Approve` (or `موافق` / `اعتمد`) before executing.
+5. Hard Math Lock and single-pass verification gate. Never do arithmetic mentally or invent unsourced assumed numbers. Keep intermediate JSON internal, execute the Python 3 Standard Library engine, resolve any actionable verification warning in at most one pass, and deliver Bidi-proof step-by-step Chat equations (including Subcontractor vs. In-House comparison), a 3-sheet QS Rate Build-Up Excel workbook (with live formulas and 25%/100%/250% Quantity Breakpoints), and an Interactive Web Page (with 3 Site-Type Presets):
    ```bash
    python3 -m costanatomy analyze <graph.json> [--xlsx out.xlsx] [--html out.html] [--json-out out.json] [--chat] [--no-sensitivity]
    # Bundled offline skill mode: python3 scripts/costanatomy_run.py analyze <graph.json> ...
-   # Optional live FX helper: python3 -m costanatomy fx [--base USD] [--target EGP]
+   # Optional live QS Mind & FX helpers (15-min local disk cache; pass --no-cache to force fresh fetch):
+   #   python3 -m costanatomy qsmind summary [--lang en] [--no-cache]
+   #   python3 -m costanatomy qsmind prices --country egypt --query "rebar" [--lang en] [--no-cache]
+   #   python3 -m costanatomy qsmind dir --query "curtain wall" --country egypt [--lang en] [--no-cache]
+   #   python3 -m costanatomy fx [--base USD] [--target EGP] [--no-qsmind] [--no-cache]
    ```
 6. Runtime: zero external packages (`dependencies = []`), tested on Python 3.10+ across Windows, macOS, and Linux.
 

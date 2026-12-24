@@ -1,153 +1,364 @@
-"""Clean Markdown report formatter for Chat-Only output mode.
+"""Concise, engineer-to-engineer step-by-step rate build-up formatter for Chat output.
 
-Reads strictly from deterministic engine.py output — zero LLM arithmetic.
-Reports Direct Cost to Asker (includes all upstream actor margins, strictly excludes Asker's own OH&P),
-plus AACE RP 110R-20 market triangulation, practitioner diagnostics, and provenance ledger when present.
+Reads strictly from deterministic engine.py output with zero mental arithmetic and zero em-dashes.
+Automatically localizes to Arabic (RTL for pure Arabic or Mixed Arabic/English) or English (LTR for pure English).
 """
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
 import re
 from typing import Any
+from urllib.parse import urlparse
+
+from ._buildup import (
+    PILLAR_DEFS,
+    format_currency_label,
+    format_rate_unit_label,
+    format_unit_label,
+    sanitize_rtl_text,
+    wrap_ltr_math,
+    wrap_rtl_math,
+)
 
 
 _WHITESPACE_LINES_RE = re.compile(r"[\r\n\t]+")
 
 
-def _esc_md_text(value: Any) -> str:
-    """Escape raw HTML angle brackets, inline backticks, and line breaks for Markdown prose."""
+def _esc_md_text(value: Any, is_rtl: bool = False) -> str:
+    """Escape raw HTML angle brackets, inline backticks, and line breaks for Markdown text."""
     if value is None:
         return ""
-    txt = _WHITESPACE_LINES_RE.sub(" ", str(value))
+    txt = _WHITESPACE_LINES_RE.sub(" ", str(value)).replace("\u2014", "-")
+    if is_rtl:
+        txt = sanitize_rtl_text(txt)
     return txt.replace("<", "&lt;").replace(">", "&gt;").replace("`", "\\`")
 
 
-def _esc_md_cell(value: Any) -> str:
-    """Escape pipe delimiters, newlines, backticks, and HTML tags inside GFM Markdown table cells."""
-    if value is None:
-        return ""
-    txt = _WHITESPACE_LINES_RE.sub(" ", str(value))
-    txt = txt.replace("\\", "\\\\").replace("|", "\\|")
-    return txt.replace("<", "&lt;").replace(">", "&gt;").replace("`", "\\`")
+def _fmt_rate(val: Any, is_currency: bool = True) -> str:
+    d = Decimal(str(val))
+    if is_currency:
+        q2 = d.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return f"{float(q2):,.2f}"
+    q4 = d.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    txt = f"{float(q4):,.4f}"
+    if "." in txt:
+        txt = txt.rstrip("0").rstrip(".")
+    return txt
 
 
-def _esc_code_span(value: Any) -> str:
-    """Sanitize text placed inside single-backtick Markdown inline code spans."""
-    if value is None:
+def _short_source_domain(url: str) -> str:
+    if not url:
         return ""
-    txt = _WHITESPACE_LINES_RE.sub(" ", str(value))
-    return txt.replace("`", "'")
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        host = ""
+    if host.startswith("www."):
+        host = host[4:]
+    if not host:
+        return ""
+    safe_url = url.replace(")", "%29").replace(" ", "%20")
+    lbl = wrap_ltr_math(_esc_md_text(host, False))
+    return f" ([{lbl}]({safe_url}))" if safe_url.startswith("https://") else f" ({lbl})"
 
 
 def render_chat_markdown(result: dict[str, Any]) -> str:
     proj = result["project"]
     summ = result["summary"]
-    cur_raw = proj["target_currency"]
-    unit_raw = proj["item_unit"]
-    asker_raw = proj.get("asker_role") or "Main Contractor"
+    is_rtl = bool(proj.get("is_rtl", False))
 
-    cur = _esc_md_text(cur_raw)
-    unit = _esc_md_text(unit_raw)
-    asker = _esc_md_text(asker_raw)
-    cur_cell = _esc_md_cell(cur_raw)
-    unit_cell = _esc_md_cell(unit_raw)
+    raw_cur = str(proj["target_currency"])
+    raw_unit = str(proj["item_unit"])
+    raw_eng_unit = str(proj.get("engineering_unit") or raw_unit)
+
+    cur_lbl = _esc_md_text(format_currency_label(raw_cur, is_rtl), is_rtl)
+    unit_lbl = _esc_md_text(format_unit_label(raw_unit, is_rtl), is_rtl)
+    eng_unit_lbl = _esc_md_text(format_unit_label(raw_eng_unit, is_rtl), is_rtl)
+    boq_rate_lbl = _esc_md_text(format_rate_unit_label(raw_cur, raw_unit, is_rtl), is_rtl)
+    eng_rate_lbl = _esc_md_text(format_rate_unit_label(raw_cur, raw_eng_unit, is_rtl), is_rtl)
+
+    eng_factor = float(proj.get("engineering_to_boq_factor", 1.0))
+    has_conv = abs(eng_factor - 1.0) > 1e-9
+    work_rate_lbl = eng_rate_lbl if has_conv else boq_rate_lbl
+    asker = _esc_md_text(proj.get("asker_role") or ("المقاول الرئيسي" if is_rtl else "Main Contractor"), is_rtl)
+    qty = float(proj["analysis_quantity"])
+    qty_txt = wrap_ltr_math(f"{qty:,.2f}") if is_rtl else f"{qty:,.2f}"
+    loc = _esc_md_text(proj.get("location") or ("غير محدد" if is_rtl else "N/A"), is_rtl)
+    raw_dt = _esc_md_text(proj.get("analysis_date") or ("غير محدد" if is_rtl else "N/A"), False)
+    dt = wrap_ltr_math(raw_dt) if (is_rtl and not re.search(r"[\u0600-\u06FF]", raw_dt)) else raw_dt
+
+    pillar_summary = result.get("pillar_summary") or []
+    has_pillars = len(pillar_summary) > 0
 
     lines: list[str] = []
-    lines.append(f"# CostAnatomy — {_esc_md_text(proj['item_name'])}")
-    lines.append(
-        f"**Asker Role:** {asker} (Excl. Asker OH&P) | **Location:** {_esc_md_text(proj.get('location') or 'N/A')} | "
-        f"**Unit:** 1 {unit} (Amortization Qty: {proj['analysis_quantity']:,.2f} {unit}) | "
-        f"**Depth:** `{_esc_code_span(proj.get('depth_level', ''))}` | **Date:** {_esc_md_text(proj.get('analysis_date') or 'N/A')}"
-    )
-    if proj.get("specification_summary"):
-        lines.append(f"**Spec:** {_esc_md_text(proj['specification_summary'])}")
+    if is_rtl:
+        lines.append(f"## بطاقة بناء السعر (CostAnatomy): {_esc_md_text(proj['item_name'], True)}")
+        meta_parts = [
+            f"**الجهة الطالبة:** {asker}",
+            f"**الموقع:** {loc}",
+            f"**الكمية:** {qty_txt} {unit_lbl}",
+            f"**التاريخ:** {dt}",
+        ]
+        lines.append(" | ".join(meta_parts))
+        if proj.get("specification_summary"):
+            lines.append(f"**التوصيف الفني:** {_esc_md_text(proj['specification_summary'], True)}")
+    else:
+        lines.append(f"## CostAnatomy - Rate Build-Up: {_esc_md_text(proj['item_name'], False)}")
+        meta_parts = [
+            f"**Role:** {asker}",
+            f"**Location:** {loc}",
+            f"**Quantity:** {qty_txt} {unit_lbl}",
+            f"**Date:** {dt}",
+        ]
+        lines.append(" | ".join(meta_parts))
+        if proj.get("specification_summary"):
+            lines.append(f"**Specification:** {_esc_md_text(proj['specification_summary'], False)}")
     lines.append("")
 
-    lines.append("## Executive Direct Cost Summary (Ready for BOQ)")
-    lines.append(
-        f"- **Direct Cost to {asker} (Excl. Asker OH&P & Recoverable Tax):** "
-        f"**{summ['net_unit_rate_ex_recoverable_tax']:,.2f} {cur}/{unit}**"
-    )
-    lines.append(
-        f"- **Upstream Actor Margins Embedded in Direct Cost:** {summ['total_actor_margins_per_unit']:,.2f} {cur}/{unit} "
-        f"({summ['total_actor_margins_share_pct']:.1f}% of Direct Cost)"
-    )
-    non_rec_total = summ["non_recoverable_tax_per_unit"] + summ.get("embedded_non_recoverable_input_tax_per_unit", 0.0)
-    if non_rec_total > 0:
-        lines.append(
-            f"- **Non-Recoverable / Non-Creditable Tax Embedded in Direct Cost:** {non_rec_total:,.2f} {cur}/{unit}"
+    # Part 1: Approved Primary Inputs (Ex-VAT)
+    primary_inputs = result.get("primary_inputs") or []
+    if is_rtl:
+        lines.append("### 1. المدخلات الأولية المعتمدة (صافية بدون ضريبة القيمة المضافة)")
+    else:
+        lines.append("### 1. Approved Primary Inputs (Net Ex-VAT)")
+
+    def _append_primary_input_line(inp: dict[str, Any]) -> None:
+        nm = _esc_md_text(inp.get("name_ar") if is_rtl else inp.get("name_en") or inp.get("name"), is_rtl)
+        iu_raw = inp.get("unit_ar") if is_rtl else (inp.get("unit_en") or inp.get("unit") or "")
+        iu = _esc_md_text(iu_raw or format_unit_label(str(inp.get("unit") or ""), is_rtl), is_rtl)
+        icur_code = str(inp.get("currency") or "")
+        is_money = icur_code not in ("", "-")
+        icur_disp = _esc_md_text(
+            (inp.get("currency_ar") if is_rtl else inp.get("currency_en"))
+            or format_currency_label(icur_code, is_rtl),
+            is_rtl,
         )
-    rec_tax_disp = summ["recoverable_tax_per_unit"] or summ.get("embedded_recoverable_input_tax_per_unit", 0.0)
-    if rec_tax_disp > 0:
-        lines.append(
-            f"- **Recoverable Tax Footnote (VAT — Excl. from Direct Cost):** {rec_tax_disp:,.2f} {cur}/{unit} "
-            f"(Cash Outlay Incl. VAT: {summ['gross_unit_rate_incl_tax']:,.2f} {cur}/{unit})"
-        )
-    lines.append(
-        f"- **Estimate Class (AACE 56R-08):** `{_esc_code_span(summ['aace_class'])}` ({_esc_md_text(summ['aace_label'])}) — "
-        f"80% Confidence Band: **{summ['confidence_band_low_rate']:,.2f} to {summ['confidence_band_high_rate']:,.2f} {cur}/{unit}**"
-    )
+        icur_suffix = f" {icur_disp}" if is_money else ""
+        lo_raw = _fmt_rate(inp["low"], is_currency=is_money)
+        hi_raw = _fmt_rate(inp["high"], is_currency=is_money)
+        mn_raw = _fmt_rate(inp["mean"], is_currency=is_money)
+        lo_txt = wrap_ltr_math(lo_raw) if is_rtl else lo_raw
+        hi_txt = wrap_ltr_math(hi_raw) if is_rtl else hi_raw
+        mn_txt = wrap_ltr_math(mn_raw) if is_rtl else mn_raw
+        src_link = _short_source_domain(str(inp.get("source_url") or ""))
+        is_fixed = bool(inp.get("is_regulated_fixed")) or abs(float(inp["high"]) - float(inp["low"])) < 1e-9
+
+        if is_rtl:
+            if is_fixed:
+                lines.append(f"- **{nm}** ({iu}): **{mn_txt}{icur_suffix}**{src_link}")
+            else:
+                lines.append(
+                    f"- **{nm}** ({iu}): النطاق من {lo_txt} إلى {hi_txt}{icur_suffix} | "
+                    f"**المتوسط المعتمد: {mn_txt}{icur_suffix}**{src_link}"
+                )
+        else:
+            if is_fixed:
+                lines.append(f"- **{nm}** ({iu}): **{mn_txt}{icur_suffix}**{src_link}")
+            else:
+                lines.append(
+                    f"- **{nm}** ({iu}): Range {lo_txt} to {hi_txt}{icur_suffix} | "
+                    f"**Approved Mean: {mn_txt}{icur_suffix}**{src_link}"
+                )
+
+    if has_pillars:
+        for p_idx in sorted(PILLAR_DEFS.keys()):
+            p_inps = [inp for inp in primary_inputs if int(inp.get("pillar") or 0) == p_idx]
+            if not p_inps:
+                continue
+            p_hdr = PILLAR_DEFS[p_idx]["title_ar" if is_rtl else "title_en"]
+            lines.append(f"#### {_esc_md_text(p_hdr, is_rtl)}")
+            for inp in p_inps:
+                _append_primary_input_line(inp)
+        other_inps = [inp for inp in primary_inputs if int(inp.get("pillar") or 0) not in PILLAR_DEFS]
+        for inp in other_inps:
+            _append_primary_input_line(inp)
+    else:
+        for inp in primary_inputs:
+            _append_primary_input_line(inp)
     lines.append("")
 
-    if result.get("market_reconciliation"):
-        mr = result["market_reconciliation"]
-        lines.append("## Independent Market Reality Triangulation (AACE RP 110R-20)")
-        lines.append(
-            f"- **Independent Market Envelope:** {mr['market_low']:,.2f} – {mr['market_high']:,.2f} {cur}/{unit} "
-            f"| **Status:** `{_esc_code_span(mr['status'])}` (Position: {mr['position_in_envelope_pct']:.1f}%)"
-        )
-        lines.append("")
+    # Part 2: Step-by-Step Rate Build-Up Equations (100% Bidi-isolated pure numeric formulas)
+    calc_steps = result.get("calculation_steps") or []
+    if is_rtl:
+        unit_note = f" (الحساب على أساس 1 {eng_unit_lbl} ثم التحويل إلى {unit_lbl})" if has_conv else f" (لكل 1 {unit_lbl})"
+        lines.append(f"### 2. خطوات بناء السعر بالمعادلات{unit_note}")
+    else:
+        unit_note = f" (Built per 1 {eng_unit_lbl}, then converted to {unit_lbl})" if has_conv else f" (Per 1 {unit_lbl})"
+        lines.append(f"### 2. Step-by-Step Calculation Equations{unit_note}")
 
-    if result.get("quote_check"):
-        qc = result["quote_check"]
-        lines.append("## Single-Quote Sanity Check (vs. Direct Cost)")
-        lines.append(
-            f"- **Upstream Quoted Price:** {qc['quoted_unit_price']:,.2f} {cur}/{unit} vs. "
-            f"**Direct Cost Benchmark:** {qc['should_cost_net_rate']:,.2f} {cur}/{unit}"
-        )
-        lines.append(
-            f"- **Variance:** {qc['variance_amount']:+,.2f} {cur}/{unit} ({qc['variance_pct']:+.1f}%) — **Status:** `{_esc_code_span(qc['status'])}`"
-        )
-        lines.append(f"- **Pure Physical Cost Floor (Ex-All-Upstream-Margins):** {qc['direct_cost_floor_ex_margins']:,.2f} {cur}/{unit}")
-        lines.append("")
+    cur_step_pillar = -1
+    emitted_final_conv_hdr = False
+    for stp in calc_steps:
+        if has_pillars:
+            sp = int(stp.get("pillar") or 0)
+            if sp in PILLAR_DEFS and sp != cur_step_pillar:
+                cur_step_pillar = sp
+                p_hdr = PILLAR_DEFS[sp]["title_ar" if is_rtl else "title_en"]
+                lines.append(f"#### {_esc_md_text(p_hdr, is_rtl)}")
+            elif sp == 0 and stp.get("kind") in ("unit_conversion", "project_total") and not emitted_final_conv_hdr:
+                emitted_final_conv_hdr = True
+                f_hdr = "التحويل لوحدة المقايسة وإجمالي الكمية" if is_rtl else "BOQ Unit Conversion & Full Quantity Total"
+                lines.append(f"#### {f_hdr}")
 
-    lines.append("## End-to-End Supply-Chain Waterfall (Upstream to Asker)")
-    lines.append(f"| # | Stage | Upstream Actor | Stage Cost ({cur_cell}/{unit_cell}) | Cumulative Cost ({cur_cell}/{unit_cell}) | Share (%) |")
-    lines.append("|---:|---|---|---:|---:|---:|")
-    for st in result["stages"]:
-        lines.append(
-            f"| {_esc_md_cell(st['order'])} | {_esc_md_cell(st['name'])} | {_esc_md_cell(st['actor'])} | "
-            f"{st['stage_net_addition']:,.2f} | {st['cumulative_net_cost']:,.2f} | {st['share_of_net_rate_pct']:.1f}% |"
-        )
+        step_idx = int(stp["step"])
+        t_txt = _esc_md_text(stp["title_ar"] if is_rtl else stp["title_en"], is_rtl)
+        formula_raw = str(stp.get("formula") or "").strip()
+        if formula_raw:
+            basis_txt = _esc_md_text((stp.get("basis_ar") if is_rtl else stp.get("basis_en")) or "", is_rtl)
+            u_txt = _esc_md_text((stp.get("unit_ar") if is_rtl else stp.get("unit_en")) or "", is_rtl)
+            code_pill = f"`{wrap_rtl_math(formula_raw)}`" if is_rtl else f"`{formula_raw}`"
+            basis_part = f" ({basis_txt})" if basis_txt else ""
+            unit_part = f" **{u_txt}**" if u_txt else ""
+            if is_rtl:
+                lines.append(f"- **الخطوة {step_idx} - {t_txt}**{basis_part}:  \n  {code_pill}{unit_part}")
+            else:
+                lines.append(f"- **Step {step_idx} - {t_txt}**{basis_part}:  \n  {code_pill}{unit_part}")
+        else:
+            eq_fallback = _esc_md_text(stp["equation_ar"] if is_rtl else stp["equation_en"], is_rtl)
+            if is_rtl:
+                lines.append(f"- **الخطوة {step_idx} - {t_txt}:**  \n  {eq_fallback}")
+            else:
+                lines.append(f"- **Step {step_idx} - {t_txt}:**  \n  {eq_fallback}")
     lines.append("")
 
-    if result.get("diagnostics"):
-        lines.append("## Cold-Eye Risk & Volatility Diagnostics (AACE RP 31R-03)")
-        for diag in result["diagnostics"]:
-            lines.append(f"- **`{_esc_code_span(diag['code'])}`:** {_esc_md_text(diag['message'])}")
-        lines.append("")
+    # Part 3: Final Direct Cost Summary
+    net_boq = float(summ["net_unit_rate_ex_recoverable_tax"])
+    net_eng = float(summ.get("net_engineering_unit_rate", net_boq))
+    tot_net = float(summ["total_project_net_cost"])
+    rec_tax = float(summ["recoverable_tax_per_unit"] or summ.get("embedded_recoverable_input_tax_per_unit", 0.0))
+    non_rec = float(summ["non_recoverable_tax_per_unit"] + summ.get("embedded_non_recoverable_input_tax_per_unit", 0.0))
+    gross_boq = float(summ["gross_unit_rate_incl_tax"])
 
-    if result.get("sensitivity"):
-        lines.append("## Top Sensitivity Drivers (Impact on Direct Cost)")
-        lines.append(f"| Driver | -10% ({cur_cell}) | +10% ({cur_cell}) | +20% ({cur_cell}) |")
-        lines.append("|---|---:|---:|---:|")
-        for drv in result["sensitivity"]:
+    if is_rtl:
+        lines.append("### 3. الخلاصة النهائية للتكلفة المباشرة")
+        for ps_row in pillar_summary:
+            p_lbl = _esc_md_text(ps_row["title_ar"], True)
+            p_w = wrap_ltr_math(f"{float(ps_row['amount_work']):,.2f}")
+            p_b = wrap_ltr_math(f"{float(ps_row['amount_boq']):,.2f}")
+            if has_conv:
+                lines.append(f"- **{p_lbl}:** {p_w} {work_rate_lbl} ({p_b} {boq_rate_lbl})")
+            else:
+                lines.append(f"- **{p_lbl}:** {p_w} {work_rate_lbl}")
+        if has_conv:
+            lines.append(f"- **التكلفة المباشرة الصافية لكل 1 {eng_unit_lbl}:** **{wrap_ltr_math(f'{net_eng:,.2f}')} {eng_rate_lbl}**")
+        lines.append(
+            f"- **التكلفة المباشرة الصافية لوحدة المقايسة (1 {unit_lbl}):** **{wrap_ltr_math(f'{net_boq:,.2f}')} {boq_rate_lbl}** "
+            f"(بدون المصاريف الإدارية والأرباح الخاصة بـ {asker} وبدون ضريبة القيمة المضافة المستردة)"
+        )
+        lines.append(f"- **إجمالي التكلفة المباشرة لكامل الكمية ({qty_txt} {unit_lbl}):** **{wrap_ltr_math(f'{tot_net:,.2f}')} {cur_lbl}**")
+        if non_rec > 0:
+            lines.append(f"- **ضرائب غير مستردة محملة ضمن التكلفة المباشرة:** {wrap_ltr_math(f'{non_rec:,.2f}')} {boq_rate_lbl}")
+        if rec_tax > 0:
             lines.append(
-                f"| {_esc_md_cell(drv['driver'])} | {drv['delta_minus_10_pct']:+,.2f} | "
-                f"{drv['delta_plus_10_pct']:+,.2f} | {drv['delta_plus_20_pct']:+,.2f} |"
+                f"- **ضريبة القيمة المضافة المستردة (معزولة خارج التكلفة):** {wrap_ltr_math(f'{rec_tax:,.2f}')} {boq_rate_lbl} "
+                f"(إجمالي التدفق النقدي شامل الضريبة: {wrap_ltr_math(f'{gross_boq:,.2f}')} {boq_rate_lbl})"
             )
-        lines.append("")
-
-    if result.get("sources_ledger"):
-        lines.append("## Sources & Provenance Ledger")
-        lines.append("| Stage / Component | Confidence | As Of | Source / Reference |")
-        lines.append("|---|---|---|---|")
-        for src in result["sources_ledger"]:
+    else:
+        lines.append("### 3. Final Direct Cost Summary")
+        for ps_row in pillar_summary:
+            p_lbl = _esc_md_text(ps_row["title_en"], False)
+            p_w = f"{float(ps_row['amount_work']):,.2f}"
+            p_b = f"{float(ps_row['amount_boq']):,.2f}"
+            if has_conv:
+                lines.append(f"- **{p_lbl}:** {p_w} {work_rate_lbl} ({p_b} {boq_rate_lbl})")
+            else:
+                lines.append(f"- **{p_lbl}:** {p_w} {work_rate_lbl}")
+        if has_conv:
+            lines.append(f"- **Net Direct Cost per 1 {eng_unit_lbl}:** **{net_eng:,.2f} {eng_rate_lbl}**")
+        lines.append(
+            f"- **Net Direct Cost per BOQ Unit (1 {unit_lbl}):** **{net_boq:,.2f} {boq_rate_lbl}** "
+            f"(excludes {asker} OH&P and recoverable VAT)"
+        )
+        lines.append(f"- **Total Direct Cost for Full Quantity ({qty_txt} {unit_lbl}):** **{tot_net:,.2f} {cur_lbl}**")
+        if non_rec > 0:
+            lines.append(f"- **Non-Recoverable Tax Included in Direct Cost:** {non_rec:,.2f} {boq_rate_lbl}")
+        if rec_tax > 0:
             lines.append(
-                f"| {_esc_md_cell(src.get('item', ''))} | {_esc_md_cell(src.get('confidence', ''))} | "
-                f"{_esc_md_cell(src.get('as_of') or '-')} | "
-                f"{_esc_md_cell(src.get('source_url') or 'Engineering / user input')} |"
+                f"- **Recoverable VAT (Isolated Outside Direct Cost):** {rec_tax:,.2f} {boq_rate_lbl} "
+                f"(Cash Outlay Incl. VAT: {gross_boq:,.2f} {boq_rate_lbl})"
             )
+
+    exec_cmp = result.get("execution_comparison")
+    if isinstance(exec_cmp, dict):
+        ins_pct_val = float(exec_cmp.get("direct_labor_social_insurance_pct", 0.0)) * 100.0
+        sub_boq = float(exec_cmp.get("subcontractor_net_boq", net_boq))
+        sub_work = float(exec_cmp.get("subcontractor_net_work", net_eng))
+        sub_tot = float(exec_cmp.get("subcontractor_total_project", tot_net))
+        inh_boq = float(exec_cmp.get("in_house_net_boq", net_boq))
+        inh_work = float(exec_cmp.get("in_house_net_work", net_eng))
+        inh_tot = float(exec_cmp.get("in_house_total_project", tot_net))
+        sav_boq = float(exec_cmp.get("savings_boq", 0.0))
+        sav_work = float(exec_cmp.get("savings_work", 0.0))
+        sav_tot = float(exec_cmp.get("savings_total_project", 0.0))
+        sav_pct = float(exec_cmp.get("savings_pct", 0.0))
+        ins_boq = float(exec_cmp.get("in_house_social_insurance_boq", 0.0))
+        ins_work = float(exec_cmp.get("in_house_social_insurance_work", 0.0))
         lines.append("")
+        if is_rtl:
+            lines.append("### 4. مقارنة أسلوب التنفيذ (مقاول باطن مصنعيات مقابل عمالة الشركة الذاتية)")
+            if has_conv:
+                lines.append(
+                    f"- **التنفيذ بمقاول باطن مصنعيات:** **{wrap_ltr_math(f'{sub_work:,.2f}')} {eng_rate_lbl}** "
+                    f"(**{wrap_ltr_math(f'{sub_boq:,.2f}')} {boq_rate_lbl}** | إجمالي الكمية: {wrap_ltr_math(f'{sub_tot:,.2f}')} {cur_lbl})"
+                )
+                lines.append(
+                    f"- **التنفيذ بعمالة الشركة الذاتية** (بحذف هامش مقاول الباطن وتمويل مستخلصاته وتأمينات المقاولات، "
+                    f"وإضافة تأمينات العمالة الدائمة {wrap_ltr_math(f'{ins_pct_val:.2f}%')} بقيمة {wrap_ltr_math(f'{ins_work:,.2f}')} {eng_rate_lbl}): "
+                    f"**{wrap_ltr_math(f'{inh_work:,.2f}')} {eng_rate_lbl}** "
+                    f"(**{wrap_ltr_math(f'{inh_boq:,.2f}')} {boq_rate_lbl}** | إجمالي الكمية: {wrap_ltr_math(f'{inh_tot:,.2f}')} {cur_lbl})"
+                )
+                sav_dir = "وفر متوقع بالتنفيذ الذاتي" if sav_boq >= 0 else "زيادة تكلفة بالتنفيذ الذاتي"
+                lines.append(
+                    f"- **صافي الفارق ({sav_dir}):** **{wrap_ltr_math(f'{abs(sav_work):,.2f}')} {eng_rate_lbl}** "
+                    f"({wrap_ltr_math(f'{abs(sav_boq):,.2f}')} {boq_rate_lbl} | {wrap_ltr_math(f'{abs(sav_pct):.2f}%')} | "
+                    f"إجمالي المشروع: **{wrap_ltr_math(f'{abs(sav_tot):,.2f}')} {cur_lbl}**)"
+                )
+            else:
+                lines.append(
+                    f"- **التنفيذ بمقاول باطن مصنعيات:** **{wrap_ltr_math(f'{sub_boq:,.2f}')} {boq_rate_lbl}** "
+                    f"(إجمالي الكمية: {wrap_ltr_math(f'{sub_tot:,.2f}')} {cur_lbl})"
+                )
+                lines.append(
+                    f"- **التنفيذ بعمالة الشركة الذاتية** (تأمينات العمالة الدائمة {wrap_ltr_math(f'{ins_pct_val:.2f}%')} = "
+                    f"{wrap_ltr_math(f'{ins_boq:,.2f}')} {boq_rate_lbl}): **{wrap_ltr_math(f'{inh_boq:,.2f}')} {boq_rate_lbl}** "
+                    f"(إجمالي الكمية: {wrap_ltr_math(f'{inh_tot:,.2f}')} {cur_lbl})"
+                )
+                sav_dir = "وفر متوقع بالتنفيذ الذاتي" if sav_boq >= 0 else "زيادة تكلفة بالتنفيذ الذاتي"
+                lines.append(
+                    f"- **صافي الفارق ({sav_dir}):** **{wrap_ltr_math(f'{abs(sav_boq):,.2f}')} {boq_rate_lbl}** "
+                    f"({wrap_ltr_math(f'{abs(sav_pct):.2f}%')} | إجمالي المشروع: **{wrap_ltr_math(f'{abs(sav_tot):,.2f}')} {cur_lbl}**)"
+                )
+        else:
+            lines.append("### 4. Execution Method Comparison (Subcontractor vs. In-House Direct Labor)")
+            if has_conv:
+                lines.append(
+                    f"- **Labor-Only Subcontractor:** **{sub_work:,.2f} {eng_rate_lbl}** "
+                    f"(**{sub_boq:,.2f} {boq_rate_lbl}** | Full Qty: {sub_tot:,.2f} {cur_lbl})"
+                )
+                lines.append(
+                    f"- **In-House Direct Labor** (removes subcontractor margin, financing & contracting insurance; "
+                    f"applies permanent-payroll insurance {ins_pct_val:.2f}% = {ins_work:,.2f} {eng_rate_lbl}): "
+                    f"**{inh_work:,.2f} {eng_rate_lbl}** (**{inh_boq:,.2f} {boq_rate_lbl}** | Full Qty: {inh_tot:,.2f} {cur_lbl})"
+                )
+                sav_dir = "In-House Saving" if sav_boq >= 0 else "In-House Premium"
+                lines.append(
+                    f"- **Net Difference ({sav_dir}):** **{abs(sav_work):,.2f} {eng_rate_lbl}** "
+                    f"({abs(sav_boq):,.2f} {boq_rate_lbl} | {abs(sav_pct):.2f}% | Project Total: **{abs(sav_tot):,.2f} {cur_lbl}**)"
+                )
+            else:
+                lines.append(
+                    f"- **Labor-Only Subcontractor:** **{sub_boq:,.2f} {boq_rate_lbl}** (Full Qty: {sub_tot:,.2f} {cur_lbl})"
+                )
+                lines.append(
+                    f"- **In-House Direct Labor** (permanent-payroll insurance {ins_pct_val:.2f}% = {ins_boq:,.2f} {boq_rate_lbl}): "
+                    f"**{inh_boq:,.2f} {boq_rate_lbl}** (Full Qty: {inh_tot:,.2f} {cur_lbl})"
+                )
+                sav_dir = "In-House Saving" if sav_boq >= 0 else "In-House Premium"
+                lines.append(
+                    f"- **Net Difference ({sav_dir}):** **{abs(sav_boq):,.2f} {boq_rate_lbl}** "
+                    f"({abs(sav_pct):.2f}% | Project Total: **{abs(sav_tot):,.2f} {cur_lbl}**)"
+                )
 
     return "\n".join(lines)
+

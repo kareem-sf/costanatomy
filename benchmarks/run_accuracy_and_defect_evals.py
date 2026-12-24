@@ -158,11 +158,20 @@ class _ExcelFormulaEvaluator:
             return vals
 
         def expand_range_values(start_ref: str, end_ref: str) -> list[float]:
-            return [
-                float(v)
-                for v in expand_range_any(start_ref, end_ref)
-                if isinstance(v, (int, float)) and not isinstance(v, bool)
-            ]
+            sh1, r1, c1 = resolve_ref_coords(start_ref)
+            sh2, r2, c2 = resolve_ref_coords(
+                end_ref if "!" in end_ref else (f"'{sh1}'!{end_ref}" if sh1 != current_sheet else end_ref)
+            )
+            sh_cells = self.raw_sheets.get(sh1, {})
+            out_nums: list[float] = []
+            for rr in range(min(r1, r2), max(r1, r2) + 1):
+                for cc in range(min(c1, c2), max(c1, c2) + 1):
+                    if (rr, cc) not in sh_cells:
+                        continue
+                    v = self.get_cell(sh1, rr, cc)
+                    if isinstance(v, (int, float)) and not isinstance(v, bool):
+                        out_nums.append(float(v))
+            return out_nums
 
         def match_excel_criteria(cell_val: Any, crit: Any) -> bool:
             c_norm = "" if cell_val is None else cell_val
@@ -260,12 +269,19 @@ class _ExcelFormulaEvaluator:
             consume(")")
             if fn == "SUM":
                 return sum(float(x) for x in nums if isinstance(x, (int, float)) and not isinstance(x, bool))
+            if fn == "AVERAGE":
+                valid_nums = [float(x) for x in nums if isinstance(x, (int, float)) and not isinstance(x, bool)]
+                if not valid_nums:
+                    raise AssertionError(f"Excel AVERAGE() on empty numeric set in '{expr}'")
+                return sum(valid_nums) / float(len(valid_nums))
+            if fn == "COUNT":
+                return float(sum(1 for x in nums if isinstance(x, (int, float)) and not isinstance(x, bool)))
             if fn == "ROUND":
                 return _excel_round_half_away(float(nums[0]), int(float(nums[1])))
             if fn == "MIN":
-                return min(float(x) for x in nums)
+                return min(float(x) for x in nums if isinstance(x, (int, float)) and not isinstance(x, bool))
             if fn == "MAX":
-                return max(float(x) for x in nums)
+                return max(float(x) for x in nums if isinstance(x, (int, float)) and not isinstance(x, bool))
             if fn == "ABS":
                 return abs(float(nums[0]))
             if fn == "AND":
@@ -534,41 +550,86 @@ def _read_xlsx_workbook_stdlib(
 
 
 def _extract_summary_metrics(sheets: dict[str, list[list[Any]]]) -> dict[str, Any]:
-    if "Summary & Waterfall" not in sheets:
-        raise AssertionError(f"Missing 'Summary & Waterfall' sheet; found {list(sheets.keys())}")
-    s1 = sheets["Summary & Waterfall"]
+    s1_name = next(
+        (n for n in ("Rate Build-Up", "بطاقة بناء السعر", "Summary & Waterfall") if n in sheets),
+        None,
+    )
+    if s1_name is None:
+        raise AssertionError(f"Missing primary build-up sheet; found {list(sheets.keys())}")
+    s1 = sheets[s1_name]
     metrics: dict[str, Any] = {}
     stage_subtotals: list[float] = []
     in_waterfall = False
+    wf_val_col = 9
+
+    net_labels = {
+        "Net Direct Cost per BOQ Unit (Excl. Asker OH&P & Recoverable VAT)",
+        "التكلفة المباشرة الصافية لوحدة المقايسة (بدون أرباح ومصاريف الجهة الطالبة والضريبة المستردة)",
+        "Direct Cost to Asker (Excl. Asker OH&P & Recoverable Tax)",
+    }
+    rec_labels = {
+        "Recoverable VAT (Isolated Outside Direct Cost)",
+        "ضريبة القيمة المضافة المستردة (معزولة خارج التكلفة المباشرة)",
+        "Recoverable Tax (VAT)",
+    }
+    gross_labels = {
+        "Total Cash Outlay per Unit (Incl. Recoverable VAT)",
+        "إجمالي التدفق النقدي للوحدة (شامل الضريبة المستردة)",
+        "Cash Outlay Incl. Recoverable Tax (Footnote)",
+    }
+    margin_labels = {
+        "Upstream Supplier & Subcontractor Margins Included",
+        "هوامش الموردين ومقاولي الباطن المضمنة بالتكلفة",
+        "Upstream Actor Margins Embedded in Direct Cost",
+    }
+    low_labels = {
+        "Estimate Confidence Band - Low Rate",
+        "نطاق الثقة التقديري - الحد الأدنى",
+    }
+    high_labels = {
+        "Estimate Confidence Band - High Rate",
+        "نطاق الثقة التقديري - الحد الأعلى",
+    }
+    wf_headers = {("Stage #", "Stage"), ("رقم المرحلة", "المرحلة")}
+    wf_totals = {"NET DIRECT COST PER BOQ UNIT", "إجمالي التكلفة المباشرة الصافية لوحدة المقايسة", "DIRECT COST TO ASKER"}
+
     for row in s1:
-        c0, c1, c3 = row[0], row[1], (row[3] if len(row) > 3 else None)
-        if c0 == "Direct Cost to Asker (Excl. Asker OH&P & Recoverable Tax)":
-            metrics["net_rate"] = float(c1)
-        elif c0 == "Recoverable Tax (VAT)":
-            metrics["rec_tax"] = float(c1)
-        elif c0 == "Cash Outlay Incl. Recoverable Tax (Footnote)":
-            metrics["gross_rate"] = float(c1)
-        elif c0 == "Upstream Actor Margins Embedded in Direct Cost":
-            metrics["margins"] = float(c1)
-        elif c0 == "Confidence Band — Low Rate":
-            metrics["low_rate"] = float(c1)
-        elif c0 == "Confidence Band — High Rate":
-            metrics["high_rate"] = float(c1)
-        elif c0 == "Stage #" and c1 == "Stage":
+        c0 = row[0]
+        c1 = row[1] if len(row) > 1 else None
+        c2 = row[2] if len(row) > 2 else None
+        val_summary = c2 if isinstance(c2, (int, float)) and not isinstance(c2, bool) else c1
+        if c0 in net_labels and "net_rate" not in metrics:
+            metrics["net_rate"] = float(val_summary)
+        elif c0 in rec_labels and "rec_tax" not in metrics:
+            metrics["rec_tax"] = float(val_summary)
+        elif c0 in gross_labels and "gross_rate" not in metrics:
+            metrics["gross_rate"] = float(val_summary)
+        elif c0 in margin_labels and "margins" not in metrics:
+            metrics["margins"] = float(val_summary)
+        elif c0 in low_labels and "low_rate" not in metrics:
+            metrics["low_rate"] = float(val_summary)
+        elif c0 in high_labels and "high_rate" not in metrics:
+            metrics["high_rate"] = float(val_summary)
+        elif (c0, c1) in wf_headers:
             in_waterfall = True
+            wf_val_col = 9 if len(row) > 9 and row[9] is not None else 3
             continue
         elif in_waterfall:
-            if c1 == "DIRECT COST TO ASKER":
-                metrics["waterfall_total"] = float(c3)
+            wval = row[wf_val_col] if len(row) > wf_val_col else None
+            if c1 in wf_totals:
+                metrics["waterfall_total"] = float(wval)
                 in_waterfall = False
-            elif isinstance(c0, (int, float)) and not isinstance(c0, bool):
-                stage_subtotals.append(float(c3))
-            elif isinstance(c0, str) and c0.strip().isdigit():
-                stage_subtotals.append(float(c3))
+            elif (isinstance(c0, (int, float)) and not isinstance(c0, bool)) or (
+                isinstance(c0, str) and c0.strip().isdigit()
+            ):
+                if isinstance(c2, str) and c2 in ("STAGE_SUBTOTAL", "إجمالي المرحلة"):
+                    stage_subtotals.append(float(wval))
+                elif wf_val_col == 3 and wval is not None:
+                    stage_subtotals.append(float(wval))
 
     for req_key in ("net_rate", "rec_tax", "gross_rate", "margins", "low_rate", "high_rate", "waterfall_total"):
         if req_key not in metrics:
-            raise AssertionError(f"Missing metric '{req_key}' in 'Summary & Waterfall' sheet; got {list(metrics.keys())}")
+            raise AssertionError(f"Missing metric '{req_key}' in '{s1_name}' sheet; got {list(metrics.keys())}")
     metrics["stage_subtotals"] = stage_subtotals
     return metrics
 
@@ -801,7 +862,7 @@ class ExtremeAccuracyAndDefectEvals(unittest.TestCase):
 
     def test_suite_b_triple_surface_exact_penny_parity_all_graphs(self) -> None:
         """Prove 0.00 penny discrepancy across Python Engine, OOXML (.xlsx), and Node.js V8 (.html) on all shipped examples & 36 multi-market references."""
-        self.assertEqual(len(self.example_files), 3)
+        self.assertEqual(len(self.example_files), 4)
         self.assertEqual(len(self.reference_files), 36, f"Expected 36 reference graphs in {REFERENCES_DIR}, found {len(self.reference_files)}")
         with tempfile.TemporaryDirectory() as tmp_str:
             tmp = Path(tmp_str)
@@ -846,8 +907,16 @@ class ExtremeAccuracyAndDefectEvals(unittest.TestCase):
                     mut_py_input = copy.deepcopy(raw_data)
                     for st_in in mut_py_input["stages"]:
                         if st_in["id"] == sorted_first_stage_id and st_in.get("components"):
-                            uc_key = "unit_cost" if "unit_cost" in st_in["components"][0] else "unit_price"
-                            st_in["components"][0][uc_key] = float(st_in["components"][0][uc_key]) * 2.0
+                            c0 = st_in["components"][0]
+                            if "unit_cost" in c0:
+                                c0["unit_cost"] = float(c0["unit_cost"]) * 2.0
+                            elif "unit_price" in c0:
+                                c0["unit_price"] = float(c0["unit_price"]) * 2.0
+                            elif isinstance(c0.get("market_quotes"), list) and c0["market_quotes"]:
+                                c0["market_quotes"] = [float(q) * 2.0 for q in c0["market_quotes"]]
+                            elif isinstance(c0.get("price_range"), dict):
+                                c0["price_range"]["low"] = float(c0["price_range"]["low"]) * 2.0
+                                c0["price_range"]["high"] = float(c0["price_range"]["high"]) * 2.0
                             break
                     py_mut_res = analyze_cost_graph(mut_py_input, include_sensitivity=False)
                     self.assertAlmostEqual(

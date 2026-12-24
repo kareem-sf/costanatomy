@@ -13,12 +13,16 @@ import zipfile
 from pathlib import Path
 
 try:
-    from benchmarks.run_accuracy_and_defect_evals import _eval_xlsx_via_stdlib_formulas
+    from benchmarks.run_accuracy_and_defect_evals import (
+        _eval_xlsx_via_stdlib_formulas,
+        _read_xlsx_workbook_stdlib,
+    )
 except ModuleNotFoundError:
     _eval_xlsx_via_stdlib_formulas = None  # type: ignore[assignment]
+    _read_xlsx_workbook_stdlib = None  # type: ignore[assignment]
 
 from costanatomy import __version__
-from costanatomy.engine import analyze_cost_graph
+from costanatomy.engine import analyze_cost_graph, load_and_analyze
 from costanatomy.export_chat import render_chat_markdown
 from costanatomy.export_html import export_to_html
 from costanatomy.export_xlsx import export_to_xlsx
@@ -35,6 +39,29 @@ def _assert_valid_ooxml_zip(xlsx_path: Path) -> None:
         for member in zf.namelist():
             if member.endswith(".xml") or member.endswith(".rels"):
                 ET.fromstring(zf.read(member))
+        wb_root = ET.fromstring(zf.read("xl/workbook.xml"))
+        wb_tags = [child.tag.split("}")[-1] for child in wb_root]
+        if "sheets" not in wb_tags or "calcPr" not in wb_tags:
+            raise AssertionError(f"Missing required workbook elements: {wb_tags}")
+        if wb_tags.index("sheets") > wb_tags.index("calcPr"):
+            raise AssertionError(f"ECMA-376 violation: <sheets> must precede <calcPr>, got {wb_tags}")
+        for member in zf.namelist():
+            if member.startswith("xl/worksheets/sheet") and member.endswith(".xml"):
+                sh_root = ET.fromstring(zf.read(member))
+                sh_tags = [child.tag.split("}")[-1] for child in sh_root]
+                expected_order = [
+                    "sheetPr",
+                    "dimension",
+                    "sheetViews",
+                    "sheetFormatPr",
+                    "cols",
+                    "sheetData",
+                    "pageMargins",
+                    "pageSetup",
+                ]
+                filtered = [t for t in expected_order if t in sh_tags]
+                if sh_tags != filtered:
+                    raise AssertionError(f"ECMA-376 worksheet tag order violation in {member}: {sh_tags}")
 
 
 class TestCostAnatomyExporters(unittest.TestCase):
@@ -165,19 +192,149 @@ class TestCostAnatomyExporters(unittest.TestCase):
         md = render_chat_markdown(res)
         self.assertNotIn("<img src=x", md)
         self.assertNotIn("<20mm", md)
-        # Every Markdown table row starting with '|' must have consistent unescaped pipe count
-        in_wf = False
-        expected_cols = None
-        for line in md.splitlines():
-            if line.startswith("| # | Stage |"):
-                in_wf = True
-                expected_cols = len(re.findall(r"(?<!\\)\|", line))
-            elif in_wf:
-                if not line.startswith("|"):
-                    in_wf = False
-                else:
-                    cols = len(re.findall(r"(?<!\\)\|", line))
-                    self.assertEqual(cols, expected_cols, f"Broken Markdown table row: {line}")
+        self.assertNotIn("\u2014", md)
+        self.assertIn("### 1. Approved Primary Inputs", md)
+        self.assertIn("### 2. Step-by-Step Calculation Equations", md)
+        self.assertIn("### 3. Final Direct Cost Summary", md)
+
+    def test_buildup_rtl_ltr_cached_xlsx_values_live_scenarios_and_zero_em_dash(self) -> None:
+        rtl_graph = {
+            "project": {
+                "item_name": "خرسانة عادية OPC سمك 10 سم",
+                "asker_role": "Main Contractor",
+                "item_unit": "m2",
+                "engineering_unit": "m3",
+                "engineering_to_boq_factor": 0.10,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "location": "العاصمة الإدارية",
+                "analysis_date": "2026-12-23",
+                "optional_market_reference_range": {
+                    "low": 200.0,
+                    "high": 300.0,
+                    "as_of": "2026-12-23",
+                    "source_url": "https://qsmind.app/ar/prices/egypt",
+                },
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "المواد والتنفيذ",
+                    "actor": "مقاول باطن",
+                    "components": [
+                        {
+                            "id": "cement",
+                            "name": "أسمنت بورتلاندي",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.25,
+                            "unit": "طن",
+                            "market_quotes": [3200.0, 3500.0, 3800.0],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "shutter",
+                            "name": "خشب حواف",
+                            "category": "consumable",
+                            "basis_unit": "engineering",
+                            "unit": "m3",
+                            "market_quotes": [18000.0, 20000.0],
+                            "buildup": {"type": "reuses", "material_qty_per_use": 0.04, "reuses_count": 8, "output_unit": "m3"},
+                            "price_tax_basis": "ex_vat",
+                            "tax_recoverable": False,
+                            "delivery_basis": "site_delivered",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "crew",
+                            "name": "طاقم الصب",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "tax_recoverable": False,
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "crew_productivity",
+                                "output_unit": "m3",
+                                "daily_output": 25.0,
+                                "crew": [
+                                    {"role": "نجار", "count": 1, "market_quotes": [600.0, 800.0]},
+                                    {"role": "عامل", "count": 4, "market_quotes": [400.0, 500.0]},
+                                ],
+                            },
+                        },
+                    ],
+                    "margin": {"mode": "markup", "basis": "stage_total", "pct": 0.10, "confidence": "benchmark"},
+                    "tax": {"name": "VAT 14%", "pct": 0.14, "basis": "cumulative_cost", "recoverable": True},
+                }
+            ],
+        }
+        res_rtl = analyze_cost_graph(rtl_graph, include_sensitivity=True)
+        chat_rtl = render_chat_markdown(res_rtl)
+        self.assertNotIn("\u2014", chat_rtl)
+        self.assertIn("الخطوة 1", chat_rtl)
+        self.assertIn("المتوسط المعتمد", chat_rtl)
+
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            xp_rtl = export_to_xlsx(res_rtl, tmp / "rtl.xlsx")
+            hp_rtl = export_to_html(res_rtl, tmp / "rtl.html")
+            _assert_valid_ooxml_zip(xp_rtl)
+
+            # Check RTL sheetView, Arabic sheet names, zero em-dashes, and cached <v> inside every <f> cell
+            with zipfile.ZipFile(xp_rtl, "r") as zf:
+                wb_xml = zf.read("xl/workbook.xml").decode("utf-8")
+                self.assertIn("بطاقة بناء السعر", wb_xml)
+                self.assertIn("سجل استقصاء السوق", wb_xml)
+                for member in zf.namelist():
+                    if member.endswith(".xml"):
+                        xml_txt = zf.read(member).decode("utf-8")
+                        self.assertNotIn("\u2014", xml_txt)
+                    if member.startswith("xl/worksheets/sheet"):
+                        ws_root = ET.fromstring(zf.read(member))
+                        sv = ws_root.find(".//{*}sheetView")
+                        self.assertIsNotNone(sv)
+                        self.assertEqual(sv.attrib.get("rightToLeft"), "1")
+                        for c_el in ws_root.findall(".//{*}c"):
+                            if c_el.find("{*}f") is not None:
+                                v_el = c_el.find("{*}v")
+                                self.assertIsNotNone(v_el, f"Missing cached <v> on formula cell {c_el.attrib.get('r')}")
+                                self.assertIsNotNone(v_el.text)
+
+            if _eval_xlsx_via_stdlib_formulas is not None:
+                m_rtl = _eval_xlsx_via_stdlib_formulas(xp_rtl)
+                self.assertAlmostEqual(m_rtl["net_rate"], res_rtl["summary"]["net_unit_rate_ex_recoverable_tax"], places=2)
+
+            html_rtl = hp_rtl.read_text(encoding="utf-8")
+            self.assertIn('lang="ar" dir="rtl"', html_rtl)
+            self.assertNotIn("\u2014", html_rtl)
+            self.assertNotIn("&mdash;", html_rtl)
+
+            if HAS_NODEJS:
+                m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_rtl, flags=re.DOTALL)
+                self.assertIsNotNone(m)
+                js = (
+                    m.group(1)
+                    + "\nconst base = computeGraphState(state).runningNet;"
+                    + "\napplyRangeScenario('low'); const lo = computeGraphState(state).runningNet;"
+                    + "\napplyRangeScenario('high'); const hi = computeGraphState(state).runningNet;"
+                    + "\napplyRangeScenario('mean'); const mn = computeGraphState(state).runningNet;"
+                    + "\nconsole.log(JSON.stringify({ base, lo, mn, hi }));\n"
+                )
+                proc = subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True, timeout=15)
+                sc = json.loads(proc.stdout)
+                self.assertAlmostEqual(sc["base"], res_rtl["summary"]["net_unit_rate_ex_recoverable_tax"], places=2)
+                self.assertAlmostEqual(sc["mn"], sc["base"], places=2)
+                self.assertLess(sc["lo"], sc["mn"])
+                self.assertGreater(sc["hi"], sc["mn"])
 
     def test_svg_brand_assets_xml_validity_titles_and_viewbox(self) -> None:
         svg_files = sorted((REPO_ROOT / "assets").glob("*.svg"))
@@ -191,6 +348,666 @@ class TestCostAnatomyExporters(unittest.TestCase):
                 vb_width = float(vb.split()[2])
                 self.assertGreaterEqual(vb_width, 276.0, f"Lockup viewBox width {vb_width} clips fallback fonts in {svg_p.name}")
 
+    def test_bidi_visual_equation_isolation_across_chat_html_and_xlsx(self) -> None:
+        from costanatomy._buildup import RLM, contains_arabic, wrap_ltr_math, wrap_rtl_math
+
+        with self.assertRaises(ValueError):
+            wrap_ltr_math("0.25 طن × 3,200.00 = 800.00")
+        with self.assertRaises(ValueError):
+            wrap_rtl_math("0.25 طن × 3,200.00 = 800.00")
+
+        bidi_graph = {
+            "project": {
+                "item_name": "خرسانة عادية سمك 10 سم (42.5/م3)",
+                "asker_role": "المقاول الرئيسي",
+                "item_unit": "م2",
+                "engineering_unit": "م3",
+                "engineering_to_boq_factor": 0.10,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "location": "العاصمة الإدارية",
+                "analysis_date": "2026-12-23",
+                "specification_summary": "إجهاد 200 كجم/سم2، ومحتوى 250 كجم أسمنت 42.5/م3",
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "الخامات والمعدات",
+                    "actor": "محطة الخلط",
+                    "components": [
+                        {
+                            "id": "cement",
+                            "name": "أسمنت سائب 42.5/م3",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.25,
+                            "unit": "طن",
+                            "market_quotes": [3200.0, 3300.0, 3400.0],
+                            "losses_pct": [0.03],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "haul",
+                            "name": "نقل بالقلاب",
+                            "category": "logistics",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "tax_recoverable": False,
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "equipment_productivity",
+                                "equipment_count": 1,
+                                "market_quotes": [2300.0, 2500.0, 2700.0],
+                                "daily_fuel_liters": 100.0,
+                                "fuel_price_per_liter": 22.5,
+                                "daily_output": 20.0,
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "timber",
+                            "name": "خشب حواف موسكي",
+                            "category": "consumable",
+                            "basis_unit": "engineering",
+                            "unit": "م3",
+                            "market_quotes": [16000.0, 17000.0],
+                            "losses_pct": [0.05],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "reuses",
+                                "material_qty_per_use": 0.024,
+                                "reuses_count": 12.0,
+                                "output_unit": "م3",
+                            },
+                        },
+                    ],
+                },
+                {
+                    "id": "s2",
+                    "name": "المصنعيات",
+                    "actor": "مقاول باطن",
+                    "depends_on": ["s1"],
+                    "components": [
+                        {
+                            "id": "crew",
+                            "name": "طاقم الصب والتسوية",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "tax_recoverable": False,
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "crew_productivity",
+                                "output_unit": "م3",
+                                "daily_output": 50.0,
+                                "crew": [
+                                    {"role": "فورمجي", "count": 2, "market_quotes": [550.0, 650.0]},
+                                    {"role": "عامل", "count": 6, "market_quotes": [250.0, 350.0]},
+                                ],
+                            },
+                        }
+                    ],
+                    "margin": {"mode": "markup", "basis": "stage_total", "pct": 0.12, "confidence": "benchmark"},
+                    "tax": {"name": "VAT 14%", "pct": 0.14, "basis": "cumulative_cost", "recoverable": True},
+                },
+            ],
+        }
+
+        res = analyze_cost_graph(bidi_graph, include_sensitivity=True)
+        pure_math_re = re.compile(r"^[0-9.,+\-×÷=%()\[\] ]+$")
+
+        for stp in res["calculation_steps"]:
+            formula = stp["formula"]
+            self.assertFalse(contains_arabic(formula), f"Arabic found inside pure formula: {formula!r}")
+            self.assertRegex(formula, pure_math_re, f"Non-math token inside pure formula: {formula!r}")
+            self.assertIn("لكل", stp["unit_ar"] if stp["kind"] != "project_total" else "لكل")
+            self.assertTrue(stp["equation_ar"].startswith(RLM))
+
+        md = render_chat_markdown(res)
+        self.assertIn("200 كجم/سم²،", md)
+        self.assertNotIn("بالـ ", md)
+        code_spans = re.findall(r"`([^`]+)`", md)
+        self.assertGreaterEqual(len(code_spans), len(res["calculation_steps"]))
+        for span in code_spans:
+            self.assertTrue(span.startswith(RLM) and span.endswith(RLM), f"Missing RLM guard on RTL code span: {span!r}")
+            self.assertNotIn("\u200e", span, f"Unexpected LRM inside RTL equation code span: {span!r}")
+            self.assertIn(f"{RLM}={RLM}", span)
+            inner = span.replace(RLM, "")
+            self.assertFalse(contains_arabic(inner), f"Arabic leaked inside Markdown code span: {span!r}")
+            self.assertRegex(inner, pure_math_re, f"Letters leaked inside Markdown code span: {span!r}")
+
+        for forbidden in ("EGP/م", "42.5/م", "م3/day", "م3/d", "\u2014"):
+            self.assertNotIn(forbidden, md)
+
+        # Pure English LTR check: formulas must stay un-guarded LTR with unit on the right
+        en_graph = {
+            "project": {
+                "item_name": "Plain Blinding Concrete 10 cm",
+                "asker_role": "Main Contractor",
+                "item_unit": "m2",
+                "engineering_unit": "m3",
+                "engineering_to_boq_factor": 0.10,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "location": "New Cairo",
+                "analysis_date": "2026-12-23",
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "Ready Mix Supply",
+                    "actor": "RMC Plant",
+                    "components": [
+                        {
+                            "id": "rmc",
+                            "name": "Ready Mix Concrete C20",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 1.0,
+                            "unit": "m3",
+                            "market_quotes": [2400.0, 2600.0],
+                            "losses_pct": [0.05],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/en/prices/egypt",
+                            "as_of": "2026-12-23",
+                        }
+                    ],
+                    "tax": {"name": "VAT 14%", "pct": 0.14, "basis": "cumulative_cost", "recoverable": True},
+                }
+            ],
+        }
+        en_res = analyze_cost_graph(en_graph, include_sensitivity=False)
+        self.assertFalse(en_res["project"]["is_rtl"])
+        en_md = render_chat_markdown(en_res)
+        for span in re.findall(r"`([^`]+)`", en_md):
+            self.assertNotIn(RLM, span)
+            self.assertRegex(span, pure_math_re)
+
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            xp = export_to_xlsx(res, tmp / "bidi.xlsx")
+            hp = export_to_html(res, tmp / "bidi.html")
+            with zipfile.ZipFile(xp, "r") as zf:
+                for member in zf.namelist():
+                    if member.startswith("xl/worksheets/sheet"):
+                        s_xml = zf.read(member).decode("utf-8")
+                        for forbidden in ("EGP/م", "42.5/م", "م3/day", "م³/day", "\u2014"):
+                            self.assertNotIn(forbidden, s_xml)
+
+            html_txt = hp.read_text(encoding="utf-8")
+            self.assertIn('html[dir="rtl"] code.step-formula', html_txt)
+            self.assertIn("wrapRtlMath(stp.formula)", html_txt)
+            if HAS_NODEJS:
+                m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_txt, flags=re.DOTALL)
+                self.assertIsNotNone(m)
+                js = (
+                    m.group(1)
+                    + "\nconsole.log(JSON.stringify({steps: computeGraphState(state).liveSteps, "
+                    + "spec: sanitizeRtlText(state.project.specification_summary), "
+                    + "rtlSample: wrapRtlMath('0.25 × 1.0309 = 0.26')}));\n"
+                )
+                proc = subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True, timeout=15)
+                payload = json.loads(proc.stdout)
+                self.assertIn("200 كجم/سم²،", payload["spec"])
+                self.assertTrue(payload["rtlSample"].startswith(RLM) and payload["rtlSample"].endswith(RLM))
+                live_steps = payload["steps"]
+                self.assertEqual(len(live_steps), len(res["calculation_steps"]))
+                for ls in live_steps:
+                    self.assertFalse(contains_arabic(ls["formula"]), f"Arabic in JS live formula: {ls['formula']!r}")
+                    self.assertRegex(ls["formula"], pure_math_re, f"Letters in JS live formula: {ls['formula']!r}")
+
+    def test_six_pillar_triple_surface_parity_and_zeroing_allowances(self) -> None:
+        from costanatomy._buildup import RLM, contains_arabic
+
+        g_six = {
+            "project": {
+                "item_name": "خرسانة عادية لزوم النظافة سمك 10 سم",
+                "asker_role": "Main Contractor",
+                "item_unit": "م2",
+                "engineering_unit": "م3",
+                "engineering_to_boq_factor": 0.10,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "location": "العاصمة الإدارية الجديدة",
+                "analysis_date": "2026-12-23",
+                "strict_primary_buildup": True,
+                "enforce_six_pillars": True,
+                "optional_market_reference_range": {
+                    "low": 100.0,
+                    "high": 500.0,
+                    "as_of": "2026-12-23",
+                    "source_url": "https://qsmind.app/ar/prices/egypt",
+                },
+            },
+            "stages": [
+                {
+                    "id": "s1_supply",
+                    "name": "توريد الخامات والإكسسوارات والمعدات",
+                    "actor": "موردون ومعدات",
+                    "components": [
+                        {
+                            "id": "cem",
+                            "pillar": 1,
+                            "name": "أسمنت بورتلاندي عادي تسليم أرض المصنع",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.25,
+                            "unit": "طن",
+                            "market_quotes": [3245.61, 3552.63],
+                            "loss_breakdown": [{"reason": "فقد صومعة وخلط", "pct": 0.02}],
+                            "loss_mode": "additive",
+                            "price_tax_basis": "ex_vat",
+                            "tax_recoverable": True,
+                            "delivery_basis": "ex_factory",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/cement",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "cem_silo",
+                            "pillar": 1,
+                            "name": "نولون نقل وتعتيق الأسمنت السائب بشاحنة سيلو",
+                            "category": "logistics",
+                            "basis_unit": "engineering",
+                            "unit": "نقلة",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "freight_trip",
+                                "material_qty_per_output": 0.255,
+                                "payload_capacity": 40.0,
+                                "payload_unit": "طن",
+                                "market_quotes": [8500.0, 9500.0],
+                                "unloading_cost_per_trip": 500.0,
+                                "unloading_source_url": "https://qsmind.app/ar/prices/egypt",
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "fixings",
+                            "pillar": 2,
+                            "name": "مسمار خشابي وشنبر صاج وشريط لحام مشمع",
+                            "category": "consumable",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.45,
+                            "unit": "كجم",
+                            "market_quotes": [52.63, 61.40],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "timber",
+                            "pillar": 3,
+                            "name": "خشب موسكي لجناب الفرشة",
+                            "category": "consumable",
+                            "basis_unit": "engineering",
+                            "unit": "م3",
+                            "market_quotes": [21000.0, 22400.0],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "reuses",
+                                "material_qty_per_use": 0.032,
+                                "reuses_count": 8.0,
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "plant_curing",
+                            "pillar": 3,
+                            "name": "هزاز ميكانيكي ومضخة معالجة",
+                            "category": "equipment",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "equipment_productivity",
+                                "equipment_count": 2,
+                                "market_quotes": [250.0, 350.0],
+                                "daily_fuel_liters": 6.0,
+                                "fuel_price_per_liter": 15.0,
+                                "daily_output": 30.0,
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "lab_qc",
+                            "pillar": 3,
+                            "name": "اختبار تكسير مكعبات خرسانة بالمعمل المعتمد",
+                            "category": "other",
+                            "cost_basis": "lump_sum_amortized",
+                            "quantity": 2.0,
+                            "unit": "اختبار",
+                            "market_quotes": [600.0, 800.0],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                    ],
+                },
+                {
+                    "id": "s2_sub",
+                    "name": "تنفيذ مقاول الباطن",
+                    "actor": "مقاول باطن مصنعيات خرسانة",
+                    "depends_on": ["s1_supply"],
+                    "components": [
+                        {
+                            "id": "crew",
+                            "pillar": 4,
+                            "name": "طاقم نجارة وصب وتسوية الخرسانة",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "crew_productivity",
+                                "output_unit": "م3",
+                                "daily_output": 30.0,
+                                "site_hours": {
+                                    "paid_shift_hours": 8.0,
+                                    "net_productive_hours": 6.5,
+                                    "loss_reason": "تفتيش البوابات وانتظار الصب",
+                                },
+                                "crew": [
+                                    {"role": "نجار مسلح", "count": 1, "market_quotes": [650.0, 750.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
+                                    {"role": "فورمجي", "count": 2, "market_quotes": [600.0, 700.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
+                                    {"role": "عامل عادي", "count": 5, "market_quotes": [400.0, 500.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
+                                ],
+                            },
+                        },
+                        {
+                            "id": "housing",
+                            "pillar": 4,
+                            "name": "سكن عمال مشترك بمدينة بدر شاملاً المرافق",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "unit": "شهر",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "worker_allowance",
+                                "allowance_kind": "housing",
+                                "period_unit": "شهر",
+                                "market_quotes": [5000.0, 8000.0],
+                                "extra_period_cost": 900.0,
+                                "extra_source_url": "https://qsmind.app/ar/prices/egypt",
+                                "workers_shared": 8.0,
+                                "days_per_period": 26.0,
+                                "crew_headcount": 8.0,
+                                "daily_output": 30.0,
+                                "site_factor": 8.0 / 6.5,
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "night_ot",
+                            "pillar": 5,
+                            "name": "بدل سهرة صب مسائي ووجبة سهرة",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "unit": "وردية",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "overtime_shift",
+                                "crew_daily_wage_quotes": [3850.0, 4650.0],
+                                "standard_shift_hours": 8.0,
+                                "overtime_hours": 2.5,
+                                "overtime_multiplier": 1.5,
+                                "crew_headcount": 8.0,
+                                "evening_meal_per_worker": 75.0,
+                                "meal_source_url": "https://qsmind.app/ar/prices/egypt",
+                                "occurrence_share": 0.35,
+                                "daily_output": 30.0,
+                                "output_unit": "م3",
+                            },
+                        },
+                    ],
+                    "percentage_adders": [
+                        {
+                            "id": "soc_ins",
+                            "pillar": 6,
+                            "name": "تأمينات المقاولات الاجتماعية",
+                            "basis": "stage_direct",
+                            "pct": 0.11,
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        }
+                    ],
+                    "margin": {
+                        "pillar": 6,
+                        "mode": "markup",
+                        "basis": "stage_total",
+                        "pct": 0.10,
+                        "confidence": "benchmark",
+                        "source_url": "https://qsmind.app/ar/prices/egypt",
+                        "as_of": "2026-12-23",
+                    },
+                    "tax": {"name": "VAT 14%", "pct": 0.14, "basis": "cumulative_cost", "recoverable": True, "confidence": "official_index"},
+                },
+            ],
+        }
+
+        res = analyze_cost_graph(g_six, include_sensitivity=True)
+        self.assertEqual(res["diagnostics"], [])
+        self.assertTrue(res["verification_gate"]["strict_all_passed"])
+
+        pure_math_re = re.compile(r"^[0-9.,+\-×÷=%()\[\] ]+$")
+        md = render_chat_markdown(res)
+        self.assertNotIn("\u2014", md)
+        for p_idx in range(1, 7):
+            self.assertIn(f"المحور ", md)
+        for span in re.findall(r"`([^`]+)`", md):
+            self.assertTrue(span.startswith(RLM) and span.endswith(RLM))
+            inner = span.replace(RLM, "")
+            self.assertFalse(contains_arabic(inner))
+            self.assertRegex(inner, pure_math_re)
+
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            xp = export_to_xlsx(res, tmp / "six_pillars.xlsx")
+            hp = export_to_html(res, tmp / "six_pillars.html")
+            _assert_valid_ooxml_zip(xp)
+
+            if _eval_xlsx_via_stdlib_formulas is not None:
+                metrics = _eval_xlsx_via_stdlib_formulas(xp)
+                self.assertAlmostEqual(
+                    metrics["net_rate"],
+                    res["summary"]["net_unit_rate_ex_recoverable_tax"],
+                    places=2,
+                )
+
+            html_txt = hp.read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", html_txt)
+            if HAS_NODEJS:
+                m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_txt, flags=re.DOTALL)
+                self.assertIsNotNone(m)
+                js = (
+                    m.group(1)
+                    + """
+const baseRes = computeGraphState(state);
+applyRangeScenario('low');
+const lowRes = computeGraphState(state);
+applyRangeScenario('high');
+const highRes = computeGraphState(state);
+applyRangeScenario('mean');
+const meanRes = computeGraphState(state);
+// Zero out housing and night overtime
+const housingComp = state.stages[1].components[1];
+housingComp.buildup.period_cost_mean = 0;
+housingComp.buildup.extra_period_cost = 0;
+syncComponentFromBuildup(housingComp, state.project);
+const otComp = state.stages[1].components[2];
+otComp.buildup.occurrence_share = 0;
+syncComponentFromBuildup(otComp, state.project);
+const zeroedRes = computeGraphState(state);
+console.log(JSON.stringify({
+  baseNet: baseRes.runningNet,
+  baseEng: baseRes.netEngRate,
+  basePillars: baseRes.livePillars,
+  lowNet: lowRes.runningNet,
+  highNet: highRes.runningNet,
+  meanNet: meanRes.runningNet,
+  zeroedNet: zeroedRes.runningNet,
+}));
+"""
+                )
+                proc = subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True, timeout=15)
+                p = json.loads(proc.stdout)
+                self.assertAlmostEqual(p["baseNet"], res["summary"]["net_unit_rate_ex_recoverable_tax"], places=2)
+                self.assertAlmostEqual(p["baseEng"], res["summary"]["net_engineering_unit_rate"], places=2)
+                self.assertAlmostEqual(p["meanNet"], res["summary"]["net_unit_rate_ex_recoverable_tax"], places=2)
+                self.assertLess(p["lowNet"], p["meanNet"])
+                self.assertGreater(p["highNet"], p["meanNet"])
+                self.assertLess(p["zeroedNet"], p["meanNet"])
+                self.assertEqual(len(p["basePillars"]), 6)
+                for js_p, py_p in zip(p["basePillars"], res["pillar_summary"]):
+                    self.assertAlmostEqual(js_p["amountBoq"], py_p["amount_boq"], places=2)
+                    self.assertAlmostEqual(js_p["amountWork"], py_p["amount_work"], places=2)
+
+    def test_six_pillar_excel_full_formula_parity_html_presets_and_examples(self) -> None:
+        nac_path = REPO_ROOT / "examples" / "plain_concrete_nac_egypt.json"
+        cw_path = REPO_ROOT / "examples" / "curtain_wall_egypt.json"
+        for ex_path in (nac_path, cw_path):
+            res = load_and_analyze(ex_path, include_sensitivity=True)
+            self.assertEqual(res["diagnostics"], [], msg=ex_path.name)
+            self.assertTrue(res["verification_gate"]["strict_all_passed"], msg=ex_path.name)
+
+            # Chat includes Execution Method Comparison (Section 4) and intentionally omits Quantity Breakpoints
+            md = render_chat_markdown(res)
+            self.assertNotIn("\u2014", md)
+            if res["project"].get("is_rtl"):
+                self.assertIn("مقارنة أسلوب التنفيذ", md)
+                self.assertNotIn("250%", md)
+            else:
+                self.assertIn("Execution Method Comparison", md)
+                self.assertNotIn("250%", md)
+
+            with tempfile.TemporaryDirectory() as tmp_s:
+                tmp = Path(tmp_s)
+                xp = export_to_xlsx(res, tmp / f"{ex_path.stem}.xlsx")
+                hp = export_to_html(res, tmp / f"{ex_path.stem}.html")
+                _assert_valid_ooxml_zip(xp)
+
+                # Every single formula cell across ALL 3 sheets must evaluate to match cached <v> within 0.02
+                if _read_xlsx_workbook_stdlib is not None:
+                    cached_sheets = _read_xlsx_workbook_stdlib(xp, evaluate_formulas=False)
+                    eval_sheets = _read_xlsx_workbook_stdlib(xp, evaluate_formulas=True)
+                    self.assertEqual(list(cached_sheets.keys()), list(eval_sheets.keys()))
+                    checked_numeric_cells = 0
+                    for sname in cached_sheets:
+                        c_rows = cached_sheets[sname]
+                        e_rows = eval_sheets[sname]
+                        self.assertEqual(len(c_rows), len(e_rows), msg=f"{ex_path.name} sheet {sname}")
+                        for r_idx, (cr, er) in enumerate(zip(c_rows, e_rows), start=1):
+                            for c_idx, (cv, ev) in enumerate(zip(cr, er), start=1):
+                                if isinstance(cv, (int, float)) and isinstance(ev, (int, float)):
+                                    checked_numeric_cells += 1
+                                    self.assertAlmostEqual(
+                                        ev,
+                                        cv,
+                                        delta=0.02,
+                                        msg=f"{ex_path.name} {sname} R{r_idx}C{c_idx}: eval={ev} != cached={cv}",
+                                    )
+                    self.assertGreater(checked_numeric_cells, 40)
+
+                html_txt = hp.read_text(encoding="utf-8")
+                self.assertNotIn("\u2014", html_txt)
+                self.assertIn('id="site-preset-group"', html_txt)
+                self.assertIn('id="decision-panel"', html_txt)
+
+                if HAS_NODEJS and ex_path == nac_path:
+                    m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_txt, flags=re.DOTALL)
+                    self.assertIsNotNone(m)
+                    js = (
+                        m.group(1)
+                        + """
+const baseRes = computeGraphState(state);
+const baseBp = computeLiveBreakpoints(state, baseRes);
+
+// Edit direct-labor social insurance % live (18.75% -> 10.0%)
+state.project.direct_labor_social_insurance_pct = 0.10;
+const lowInsRes = computeGraphState(state);
+state.project.direct_labor_social_insurance_pct = BASE_DATA.project.direct_labor_social_insurance_pct;
+
+// Test all 3 Site-Type Presets
+applySitePreset('incity');
+const incityRes = computeGraphState(state);
+applySitePreset('urban');
+const urbanRes = computeGraphState(state);
+applySitePreset('remote');
+const remoteRes = computeGraphState(state);
+
+console.log(JSON.stringify({
+  baseNet: baseRes.runningNet,
+  baseEng: baseRes.netEngRate,
+  baseExec: baseRes.liveExecCmp,
+  lowInsExec: lowInsRes.liveExecCmp,
+  baseBp,
+  incityNet: incityRes.runningNet,
+  urbanNet: urbanRes.runningNet,
+  remoteNet: remoteRes.runningNet,
+}));
+"""
+                    )
+                    proc = subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True, timeout=15)
+                    p = json.loads(proc.stdout)
+                    ec = res["execution_comparison"]
+                    qbp = res["quantity_breakpoints"]
+                    self.assertAlmostEqual(p["baseNet"], res["summary"]["net_unit_rate_ex_recoverable_tax"], places=2)
+                    self.assertAlmostEqual(p["baseExec"]["subBoq"], ec["subcontractor_net_boq"], places=2)
+                    self.assertAlmostEqual(p["baseExec"]["inhBoq"], ec["in_house_net_boq"], places=2)
+                    self.assertAlmostEqual(p["baseExec"]["savBoq"], ec["savings_boq"], places=2)
+                    self.assertAlmostEqual(p["baseExec"]["insBoq"], ec["in_house_social_insurance_boq"], places=2)
+                    # Lower permanent social insurance lowers in-house cost and boosts savings
+                    self.assertLess(p["lowInsExec"]["inhBoq"], p["baseExec"]["inhBoq"])
+                    self.assertGreater(p["lowInsExec"]["savBoq"], p["baseExec"]["savBoq"])
+                    # Breakpoints match Python engine to the penny
+                    for js_bp, py_bp in zip(p["baseBp"], qbp["points"]):
+                        self.assertAlmostEqual(js_bp["mult"], py_bp["multiplier"], places=2)
+                        self.assertAlmostEqual(js_bp["netBoq"], py_bp["net_boq"], places=2)
+                    # Site presets strictly step down (remote > incity > urban) and remote restores baseline
+                    self.assertLess(p["incityNet"], p["baseNet"])
+                    self.assertLess(p["urbanNet"], p["incityNet"])
+                    self.assertAlmostEqual(p["remoteNet"], p["baseNet"], places=2)
+
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+

@@ -10,12 +10,12 @@
 
 `v0.0.1` · English | [العربية](README.ar.md)
 
-Give your AI assistant one construction BOQ item, a city, a quantity, and your role. CostAnatomy produces a Direct Cost breakdown from raw materials to site installation, exported as a classic black-and-white formula-driven `.xlsx` workbook, an offline interactive `.html` report, and a Markdown summary. The assistant proposes a plan and waits for your `Approve`, then runs a zero-dependency Python 3.10+ engine (`decimal.Decimal`) so the model never performs waterfall arithmetic in text.
+Give your AI assistant one construction BOQ item, a city, a quantity, and your role. CostAnatomy performs a live Market Price Survey and 6-pillar first-principles Rate Build-Up (materials + freight/handling, trade fixings, execution plant/curing/QC, burdened crew wages + housing/transport/meals/PPE, off-hours overtime/supervision, and statutory levies/margin) to Direct Cost, plus automatic Subcontractor vs. In-House Direct Labor comparison and Economies-of-Scale Quantity Breakpoints (25% / 100% / 250%). Results export as a 3-sheet QS Rate Build-Up Excel workbook (live formulas with cached values and financial color coding), a minimalist warm interactive web report (System/Light/Dark modes, 3 Site-Type Presets, and automatic Arabic RTL / English LTR), and Bidi-proof step-by-step equations in chat. The assistant proposes a clean engineering plan and waits for your `Approve`, then runs a zero-dependency Python 3.10+ engine (`decimal.Decimal`) so the model never performs arithmetic in text.
 
 Ask your assistant:
 > Dissect 1,500 m2 of thermal-break stick curtain wall (6063-T6 aluminum + 6+12+6 mm Low-E Argon DGU) in New Cairo for me as a Main Contractor. Check a supplier quote of 24,500 EGP/m2.
 
-CostAnatomy builds a 7-stage graph from primary aluminum billet to site hoisting and computes **18,280.83 EGP/m2** Direct Cost (2,245.01 EGP/m2 upstream margin, 2,559.32 EGP/m2 recoverable VAT kept separate). That puts the 24,500 EGP/m2 quote **+34.0%** above Direct Cost, against a 16,200 to 19,800 EGP/m2 local market envelope.
+CostAnatomy builds a 7-stage, 6-pillar graph from primary aluminum billet to site hoisting and computes **18,461.97 EGP/m2** Direct Cost (2,267.26 EGP/m2 upstream margin, 2,584.68 EGP/m2 recoverable VAT kept separate; **16,076.30 EGP/m2** via in-house direct labor). That puts the 24,500 EGP/m2 quote **+32.7%** above Direct Cost, against a 16,500 to 22,500 EGP/m2 local market envelope.
 
 <p align="center"><img src="assets/report_preview.png" alt="CostAnatomy interactive HTML report preview for a thermal-break stick curtain wall in New Cairo" width="860"></p>
 
@@ -23,13 +23,13 @@ CostAnatomy builds a 7-stage graph from primary aluminum billet to site hoisting
 
 - Models one BOQ item per run, not full multi-trade tender summaries.
 - Stops at your Direct Cost. It excludes your own company overhead and profit and keeps recoverable VAT separate.
-- Ships no built-in price book or tax table. The assistant looks up current local prices, tax rules, and exchange rates on the web.
+- Ships no built-in price book or tax table. The assistant surveys the latest live local prices (recording market ranges and pricing at the arithmetic mean), tax rules, and exchange rates globally on the web (checking [QS Mind](https://qsmind.app) dynamically first for covered markets such as Egypt, Saudi Arabia, and the UAE before open web survey).
 
 ## Setup
 
 ### ChatGPT, Claude, or Gemini (web and desktop)
 
-Consumer chat apps run Python in an offline sandbox. Download [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (~68 KB, zero external dependencies, keep it zipped) and upload it once (or attach it as a Project file if your account has no Skills tab yet):
+Consumer chat apps run Python in an offline sandbox. Download [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (zero external dependencies, keep it zipped) and upload it once (or attach it as a Project file if your account has no Skills tab yet):
 
 - Claude (all plans, including Free): Settings -> Capabilities -> Code execution, then Customize -> Skills -> + -> Upload a skill.
 - ChatGPT (Plus, Pro, Team, or Enterprise): Sidebar -> Plugins -> Skills -> Add -> Upload from your computer.
@@ -52,8 +52,11 @@ Requires Python 3.10+ with zero third-party packages:
 git clone https://github.com/kareem-sf/costanatomy.git
 cd costanatomy
 
+python3 -m costanatomy analyze examples/plain_concrete_nac_egypt.json \
+  --xlsx out/plain_concrete_nac.xlsx --html out/plain_concrete_nac.html --chat
 python3 -m costanatomy analyze examples/curtain_wall_egypt.json \
   --xlsx out/curtain_wall.xlsx --html out/curtain_wall.html --chat
+python3 -m costanatomy qsmind prices --country egypt --query "rebar"
 python3 -m costanatomy fx --base USD --target EGP
 python3 -m unittest
 ```
@@ -65,7 +68,7 @@ python3 -m unittest
 - [`SKILL.md`](SKILL.md): skill workflow and canonical Cost Graph schema (mirrored at [`skills/costanatomy/SKILL.md`](skills/costanatomy/SKILL.md)).
 - [`benchmarks/DATASET.md`](benchmarks/DATASET.md): 36-task, 12-country evaluation suite and parity checks.
 - [`assets/brand/README.md`](assets/brand/README.md): brand mark, warm palette, and SVG/PNG assets.
-- [`scripts/build_skill_zip.py`](scripts/build_skill_zip.py): builds `dist/costanatomy-skill.zip` (~68 KB).
+- [`scripts/build_skill_zip.py`](scripts/build_skill_zip.py): builds self-contained `dist/costanatomy-skill.zip`.
 - [`CHANGELOG.md`](CHANGELOG.md): release notes.
 
 </details>

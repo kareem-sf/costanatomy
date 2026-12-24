@@ -285,7 +285,7 @@ class TestCostAnatomyEngine(unittest.TestCase):
 
     def test_all_shipped_examples_analyze_cleanly_with_zero_warnings(self) -> None:
         example_files = sorted((REPO_ROOT / "examples").glob("*.json"))
-        self.assertEqual(len(example_files), 3)
+        self.assertEqual(len(example_files), 4)
         for ex_path in example_files:
             res = load_and_analyze(ex_path, include_sensitivity=True)
             self.assertGreater(res["summary"]["net_unit_rate_ex_recoverable_tax"], 0, msg=ex_path.name)
@@ -294,7 +294,892 @@ class TestCostAnatomyEngine(unittest.TestCase):
                 [],
                 msg=f"Shipped example {ex_path.name} emitted Cold-Eye warnings: {res['diagnostics']}",
             )
+            self.assertTrue(res["verification_gate"]["strict_all_passed"], msg=f"{ex_path.name} failed verification gate")
+            self.assertEqual(res["verification_gate"]["unsourced_component_ids"], [], msg=ex_path.name)
+            self.assertEqual(len(res.get("pillar_summary") or []), 6, msg=ex_path.name)
+            self.assertIsNotNone(res.get("execution_comparison"), msg=ex_path.name)
+            qbp = res.get("quantity_breakpoints")
+            self.assertIsNotNone(qbp, msg=ex_path.name)
+            self.assertEqual([pt["multiplier"] for pt in qbp["points"]], [0.25, 1.0, 2.5], msg=ex_path.name)
+
+    def test_adaptive_price_tax_basis_across_all_vat_checks_and_contradiction(self) -> None:
+        def make_graph(comp: dict[str, object]) -> dict[str, object]:
+            return {
+                "project": {
+                    "item_name": "Adaptive Tax Basis Test",
+                    "asker_role": "Main Contractor",
+                    "target_currency": "EGP",
+                    "analysis_date": "2026-12-23",
+                    "optional_market_reference_range": {
+                        "low": 1.0,
+                        "high": 100000.0,
+                        "as_of": "2026-12-23",
+                        "source_url": "https://example.com/ref",
+                    },
+                },
+                "stages": [
+                    {
+                        "id": "s1",
+                        "name": "Supply",
+                        "actor": "Supplier",
+                        "stage_type": "intermediary",
+                        "components": [comp],
+                        "tax": {
+                            "name": "Statutory Output VAT",
+                            "pct": 0.14,
+                            "basis": "cumulative_cost",
+                            "recoverable": True,
+                            "confidence": "official_index",
+                        },
+                    }
+                ],
+            }
+
+        # 1. Formal bulk material (rebar/RMC/cement) with explicit ex_vat passes cleanly without domain hardcoding
+        g_bulk_ex = make_graph(
+            {
+                "id": "c_rebar",
+                "name": "Deformed Steel Rebar 16mm",
+                "category": "material",
+                "unit_cost": 31666.67,
+                "includes_tax_pct": 0.0,
+                "price_tax_basis": "ex_vat",
+                "source_tier": "official_bulletin",
+                "delivery_basis": "site_delivered",
+                "confidence": "official_index",
+                "source_url": "https://qsmind.app/en/prices/egypt/steel-rebar#row-1",
+                "as_of": "2026-12-23",
+            }
+        )
+        res_bulk_ex = analyze_cost_graph(g_bulk_ex, include_sensitivity=False)
+        codes_bulk_ex = {d["code"] for d in res_bulk_ex["diagnostics"]}
+        self.assertNotIn("FORMAL_BULK_MISSING_VAT_STRIP_CHECK", codes_bulk_ex)
+        self.assertNotIn("TAX_BASIS_CONTRADICTION", codes_bulk_ex)
+        self.assertEqual(res_bulk_ex["stages"][0]["components"][0]["price_tax_basis"], "ex_vat")
+
+        # 2. Formal bulk material with unspecified tax basis and includes_tax_pct=0 still triggers check
+        g_bulk_unspec = make_graph(
+            {
+                "id": "c_rebar",
+                "name": "Deformed Steel Rebar 16mm",
+                "category": "material",
+                "unit_cost": 36000.0,
+                "includes_tax_pct": 0.0,
+                "source_tier": "official_bulletin",
+                "delivery_basis": "site_delivered",
+                "confidence": "official_index",
+                "source_url": "https://example.com/rebar-bulletin",
+                "as_of": "2026-12-23",
+            }
+        )
+        codes_bulk_unspec = {d["code"] for d in analyze_cost_graph(g_bulk_unspec, include_sensitivity=False)["diagnostics"]}
+        self.assertIn("FORMAL_BULK_MISSING_VAT_STRIP_CHECK", codes_bulk_unspec)
+
+        # 3. B2C retail shelf price explicitly marked ex_vat (e.g. US/Canada ex-tax) skips retail VAT warning
+        g_retail_ex = make_graph(
+            {
+                "id": "c_valve",
+                "name": "Brass Gate Valve",
+                "category": "material",
+                "unit_cost": 50.0,
+                "includes_tax_pct": 0.0,
+                "price_tax_basis": "ex_vat",
+                "source_tier": "retail_b2c",
+                "delivery_basis": "site_delivered",
+                "confidence": "verified_quote",
+                "source_url": "https://example.com/shelf",
+                "as_of": "2026-12-23",
+            }
+        )
+        self.assertNotIn(
+            "RETAIL_B2C_MISSING_EMBEDDED_TAX_STRIP",
+            {d["code"] for d in analyze_cost_graph(g_retail_ex, include_sensitivity=False)["diagnostics"]},
+        )
+
+        # 4. Primary billet / clay brick explicitly marked vat_inclusive skips false VAT strip warning
+        g_kiln_incl = make_graph(
+            {
+                "id": "c_brick",
+                "name": "Clay Brick 20x10x6",
+                "category": "material",
+                "unit_cost": 2000.0,
+                "includes_tax_pct": 0.14,
+                "price_tax_basis": "vat_inclusive",
+                "source_tier": "manufacturer_list",
+                "delivery_basis": "site_delivered",
+                "confidence": "verified_quote",
+                "source_url": "https://example.com/brick-list",
+                "as_of": "2026-12-23",
+            }
+        )
+        self.assertNotIn(
+            "PRIMARY_SMELTER_OR_KILN_FALSE_VAT_STRIP_CHECK",
+            {d["code"] for d in analyze_cost_graph(g_kiln_incl, include_sensitivity=False)["diagnostics"]},
+        )
+
+        # 5. Contradictions: ex_vat with includes_tax_pct > 0 OR vat_inclusive with includes_tax_pct == 0
+        g_contra_ex = make_graph(
+            {
+                "id": "c_bad_ex",
+                "name": "Cement OPC",
+                "category": "material",
+                "unit_cost": 3500.0,
+                "includes_tax_pct": 0.14,
+                "price_tax_basis": "ex_vat",
+                "delivery_basis": "site_delivered",
+                "confidence": "official_index",
+                "as_of": "2026-12-23",
+            }
+        )
+        self.assertIn(
+            "TAX_BASIS_CONTRADICTION",
+            {d["code"] for d in analyze_cost_graph(g_contra_ex, include_sensitivity=False)["diagnostics"]},
+        )
+
+        g_contra_incl = make_graph(
+            {
+                "id": "c_bad_incl",
+                "name": "Cement OPC",
+                "category": "material",
+                "unit_cost": 3500.0,
+                "includes_tax_pct": 0.0,
+                "price_tax_basis": "vat_inclusive",
+                "delivery_basis": "site_delivered",
+                "confidence": "official_index",
+                "as_of": "2026-12-23",
+            }
+        )
+        self.assertIn(
+            "TAX_BASIS_CONTRADICTION",
+            {d["code"] for d in analyze_cost_graph(g_contra_incl, include_sensitivity=False)["diagnostics"]},
+        )
+
+        # 6. Invalid price_tax_basis enum raises ValidationError
+        g_invalid_tb = make_graph(
+            {
+                "id": "c_inv",
+                "name": "Mat",
+                "category": "material",
+                "unit_cost": 100.0,
+                "price_tax_basis": "maybe_vat",
+            }
+        )
+        with self.assertRaises(ValidationError):
+            analyze_cost_graph(g_invalid_tb, include_sensitivity=False)
+
+    def test_stale_volatile_source_is_non_blocking_info_note(self) -> None:
+        g = {
+            "project": {
+                "item_name": "Quarterly Price List Item",
+                "asker_role": "Main Contractor",
+                "target_currency": "USD",
+                "analysis_date": "2026-12-23",
+                "optional_market_reference_range": {
+                    "low": 80.0,
+                    "high": 120.0,
+                    "as_of": "2026-12-23",
+                    "source_url": "https://example.com/ref",
+                },
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "Supply",
+                    "actor": "Manufacturer",
+                    "components": [
+                        {
+                            "id": "c1",
+                            "name": "Quarterly List Material",
+                            "category": "material",
+                            "unit_cost": 100.0,
+                            "delivery_basis": "site_delivered",
+                            "confidence": "verified_quote",
+                            "source_url": "https://example.com/pricelist",
+                            "as_of": "2026-10-01",
+                        }
+                    ],
+                    "tax": {"name": "VAT", "pct": 0.0, "basis": "cumulative_cost", "recoverable": True},
+                }
+            ],
+        }
+        res = analyze_cost_graph(g, include_sensitivity=False)
+        stale_diags = [d for d in res["diagnostics"] if d["code"] == "STALE_VOLATILE_SOURCE"]
+        self.assertEqual(len(stale_diags), 1)
+        self.assertEqual(stale_diags[0]["severity"], "info")
+
+    def test_first_principles_buildup_range_mean_rtl_and_verification_gate(self) -> None:
+        # Mixed Arabic + English technical terms -> RTL ('ar'), engineering unit m3 -> BOQ unit m2 (factor 0.10)
+        g = {
+            "project": {
+                "item_name": "خرسانة عادية OPC سمك 10 سم",
+                "asker_role": "Main Contractor",
+                "item_unit": "m2",
+                "engineering_unit": "m3",
+                "engineering_to_boq_factor": 0.10,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "location": "New Capital, القاهرة",
+                "analysis_date": "2026-12-23",
+                "strict_primary_buildup": True,
+                "optional_market_reference_range": {
+                    "low": 220.0,
+                    "high": 320.0,
+                    "as_of": "2026-12-23",
+                    "source_url": "https://qsmind.app/ar/prices/egypt",
+                },
+            },
+            "stages": [
+                {
+                    "id": "s1_materials",
+                    "name": "توريد المواد",
+                    "actor": "موردون",
+                    "stage_type": "intermediary",
+                    "components": [
+                        {
+                            "id": "cement",
+                            "name": "أسمنت CEM I 42.5N",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.25,
+                            "unit": "طن",
+                            "market_quotes": [3350.0, 3500.0, 3650.0],
+                            "price_tax_basis": "ex_vat",
+                            "includes_tax_pct": 0.0,
+                            "tax_recoverable": True,
+                            "delivery_basis": "site_delivered",
+                            "source_tier": "official_bulletin",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/cement#row-1",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "agg",
+                            "name": "سن ورمل محاجر واصل",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 1.0,
+                            "unit": "m3",
+                            "market_quotes": [1300.0, 1400.0, 1500.0],
+                            "price_tax_basis": "ex_vat",
+                            "includes_tax_pct": 0.0,
+                            "tax_recoverable": False,
+                            "delivery_basis": "site_delivered",
+                            "source_tier": "b2b_wholesale",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "timber",
+                            "name": "خشب حواف الفرشة",
+                            "category": "consumable",
+                            "basis_unit": "engineering",
+                            "unit": "m3",
+                            "market_quotes": [19000.0, 20000.0],
+                            "buildup": {
+                                "type": "reuses",
+                                "material_qty_per_use": 0.04,
+                                "reuses_count": 8,
+                                "output_unit": "m3",
+                            },
+                            "price_tax_basis": "ex_vat",
+                            "includes_tax_pct": 0.0,
+                            "tax_recoverable": False,
+                            "delivery_basis": "site_delivered",
+                            "source_tier": "b2b_wholesale",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                    ],
+                },
+                {
+                    "id": "s2_exec",
+                    "name": "الصب والمعدات",
+                    "actor": "مقاول مصنعيات",
+                    "stage_type": "site_execution",
+                    "depends_on": ["s1_materials"],
+                    "components": [
+                        {
+                            "id": "crew",
+                            "name": "طاقم النجارة والصب",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "includes_tax_pct": 0.0,
+                            "tax_recoverable": False,
+                            "source_tier": "official_bulletin",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "crew_productivity",
+                                "output_unit": "m3",
+                                "daily_output": 20.0,
+                                "site_factor": 1.0,
+                                "crew": [
+                                    {"role": "نجار", "count": 1, "market_quotes": [650.0, 750.0], "source_url": "https://qsmind.app/ar/prices/egypt", "as_of": "2026-12-23"},
+                                    {"role": "عامل صب", "count": 4, "market_quotes": [400.0, 500.0], "source_url": "https://qsmind.app/ar/prices/egypt", "as_of": "2026-12-23"},
+                                ],
+                            },
+                        },
+                        {
+                            "id": "vibrator",
+                            "name": "هزاز ميكانيكي",
+                            "category": "equipment",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "includes_tax_pct": 0.0,
+                            "tax_recoverable": False,
+                            "source_tier": "b2b_wholesale",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "equipment_productivity",
+                                "equipment_count": 2,
+                                "market_quotes": [250.0, 350.0],
+                                "daily_fuel_liters": 5.0,
+                                "fuel_price_per_liter": 15.0,
+                                "daily_operator_cost": 0.0,
+                                "daily_output": 25.0,
+                                "output_unit": "m3",
+                            },
+                        },
+                    ],
+                    "margin": {"mode": "markup", "basis": "stage_total", "pct": 0.10, "confidence": "benchmark"},
+                    "tax": {"name": "VAT 14%", "pct": 0.14, "basis": "cumulative_cost", "recoverable": True, "confidence": "official_index"},
+                },
+            ],
+        }
+        res = analyze_cost_graph(g, include_sensitivity=True)
+        # RTL triggered by mixed Arabic + English
+        self.assertTrue(res["project"]["is_rtl"])
+        self.assertEqual(res["project"]["ui_lang"], "ar")
+
+        # Math check per m3:
+        # cement: 0.25 * 3500 = 875.00 /m3 -> 87.50 /m2
+        # agg:    1.00 * 1400 = 1400.00 /m3 -> 140.00 /m2
+        # timber: (0.04 / 8 = 0.005) * 19500 = 97.50 /m3 -> 9.75 /m2
+        # crew:   (1*700 + 4*450 = 2500) / 20 = 125.00 /m3 -> 12.50 /m2
+        # vib:    2*(300 + 75) = 750 / 25 = 30.00 /m3 -> 3.00 /m2
+        # stage2 margin: 10% on (12.50 + 3.00 = 15.50) = 1.55 /m2
+        # Total Direct Cost /m2 = 87.50 + 140.00 + 9.75 + 15.50 + 1.55 = 254.30 EGP/m2 (2543.00 EGP/m3)
+        self.assertEqual(res["summary"]["net_unit_rate_ex_recoverable_tax"], 254.30)
+        self.assertEqual(res["summary"]["net_engineering_unit_rate"], 2543.00)
+        self.assertEqual(res["summary"]["total_project_net_cost"], 254300.00)
+        self.assertEqual(res["diagnostics"], [])
+        self.assertTrue(res["verification_gate"]["passed"])
+        self.assertTrue(res["verification_gate"]["strict_all_passed"])
+        self.assertGreaterEqual(len(res["primary_inputs"]), 6)
+        self.assertGreaterEqual(len(res["calculation_steps"]), 7)
+        self.assertGreater(len(res["sensitivity"]), 0)
+
+        # Pure English graph -> LTR ('en'); non-mean override + assumed under strict_primary_buildup fire diagnostics
+        g_en = {
+            "project": {
+                "item_name": "Pure English Steel Beam",
+                "item_unit": "ton",
+                "target_currency": "USD",
+                "strict_primary_buildup": True,
+                "optional_market_reference_range": {"low": 500.0, "high": 1500.0, "as_of": "2026-12-23", "source_url": "https://example.com/r"},
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "Mill Supply",
+                    "actor": "Steel Mill",
+                    "components": [
+                        {
+                            "id": "steel",
+                            "name": "Hot Rolled Section",
+                            "category": "material",
+                            "market_quotes": [800.0, 900.0, 1000.0],
+                            "unit_cost": 1000.0,  # Deviates from mean 900.0!
+                            "delivery_basis": "site_delivered",
+                            "confidence": "assumed",
+                        }
+                    ],
+                    "tax": {"name": "0% Tax", "pct": 0.0, "basis": "cumulative_cost", "recoverable": True},
+                }
+            ],
+        }
+        res_en = analyze_cost_graph(g_en, include_sensitivity=False)
+        self.assertFalse(res_en["project"]["is_rtl"])
+        self.assertEqual(res_en["project"]["ui_lang"], "en")
+        codes_en = {d["code"] for d in res_en["diagnostics"]}
+        self.assertIn("NON_MEAN_MARKET_QUOTE_CHECK", codes_en)
+        self.assertIn("UNSOURCED_ASSUMED_INPUT_CHECK", codes_en)
+        self.assertFalse(res_en["verification_gate"]["passed"])
+
+    def test_six_pillar_every_pound_buildups_and_completeness_checks(self) -> None:
+        # 1. Incomplete 6-pillar graph triggers all 4 completeness checks (including ex-factory cement alongside quarry haulage)
+        g_incomplete = {
+            "project": {
+                "item_name": "خرسانة عادية سمك 10 سم",
+                "item_unit": "م2",
+                "engineering_unit": "م3",
+                "engineering_to_boq_factor": 0.10,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "analysis_date": "2026-12-23",
+                "strict_primary_buildup": True,
+                "enforce_six_pillars": True,
+                "optional_market_reference_range": {
+                    "low": 100.0,
+                    "high": 500.0,
+                    "as_of": "2026-12-23",
+                    "source_url": "https://qsmind.app/ar/prices/egypt",
+                },
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "خامات ومصنعيات ناقصة",
+                    "actor": "مقاول باطن",
+                    "components": [
+                        {
+                            "id": "cem",
+                            "pillar": 1,
+                            "name": "أسمنت بورتلاندي عادي أرض المصنع",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.25,
+                            "unit": "طن",
+                            "market_quotes": [3300.0, 3500.0],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "ex_factory",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/cement",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "agg_haul",
+                            "pillar": 1,
+                            "name": "نقل سن ورمل محاجر بقلاّب",
+                            "category": "logistics",
+                            "basis_unit": "engineering",
+                            "unit": "نقلة",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "freight_trip",
+                                "material_qty_per_output": 1.2,
+                                "payload_capacity": 20.0,
+                                "payload_unit": "م3",
+                                "market_quotes": [3800.0, 4200.0],
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "crew_bare",
+                            "pillar": 4,
+                            "name": "طاقم صب بدون سكن أو مواصلات",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "crew_productivity",
+                                "output_unit": "م3",
+                                "daily_output": 25.0,
+                                "crew": [
+                                    {"role": "فورمجي", "count": 2, "market_quotes": [600.0, 700.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
+                                ],
+                            },
+                        },
+                    ],
+                    "tax": {"name": "VAT 14%", "pct": 0.14, "basis": "cumulative_cost", "recoverable": True},
+                }
+            ],
+        }
+        res_inc = analyze_cost_graph(g_incomplete, include_sensitivity=False)
+        inc_codes = {d["code"] for d in res_inc["diagnostics"]}
+        self.assertIn("EX_WORKS_MISSING_FREIGHT_CHECK", inc_codes)
+        self.assertIn("MISSING_SITE_HANDLING_CHECK", inc_codes)
+        self.assertIn("BARE_WAGE_MISSING_BURDEN_CHECK", inc_codes)
+        self.assertIn("MISSING_ACCESSORIES_OR_QC_CHECK", inc_codes)
+        self.assertFalse(res_inc["verification_gate"]["passed"])
+
+        # 2. Full 6-pillar graph passes all checks with zero diagnostics and exact deterministic math
+        g_full = {
+            "project": {
+                "item_name": "خرسانة عادية سمك 10 سم كاملة المحاور الستة",
+                "item_unit": "م2",
+                "engineering_unit": "م3",
+                "engineering_to_boq_factor": 0.10,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "analysis_date": "2026-12-23",
+                "strict_primary_buildup": True,
+                "enforce_six_pillars": True,
+                "optional_market_reference_range": {
+                    "low": 100.0,
+                    "high": 500.0,
+                    "as_of": "2026-12-23",
+                    "source_url": "https://qsmind.app/ar/prices/egypt",
+                },
+            },
+            "stages": [
+                {
+                    "id": "s1_supply",
+                    "name": "الخامات والنقل والإكسسوارات والمعدات",
+                    "actor": "موردون ومعدات",
+                    "components": [
+                        {
+                            "id": "cem",
+                            "pillar": 1,
+                            "name": "أسمنت بورتلاندي عادي تسليم أرض المصنع",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.25,
+                            "unit": "طن",
+                            "market_quotes": [3300.0, 3500.0],
+                            "loss_breakdown": [
+                                {"reason": "فقد صومعة", "pct": 0.01},
+                                {"reason": "فقد خلط", "pct": 0.01},
+                            ],
+                            "loss_mode": "additive",
+                            "price_tax_basis": "ex_vat",
+                            "tax_recoverable": True,
+                            "delivery_basis": "ex_factory",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/cement",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "cem_silo",
+                            "pillar": 1,
+                            "name": "نولون نقل وتعتيق الأسمنت السائب بشاحنة سيلو",
+                            "category": "logistics",
+                            "basis_unit": "engineering",
+                            "unit": "نقلة",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "freight_trip",
+                                "material_qty_per_output": 0.255,
+                                "payload_capacity": 40.0,
+                                "payload_unit": "طن",
+                                "market_quotes": [9000.0, 10000.0],
+                                "unloading_cost_per_trip": 500.0,
+                                "unloading_source_url": "https://qsmind.app/ar/prices/egypt",
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "nails_wire",
+                            "pillar": 2,
+                            "name": "مسمار خشابي وشنبر صاج وسلك رباط",
+                            "category": "consumable",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 0.40,
+                            "unit": "كجم",
+                            "market_quotes": [50.0, 60.0],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                        {
+                            "id": "vibrator_curing",
+                            "pillar": 3,
+                            "name": "هزاز ميكانيكي ومضخة معالجة",
+                            "category": "equipment",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "equipment_productivity",
+                                "equipment_count": 1,
+                                "market_quotes": [350.0, 450.0],
+                                "daily_fuel_liters": 6.0,
+                                "fuel_price_per_liter": 15.0,
+                                "daily_output": 25.0,
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "lab_qc",
+                            "pillar": 3,
+                            "name": "اختبار تكسير مكعبات خرسانة بالمعمل المعتمد",
+                            "category": "other",
+                            "cost_basis": "lump_sum_amortized",
+                            "quantity": 2.0,
+                            "unit": "اختبار",
+                            "market_quotes": [500.0, 700.0],
+                            "price_tax_basis": "ex_vat",
+                            "delivery_basis": "site_delivered",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        },
+                    ],
+                },
+                {
+                    "id": "s2_sub",
+                    "name": "تنفيذ مقاول الباطن",
+                    "actor": "مقاول باطن مصنعيات",
+                    "depends_on": ["s1_supply"],
+                    "components": [
+                        {
+                            "id": "crew",
+                            "pillar": 4,
+                            "name": "طاقم نجارة وصب الخرسانة العادية",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "crew_productivity",
+                                "output_unit": "م3",
+                                "daily_output": 25.0,
+                                "site_hours": {
+                                    "paid_shift_hours": 8.0,
+                                    "net_productive_hours": 6.4,
+                                    "loss_reason": "تفتيش البوابات وانتظار الصب",
+                                },
+                                "crew": [
+                                    {"role": "نجار مسلح", "count": 1, "market_quotes": [650.0, 750.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
+                                    {"role": "عامل صب", "count": 4, "market_quotes": [400.0, 500.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
+                                ],
+                            },
+                        },
+                        {
+                            "id": "housing",
+                            "pillar": 4,
+                            "name": "سكن عمال مشترك ومرافق",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "unit": "شهر",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "worker_allowance",
+                                "allowance_kind": "housing",
+                                "period_unit": "شهر",
+                                "market_quotes": [5000.0, 7000.0],
+                                "extra_period_cost": 500.0,
+                                "extra_source_url": "https://qsmind.app/ar/prices/egypt",
+                                "workers_shared": 5.0,
+                                "days_per_period": 26.0,
+                                "crew_headcount": 5.0,
+                                "daily_output": 25.0,
+                                "site_factor": 1.25,
+                                "output_unit": "م3",
+                            },
+                        },
+                        {
+                            "id": "night_ot",
+                            "pillar": 5,
+                            "name": "بدل سهرة صب مسائي وإنارة وإشراف",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "unit": "وردية",
+                            "price_tax_basis": "ex_vat",
+                            "confidence": "benchmark",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+                            "as_of": "2026-12-23",
+                            "buildup": {
+                                "type": "overtime_shift",
+                                "crew_daily_wage_quotes": [2300.0, 2700.0],
+                                "standard_shift_hours": 8.0,
+                                "overtime_hours": 2.0,
+                                "overtime_multiplier": 1.5,
+                                "crew_headcount": 5.0,
+                                "evening_meal_per_worker": 80.0,
+                                "meal_source_url": "https://qsmind.app/ar/prices/egypt",
+                                "occurrence_share": 0.4,
+                                "daily_output": 25.0,
+                                "output_unit": "م3",
+                            },
+                        },
+                    ],
+                    "percentage_adders": [
+                        {
+                            "id": "soc_ins",
+                            "pillar": 6,
+                            "name": "تأمينات المقاولات الاجتماعية",
+                            "basis": "stage_direct",
+                            "pct": 0.10,
+                            "confidence": "official_index",
+                            "source_url": "https://qsmind.app/ar/prices/egypt",
+                            "as_of": "2026-12-23",
+                        }
+                    ],
+                    "margin": {
+                        "pillar": 6,
+                        "mode": "markup",
+                        "basis": "stage_total",
+                        "pct": 0.10,
+                        "confidence": "benchmark",
+                        "source_url": "https://qsmind.app/ar/prices/egypt",
+                        "as_of": "2026-12-23",
+                    },
+                    "tax": {"name": "VAT 14%", "pct": 0.14, "basis": "cumulative_cost", "recoverable": True, "confidence": "official_index"},
+                },
+            ],
+        }
+        res_full = analyze_cost_graph(g_full, include_sensitivity=True)
+        self.assertEqual(res_full["diagnostics"], [])
+        self.assertTrue(res_full["verification_gate"]["passed"])
+        self.assertTrue(res_full["verification_gate"]["strict_all_passed"])
+        self.assertEqual([p["pillar"] for p in res_full["pillar_summary"]], [1, 2, 3, 4, 5, 6])
+        # Verify exact arithmetic:
+        # cem: 0.25 * 1.02 * 3400 = 867.00 /m3 -> 86.70 /m2
+        # cem_silo: (0.255 / 40) * 10000 = 63.75 /m3 -> 6.38 /m2
+        # nails_wire: 0.40 * 55 = 22.00 /m3 -> 2.20 /m2
+        # vibrator_curing: (400 + 90)/25 = 19.60 /m3 -> 1.96 /m2
+        # lab_qc: (2 * 600) / 1000 = 1.20 /m2 (12.00 /m3)
+        # crew: (2500 / 25) * (8 / 6.4 = 1.25) = 125.00 /m3 -> 12.50 /m2
+        # housing: (6500 / (5*26=130) = 50) * ((5/25)*1.25 = 0.25) = 12.50 /m3 -> 1.25 /m2
+        # night_ot: (0.4 * (((2500/8)*2*1.5 = 937.5) + 400 = 1337.5) = 535) / 25 = 21.40 /m3 -> 2.14 /m2
+        # stage2 direct = 12.50 + 1.25 + 2.14 = 15.89 /m2; soc_ins 10% = 1.59 /m2; pre-margin = 17.48; margin 10% = 1.75 /m2
+        # Total /m2 = (86.70 + 6.38 + 2.20 + 1.96 + 1.20) + (15.89 + 1.59 + 1.75) = 98.44 + 19.23 = 117.67 /m2
+        self.assertEqual(res_full["summary"]["net_unit_rate_ex_recoverable_tax"], 117.67)
+
+    def test_execution_comparison_and_quantity_breakpoints(self) -> None:
+        base = {
+            "schema_version": "1.0",
+            "project": {
+                "item_name": "Slab Blinding Comparison Test",
+                "asker_role": "Main Contractor",
+                "item_unit": "m2",
+                "engineering_unit": "m3",
+                "engineering_to_boq_factor": 0.1,
+                "analysis_quantity": 1000.0,
+                "target_currency": "EGP",
+                "analysis_date": "2026-12-23",
+                "direct_labor_social_insurance_pct": 0.1875,
+                "direct_labor_social_insurance_label": "Employer Share 18.75%",
+            },
+            "stages": [
+                {
+                    "id": "s1_supply",
+                    "name": "Materials & Lab",
+                    "actor": "Suppliers",
+                    "stage_type": "intermediary",
+                    "components": [
+                        {
+                            "id": "mat",
+                            "name": "Concrete Mix",
+                            "category": "material",
+                            "basis_unit": "engineering",
+                            "quantity_per_unit": 1.0,
+                            "unit_cost": 1000.0,
+                            "currency": "EGP",
+                        },
+                        {
+                            "id": "mob",
+                            "name": "Mobilization Lot",
+                            "category": "logistics",
+                            "cost_basis": "lump_sum_amortized",
+                            "quantity_per_unit": 1.0,
+                            "unit_cost": 10000.0,
+                            "currency": "EGP",
+                        },
+                    ],
+                },
+                {
+                    "id": "s2_exec",
+                    "name": "Site Workmanship",
+                    "actor": "Labor Subcontractor",
+                    "stage_type": "site_execution",
+                    "depends_on": ["s1_supply"],
+                    "components": [
+                        {
+                            "id": "crew",
+                            "name": "Pour Crew",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "currency": "EGP",
+                            "buildup": {
+                                "type": "crew_productivity",
+                                "output_unit": "m3",
+                                "daily_output": 20.0,
+                                "crew": [{"role": "Mason", "count": 2, "market_quotes": [500.0, 500.0]}],
+                            },
+                        },
+                        {
+                            "id": "housing",
+                            "name": "Worker Housing",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "currency": "EGP",
+                            "buildup": {
+                                "type": "worker_allowance",
+                                "period_unit": "day",
+                                "market_quotes": [100.0, 100.0],
+                                "workers_shared": 1.0,
+                                "days_per_period": 1.0,
+                                "crew_headcount": 2.0,
+                                "daily_output": 20.0,
+                                "output_unit": "m3",
+                            },
+                        },
+                    ],
+                    "percentage_adders": [
+                        {"name": "Contracting Social Ins", "basis": "stage_direct", "pct": 0.10}
+                    ],
+                    "margin": {"mode": "markup", "basis": "stage_total", "pct": 0.10},
+                },
+            ],
+        }
+        res = analyze_cost_graph(base, include_sensitivity=False)
+        # mat = 100/m2, mob = 10/m2 => s1 = 110.00
+        # crew = (1000/20)*0.1 = 5.00/m2; housing = (100*(2/20))*0.1 = 1.00/m2 => s2 direct = 6.00/m2
+        # s2 adder = 0.60, s2 pre_margin = 6.60, s2 margin = 0.66 => total sub net = 117.26/m2
+        self.assertAlmostEqual(res["summary"]["net_unit_rate_ex_recoverable_tax"], 117.26, places=2)
+        ec = res["execution_comparison"]
+        self.assertIsNotNone(ec)
+        # Direct wages exclude worker_allowance: only crew = 5.00/m2 -> 18.75% = 0.94/m2
+        # In-house net = 117.26 - 0.60 - 0.66 + 0.94 = 116.94/m2 (savings = 0.32/m2)
+        self.assertEqual(ec["direct_wage_component_ids"], ["crew"])
+        self.assertAlmostEqual(ec["direct_labor_wages_boq"], 5.00, places=2)
+        self.assertAlmostEqual(ec["in_house_social_insurance_boq"], 0.94, places=2)
+        self.assertAlmostEqual(ec["subcontractor_net_boq"], 117.26, places=2)
+        self.assertAlmostEqual(ec["in_house_net_boq"], 116.94, places=2)
+        self.assertAlmostEqual(ec["savings_boq"], 0.32, places=2)
+
+        # Quantity breakpoints: 25% (250 m2 -> mob=40 -> +30 = 147.26), 100% (117.26), 250% (2500 m2 -> mob=4 -> -6 = 111.26)
+        qbp = res["quantity_breakpoints"]
+        self.assertTrue(qbp["has_fixed_costs"])
+        self.assertAlmostEqual(qbp["fixed_cascade_factor"], 1.0, places=4)
+        pts = {pt["multiplier"]: pt for pt in qbp["points"]}
+        self.assertAlmostEqual(pts[0.25]["net_boq"], 147.26, places=2)
+        self.assertAlmostEqual(pts[1.0]["net_boq"], 117.26, places=2)
+        self.assertAlmostEqual(pts[2.5]["net_boq"], 111.26, places=2)
+
+        # Specialist Subcontractor as Asker suppresses subcontractor-vs-inhouse comparison
+        g_sub = copy.deepcopy(base)
+        g_sub["project"]["asker_role"] = "Specialist Subcontractor"
+        g_sub["stages"][1]["actor"] = "Crew Gang"
+        res_sub = analyze_cost_graph(g_sub, include_sensitivity=False)
+        self.assertIsNone(res_sub["execution_comparison"])
+
+        # Out-of-bounds direct_labor_social_insurance_pct raises ValidationError
+        for bad_pct in (-0.05, 1.25):
+            g_bad = copy.deepcopy(base)
+            g_bad["project"]["direct_labor_social_insurance_pct"] = bad_pct
+            with self.assertRaises(ValidationError):
+                analyze_cost_graph(g_bad, include_sensitivity=False)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+

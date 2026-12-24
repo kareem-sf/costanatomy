@@ -4,19 +4,27 @@ All notable changes to CostAnatomy are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.1] - 2026-12-22
+## [0.0.1] - 2026-12-24
 
 ### Added
 
-- Deterministic Cost Graph engine (`costanatomy/engine.py`) built on Python 3.10+ standard library only (`dependencies = []`) using `decimal.Decimal`.
+- Deterministic Cost Graph engine (`costanatomy/engine.py`, `costanatomy/_buildup.py`) built on Python 3.10+ standard library only (`dependencies = []`) using `decimal.Decimal`.
 - Direct-Cost-to-Asker waterfall model covering upstream actor margins while excluding the asker's own overhead and profit and isolating recoverable VAT.
-- Supply-chain math primitives: compounding and additive loss rates, stage-level `loss_rate` inheritance, `conversion_multiplier`, `commercial_discount_pct`, `includes_tax_pct`, `tax_recoverable`, `delivery_basis`, `source_tier`, Margin vs. Markup separation, and `lump_sum_amortized` `1/Q` quantity scaling.
-- Directed acyclic graph cycle detection, topological dominator validation for `cumulative_cost` stages, and bidirectional tax-regime creditability symmetry checks.
-- Diagnostic and risk tooling: Tornado sensitivity (`-10%`, `+10%`, `+20%`), AACE RP 56R-08 estimate classification, AACE RP 31R-03 and RP 110R-20 market triangulation (`optional_market_reference_range`), `ratio_to_driver` checks, and 20+ Cold-Eye engineering self-audit rules.
-- Optional online FX reference helper (`costanatomy/connectors.py`, `costanatomy fx`) querying `open.er-api.com` over HTTPS with bounded reads and offline fallback.
-- Pure-stdlib native OOXML Excel exporter (`costanatomy/export_xlsx.py`) in classic black-and-white with live formulas.
-- Offline interactive HTML exporter (`costanatomy/export_html.py`) using the warm editorial palette (`#FAF9F5` / `#141413` / `#C96442`), live unit-cost and amortization editing, and `0.00`-penny parity with Python `Decimal` and Excel.
-- Sanitized Markdown chat exporter (`costanatomy/export_chat.py`).
-- Offline Agent Skill archive builder (`scripts/build_skill_zip.py` producing `dist/costanatomy-skill.zip`, ~68 KB) plus agent instructions (`SKILL.md`, `skills/costanatomy/SKILL.md`, `llms.txt`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude-plugin/plugin.json`, `gemini-extension.json`).
-- Multi-market evaluation suite (`benchmarks/`) with 36 BOQ tasks and reference graphs across 12 countries, declarative `snapshot` and `live` rubric grading, 20 adversarial trap tests, volatility checks, triple-surface parity checks, and 2,000-component scaling tests.
-- Sliced C-Section warm editorial brand kit (`assets/brand/`), report preview (`assets/report_preview.png`), bilingual docs (`README.md`, `README.ar.md`), end-to-end examples (`examples/`), CI and release workflows (`.github/workflows/`), PEP 639 packaging (`pyproject.toml`, `MANIFEST.in`), unit tests (`tests/`), and dual-licensing files (`LICENSE`, `COMMERCIAL-LICENSE.md`, `NOTICE`, `TRADEMARKS.md`, `CLA.md`).
+- 6-Pillar "Every-Pound" First-Principles Rate Build-Up (`enforce_six_pillars`, `pillar: 1..6`):
+  - Pillar 1: Core materials, `freight_trip` haulage (`trip_cost / payload_capacity`), site unloading/handling, and itemized physical `loss_breakdown`.
+  - Pillar 2: Explicit trade fixings, fasteners, and joint accessories.
+  - Pillar 3: `equipment_productivity` execution plant, shuttering `reuses`, curing water, lab QC testing, gear mobilization, and explicit zeroable commercial batch-plant / factory fixed overhead for L3 reconciliation.
+  - Pillar 4: `crew_productivity` with `site_hours` productive efficiency factor (`paid_shift_hours / net_productive_hours`) and `worker_allowance` burden (shared housing + utilities, daily crew shuttle, meals/water, PPE/hand tools).
+  - Pillar 5: `overtime_shift` off-hours continuation, night lighting, direct foreman supervision, and surveying.
+  - Pillar 6: Statutory levies, retention/progress-billing financing, subcontractor margin, and isolated recoverable output VAT.
+- Market Price Survey Range & Arithmetic Mean pricing (`market_quotes` with automatic min/max range recording and exact arithmetic mean pricing) plus bounded single-pass Verification Gate (`verification_gate`).
+- Adaptive Tier-1 QS Mind connector (`costanatomy/connectors.py`, `costanatomy qsmind summary|prices|history|dir`, and central-bank FX integration on `costanatomy fx`) with dynamic market discovery, adaptive `ex_vat` reading, `price_stats_by_unit` range/mean statistics, gzip decompression, 16 MiB safety cap, and 15-minute local gzipped disk cache (`900s` TTL, bypassable with `--no-cache`).
+- Side-by-side Execution Method Comparison (Labor-Only Subcontractor vs. In-House Direct Labor) driven by live-surveyed `project.direct_labor_social_insurance_pct` (zero hardcoded country rates), rendered across Chat (Section 4), Excel (Sheet 1 Table E with editable blue `%` cell and live formulas), and the Interactive Web Page.
+- Economies-of-Scale Quantity Breakpoints (`25%`, `100%`, `250%` of BOQ quantity) calculated deterministically by the engine and rendered with live `1/Q` formulas in Excel Sheet 3 and live interactive recalculation in the Web Page.
+- Interactive Web Page (`costanatomy/export_html.py`) with minimalist warm editorial palette (`#FAF9F5` / `#141413` / `#C96442`), System/Light/Dark modes, automatic Arabic/Mixed RTL and English LTR layouts, Bidi-proof right-to-left math isolation (`wrap_rtl_math`), 3 one-click Site-Type Presets (Remote Site / In-City / Urban Site), live editing, and `0.00`-penny parity with Python `Decimal` and Excel.
+- Pure-stdlib native ECMA-376 OOXML 3-sheet QS Rate Build-Up Excel workbook exporter (`costanatomy/export_xlsx.py`) with live formulas, cached values, financial color coding, Arabic RTL / English LTR sheet views, and strict XSD element ordering (`<bookViews>` -> `<sheets>` -> `<calcPr>`, `<dimension>`, and frozen-pane `<selection>`).
+- Sanitized Bidi-proof step-by-step Markdown chat exporter (`costanatomy/export_chat.py`).
+- Four full 6-pillar reference examples in `examples/` (`curtain_wall_egypt.json`, `plain_concrete_abouzabal_egypt.json`, `plain_concrete_nac_egypt.json`, `sah_5209_single_8m_egypt.json`).
+- Offline Agent Skill archive builder (`scripts/build_skill_zip.py` producing `dist/costanatomy-skill.zip`) plus agent instructions (`SKILL.md`, `skills/costanatomy/SKILL.md`, `llms.txt`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.claude-plugin/plugin.json`, `gemini-extension.json`).
+- Multi-market evaluation suite (`benchmarks/`) with 36 BOQ tasks and reference graphs across 12 countries, declarative `snapshot` and `live` rubric grading, 21 adversarial trap tests, volatility checks, triple-surface parity checks, and 2,000-component scaling tests.
+- Sliced C-Section warm editorial brand kit (`assets/brand/`), report preview (`assets/report_preview.png`), bilingual docs (`README.md`, `README.ar.md`), CI and release workflows (`.github/workflows/`), PEP 639 packaging (`pyproject.toml`, `MANIFEST.in`), unit tests (`tests/`), and dual-licensing files (`LICENSE`, `COMMERCIAL-LICENSE.md`, `NOTICE`, `TRADEMARKS.md`, `CLA.md`).

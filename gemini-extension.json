@@ -1,6 +1,6 @@
 {
   "name": "costanatomy",
   "version": "0.0.1",
-  "description": "Prompt-first, zero-dependency construction cost-cycle dissection engine — Direct Cost from raw materials to site.",
+  "description": "Prompt-first, zero-dependency construction cost-cycle dissection engine - Direct Cost from raw materials to site.",
   "contextFileName": "GEMINI.md"
 }

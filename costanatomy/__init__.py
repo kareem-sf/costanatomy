@@ -1,4 +1,4 @@
-"""CostAnatomy — Dissect every rate down to its raw origin.
+"""CostAnatomy - Dissect every rate down to its raw origin.
 
 Zero-dependency, pure Python 3 standard library deterministic cost-cycle engine.
 """

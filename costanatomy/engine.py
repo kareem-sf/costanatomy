@@ -18,6 +18,15 @@ from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from ._buildup import (
+    PILLAR_DEFS,
+    build_primary_inputs_and_steps,
+    build_verification_gate,
+    detect_rtl_and_lang,
+    resolve_component_buildup,
+    resolve_loss_breakdown,
+)
+
 
 VALID_CONFIDENCE = {"verified_quote", "official_index", "benchmark", "assumed"}
 VALID_LOSS_MODES = {"compounding", "additive"}
@@ -36,7 +45,9 @@ VALID_CATEGORIES = {
 }
 VALID_DELIVERY_BASIS = {
     "ex_works",
+    "ex_factory",
     "quarry",
+    "warehouse",
     "regional_wholesale",
     "fob",
     "cif",
@@ -57,6 +68,7 @@ SOURCE_TIER_ALIASES: dict[str, str] = {
     "supplier_quote": "b2b_wholesale",
     "factory_list": "manufacturer_list",
 }
+VALID_PRICE_TAX_BASIS = {"ex_vat", "vat_inclusive", "unspecified"}
 
 _STAGE_TYPE_TO_CATEGORY: dict[str, str] = {
     "raw_material": "material",
@@ -257,7 +269,7 @@ def _reconcile_shares_pct(amounts: list[Decimal], total: Decimal) -> list[float]
 
 def _normalize_role_head(role_text: str) -> tuple[str, str]:
     full = " ".join(role_text.strip().lower().split())
-    head = " ".join(re.split(r"[\(\[\—\–\-:/،,]", full, maxsplit=1)[0].strip().split())
+    head = " ".join(re.split(r"[\(\[\u2014\u2013\-:/،,]", full, maxsplit=1)[0].strip().split())
     return full, head
 
 
@@ -552,6 +564,28 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             )
 
     item_unit = _s(project.get("item_unit"), "project.item_unit", "unit").strip() or "unit"
+    eng_unit = _s(project.get("engineering_unit"), "project.engineering_unit", item_unit).strip() or item_unit
+    if "engineering_to_boq_factor" in project and project.get("engineering_to_boq_factor") is None:
+        raise ValidationError("project.engineering_to_boq_factor must be > 0.")
+    eng_to_boq = _d(project.get("engineering_to_boq_factor"), "project.engineering_to_boq_factor", default=Decimal("1"))
+    if eng_to_boq <= 0:
+        raise ValidationError("project.engineering_to_boq_factor must be > 0.")
+    strict_primary_buildup = _b(project.get("strict_primary_buildup"), False, "project.strict_primary_buildup")
+    enforce_six_pillars = _b(project.get("enforce_six_pillars"), False, "project.enforce_six_pillars")
+
+    def _parse_pillar(raw_val: Any, field_lbl: str) -> int:
+        if raw_val is None or raw_val == "" or raw_val == 0:
+            return 0
+        if isinstance(raw_val, bool):
+            raise ValidationError(f"Field '{field_lbl}' must be an integer 1..6, got boolean.")
+        try:
+            dec_v = _d(raw_val, field_lbl)
+        except ValidationError as exc:
+            raise ValidationError(f"Field '{field_lbl}' must be an integer 1..6.") from exc
+        if dec_v != dec_v.to_integral_value() or int(dec_v) not in PILLAR_DEFS:
+            raise ValidationError(f"Field '{field_lbl}' must be an integer in 1..6, got {raw_val!r}.")
+        return int(dec_v)
+
     target_currency = (_s(project.get("target_currency"), "project.target_currency", "USD").strip() or "USD").upper()
     if "analysis_quantity" in project and project.get("analysis_quantity") is None:
         raise ValidationError("project.analysis_quantity must be > 0.")
@@ -564,6 +598,25 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     raw_depth = project.get("depth_level") if project.get("depth_level") is not None else project.get("depth")
     depth_level_str = _s(raw_depth, "project.depth_level", "L2_INDUSTRIAL").strip() or "L2_INDUSTRIAL"
     spec_summary_str = _s(project.get("specification_summary"), "project.specification_summary", "")
+
+    direct_labor_ins_pct = _d(
+        project.get("direct_labor_social_insurance_pct"),
+        "project.direct_labor_social_insurance_pct",
+        default=Decimal("0"),
+    )
+    if direct_labor_ins_pct < 0 or direct_labor_ins_pct > Decimal("1"):
+        raise ValidationError(
+            f"project.direct_labor_social_insurance_pct must be in [0, 1], got {direct_labor_ins_pct}."
+        )
+    direct_labor_ins_label = _s(
+        project.get("direct_labor_social_insurance_label"),
+        "project.direct_labor_social_insurance_label",
+        "",
+    ).strip()
+    direct_labor_ins_url = _validate_source_url(
+        project.get("direct_labor_social_insurance_source_url"),
+        "project.direct_labor_social_insurance_source_url",
+    )
 
     raw_fx_rates = data.get("fx_rates")
     if raw_fx_rates is None:
@@ -597,6 +650,8 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     else:
         raw_stages = data.get("stages")
         ordered_stages = _topological_sort_stages(raw_stages)  # type: ignore[arg-type]
+
+    is_rtl, ui_lang = detect_rtl_and_lang(project, ordered_stages)
 
     deps_by_id, ancestors_by_id, descendants_by_id, has_explicit_dag = _extract_dag_relations(ordered_stages)
     all_stage_ids = set(deps_by_id.keys())
@@ -638,10 +693,13 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     sub_cent_vanished_components: list[str] = []
     unhauled_origin_materials: list[str] = []
     retail_unstripped_components: list[str] = []
+    non_mean_components: list[str] = []
+    assumed_positive_components: list[str] = []
     taxed_input_records: list[tuple[Decimal, bool, str]] = []
     recoverable_stage_taxes: list[tuple[str, str, Decimal]] = []
     non_recoverable_cum_stage_taxes: list[tuple[str, Decimal]] = []
     has_explicit_zero_stage_tax = False
+    any_pillar_tagged = False
 
     def record_source(label: str, url: str | None, as_of: str | None, conf: str) -> None:
         key = (label, url or "", as_of or "")
@@ -675,6 +733,10 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         sname = _s(stage.get("name"), f"{sid}.name", sid).strip() or sid
         actor = _s(stage.get("actor"), f"{sid}.actor", "Unassigned Actor").strip() or "Unassigned Actor"
         stage_type = _s(stage.get("stage_type"), f"{sid}.stage_type", "process").strip() or "process"
+        stage_pillar = _parse_pillar(stage.get("pillar"), f"{sid}.pillar")
+        stage_margin_pillar = _parse_pillar(stage.get("margin_pillar"), f"{sid}.margin_pillar")
+        if stage_pillar > 0 or stage_margin_pillar > 0:
+            any_pillar_tagged = True
 
         raw_meta = stage.get("metadata")
         if raw_meta is None:
@@ -734,6 +796,9 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             seen_component_ids.add(cid)
 
             cname = _s(comp.get("name"), f"{cid}.name", cid).strip() or cid
+            comp_pillar = _parse_pillar(comp.get("pillar"), f"{cid}.pillar") or stage_pillar
+            if comp_pillar > 0:
+                any_pillar_tagged = True
             cost_basis = _s(comp.get("cost_basis"), f"{cid}.cost_basis", "per_unit").strip() or "per_unit"
             if cost_basis not in VALID_COST_BASIS:
                 raise ValidationError(f"Component '{cid}' has invalid cost_basis '{cost_basis}'.")
@@ -767,9 +832,39 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                         f"Component '{cid}' has invalid source_tier '{raw_tier}'. Expected one of {sorted(VALID_SOURCE_TIERS)}."
                     )
 
-            raw_qty = _d(comp.get("quantity_per_unit"), f"{cid}.quantity_per_unit", default=Decimal("1"))
-            if raw_qty < 0:
-                raise ValidationError(f"Component '{cid}' quantity_per_unit cannot be negative.")
+            raw_tax_basis = comp.get("price_tax_basis")
+            if raw_tax_basis is None:
+                price_tax_basis = "unspecified"
+            else:
+                price_tax_basis = _s(raw_tax_basis, f"{cid}.price_tax_basis").strip().lower() or "unspecified"
+                if price_tax_basis not in VALID_PRICE_TAX_BASIS:
+                    raise ValidationError(
+                        f"Component '{cid}' has invalid price_tax_basis '{raw_tax_basis}'. "
+                        f"Expected one of {sorted(VALID_PRICE_TAX_BASIS)}."
+                    )
+
+            resolved_bu = resolve_component_buildup(
+                comp=comp,
+                cid=cid,
+                item_unit=item_unit,
+                eng_unit=eng_unit,
+                eng_to_boq=eng_to_boq,
+                cost_basis=cost_basis,
+                parse_dec=_d,
+                parse_str=_s,
+                validate_url=_validate_source_url,
+                validate_date=_validate_iso_date,
+                error_cls=ValidationError,
+                fast_mode=False,
+            )
+            basis_unit = resolved_bu["basis_unit"]
+            raw_qty = resolved_bu["boq_raw_qty"]
+            eng_raw_qty = resolved_bu["eng_raw_qty"]
+            unit = resolved_bu["unit"]
+            raw_unit_cost = resolved_bu["raw_unit_cost"]
+            buildup_meta = resolved_bu["buildup_meta"]
+            if resolved_bu["non_mean_override"]:
+                non_mean_components.append(cid)
 
             if "conversion_multiplier" in comp and comp.get("conversion_multiplier") is None:
                 raise ValidationError(f"Component '{cid}' conversion_multiplier must be > 0.")
@@ -779,12 +874,6 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
 
             base_qty = raw_qty if cost_basis == "per_unit" else (raw_qty / analysis_qty)
             effective_qty = base_qty * conv_mult
-
-            unit = _s(comp.get("unit"), f"{cid}.unit", item_unit).strip() or item_unit
-            raw_uc_val = comp.get("unit_cost") if comp.get("unit_cost") is not None else comp.get("unit_price", 0)
-            raw_unit_cost = _d(raw_uc_val, f"{cid}.unit_cost", default=Decimal("0"))
-            if raw_unit_cost < 0:
-                raise ValidationError(f"Component '{cid}' unit_cost cannot be negative.")
 
             disc_pct = _d(comp.get("commercial_discount_pct"), f"{cid}.commercial_discount_pct", default=Decimal("0"))
             if disc_pct < 0 or disc_pct >= Decimal("1"):
@@ -799,11 +888,26 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             effective_unit_cost, emb_rec_uc, emb_non_rec_uc = _resolve_effective_unit_cost(
                 raw_unit_cost, disc_pct, inc_tax_pct, comp_tax_rec
             )
+            eff_low, _, _ = _resolve_effective_unit_cost(
+                resolved_bu["low_unit_cost"], disc_pct, inc_tax_pct, comp_tax_rec
+            )
+            eff_high, _, _ = _resolve_effective_unit_cost(
+                resolved_bu["high_unit_cost"], disc_pct, inc_tax_pct, comp_tax_rec
+            )
+            eff_mean, _, _ = _resolve_effective_unit_cost(
+                resolved_bu["mean_unit_cost"], disc_pct, inc_tax_pct, comp_tax_rec
+            )
+            eff_quotes = [
+                float(_q4(_resolve_effective_unit_cost(qv, disc_pct, inc_tax_pct, comp_tax_rec)[0]))
+                for qv in resolved_bu["quotes"]
+            ]
+            raw_quotes_out = [float(_q4(qv)) for qv in resolved_bu["quotes"]]
 
             currency = (_s(comp.get("currency"), f"{cid}.currency", target_currency).strip() or target_currency).upper()
             fx_rate = _get_fx_rate(currency, target_currency, fx_rates)
 
             loss_mode = _s(comp.get("loss_mode"), f"{cid}.loss_mode", stage_loss_mode).strip() or stage_loss_mode
+            lb_pcts, lb_meta = resolve_loss_breakdown(comp, cid, _d, _s, ValidationError, fast_mode=False)
             raw_losses = comp.get("losses_pct")
             if raw_losses is None:
                 comp_single_raw = (
@@ -811,7 +915,9 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                     if comp.get("loss_pct") is not None
                     else (comp.get("waste_pct") if comp.get("waste_pct") is not None else comp.get("loss_rate"))
                 )
-                if comp_single_raw is not None:
+                if lb_pcts is not None:
+                    losses = lb_pcts
+                elif comp_single_raw is not None:
                     single_loss = _d(comp_single_raw, f"{cid}.loss_pct")
                     losses = [single_loss] if single_loss != 0 else []
                 elif cost_basis == "per_unit" and category in ("material", "consumable"):
@@ -837,9 +943,13 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
 
             if inc_tax_pct > 0 and unrounded_cost_target > 0:
                 taxed_input_records.append((inc_tax_pct, comp_tax_rec, cid))
-            if delivery_basis in ("ex_works", "quarry", "regional_wholesale", "fob") and category == "material" and cost_target > 0:
+            if (
+                delivery_basis in ("ex_works", "ex_factory", "quarry", "warehouse", "regional_wholesale", "fob")
+                and category == "material"
+                and cost_target > 0
+            ):
                 unhauled_origin_materials.append(cname)
-            if source_tier == "retail_b2c" and inc_tax_pct == 0 and cost_target > 0:
+            if source_tier == "retail_b2c" and inc_tax_pct == 0 and price_tax_basis != "ex_vat" and cost_target > 0:
                 retail_unstripped_components.append(cname)
 
             comp_source_url = _validate_source_url(comp.get("source_url"), f"{cid}.source_url")
@@ -860,6 +970,8 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                     conf = "assumed"
             if conf not in VALID_CONFIDENCE:
                 raise ValidationError(f"Component '{cid}' invalid confidence '{conf}'.")
+            if conf == "assumed" and cost_target > 0:
+                assumed_positive_components.append(cid)
 
             stage_direct_cost += cost_target
             confidence_totals[conf] += cost_target
@@ -875,6 +987,22 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
 
             check_staleness(cid, cname, as_of_str, comp_date, cost_target)
             record_source(f"{sname} / {cname}", comp_source_url, as_of_str, conf)
+            if isinstance(buildup_meta, dict) and buildup_meta.get("type") == "crew_productivity":
+                for m_entry in buildup_meta.get("crew") or []:
+                    if m_entry.get("source_url"):
+                        record_source(
+                            f"{sname} / {cname} ({m_entry['role']})",
+                            m_entry["source_url"],
+                            m_entry.get("as_of") or as_of_str,
+                            conf,
+                        )
+                if buildup_meta.get("productivity_source_url"):
+                    record_source(
+                        f"{sname} / {cname} (Productivity)",
+                        buildup_meta["productivity_source_url"],
+                        as_of_str,
+                        conf,
+                    )
 
             notes_parts: list[str] = []
             if comp.get("notes") is not None:
@@ -885,6 +1013,8 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 notes_parts.append(f"delivery={delivery_basis}")
             if source_tier:
                 notes_parts.append(f"tier={source_tier}")
+            if price_tax_basis != "unspecified":
+                notes_parts.append(f"tax_basis={price_tax_basis}")
             if disc_pct > 0:
                 notes_parts.append(f"List {float(_q2(raw_unit_cost)):,.2f} less {float(_q4(disc_pct*Decimal('100'))):g}% disc")
             if inc_tax_pct > 0:
@@ -896,21 +1026,27 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             comp_results.append(
                 {
                     "id": cid,
+                    "pillar": comp_pillar,
                     "name": cname,
                     "category": category,
                     "delivery_basis": delivery_basis or "",
                     "source_tier": source_tier or "",
+                    "price_tax_basis": price_tax_basis,
                     "unit": unit,
                     "cost_basis": cost_basis,
+                    "basis_unit": basis_unit,
                     "raw_quantity_input": float(_q12(raw_qty)),
+                    "eng_raw_quantity_input": float(_q12(eng_raw_qty)),
                     "conversion_multiplier": float(_q12(conv_mult)),
                     "net_qty_per_unit": float(effective_qty),
                     "net_qty_display": float(_q4(effective_qty)),
                     "loss_mode": loss_mode,
                     "loss_multiplier": float(loss_mult),
                     "loss_multiplier_display": float(_q4(loss_mult)),
+                    "loss_breakdown": lb_meta,
                     "gross_qty_per_unit": float(gross_qty),
                     "raw_unit_cost_input": float(raw_unit_cost),
+                    "raw_unit_cost_exact": str(raw_unit_cost),
                     "commercial_discount_pct": float(disc_pct),
                     "includes_tax_pct": float(inc_tax_pct),
                     "tax_recoverable": comp_tax_rec,
@@ -919,12 +1055,26 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                     "fx_rate": float(fx_rate),
                     "cost_target": float(cost_target),
                     "cost_target_exact": str(cost_target),
+                    "cost_per_engineering_unit": float(_q2(cost_target / eng_to_boq)) if eng_to_boq != Decimal("1") else float(cost_target),
                     "embedded_recoverable_tax_target": float(emb_rec_target),
                     "embedded_non_recoverable_tax_target": float(emb_non_rec_target),
                     "confidence": conf,
                     "source_url": comp_source_url,
                     "as_of": as_of_str,
                     "notes": " | ".join(notes_parts),
+                    "price_survey": {
+                        "low_raw": float(_q4(resolved_bu["low_unit_cost"])),
+                        "high_raw": float(_q4(resolved_bu["high_unit_cost"])),
+                        "mean_raw": float(_q4(resolved_bu["mean_unit_cost"])),
+                        "raw_quotes": raw_quotes_out,
+                        "low_native_effective": float(_q4(eff_low)),
+                        "high_native_effective": float(_q4(eff_high)),
+                        "mean_native_effective": float(_q4(eff_mean)),
+                        "quotes": eff_quotes,
+                        "sample_count": len(eff_quotes),
+                        "is_regulated_fixed": bool(resolved_bu["is_fixed"]),
+                    },
+                    "buildup": buildup_meta,
                 }
             )
 
@@ -945,6 +1095,9 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             if "pct" not in adder or adder.get("pct") is None:
                 raise ValidationError(f"Stage '{sid}' percentage_adders[{a_idx}] is missing required numeric 'pct'.")
             aname = _s(adder.get("name"), f"{sid}.percentage_adders[{a_idx}].name", "Percentage Adder").strip() or "Percentage Adder"
+            adder_pillar = _parse_pillar(adder.get("pillar"), f"{sid}.{aname}.pillar") or stage_pillar
+            if adder_pillar > 0:
+                any_pillar_tagged = True
             pct = _d(adder.get("pct"), f"{sid}.{aname}.pct")
             if pct < 0 or pct > Decimal("2"):
                 raise ValidationError(
@@ -990,6 +1143,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             adder_results.append(
                 {
                     "name": aname,
+                    "pillar": adder_pillar,
                     "pct": float(pct),
                     "basis": basis,
                     "base_amount": float(_q2(base_amt)),
@@ -1011,6 +1165,9 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 raise ValidationError(f"Stage '{sid}' field 'margin' must be an object.")
             if margin_cfg and ("pct" not in margin_cfg or margin_cfg.get("pct") is None):
                 raise ValidationError(f"Stage '{sid}' margin object is missing required numeric 'pct'.")
+            m_pillar = _parse_pillar(margin_cfg.get("pillar"), f"{sid}.margin.pillar") or stage_margin_pillar or stage_pillar
+            if m_pillar > 0:
+                any_pillar_tagged = True
             mpct = _d(margin_cfg.get("pct"), f"{sid}.margin.pct", default=Decimal("0"))
             if mpct < 0:
                 raise ValidationError(f"Stage '{sid}' margin pct cannot be negative: {mpct}")
@@ -1054,6 +1211,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
 
                 margin_info = {
                     "label": mlabel,
+                    "pillar": m_pillar,
                     "mode": mmode,
                     "basis": mbasis,
                     "pct": float(mpct),
@@ -1156,6 +1314,8 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             {
                 "order": idx,
                 "id": sid,
+                "pillar": stage_pillar,
+                "margin_pillar": stage_margin_pillar,
                 "name": sname,
                 "actor": actor,
                 "stage_type": stage_type,
@@ -1187,7 +1347,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     # (Evaluated strictly on components with includes_tax_pct > 0):
     if taxed_input_records:
         # 1. Forward asymmetry: ALL taxed inputs marked non-recoverable (retained inside Direct Cost),
-        # yet output tax claims recoverable=True (credit-invoice VAT regime — either illegal schedule credit or double-VAT).
+        # yet output tax claims recoverable=True (credit-invoice VAT regime: either illegal schedule credit or double-VAT).
         if all(not is_rec for _, is_rec, _ in taxed_input_records) and recoverable_stage_taxes:
             max_in_tax = max(rate for rate, _, _ in taxed_input_records)
             out_tax = recoverable_stage_taxes[0][2]
@@ -1394,7 +1554,12 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         c for c in all_eval_comps
         if c["category"] == "material" and ("sand" in f"{c['id']} {c['name']}".lower() or "رمل" in c["name"])
     ]
-    if cement_comps and sand_comps and final_net_unit_rate > 0:
+    is_concrete_mix = any(ck in item_name.lower() for ck in ("خرسانة", "concrete")) or any(
+        c["category"] == "material"
+        and any(gk in f"{c['id']} {c['name']}".lower() for gk in ("gravel", "coarse", "crushed stone", "سن", "زلط"))
+        for c in all_eval_comps
+    )
+    if cement_comps and sand_comps and (not is_concrete_mix) and final_net_unit_rate > 0:
         mortar_share = sum(c["cost_target"] for c in (cement_comps + sand_comps)) / float(final_net_unit_rate)
         # Thin mortar/plaster/bedding layers (sand net qty < 0.25 m3/unit, mortar >= 6% of item Direct Cost)
         if mortar_share >= 0.06 and max(c["net_qty_per_unit"] for c in sand_comps) < 0.25:
@@ -1460,7 +1625,11 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         for st in stage_results:
             is_raw_stage = st["stage_type"] == "raw_material"
             for c in st["components"]:
-                if c["category"] != "material" or c["includes_tax_pct"] != 0.0:
+                if (
+                    c["category"] != "material"
+                    or c["includes_tax_pct"] != 0.0
+                    or c.get("price_tax_basis") == "ex_vat"
+                ):
                     continue
                 c_blob = f"{c['id']} {c['name']}".lower()
                 if not any(
@@ -1480,11 +1649,42 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 "severity": "warning",
                 "components": unstripped_formal_bulk,
                 "message": (
-                    f"Formal industrial material(s) {unstripped_formal_bulk} have includes_tax_pct=0.0. "
-                    "Published ready-mix concrete (RMC), steel rebar, and bagged/bulk cement bulletins in VAT "
-                    "jurisdictions are quoted VAT-inclusive — set includes_tax_pct (e.g. 0.14) so embedded VAT is "
-                    "explicitly separated rather than double-counted inside Direct Cost."
+                    f"Formal industrial material(s) {unstripped_formal_bulk} have includes_tax_pct=0.0 with unspecified tax basis. "
+                    "Verify whether the source publishes VAT-inclusive rates (set includes_tax_pct and price_tax_basis='vat_inclusive' "
+                    "to strip embedded VAT) or explicitly publishes ex-VAT rates (set price_tax_basis='ex_vat' with includes_tax_pct=0.0)."
                 ),
+            }
+        )
+
+    # Check 2b-bis: Explicit price_tax_basis contradicting includes_tax_pct
+    contradictory_ex_vat: list[str] = []
+    contradictory_vat_incl: list[str] = []
+    for st in stage_results:
+        for c in st["components"]:
+            if c["cost_target"] <= 0:
+                continue
+            tb = c.get("price_tax_basis", "unspecified")
+            if tb == "ex_vat" and c["includes_tax_pct"] > 0.0:
+                contradictory_ex_vat.append(c["id"])
+            elif tb == "vat_inclusive" and c["includes_tax_pct"] == 0.0 and not is_zero_tax_jurisdiction:
+                contradictory_vat_incl.append(c["id"])
+    if contradictory_ex_vat or contradictory_vat_incl:
+        contradictory_all = contradictory_ex_vat + contradictory_vat_incl
+        parts: list[str] = []
+        if contradictory_ex_vat:
+            parts.append(
+                f"{contradictory_ex_vat} declare price_tax_basis='ex_vat' while includes_tax_pct > 0 (risk of double-stripping VAT)"
+            )
+        if contradictory_vat_incl:
+            parts.append(
+                f"{contradictory_vat_incl} declare price_tax_basis='vat_inclusive' while includes_tax_pct == 0.0 in a taxed jurisdiction"
+            )
+        diagnostics.append(
+            {
+                "code": "TAX_BASIS_CONTRADICTION",
+                "severity": "warning",
+                "components": contradictory_all,
+                "message": "Contradictory component tax basis: " + "; ".join(parts) + ".",
             }
         )
 
@@ -1578,6 +1778,10 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         and c["category"] in ("equipment", "logistics")
         and c["unit"].strip().lower() in ("trip", "trips", "callout", "lot", "shift", "test", "day", "days")
         and 0.0 < c["raw_quantity_input"] < 0.5
+        and not (
+            isinstance(c.get("buildup"), dict)
+            and c["buildup"].get("type") in ("freight_trip", "equipment_productivity")
+        )
     ]
     if pre_divided_callouts:
         diagnostics.append(
@@ -1820,7 +2024,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                         "message": (
                             f"Transitional/composite non-recoverable tax '{t_info['name']}' omits the enacting Law or "
                             "Implementing Ministerial Decree number. Cite the exact statutory Law/Decree number in tax.name "
-                            "(e.g., 'Ministerial Decree No. 418 of 2025 — 5.04% non-creditable')."
+                            "(e.g., 'Ministerial Decree No. 418 of 2025 - 5.04% non-creditable')."
                         ),
                     }
                 )
@@ -1959,6 +2163,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         for c in all_eval_comps
         if c["category"] == "material"
         and c["includes_tax_pct"] > 0.0
+        and c.get("price_tax_basis") != "vat_inclusive"
         and any(
             pk in f"{c['id']} {c['name']}".lower()
             for pk in ("billet", "بيليت", "سلندرات", "طوب طفلي", "clay brick", "red brick", "طوب أحمر")
@@ -1972,8 +2177,8 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 "components": false_vat_strip_primary,
                 "message": (
                     f"Component(s) {false_vat_strip_primary} set includes_tax_pct > 0 on primary aluminum smelter billets "
-                    "or clay kiln bricks. Primary smelter billet bulletins and clay brick kiln truckloads are quoted Excl. VAT "
-                    "(includes_tax_pct=0.0) — stripping VAT under-estimates material Direct Cost by ~12.3%."
+                    "or clay kiln bricks without price_tax_basis='vat_inclusive'. Verify whether the source quotes Excl. VAT "
+                    "(set includes_tax_pct=0.0 and price_tax_basis='ex_vat') or confirms VAT-inclusive pricing (set price_tax_basis='vat_inclusive')."
                 ),
             }
         )
@@ -2054,10 +2259,204 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 "components": retail_unstripped_components,
                 "message": (
                     f"Component(s) {retail_unstripped_components} are tagged source_tier='retail_b2c' with includes_tax_pct=0.0 "
-                    "in a VAT-recoverable contract. B2C retail quotes typically include VAT — verify and set includes_tax_pct to avoid double-taxing."
+                    "in a VAT-recoverable contract. B2C retail quotes typically include VAT; verify and set includes_tax_pct to avoid double-taxing."
                 ),
             }
         )
+    if non_mean_components:
+        diagnostics.append(
+            {
+                "code": "NON_MEAN_MARKET_QUOTE_CHECK",
+                "severity": "warning",
+                "components": non_mean_components,
+                "message": (
+                    f"Component(s) {non_mean_components} specify a unit_cost that deviates from the arithmetic mean "
+                    "of their surveyed market_quotes / price_range. Omit unit_cost (or set it to the exact arithmetic mean) "
+                    "so calculations strictly use the market range mean rather than minimum or maximum quotes."
+                ),
+            }
+        )
+    if strict_primary_buildup and assumed_positive_components:
+        diagnostics.append(
+            {
+                "code": "UNSOURCED_ASSUMED_INPUT_CHECK",
+                "severity": "warning",
+                "components": assumed_positive_components,
+                "message": (
+                    f"Component(s) {assumed_positive_components} use ungrounded confidence='assumed'. "
+                    "Every primary input must be backed by a verified quote, official index, or published engineering benchmark."
+                ),
+            }
+        )
+
+    enforce_six_pillars_active = bool(enforce_six_pillars or any_pillar_tagged)
+    if enforce_six_pillars_active:
+        pos_comps = [c for c in all_eval_comps if c["cost_target"] > 0]
+        origin_mat_objs = [
+            c
+            for c in pos_comps
+            if c["category"] in ("material", "consumable")
+            and c.get("delivery_basis") in ("ex_works", "ex_factory", "quarry", "warehouse", "regional_wholesale", "fob")
+        ]
+        freight_comps = [
+            c
+            for c in pos_comps
+            if c["category"] == "logistics"
+            or (isinstance(c.get("buildup"), dict) and c["buildup"].get("type") == "freight_trip")
+        ]
+        missing_freight_ids: list[str] = []
+        if origin_mat_objs and not freight_comps and logistics_adders_total == 0:
+            missing_freight_ids = [c["id"] for c in origin_mat_objs]
+        else:
+            ex_factory_cements = [
+                c["id"]
+                for c in origin_mat_objs
+                if c.get("delivery_basis") in ("ex_factory", "ex_works")
+                and ("أسمنت" in c["name"] or "cement" in f"{c['id']} {c['name']}".lower())
+            ]
+            if ex_factory_cements:
+                has_cement_freight = any(
+                    any(kw in f"{fc['id']} {fc['name']}".lower() for kw in ("أسمنت", "سيلو", "cement", "silo", "bulk"))
+                    for fc in freight_comps
+                )
+                if not has_cement_freight:
+                    missing_freight_ids = ex_factory_cements
+        if missing_freight_ids:
+            diagnostics.append(
+                {
+                    "code": "EX_WORKS_MISSING_FREIGHT_CHECK",
+                    "severity": "warning",
+                    "components": missing_freight_ids,
+                    "message": (
+                        f"Origin-priced material(s) {missing_freight_ids} (ex_factory/ex_works/quarry/warehouse) "
+                        "lack an explicit freight_trip or logistics haulage build-up."
+                    ),
+                }
+            )
+
+        mat_or_cons = [c for c in pos_comps if c["category"] in ("material", "consumable")]
+        if mat_or_cons:
+            has_handling = any(
+                (isinstance(c.get("buildup"), dict) and c["buildup"].get("type") == "freight_trip" and float(c["buildup"].get("unloading_cost_per_trip", 0.0)) > 0)
+                or any(
+                    hkw in f"{c['id']} {c['name']}".lower()
+                    for hkw in (
+                        "تعتيق",
+                        "تشوين",
+                        "تنزيل",
+                        "مناولة",
+                        "توزيع",
+                        "بواقي",
+                        "unload",
+                        "offload",
+                        "stacking",
+                        "handling",
+                        "distribution",
+                        "hopper",
+                        "washout",
+                    )
+                )
+                for c in pos_comps
+            )
+            if not has_handling:
+                diagnostics.append(
+                    {
+                        "code": "MISSING_SITE_HANDLING_CHECK",
+                        "severity": "warning",
+                        "message": (
+                            "Material delivery is modeled without explicit site unloading, stacking, or horizontal/vertical "
+                            "distribution (Pillar 1). Add a site handling crew/trip or unloading_cost_per_trip."
+                        ),
+                    }
+                )
+
+        crew_labor_comps = [
+            c
+            for c in pos_comps
+            if c["category"] == "labor"
+            and isinstance(c.get("buildup"), dict)
+            and c["buildup"].get("type") == "crew_productivity"
+        ]
+        if crew_labor_comps:
+            has_burden_allowance = any(
+                (isinstance(c.get("buildup"), dict) and c["buildup"].get("type") == "worker_allowance")
+                or any(
+                    bkw in f"{c['id']} {c['name']}".lower()
+                    for bkw in (
+                        "سكن",
+                        "مبيت",
+                        "مواصلات",
+                        "باص",
+                        "ميكروباص",
+                        "إعاشة",
+                        "وجب",
+                        "مياه شرب",
+                        "مهمات",
+                        "سلامة",
+                        "housing",
+                        "accommodation",
+                        "transport",
+                        "shuttle",
+                        "bus",
+                        "subsistence",
+                        "meal",
+                        "allowance",
+                        "ppe",
+                    )
+                )
+                for c in pos_comps
+            )
+            has_site_hours = any(
+                (isinstance(c["buildup"].get("site_hours"), dict) and c["buildup"]["site_hours"].get("net_productive_hours", 8.0) < c["buildup"]["site_hours"].get("paid_shift_hours", 8.0))
+                or float(c["buildup"].get("site_factor", 1.0)) > 1.0
+                for c in crew_labor_comps
+            )
+            if not has_burden_allowance or not has_site_hours:
+                missing_parts: list[str] = []
+                if not has_burden_allowance:
+                    missing_parts.append("worker_allowance burden (housing, transport, meals/water, PPE/hand tools)")
+                if not has_site_hours:
+                    missing_parts.append("site_hours productive efficiency factor (paid_shift_hours vs. net_productive_hours)")
+                diagnostics.append(
+                    {
+                        "code": "BARE_WAGE_MISSING_BURDEN_CHECK",
+                        "severity": "warning",
+                        "components": [c["id"] for c in crew_labor_comps],
+                        "message": (
+                            f"Crew labor component(s) {[c['id'] for c in crew_labor_comps]} model bare daily shift wages without "
+                            + " and ".join(missing_parts)
+                            + " (Pillar 4)."
+                        ),
+                    }
+                )
+
+        has_pos_mat = any(c["category"] == "material" for c in pos_comps)
+        has_pos_lab = any(c["category"] == "labor" for c in pos_comps)
+        if has_pos_mat and has_pos_lab:
+            has_p2 = any(c.get("pillar") == 2 or c["category"] == "consumable" for c in pos_comps)
+            has_p3 = any(
+                c.get("pillar") == 3
+                or c["category"] == "equipment"
+                or any(
+                    qkw in f"{c['id']} {c['name']}".lower()
+                    for qkw in ("اختبار", "معمل", "مكعبات", "معالجة", "curing", "testing", "lab", "qc")
+                )
+                for c in pos_comps
+            )
+            if not has_p2 or not has_p3:
+                diagnostics.append(
+                    {
+                        "code": "MISSING_ACCESSORIES_OR_QC_CHECK",
+                        "severity": "warning",
+                        "missing_pillar_2_accessories": not has_p2,
+                        "missing_pillar_3_plant_curing_qc": not has_p3,
+                        "message": (
+                            "Supply-and-install build-up is missing trade fixings/fasteners/accessories (Pillar 2) "
+                            "or execution plant/curing/lab QC testing (Pillar 3)."
+                        ),
+                    }
+                )
+
     if ratio_to_driver["fx_exposed_direct_share_pct"] >= 30.0:
         diagnostics.append(
             {
@@ -2087,11 +2486,12 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         diagnostics.append(
             {
                 "code": "STALE_VOLATILE_SOURCE",
-                "severity": "warning",
+                "severity": "info",
                 "metric_days": oldest["age_days"],
                 "message": (
-                    f"{len(stale_components)} component(s) rely on price data >45 days older than analysis_date "
-                    f"(oldest: '{oldest['component_name']}' at {oldest['age_days']} days). Re-verify current-month spot quotes."
+                    f"{len(stale_components)} component(s) have as_of dates >45 days before analysis_date "
+                    f"(oldest: '{oldest['component_name']}' at {oldest['age_days']} days). "
+                    "Informational transparency note: verify whether a newer market quote exists if available."
                 ),
             }
         )
@@ -2121,43 +2521,169 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             }
         )
 
+    net_boq_rate = _q2(final_net_unit_rate)
+    net_eng_rate = _q2(final_net_unit_rate / eng_to_boq) if eng_to_boq != Decimal("1") else net_boq_rate
+
+    project_out = {
+        "item_name": item_name,
+        "asker_role": asker_role,
+        "item_unit": item_unit,
+        "engineering_unit": eng_unit,
+        "engineering_to_boq_factor": float(eng_to_boq),
+        "analysis_quantity": float(analysis_qty),
+        "analysis_quantity_exact": float(analysis_qty),
+        "target_currency": target_currency,
+        "location": location_str,
+        "depth_level": depth_level_str,
+        "analysis_date": analysis_date_str,
+        "specification_summary": spec_summary_str,
+        "is_rtl": is_rtl,
+        "ui_lang": ui_lang,
+        "enforce_six_pillars": enforce_six_pillars_active,
+        "direct_labor_social_insurance_pct": float(direct_labor_ins_pct),
+        "direct_labor_social_insurance_label": direct_labor_ins_label,
+        "direct_labor_social_insurance_source_url": direct_labor_ins_url,
+    }
+    summary_out = {
+        "net_unit_rate_ex_recoverable_tax": float(net_boq_rate),
+        "net_engineering_unit_rate": float(net_eng_rate),
+        "recoverable_tax_per_unit": float(_q2(total_recoverable_tax)),
+        "non_recoverable_tax_per_unit": float(_q2(total_non_recoverable_tax)),
+        "embedded_recoverable_input_tax_per_unit": float(_q2(total_embedded_rec_input_tax)),
+        "embedded_non_recoverable_input_tax_per_unit": float(_q2(total_embedded_non_rec_input_tax)),
+        "gross_unit_rate_incl_tax": float(_q2(final_gross_unit_rate)),
+        "total_actor_margins_per_unit": float(_q2(total_margins)),
+        "total_actor_margins_share_pct": ratio_to_driver["upstream_margins_share_pct"],
+        "total_project_net_cost": float(_q2(final_net_unit_rate * analysis_qty)),
+        "total_project_gross_cost": float(_q2(final_gross_unit_rate * analysis_qty)),
+        "aace_class": aace_class,
+        "aace_label": band["label"],
+        "confidence_band_low_pct": float(band["low_pct"] * Decimal("100")),
+        "confidence_band_high_pct": float(band["high_pct"] * Decimal("100")),
+        "confidence_band_low_rate": float(low_rate),
+        "confidence_band_high_rate": float(high_rate),
+    }
+
+    # Side-by-side Execution Method Comparison (Subcontractor vs In-House Direct Labor)
+    execution_comparison: dict[str, Any] | None = None
+    if not _actor_matches_asker("Specialist Subcontractor", asker_role):
+        sub_exec_stages = [
+            st
+            for st in stage_results
+            if st["stage_type"] == "site_execution"
+            and (
+                (isinstance(st.get("margin"), dict) and float(st["margin"].get("amount_target", 0.0)) > 0.0)
+                or any(float(ad.get("amount_target", 0.0)) > 0.0 for ad in (st.get("percentage_adders") or []))
+            )
+        ]
+        if sub_exec_stages:
+            sub_stage_ids = [st["id"] for st in sub_exec_stages]
+            sub_stage_direct_boq = sum(
+                (Decimal(str(st["stage_direct_cost"])) for st in sub_exec_stages), Decimal("0")
+            )
+            sub_adders_boq = sum(
+                (
+                    Decimal(str(ad["amount_target"]))
+                    for st in sub_exec_stages
+                    for ad in (st.get("percentage_adders") or [])
+                ),
+                Decimal("0"),
+            )
+            sub_margin_boq = sum(
+                (
+                    Decimal(str(st["margin"]["amount_target"]))
+                    for st in sub_exec_stages
+                    if isinstance(st.get("margin"), dict)
+                ),
+                Decimal("0"),
+            )
+            direct_wage_ids: list[str] = []
+            direct_wages_boq = Decimal("0")
+            for st in sub_exec_stages:
+                for c in st.get("components") or []:
+                    bu = c.get("buildup")
+                    is_allowance = isinstance(bu, dict) and bu.get("type") == "worker_allowance"
+                    if c["category"] == "labor" and not is_allowance and float(c["cost_target"]) > 0.0:
+                        direct_wage_ids.append(c["id"])
+                        direct_wages_boq += Decimal(str(c["cost_target"]))
+            in_house_ins_boq = _q2(direct_wages_boq * direct_labor_ins_pct)
+            sub_stage_tot_boq = _q2(sub_stage_direct_boq + sub_adders_boq + sub_margin_boq)
+            in_house_stage_tot_boq = _q2(sub_stage_direct_boq + in_house_ins_boq)
+            in_house_net_boq = _q2(net_boq_rate - sub_adders_boq - sub_margin_boq + in_house_ins_boq)
+            in_house_net_work = _q2(in_house_net_boq / eng_to_boq) if eng_to_boq != Decimal("1") else in_house_net_boq
+            sub_stage_tot_work = _q2(sub_stage_tot_boq / eng_to_boq) if eng_to_boq != Decimal("1") else sub_stage_tot_boq
+            in_house_stage_tot_work = (
+                _q2(in_house_stage_tot_boq / eng_to_boq) if eng_to_boq != Decimal("1") else in_house_stage_tot_boq
+            )
+            delta_boq = _q2(net_boq_rate - in_house_net_boq)
+            delta_work = _q2(net_eng_rate - in_house_net_work)
+            delta_pct = (
+                float(_q2((delta_boq / net_boq_rate) * Decimal("100"))) if net_boq_rate > 0 else 0.0
+            )
+            execution_comparison = {
+                "subcontractor_stage_ids": sub_stage_ids,
+                "direct_wage_component_ids": direct_wage_ids,
+                "direct_labor_wages_boq": float(_q2(direct_wages_boq)),
+                "direct_labor_wages_work": float(
+                    _q2(direct_wages_boq / eng_to_boq) if eng_to_boq != Decimal("1") else _q2(direct_wages_boq)
+                ),
+                "direct_labor_social_insurance_pct": float(direct_labor_ins_pct),
+                "direct_labor_social_insurance_label": direct_labor_ins_label,
+                "direct_labor_social_insurance_source_url": direct_labor_ins_url,
+                "subcontractor_adders_removed_boq": float(_q2(sub_adders_boq)),
+                "subcontractor_adders_removed_work": float(
+                    _q2(sub_adders_boq / eng_to_boq) if eng_to_boq != Decimal("1") else _q2(sub_adders_boq)
+                ),
+                "subcontractor_margin_removed_boq": float(_q2(sub_margin_boq)),
+                "subcontractor_margin_removed_work": float(
+                    _q2(sub_margin_boq / eng_to_boq) if eng_to_boq != Decimal("1") else _q2(sub_margin_boq)
+                ),
+                "in_house_social_insurance_boq": float(in_house_ins_boq),
+                "in_house_social_insurance_work": float(
+                    _q2(in_house_ins_boq / eng_to_boq) if eng_to_boq != Decimal("1") else in_house_ins_boq
+                ),
+                "subcontractor_stage_total_boq": float(sub_stage_tot_boq),
+                "subcontractor_stage_total_work": float(sub_stage_tot_work),
+                "in_house_stage_total_boq": float(in_house_stage_tot_boq),
+                "in_house_stage_total_work": float(in_house_stage_tot_work),
+                "subcontractor_net_boq": float(net_boq_rate),
+                "subcontractor_net_work": float(net_eng_rate),
+                "subcontractor_total_project": float(_q2(net_boq_rate * analysis_qty)),
+                "in_house_net_boq": float(in_house_net_boq),
+                "in_house_net_work": float(in_house_net_work),
+                "in_house_total_project": float(_q2(in_house_net_boq * analysis_qty)),
+                "savings_boq": float(delta_boq),
+                "savings_work": float(delta_work),
+                "savings_total_project": float(_q2(delta_boq * analysis_qty)),
+                "savings_pct": delta_pct,
+            }
+
+    primary_inputs, calculation_steps, pillar_summary = build_primary_inputs_and_steps(
+        project_out, stage_results, summary_out, fx_rates, validated_fx_meta
+    )
+    verification_gate = build_verification_gate(
+        stage_results,
+        confidence_summary,
+        diagnostics,
+        market_reconciliation,
+        non_mean_components,
+        enforce_six_pillars=enforce_six_pillars_active,
+    )
+
     return {
         "schema_version": "1.0",
-        "project": {
-            "item_name": item_name,
-            "asker_role": asker_role,
-            "item_unit": item_unit,
-            "analysis_quantity": float(analysis_qty),
-            "analysis_quantity_exact": float(analysis_qty),
-            "target_currency": target_currency,
-            "location": location_str,
-            "depth_level": depth_level_str,
-            "analysis_date": analysis_date_str,
-            "specification_summary": spec_summary_str,
-        },
+        "project": project_out,
         "fx_rates": fx_rates,
-        "summary": {
-            "net_unit_rate_ex_recoverable_tax": float(_q2(final_net_unit_rate)),
-            "recoverable_tax_per_unit": float(_q2(total_recoverable_tax)),
-            "non_recoverable_tax_per_unit": float(_q2(total_non_recoverable_tax)),
-            "embedded_recoverable_input_tax_per_unit": float(_q2(total_embedded_rec_input_tax)),
-            "embedded_non_recoverable_input_tax_per_unit": float(_q2(total_embedded_non_rec_input_tax)),
-            "gross_unit_rate_incl_tax": float(_q2(final_gross_unit_rate)),
-            "total_actor_margins_per_unit": float(_q2(total_margins)),
-            "total_actor_margins_share_pct": ratio_to_driver["upstream_margins_share_pct"],
-            "total_project_net_cost": float(_q2(final_net_unit_rate * analysis_qty)),
-            "total_project_gross_cost": float(_q2(final_gross_unit_rate * analysis_qty)),
-            "aace_class": aace_class,
-            "aace_label": band["label"],
-            "confidence_band_low_pct": float(band["low_pct"] * Decimal("100")),
-            "confidence_band_high_pct": float(band["high_pct"] * Decimal("100")),
-            "confidence_band_low_rate": float(low_rate),
-            "confidence_band_high_rate": float(high_rate),
-        },
+        "summary": summary_out,
         "ratio_to_driver": ratio_to_driver,
         "confidence_breakdown": confidence_summary,
         "actor_waterfall": actor_waterfall,
         "stages": stage_results,
+        "primary_inputs": primary_inputs,
+        "calculation_steps": calculation_steps,
+        "pillar_summary": pillar_summary,
+        "execution_comparison": execution_comparison,
+        "verification_gate": verification_gate,
         "quote_check": quote_check,
         "market_reconciliation": market_reconciliation,
         "diagnostics": diagnostics,
@@ -2171,6 +2697,9 @@ def _fast_net_cost(
     target_currency: str,
     fx_rates: dict[str, Any],
     default_loss_mode: str = "compounding",
+    item_unit: str = "unit",
+    eng_unit: str = "unit",
+    eng_to_boq: Decimal = Decimal("1"),
 ) -> Decimal:
     """Zero-allocation Decimal pass returning exact Direct Cost (100% math parity with _evaluate_core)."""
     fx_cache: dict[str, Decimal] = {target_currency: Decimal("1")}
@@ -2183,12 +2712,37 @@ def _fast_net_cost(
 
         for comp in stage.get("components") or []:
             cost_basis = str(comp.get("cost_basis") or "per_unit").strip() or "per_unit"
-            raw_qty = _d(comp.get("quantity_per_unit"), default=Decimal("1"))
+            if (
+                comp.get("buildup") is not None
+                or comp.get("market_quotes") is not None
+                or comp.get("price_range") is not None
+                or comp.get("basis_unit") is not None
+            ):
+                rbu = resolve_component_buildup(
+                    comp=comp,
+                    cid="fast",
+                    item_unit=item_unit,
+                    eng_unit=eng_unit,
+                    eng_to_boq=eng_to_boq,
+                    cost_basis=cost_basis,
+                    parse_dec=_d,
+                    parse_str=_s,
+                    validate_url=_validate_source_url,
+                    validate_date=_validate_iso_date,
+                    error_cls=ValidationError,
+                    fast_mode=True,
+                )
+                raw_qty = rbu["boq_raw_qty"]
+                raw_uc = rbu["raw_unit_cost"]
+            else:
+                raw_q_val = comp.get("quantity_per_unit") if comp.get("quantity_per_unit") is not None else comp.get("quantity")
+                raw_qty = _d(raw_q_val, default=Decimal("1"))
+                raw_uc_val = comp.get("unit_cost") if comp.get("unit_cost") is not None else comp.get("unit_price", 0)
+                raw_uc = _d(raw_uc_val, default=Decimal("0"))
+
             conv_mult = _d(comp.get("conversion_multiplier"), default=Decimal("1"))
             effective_qty = (raw_qty if cost_basis == "per_unit" else (raw_qty / analysis_qty)) * conv_mult
 
-            raw_uc_val = comp.get("unit_cost") if comp.get("unit_cost") is not None else comp.get("unit_price", 0)
-            raw_uc = _d(raw_uc_val, default=Decimal("0"))
             disc_pct = _d(comp.get("commercial_discount_pct"), default=Decimal("0"))
             inc_tax_pct = _d(comp.get("includes_tax_pct"), default=Decimal("0"))
             comp_tax_rec = _b(comp.get("tax_recoverable"), True, "tax_recoverable")
@@ -2209,12 +2763,15 @@ def _fast_net_cost(
             loss_mode = str(comp.get("loss_mode") or stage_loss_mode or "compounding").strip() or "compounding"
             raw_losses = comp.get("losses_pct")
             if raw_losses is None:
+                lb_fast, _ = resolve_loss_breakdown(comp, "fast", _d, _s, ValidationError, fast_mode=True)
                 c_sl = (
                     comp.get("loss_pct")
                     if comp.get("loss_pct") is not None
                     else (comp.get("waste_pct") if comp.get("waste_pct") is not None else comp.get("loss_rate"))
                 )
-                if c_sl is not None:
+                if lb_fast is not None:
+                    losses = lb_fast
+                elif c_sl is not None:
                     sl = _d(c_sl)
                     losses = [sl] if sl != 0 else []
                 elif cost_basis == "per_unit" and cat_f in ("material", "consumable"):
@@ -2361,6 +2918,9 @@ def _run_sensitivity(
     target_cur = (str(data["project"].get("target_currency") or "USD").strip() or "USD").upper()
     analysis_qty = _d(data["project"].get("analysis_quantity"), default=Decimal("1"))
     default_loss_mode = str(data.get("loss_mode") or "compounding").strip() or "compounding"
+    item_unit = str(base_result["project"].get("item_unit") or "unit")
+    eng_unit = str(base_result["project"].get("engineering_unit") or item_unit)
+    eng_to_boq = _d(base_result["project"].get("engineering_to_boq_factor"), default=Decimal("1"))
 
     for cur in sorted(fx_rates.keys()):
         if cur.strip().upper() == target_cur:
@@ -2377,7 +2937,9 @@ def _run_sensitivity(
                     orig_entry["rate"] = new_str
                 else:
                     fx_rates[cur] = new_str
-                new_rate = _fast_net_cost(ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode)
+                new_rate = _fast_net_cost(
+                    ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq
+                )
                 impacts[label] = float(_q2(new_rate - base_net_rate))
         finally:
             if is_dict:
@@ -2398,7 +2960,7 @@ def _run_sensitivity(
             )
 
     cascade_weights = _compute_stage_cascade_weights(base_result["stages"])
-    ranked_comps: list[tuple[float, dict[str, Any], str]] = []
+    ranked_comps: list[tuple[float, dict[str, Any], dict[str, Any], str]] = []
     for st_idx, (st_raw, st_res) in enumerate(zip(ordered_stages, base_result["stages"])):
         raw_comps = st_raw.get("components") or []
         res_comps = st_res.get("components") or []
@@ -2407,10 +2969,10 @@ def _run_sensitivity(
         for c_raw, c_res in zip(raw_comps, res_comps):
             if c_res["cost_target"] > 0:
                 cascaded_score = c_res["cost_target"] * st_weight
-                ranked_comps.append((cascaded_score, c_raw, f"{sname} — {c_res['name']}"))
+                ranked_comps.append((cascaded_score, c_raw, c_res, f"{sname} - {c_res['name']}"))
 
     ranked_comps.sort(key=lambda item: item[0], reverse=True)
-    for _, comp_dict, label in ranked_comps[:max_component_candidates]:
+    for _, comp_dict, comp_res, label in ranked_comps[:max_component_candidates]:
         if comp_dict.get("unit_cost") is not None:
             uc_key = "unit_cost"
         elif "unit_price" in comp_dict:
@@ -2418,13 +2980,15 @@ def _run_sensitivity(
         else:
             uc_key = "unit_cost"
         has_uc = uc_key in comp_dict
-        orig_uc = comp_dict.get(uc_key, 0)
-        base_uc = _d(orig_uc, default=Decimal("0"))
+        orig_uc = comp_dict.get(uc_key)
+        base_uc = Decimal(comp_res["raw_unit_cost_exact"])
         impacts = {}
         try:
             for key, mult in (("minus_10", Decimal("0.90")), ("plus_10", Decimal("1.10")), ("plus_20", Decimal("1.20"))):
                 comp_dict[uc_key] = str(base_uc * mult)
-                new_rate = _fast_net_cost(ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode)
+                new_rate = _fast_net_cost(
+                    ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq
+                )
                 impacts[key] = float(_q2(new_rate - base_net_rate))
         finally:
             if has_uc:
@@ -2448,6 +3012,88 @@ def _run_sensitivity(
     return drivers[:8]
 
 
+def _compute_quantity_breakpoints(
+    data: dict[str, Any],
+    ordered_stages: list[dict[str, Any]],
+    base_result: dict[str, Any],
+    base_net_rate: Decimal,
+) -> dict[str, Any]:
+    """Evaluate exact economies-of-scale unit rates at 25%, 100%, and 250% of BOQ quantity."""
+    proj = base_result["project"]
+    analysis_qty = _d(proj.get("analysis_quantity_exact", proj.get("analysis_quantity")), default=Decimal("1"))
+    target_cur = str(proj.get("target_currency") or "USD").strip().upper() or "USD"
+    item_unit = str(proj.get("item_unit") or "unit")
+    eng_unit = str(proj.get("engineering_unit") or item_unit)
+    eng_to_boq = _d(proj.get("engineering_to_boq_factor"), default=Decimal("1"))
+    default_loss_mode = str(data.get("loss_mode") or "compounding").strip() or "compounding"
+    fx_rates = data.get("fx_rates") or {}
+
+    base_lump_sum_boq = Decimal("0")
+    for st in base_result.get("stages") or []:
+        for c in st.get("components") or []:
+            if c.get("cost_basis") == "lump_sum_amortized" and float(c.get("cost_target", 0.0)) > 0.0:
+                base_lump_sum_boq += Decimal(str(c["cost_target"]))
+
+    points: list[dict[str, Any]] = []
+    rate_25: Decimal | None = None
+    for mult_str, label_ar, label_en in (
+        ("0.25", "كمية صغيرة (25%)", "Small Batch (25%)"),
+        ("1.00", "الكمية المعتمدة (100%)", "Baseline Quantity (100%)"),
+        ("2.50", "كمية كبيرة (250%)", "Large Volume (250%)"),
+    ):
+        mult_d = Decimal(mult_str)
+        q_val = analysis_qty * mult_d
+        if q_val <= 0:
+            q_val = Decimal("0.01")
+        if mult_d == Decimal("1.00"):
+            net_boq = base_net_rate
+        else:
+            net_boq = _fast_net_cost(
+                ordered_stages, q_val, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq
+            )
+        if mult_d == Decimal("0.25"):
+            rate_25 = net_boq
+        net_work = _q2(net_boq / eng_to_boq) if eng_to_boq != Decimal("1") else net_boq
+        delta_boq = _q2(net_boq - base_net_rate)
+        delta_work = _q2(net_work - (_q2(base_net_rate / eng_to_boq) if eng_to_boq != Decimal("1") else base_net_rate))
+        delta_pct = float(_q2((delta_boq / base_net_rate) * Decimal("100"))) if base_net_rate > 0 else 0.0
+        inv_delta_d = (Decimal("1") / mult_d) - Decimal("1")
+        pt_cascade = 1.0
+        if base_lump_sum_boq > 0 and inv_delta_d != 0:
+            raw_cf = (net_boq - base_net_rate) / (base_lump_sum_boq * inv_delta_d)
+            if raw_cf > 0:
+                pt_cascade = float(raw_cf.quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP))
+        points.append(
+            {
+                "multiplier": float(mult_d),
+                "label_ar": label_ar,
+                "label_en": label_en,
+                "quantity_boq": float(_q2(q_val)),
+                "quantity_work": float(_q2(q_val * eng_to_boq)),
+                "net_boq": float(_q2(net_boq)),
+                "net_work": float(net_work),
+                "total_project_cost": float(_q2(_q2(net_boq) * _q2(q_val))),
+                "delta_boq": float(delta_boq),
+                "delta_work": float(delta_work),
+                "delta_pct": delta_pct,
+                "cascade_factor": pt_cascade,
+            }
+        )
+
+    fixed_cascade_factor = 1.0
+    if base_lump_sum_boq > 0 and rate_25 is not None:
+        eff_fixed_boq = (rate_25 - base_net_rate) / Decimal("3")
+        if eff_fixed_boq > 0:
+            fixed_cascade_factor = float((eff_fixed_boq / base_lump_sum_boq).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP))
+
+    return {
+        "has_fixed_costs": bool(base_lump_sum_boq > 0),
+        "base_fixed_boq": float(_q2(base_lump_sum_boq)),
+        "fixed_cascade_factor": fixed_cascade_factor,
+        "points": points,
+    }
+
+
 def analyze_cost_graph(data: dict[str, Any], include_sensitivity: bool = True) -> dict[str, Any]:
     """Validate, topologically order, and deterministically evaluate a CostAnatomy JSON graph."""
     if not isinstance(data, dict):
@@ -2457,6 +3103,7 @@ def analyze_cost_graph(data: dict[str, Any], include_sensitivity: bool = True) -
 
     result = _evaluate_core(data, _pre_sorted_stages=ordered_stages)
     base_net = Decimal(str(result["summary"]["net_unit_rate_ex_recoverable_tax"]))
+    result["quantity_breakpoints"] = _compute_quantity_breakpoints(data, ordered_stages, result, base_net)
     result["sensitivity"] = (
         _run_sensitivity(data, ordered_stages, result, base_net) if include_sensitivity else []
     )
