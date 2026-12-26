@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Dual-mode root `AGENTS.md` (separating BOQ cost-dissection skill execution from repository development) and scoped `AGENTS.md` files for `costanatomy/`, `benchmarks/`, and `tests/`.
 - Bounded QS Mind price search (`/data/prices/search.json`, required `query`, `limit` 1..15, `--type`/`--item-type` normalizing `labor` to `labour`, `ksa` alias), optional local `COSTANATOMY_QSMIND_API_KEY` (`X-API-Key` with auth-scoped local disk cache), 1-hour half-open circuit breaker exclusively on `403 {"error":"public_preview_ended"}` with silent web fallback, and Egyptian construction unit synonym normalization across `price_stats_by_unit` and exporters.
-- Dedicated GitHub Pages landing site and interactive demos workflow (`.github/workflows/pages.yml` serving `https://costanatomy.kareemsafwat.com` with `v0.0.1` skill ZIP + SHA256 and two live demos).
+- Live bilingual showcase page and interactive demos hosted at `https://kareemsafwat.com/costanatomy` (`v0.0.1` skill ZIP + SHA256 and two live demos).
 - Python 3.14 support and CI matrix coverage (`3.10`-`3.14` Ubuntu + `3.12` Windows).
 - Unit tests locking HTML-injected lookup tables, bounded QS Mind search, `X-API-Key` isolation, 1-hour half-open circuit breaker, unit normalization, and overtime exclusion from permanent-labor social insurance.
 - Deterministic Cost Graph engine (`costanatomy/engine.py`, `costanatomy/_buildup.py`) built on Python 3.10+ standard library only (`dependencies = []`) using `decimal.Decimal`.

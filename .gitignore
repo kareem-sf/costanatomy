@@ -16,6 +16,5 @@ venv/
 # Generated outputs & OS metadata
 out/
 output/
-_site/
 .DS_Store
 Thumbs.db

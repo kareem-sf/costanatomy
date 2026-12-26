@@ -41,7 +41,7 @@ dependencies = []
 costanatomy = "costanatomy.__main__:main"
 
 [project.urls]
-Homepage = "https://costanatomy.kareemsafwat.com"
+Homepage = "https://kareemsafwat.com/costanatomy"
 Repository = "https://github.com/kareem-sf/costanatomy"
 Issues = "https://github.com/kareem-sf/costanatomy/issues"
 
