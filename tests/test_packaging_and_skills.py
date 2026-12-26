@@ -76,7 +76,20 @@ class TestPackagingSkillsAndGrader(unittest.TestCase):
                 self.assertIn("costanatomy/NOTICE", names)
                 self.assertIn("costanatomy/scripts/costanatomy_run.py", names)
                 self.assertIn("costanatomy/scripts/costanatomy/engine.py", names)
+                for member in names:
+                    self.assertNotIn("demo", member.lower())
+                    self.assertFalse(member.endswith(".html"))
                 zf.extractall(extract_dir)
+
+            # Rebuilding the skill ZIP must be byte-for-byte deterministic (identical SHA256)
+            zip_out_2 = tmp / "costanatomy-skill-2.zip"
+            subprocess.run(
+                [sys.executable, str(builder_script), "--out", str(zip_out_2)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(zip_out.read_bytes(), zip_out_2.read_bytes())
 
             runner = extract_dir / "costanatomy" / "scripts" / "costanatomy_run.py"
             proc_ver = subprocess.run(

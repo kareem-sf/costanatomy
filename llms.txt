@@ -5,7 +5,7 @@
 
 ## Installation and skill archive
 
-Offline skill archive for ChatGPT, Claude, and Gemini Web/Desktop (no Python network access required): download [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) and run `python3 scripts/costanatomy_run.py analyze <graph.json> ...`.
+Offline skill archive for ChatGPT, Claude, and Gemini Web/Desktop (no Python network access required): download [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (or grab the live demos and checksum at [costanatomy.kareemsafwat.com](https://costanatomy.kareemsafwat.com)) and run `python3 scripts/costanatomy_run.py analyze <graph.json> ...`.
 
 Direct local install for Cursor, Antigravity, Claude Code, Codex, and Gemini CLI (no Git or PyPI required):
 
@@ -25,7 +25,7 @@ python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/hea
    # Bundled offline skill mode: python3 scripts/costanatomy_run.py analyze <graph.json> ...
    # Optional live QS Mind & FX helpers (15-min local disk cache; pass --no-cache to force fresh fetch):
    #   python3 -m costanatomy qsmind summary [--lang en] [--no-cache]
-   #   python3 -m costanatomy qsmind prices --country egypt --query "rebar" [--lang en] [--no-cache]
+   #   python3 -m costanatomy qsmind prices --country egypt --query "rebar" [--type material|labour|equipment] [--category <slug>] [--lang en] [--limit 15] [--no-cache]
    #   python3 -m costanatomy qsmind dir --query "curtain wall" --country egypt [--lang en] [--no-cache]
    #   python3 -m costanatomy fx [--base USD] [--target EGP] [--no-qsmind] [--no-cache]
    ```

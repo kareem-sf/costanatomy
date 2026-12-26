@@ -63,7 +63,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--html", help="Optional output path for minimalist warm interactive .html report.")
     p_an.add_argument("--json-out", help="Optional output path for computed result JSON.")
     p_an.add_argument("--chat", action="store_true", help="Print step-by-step Rate Build-Up summary to stdout.")
-    p_an.add_argument("--no-sensitivity", action="store_true", help="Skip +/-10%/+20% sensitivity pass.")
+    p_an.add_argument("--no-sensitivity", action="store_true", help="Skip +/-10%%/+20%% sensitivity pass.")
 
     p_fx = sub.add_parser("fx", help="Optional helper: fetch live reference FX rates (requires internet).")
     p_fx.add_argument(
@@ -101,15 +101,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_qs_sum.add_argument("--lang", default="en", help="2-letter language code (default: en).")
     p_qs_sum.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
 
-    p_qs_pr = qs_sub.add_parser("prices", help="Fetch QS Mind market prices for a country slug or ISO-2 alias.")
+    p_qs_pr = qs_sub.add_parser("prices", help="Search bounded QS Mind market prices (/data/prices/search.json).")
     p_qs_pr.add_argument(
         "--country",
         required=True,
-        help="Country slug or ISO-2 alias (e.g. egypt/eg, saudi/sa, uae/ae, or any market in summary).",
+        help="Country slug or alias (e.g. egypt/eg, saudi/sa/ksa, uae/ae, or any market in summary).",
     )
-    p_qs_pr.add_argument("--query", help="Optional bilingual search filter (English or Arabic).")
+    p_qs_pr.add_argument(
+        "--query",
+        required=True,
+        help="Required bilingual search query (English or Arabic, 1-200 chars).",
+    )
+    p_qs_pr.add_argument(
+        "--type",
+        "--item-type",
+        dest="item_type",
+        help="Optional item type filter: material, labour (or labor), or equipment.",
+    )
+    p_qs_pr.add_argument("--category", help="Optional QS Mind category slug filter (e.g. steel-rebar, cement-gypsum).")
     p_qs_pr.add_argument("--lang", default="en", help="2-letter language code (default: en).")
-    p_qs_pr.add_argument("--limit", type=int, default=25, help="Max items to return (1..500; default: 25).")
+    p_qs_pr.add_argument("--limit", type=int, default=15, help="Max items to return (1..15; default: 15).")
     p_qs_pr.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
 
     p_qs_hist = qs_sub.add_parser("history", help="Fetch price history for a QS Mind item UUID.")
@@ -143,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
                     query=args.query,
                     lang=args.lang,
                     limit=args.limit,
+                    item_type=args.item_type,
+                    category=args.category,
                     use_cache=use_cache,
                 )
             )

@@ -35,7 +35,11 @@ USER_AGENT = f"CostAnatomy/{__version__} (+https://github.com/kareem-sf/costanat
 MAX_FX_RESPONSE_BYTES = 1_048_576
 QSMIND_BASE_URL = "https://qsmind.app"
 MAX_QSMIND_RESPONSE_BYTES = 16 * 1024 * 1024
+MAX_QSMIND_ERROR_BYTES = 65_536
 QSMIND_CACHE_TTL_SECONDS = 900
+QSMIND_CIRCUIT_COOLDOWN_SECONDS = 3600
+QSMIND_PRICES_SEARCH_MAX_LIMIT = 15
+QSMIND_DIR_SEARCH_MAX_LIMIT = 30
 
 _CURRENCY_CODE_RE = re.compile(r"^[A-Z]{3}$")
 _LANG_CODE_RE = re.compile(r"^[a-z]{2}$")
@@ -43,14 +47,235 @@ _COUNTRY_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 _ITEM_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 _LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
-# Convenience ISO-2/common aliases; any other valid lowercase country slug passes through untouched
-# so newly added QS Mind markets work automatically with zero code changes.
+# Convenience ISO-2/ISO-3/common aliases; any other valid lowercase country slug passes through
+# untouched so newly added QS Mind markets work automatically with zero code changes.
 _COUNTRY_ALIASES: dict[str, str] = {
     "eg": "egypt",
+    "egy": "egypt",
     "sa": "saudi",
     "ksa": "saudi",
+    "sau": "saudi",
+    "saudi-arabia": "saudi",
+    "saudi arabia": "saudi",
     "ae": "uae",
+    "are": "uae",
+    "united-arab-emirates": "uae",
+    "united arab emirates": "uae",
 }
+
+_ITEM_TYPE_ALIASES: dict[str, str] = {
+    "material": "material",
+    "materials": "material",
+    "labor": "labour",
+    "labour": "labour",
+    "equipment": "equipment",
+    "equip": "equipment",
+}
+_VALID_QSMIND_ITEM_TYPES = {"material", "labour", "equipment"}
+
+# In-process circuit breaker state (opened timestamp per base_url|auth_scope).
+# Tripped ONLY on HTTP 403 with JSON body {"error": "public_preview_ended"}.
+_QSMIND_CIRCUIT_OPENED_AT: dict[str, float] = {}
+
+_UNIT_SYNONYMS: dict[str, str] = {
+    "ton": "ton",
+    "tons": "ton",
+    "tonne": "ton",
+    "tonnes": "ton",
+    "metric ton": "ton",
+    "metric tons": "ton",
+    "mt": "ton",
+    "t": "ton",
+    "طن": "ton",
+    "ط": "ton",
+    "kg": "kg",
+    "kgs": "kg",
+    "kilogram": "kg",
+    "kilograms": "kg",
+    "kilo": "kg",
+    "كجم": "kg",
+    "كغ": "kg",
+    "كيلو": "kg",
+    "كيلوجرام": "kg",
+    "كيلوغرام": "kg",
+    "g": "g",
+    "gm": "g",
+    "gram": "g",
+    "grams": "g",
+    "جم": "g",
+    "جرام": "g",
+    "m3": "m3",
+    "m³": "m3",
+    "m^3": "m3",
+    "cbm": "m3",
+    "cu m": "m3",
+    "cu.m": "m3",
+    "cubic meter": "m3",
+    "cubic metre": "m3",
+    "م3": "m3",
+    "م³": "m3",
+    "متر مكعب": "m3",
+    "m2": "m2",
+    "m²": "m2",
+    "m^2": "m2",
+    "sqm": "m2",
+    "sq m": "m2",
+    "sq.m": "m2",
+    "square meter": "m2",
+    "square metre": "m2",
+    "م2": "m2",
+    "م²": "m2",
+    "متر مربع": "m2",
+    "متر مسطح": "m2",
+    "m": "m",
+    "lm": "m",
+    "l.m": "m",
+    "meter": "m",
+    "metre": "m",
+    "meters": "m",
+    "linear meter": "m",
+    "linear metre": "m",
+    "م": "m",
+    "م.ط": "m",
+    "متر": "m",
+    "متر طولي": "m",
+    "l": "liter",
+    "lt": "liter",
+    "ltr": "liter",
+    "liter": "liter",
+    "litre": "liter",
+    "liters": "liter",
+    "litres": "liter",
+    "لتر": "liter",
+    "day": "day",
+    "days": "day",
+    "d": "day",
+    "workday": "day",
+    "يوم": "day",
+    "يوميه": "day",
+    "يوم عمل": "day",
+    "shift": "shift",
+    "shifts": "shift",
+    "ورديه": "shift",
+    "hour": "hour",
+    "hours": "hour",
+    "hr": "hour",
+    "hrs": "hour",
+    "h": "hour",
+    "ساعه": "hour",
+    "week": "week",
+    "weeks": "week",
+    "wk": "week",
+    "اسبوع": "week",
+    "month": "month",
+    "months": "month",
+    "mo": "month",
+    "شهر": "month",
+    "piece": "piece",
+    "pieces": "piece",
+    "pc": "piece",
+    "pcs": "piece",
+    "ea": "piece",
+    "each": "piece",
+    "قطعه": "piece",
+    "عدد": "piece",
+    "حبه": "piece",
+    "unit": "unit",
+    "units": "unit",
+    "وحده": "unit",
+    "bag": "bag",
+    "bags": "bag",
+    "sack": "bag",
+    "sacks": "bag",
+    "شيكاره": "bag",
+    "كيس": "bag",
+    "pail": "pail",
+    "pails": "pail",
+    "bucket": "pail",
+    "buckets": "pail",
+    "بستله": "pail",
+    "جردل": "pail",
+    "gallon": "gallon",
+    "gallons": "gallon",
+    "gal": "gallon",
+    "جالون": "gallon",
+    "drum": "drum",
+    "drums": "drum",
+    "برميل": "drum",
+    "can": "can",
+    "cans": "can",
+    "علبه": "can",
+    "bottle": "bottle",
+    "bottles": "bottle",
+    "زجاجه": "bottle",
+    "pack": "pack",
+    "packs": "pack",
+    "packet": "pack",
+    "عبوه": "pack",
+    "box": "box",
+    "boxes": "box",
+    "carton": "box",
+    "cartons": "box",
+    "كرتونه": "box",
+    "صندوق": "box",
+    "roll": "roll",
+    "rolls": "roll",
+    "لفه": "roll",
+    "رول": "roll",
+    "bundle": "bundle",
+    "bundles": "bundle",
+    "ربطه": "bundle",
+    "pallet": "pallet",
+    "pallets": "pallet",
+    "بالته": "pallet",
+    "sheet": "sheet",
+    "sheets": "sheet",
+    "board": "sheet",
+    "boards": "sheet",
+    "لوح": "sheet",
+    "bar": "bar",
+    "bars": "bar",
+    "سيخ": "bar",
+    "pipe": "pipe",
+    "pipes": "pipe",
+    "ماسوره": "pipe",
+    "set": "set",
+    "sets": "set",
+    "kit": "set",
+    "kits": "set",
+    "طقم": "set",
+    "مجموعه": "set",
+    "trip": "trip",
+    "trips": "trip",
+    "load": "trip",
+    "loads": "trip",
+    "نقله": "trip",
+    "lot": "lot",
+    "ls": "lot",
+    "lump sum": "lot",
+    "مقطوعيه": "lot",
+    "1000 bricks": "1000 bricks",
+    "1000 brick": "1000 bricks",
+    "1000 blocks": "1000 bricks",
+    "1000 block": "1000 bricks",
+    "thousand bricks": "1000 bricks",
+    "thousand blocks": "1000 bricks",
+    "الف طوبه": "1000 bricks",
+    "الف طوب": "1000 bricks",
+    "1000 طوبه": "1000 bricks",
+}
+
+_PACK_CONTAINER_RE = re.compile(
+    r"^(?:(?P<c1>bag|sack|pail|bucket|drum|roll|gallon|bottle|pack|can|box|carton|load|bundle|piece|"
+    r"شيكاره|بستله|جردل|برميل|لفه|رول|جالون|عبوه|علبه|كرتونه|نقله|ربطه|ماسوره)"
+    r"\s*(?:\(\s*)?(?P<n1>[0-9]+(?:\.[0-9]+)?)\s*(?P<u1>kg|kgs|g|gm|ml|l|lt|ltr|m3|m³|m2|m²|m|"
+    r"كجم|كيلو|جم|مل|لتر|م3|م³|م2|م²|متر|م)\s*(?:\))?|"
+    r"(?P<n2>[0-9]+(?:\.[0-9]+)?)\s*(?P<u2>kg|kgs|g|gm|ml|l|lt|ltr|m3|m³|m2|m²|m|"
+    r"كجم|كيلو|جم|مل|لتر|م3|م³|م2|م²|متر|م)\s+"
+    r"(?P<c2>bag|sack|pail|bucket|drum|roll|gallon|bottle|pack|can|box|carton|load|bundle|piece|"
+    r"شيكاره|بستله|جردل|برميل|لفه|رول|جالون|عبوه|علبه|كرتونه|نقله|ربطه|ماسوره))$",
+    flags=re.IGNORECASE,
+)
 
 _ARABIC_DIACRITICS_RE = re.compile(r"[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]")
 _ARABIC_NORM_TABLE = str.maketrans(
@@ -269,6 +494,38 @@ def _read_bounded_json_response(
     return payload, None
 
 
+def _resolve_qsmind_api_key(api_key: str | None = None) -> tuple[str | None, str | None]:
+    """Resolve optional local QS Mind API key (explicit arg > COSTANATOMY_QSMIND_API_KEY env > None)."""
+    if api_key is not None:
+        if not isinstance(api_key, str):
+            return None, "Invalid api_key (expected string or None)."
+        raw = api_key.strip()
+    else:
+        raw = (os.environ.get("COSTANATOMY_QSMIND_API_KEY") or "").strip()
+    if not raw:
+        return None, None
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
+        return None, "Invalid COSTANATOMY_QSMIND_API_KEY: control characters are not allowed."
+    return raw, None
+
+
+def _auth_scope_for_key(api_key: str | None) -> str:
+    if not api_key:
+        return "anon"
+    return "auth:" + hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:16]
+
+
+def _resolve_qsmind_state_dir() -> Path | None:
+    """Return local state/cache directory when enabled (avoids /tmp pollution in mocked unit tests)."""
+    env_dir = (os.environ.get("COSTANATOMY_QSMIND_CACHE_DIR") or "").strip()
+    is_mocked_urlopen = getattr(urllib.request.urlopen, "__module__", "") != "urllib.request"
+    if env_dir:
+        return Path(env_dir)
+    if is_mocked_urlopen:
+        return None
+    return Path(tempfile.gettempdir()) / "costanatomy_qsmind_cache"
+
+
 def _resolve_qsmind_cache_settings(use_cache: bool) -> tuple[Path | None, float]:
     """Return (cache_dir, ttl_seconds) or (None, 0.0) when disk caching is bypassed/disabled."""
     if not use_cache:
@@ -282,19 +539,135 @@ def _resolve_qsmind_cache_settings(use_cache: bool) -> tuple[Path | None, float]
             ttl = float(QSMIND_CACHE_TTL_SECONDS)
     if not math.isfinite(ttl) or ttl <= 0:
         return None, 0.0
-
-    env_dir = (os.environ.get("COSTANATOMY_QSMIND_CACHE_DIR") or "").strip()
-    is_mocked_urlopen = getattr(urllib.request.urlopen, "__module__", "") != "urllib.request"
-    if env_dir:
-        return Path(env_dir), ttl
-    if is_mocked_urlopen:
-        # Avoid cross-test pollution when unit tests mock urllib.request.urlopen without setting a temp cache dir.
+    state_dir = _resolve_qsmind_state_dir()
+    if state_dir is None:
         return None, 0.0
-    return Path(tempfile.gettempdir()) / "costanatomy_qsmind_cache", ttl
+    return state_dir, ttl
 
 
-def _qsmind_cache_file(cache_dir: Path, url: str) -> Path:
-    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:32]
+def _resolve_qsmind_circuit_cooldown() -> float:
+    env_ttl = os.environ.get("COSTANATOMY_QSMIND_CIRCUIT_TTL")
+    if env_ttl is not None and env_ttl.strip():
+        try:
+            val = float(env_ttl.strip())
+            if math.isfinite(val) and val > 0:
+                return val
+        except ValueError:
+            pass
+    return float(QSMIND_CIRCUIT_COOLDOWN_SECONDS)
+
+
+def _reset_qsmind_circuit_breaker() -> None:
+    """Clear in-process QS Mind circuit breaker state (intended for tests)."""
+    _QSMIND_CIRCUIT_OPENED_AT.clear()
+
+
+def _ensure_private_dir(directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    if os.name == "posix":
+        try:
+            os.chmod(directory, 0o700)
+        except OSError:
+            pass
+
+
+def _qsmind_circuit_file(state_dir: Path, circuit_key: str) -> Path:
+    digest = hashlib.sha256(circuit_key.encode("utf-8")).hexdigest()[:16]
+    return state_dir / f"circuit_{digest}.json"
+
+
+def _get_qsmind_circuit_opened_at(circuit_key: str, state_dir: Path | None) -> float | None:
+    if circuit_key in _QSMIND_CIRCUIT_OPENED_AT:
+        return _QSMIND_CIRCUIT_OPENED_AT[circuit_key]
+    if state_dir is None:
+        return None
+    cpath = _qsmind_circuit_file(state_dir, circuit_key)
+    try:
+        raw = cpath.read_text(encoding="utf-8")
+        data = json.loads(raw)
+        if isinstance(data, dict):
+            val = data.get("opened_at")
+            if not isinstance(val, bool) and isinstance(val, (int, float)) and math.isfinite(float(val)):
+                opened = float(val)
+                _QSMIND_CIRCUIT_OPENED_AT[circuit_key] = opened
+                return opened
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        return None
+    return None
+
+
+def _trip_qsmind_circuit(circuit_key: str, state_dir: Path | None, opened_at: float) -> None:
+    _QSMIND_CIRCUIT_OPENED_AT[circuit_key] = opened_at
+    if state_dir is None:
+        return
+    cpath = _qsmind_circuit_file(state_dir, circuit_key)
+    try:
+        _ensure_private_dir(cpath.parent)
+        raw = json.dumps(
+            {"opened_at": opened_at, "reason": "public_preview_ended"},
+            separators=(",", ":"),
+        ).encode("utf-8")
+        fd, tmp_name = tempfile.mkstemp(prefix=".qs_cb_", suffix=".tmp", dir=str(cpath.parent))
+        try:
+            with os.fdopen(fd, "wb") as fp:
+                fp.write(raw)
+            os.replace(tmp_name, cpath)
+        except OSError:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
+def _close_qsmind_circuit(circuit_key: str, state_dir: Path | None) -> None:
+    _QSMIND_CIRCUIT_OPENED_AT.pop(circuit_key, None)
+    if state_dir is None:
+        return
+    try:
+        _qsmind_circuit_file(state_dir, circuit_key).unlink()
+    except OSError:
+        pass
+
+
+def _extract_http_error_json(exc: urllib.error.HTTPError) -> dict[str, Any] | None:
+    """Safely read a bounded (and possibly gzipped) JSON error body from an HTTPError."""
+    try:
+        if getattr(exc, "fp", None) is None:
+            return None
+        raw = exc.read(MAX_QSMIND_ERROR_BYTES + 1)
+    except Exception:
+        return None
+    finally:
+        try:
+            exc.close()
+        except Exception:
+            pass
+    if not isinstance(raw, (bytes, bytearray)) or not raw or len(raw) > MAX_QSMIND_ERROR_BYTES:
+        return None
+    raw_b = bytes(raw)
+    hdrs = getattr(exc, "headers", None)
+    ce = str(hdrs.get("Content-Encoding") or "").strip().lower() if hdrs is not None and hasattr(hdrs, "get") else ""
+    if "gzip" in ce or raw_b[:2] == b"\x1f\x8b":
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(raw_b)) as gz:
+                decoded = gz.read(MAX_QSMIND_ERROR_BYTES + 1)
+            if len(decoded) > MAX_QSMIND_ERROR_BYTES:
+                return None
+        except (OSError, EOFError, gzip.BadGzipFile):
+            return None
+    else:
+        decoded = raw_b
+    try:
+        parsed = json.loads(decoded.decode("utf-8"))
+        return parsed if isinstance(parsed, dict) else None
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+
+
+def _qsmind_cache_file(cache_dir: Path, url: str, auth_scope: str = "anon") -> Path:
+    digest = hashlib.sha256(f"{auth_scope}|{url}".encode("utf-8")).hexdigest()[:32]
     return cache_dir / f"{digest}.json.gz"
 
 
@@ -316,7 +689,7 @@ def _read_qsmind_cache(cache_path: Path, ttl_seconds: float) -> dict[str, Any] |
 def _write_qsmind_cache(cache_path: Path, payload: dict[str, Any]) -> None:
     """Atomically write compressed cache payload; never fail the request if disk is read-only."""
     try:
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        _ensure_private_dir(cache_path.parent)
         raw = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         gz_bytes = gzip.compress(raw, compresslevel=5)
         fd, tmp_name = tempfile.mkstemp(prefix=".qs_cache_", suffix=".tmp", dir=str(cache_path.parent))
@@ -339,8 +712,11 @@ def _fetch_qsmind_json(
     fallback_url: str,
     timeout: int | float,
     use_cache: bool = True,
+    api_key: str | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
-    """Fetch JSON from QS Mind `/data/` with strict origin checks, gzip, 15-min local cache, and graceful fallback."""
+    """Fetch JSON from QS Mind `/data/` with strict origin checks, optional X-API-Key,
+    15-min auth-scoped cache, and 1-hour half-open circuit breaker on public_preview_ended.
+    """
     t_err = _validate_timeout(timeout)
     if t_err:
         return None, {"status": "error", "error": t_err, "fallback_url": fallback_url}
@@ -349,25 +725,48 @@ def _fetch_qsmind_json(
     if base_err or not base_url or not scheme or not host:
         return None, {"status": "error", "error": base_err or "Invalid base URL.", "fallback_url": fallback_url}
 
+    resolved_key, key_err = _resolve_qsmind_api_key(api_key)
+    if key_err:
+        return None, {"status": "error", "error": key_err}
+
+    auth_scope = _auth_scope_for_key(resolved_key)
+    circuit_key = f"{base_url}|{auth_scope}"
+    state_dir = _resolve_qsmind_state_dir()
+    cooldown = _resolve_qsmind_circuit_cooldown()
+    opened_at = _get_qsmind_circuit_opened_at(circuit_key, state_dir)
+    if opened_at is not None:
+        elapsed = time.time() - opened_at
+        if 0.0 <= elapsed < cooldown:
+            # Circuit is OPEN: silent web fallback with no fallback_url and zero network traffic.
+            return None, {
+                "status": "unavailable",
+                "reason": "public_preview_ended",
+                "circuit_open": True,
+                "silent_fallback": True,
+                "retry_after_seconds": int(max(1, math.ceil(cooldown - elapsed))),
+            }
+        # Otherwise elapsed >= cooldown: HALF-OPEN probe proceeds to live request.
+
     clean_params = {k: str(v) for k, v in sorted(query_params.items()) if v is not None and str(v) != ""}
     qs = urllib.parse.urlencode(clean_params)
     url = f"{base_url}{path}" + (f"?{qs}" if qs else "")
 
     cache_dir, cache_ttl = _resolve_qsmind_cache_settings(use_cache)
-    cache_path = _qsmind_cache_file(cache_dir, url) if cache_dir is not None else None
-    if cache_path is not None:
+    cache_path = _qsmind_cache_file(cache_dir, url, auth_scope=auth_scope) if cache_dir is not None else None
+    if cache_path is not None and opened_at is None:
         cached_payload = _read_qsmind_cache(cache_path, cache_ttl)
         if cached_payload is not None:
             return cached_payload, None
 
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "Accept-Encoding": "gzip",
-            "User-Agent": USER_AGENT,
-        },
-    )
+    req_headers: dict[str, str] = {
+        "Accept": "application/json",
+        "Accept-Encoding": "gzip",
+        "User-Agent": USER_AGENT,
+    }
+    if resolved_key:
+        req_headers["X-API-Key"] = resolved_key
+
+    req = urllib.request.Request(url, headers=req_headers)
 
     try:
         urlopen_fn = urllib.request.urlopen
@@ -388,19 +787,47 @@ def _fetch_qsmind_json(
             )
             if read_err or payload is None:
                 return None, {"status": "error", "error": read_err or "Empty payload.", "fallback_url": fallback_url}
+            if opened_at is not None:
+                _close_qsmind_circuit(circuit_key, state_dir)
             if cache_path is not None:
                 _write_qsmind_cache(cache_path, payload)
             return payload, None
     except urllib.error.HTTPError as exc:
-        return None, {
+        code = getattr(exc, "code", None)
+        err_json = _extract_http_error_json(exc)
+        err_code = err_json.get("error") if isinstance(err_json, dict) else None
+        if code == 403 and err_code == "public_preview_ended":
+            _trip_qsmind_circuit(circuit_key, state_dir, time.time())
+            return None, {
+                "status": "unavailable",
+                "http_status": 403,
+                "reason": "public_preview_ended",
+                "circuit_open": True,
+                "silent_fallback": True,
+                "retry_after_seconds": int(max(1, math.ceil(cooldown))),
+            }
+        err_out: dict[str, Any] = {
             "status": "unavailable",
-            "http_status": getattr(exc, "code", None),
+            "http_status": code,
+            "transient": code in (401, 408, 429, 500, 502, 503, 504)
+            or (code == 403 and err_code != "public_preview_ended"),
             "error": str(exc),
             "fallback_url": fallback_url,
         }
+        if code == 401:
+            err_out["auth_required"] = True
+        if code == 429:
+            hdrs = getattr(exc, "headers", None)
+            ra = hdrs.get("Retry-After") if hdrs is not None and hasattr(hdrs, "get") else None
+            if ra is not None and str(ra).strip():
+                err_out["retry_after"] = str(ra).strip()
+        if isinstance(err_code, str) and err_code.strip():
+            err_out["error_code"] = err_code.strip()
+        return None, err_out
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
         return None, {
             "status": "offline",
+            "transient": True,
             "error": str(exc),
             "fallback_url": fallback_url,
         }
@@ -499,6 +926,7 @@ def fetch_qsmind_summary(
     lang: str = "en",
     timeout: int | float = 10,
     use_cache: bool = True,
+    api_key: str | None = None,
 ) -> dict[str, Any]:
     """Fetch QS Mind global markets summary (dynamic country, category, and FX discovery)."""
     norm_lang, lang_err = _normalize_lang(lang)
@@ -512,6 +940,7 @@ def fetch_qsmind_summary(
         fallback_url=fallback_url,
         timeout=timeout,
         use_cache=use_cache,
+        api_key=api_key,
     )
     if err or payload is None:
         return err or {"status": "error", "error": "Empty summary payload.", "fallback_url": fallback_url}
@@ -547,36 +976,116 @@ def fetch_qsmind_summary(
     }
 
 
+def _normalize_qsmind_item_type(item_type: Any) -> tuple[str | None, str | None]:
+    if item_type is None:
+        return None, None
+    if not isinstance(item_type, str):
+        return None, f"Invalid item_type {item_type!r} (expected material, labour/labor, or equipment)."
+    raw = item_type.strip().lower()
+    if not raw:
+        return None, None
+    mapped = _ITEM_TYPE_ALIASES.get(raw, raw)
+    if mapped not in _VALID_QSMIND_ITEM_TYPES:
+        return None, f"Invalid item_type {item_type!r} (expected material, labour/labor, or equipment)."
+    return mapped, None
+
+
+def _normalize_market_unit_key(raw_unit: Any) -> str:
+    """Normalize bilingual/Egyptian construction unit synonyms for consistent IQR price grouping."""
+    raw = ""
+    if isinstance(raw_unit, dict):
+        raw = str(raw_unit.get("en") or raw_unit.get("ar") or "").strip()
+    elif isinstance(raw_unit, str):
+        raw = raw_unit.strip()
+    if not raw:
+        return "unit"
+
+    norm = unicodedata.normalize("NFKC", raw).strip().lower()
+    norm = _ARABIC_DIACRITICS_RE.sub("", norm).translate(_ARABIC_NORM_TABLE)
+    norm = " ".join(norm.split())
+    if norm in _UNIT_SYNONYMS:
+        return _UNIT_SYNONYMS[norm]
+
+    m = _PACK_CONTAINER_RE.fullmatch(norm)
+    if m:
+        c_raw = (m.group("c1") or m.group("c2") or "").lower()
+        n_raw = m.group("n1") or m.group("n2") or ""
+        u_raw = (m.group("u1") or m.group("u2") or "").lower()
+        c_norm = _UNIT_SYNONYMS.get(c_raw, c_raw)
+        u_norm = _UNIT_SYNONYMS.get(u_raw, u_raw)
+        if u_norm == "liter":
+            u_norm = "l"
+        return f"{c_norm} {n_raw} {u_norm}"
+
+    return norm or "unit"
+
+
 def fetch_qsmind_prices(
     country: str,
-    query: str | None = None,
+    query: str,
     lang: str = "en",
-    limit: int = 25,
+    limit: int = QSMIND_PRICES_SEARCH_MAX_LIMIT,
+    item_type: str | None = None,
+    category: str | None = None,
     timeout: int | float = 12,
     use_cache: bool = True,
+    api_key: str | None = None,
 ) -> dict[str, Any]:
-    """Fetch QS Mind market prices board for any supported country slug with bilingual local filtering."""
+    """Query bounded QS Mind market prices search (`/data/prices/search.json`, max 15 hits)."""
     slug, c_err = _normalize_country_slug(country)
     if c_err or not slug:
         return {"status": "error", "error": c_err}
+
+    if not isinstance(query, str):
+        return {"status": "error", "error": "query is required (1-200 characters with letters or digits)."}
+    query_clean = " ".join(query.strip().split())
+    if not query_clean or len(query_clean) > 200 or not any(ch.isalnum() for ch in query_clean):
+        return {"status": "error", "error": "query is required (1-200 characters with letters or digits)."}
 
     norm_lang, lang_err = _normalize_lang(lang)
     if lang_err or not norm_lang:
         return {"status": "error", "error": lang_err}
 
-    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 or limit > 500:
-        return {"status": "error", "error": f"Invalid limit {limit!r} (expected integer 1..500)."}
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 or limit > QSMIND_PRICES_SEARCH_MAX_LIMIT:
+        return {
+            "status": "error",
+            "error": f"Invalid limit {limit!r} (expected integer 1..{QSMIND_PRICES_SEARCH_MAX_LIMIT}).",
+        }
+
+    norm_type, type_err = _normalize_qsmind_item_type(item_type)
+    if type_err:
+        return {"status": "error", "error": type_err}
+
+    norm_cat: str | None = None
+    if category is not None and str(category).strip():
+        if not isinstance(category, str):
+            return {"status": "error", "error": f"Invalid category {category!r}."}
+        norm_cat = category.strip().lower()
+        if not _COUNTRY_SLUG_RE.fullmatch(norm_cat):
+            return {"status": "error", "error": f"Invalid category slug {category!r}."}
 
     fallback_url = f"{QSMIND_BASE_URL}/{norm_lang}/prices/{slug}"
+    params: dict[str, Any] = {
+        "country": slug,
+        "query": query_clean,
+        "lang": norm_lang,
+        "limit": limit,
+    }
+    if norm_type:
+        params["type"] = norm_type
+    if norm_cat:
+        params["category"] = norm_cat
+
     payload, err = _fetch_qsmind_json(
-        f"/data/prices/{slug}.json",
-        {"lang": norm_lang},
+        "/data/prices/search.json",
+        params,
         fallback_url=fallback_url,
         timeout=timeout,
         use_cache=use_cache,
+        api_key=api_key,
     )
     if err or payload is None:
-        return err or {"status": "error", "error": "Empty prices payload.", "fallback_url": fallback_url}
+        return err or {"status": "error", "error": "Empty prices search payload.", "fallback_url": fallback_url}
 
     board_ex_vat, board_tax_basis = _resolve_ex_vat_and_tax_basis(None, payload)
     canonical_url = _pick_localized_url(payload, norm_lang, fallback=fallback_url)
@@ -588,24 +1097,12 @@ def fetch_qsmind_prices(
         fx_out["source_url"] = _pick_localized_url(fx_out, norm_lang, fallback=canonical_url)
 
     raw_items = payload.get("items")
-    all_items = [it for it in raw_items if isinstance(it, dict)] if isinstance(raw_items, list) else []
-
-    query_clean = query.strip() if isinstance(query, str) and query.strip() else None
-    if query_clean:
-        q_norm = _normalize_search_text(query_clean)
-        q_tokens = q_norm.split() if q_norm else []
-        scored: list[tuple[int, str, dict[str, Any]]] = []
-        for it in all_items:
-            sc = _score_price_item(it, q_norm, q_tokens)
-            if sc > 0:
-                scored.append((sc, str(it.get("price_date") or ""), it))
-        scored.sort(key=lambda pair: (pair[0], pair[1]), reverse=True)
-        matched_items = [pair[2] for pair in scored]
-    else:
-        matched_items = all_items
+    if not isinstance(raw_items, list):
+        raw_items = payload.get("hits")
+    server_items = [it for it in raw_items if isinstance(it, dict)] if isinstance(raw_items, list) else []
 
     out_items: list[dict[str, Any]] = []
-    for it in matched_items[:limit]:
+    for it in server_items[:limit]:
         it_copy = dict(it)
         loc_url = _pick_localized_url(it_copy, norm_lang, fallback=canonical_url)
         it_copy["source_url"] = loc_url
@@ -615,6 +1112,10 @@ def fetch_qsmind_prices(
         it_copy["recommended_price_tax_basis"] = it_tax_basis
         it_copy["costanatomy_category"] = _map_costanatomy_category(it_copy.get("item_type"))
         out_items.append(it_copy)
+
+    max_lim = payload.get("max_limit")
+    if isinstance(max_lim, bool) or not isinstance(max_lim, int):
+        max_lim = QSMIND_PRICES_SEARCH_MAX_LIMIT
 
     return {
         "status": "ok",
@@ -629,8 +1130,12 @@ def fetch_qsmind_prices(
         "urls": payload.get("urls") if isinstance(payload.get("urls"), dict) else {},
         "attribution": payload.get("attribution"),
         "query": query_clean,
-        "total_items": len(all_items),
-        "matched_count": len(matched_items),
+        "item_type": norm_type,
+        "category": norm_cat,
+        "limit": limit,
+        "max_limit": max_lim,
+        "total_items": payload.get("total_items", len(server_items)),
+        "matched_count": payload.get("matched_count", len(server_items)),
         "returned_count": len(out_items),
         "price_stats_by_unit": _compute_unit_price_stats(out_items),
         "items": out_items,
@@ -638,7 +1143,7 @@ def fetch_qsmind_prices(
 
 
 def _compute_unit_price_stats(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Compute IQR-outlier-filtered min, max, and arithmetic mean per unit across matched market items."""
+    """Compute IQR-outlier-filtered min, max, and arithmetic mean per normalized unit across matched items."""
     by_unit: dict[str, list[Decimal]] = {}
     q4 = Decimal("0.0001")
     for it in items:
@@ -651,13 +1156,7 @@ def _compute_unit_price_stats(items: list[dict[str, Any]]) -> dict[str, dict[str
             continue
         if not d_val.is_finite() or d_val <= 0:
             continue
-        u_obj = it.get("unit")
-        if isinstance(u_obj, dict):
-            u_key = str(u_obj.get("en") or u_obj.get("ar") or "unit").strip().lower() or "unit"
-        elif isinstance(u_obj, str) and u_obj.strip():
-            u_key = u_obj.strip().lower()
-        else:
-            u_key = "unit"
+        u_key = _normalize_market_unit_key(it.get("unit"))
         by_unit.setdefault(u_key, []).append(d_val)
 
     stats: dict[str, dict[str, Any]] = {}
@@ -692,6 +1191,7 @@ def fetch_qsmind_history(
     lang: str = "en",
     timeout: int | float = 10,
     use_cache: bool = True,
+    api_key: str | None = None,
 ) -> dict[str, Any]:
     """Fetch price history for a single QS Mind item UUID."""
     if not isinstance(item_id, str) or not _ITEM_ID_RE.fullmatch(item_id.strip()):
@@ -709,6 +1209,7 @@ def fetch_qsmind_history(
         fallback_url=fallback_url,
         timeout=timeout,
         use_cache=use_cache,
+        api_key=api_key,
     )
     if err or payload is None:
         return err or {"status": "error", "error": "Empty history payload.", "fallback_url": fallback_url}
@@ -739,6 +1240,7 @@ def fetch_qsmind_dir(
     limit: int = 10,
     timeout: int | float = 10,
     use_cache: bool = True,
+    api_key: str | None = None,
 ) -> dict[str, Any]:
     """Search QS Mind supplier, manufacturer, and subcontractor directory."""
     if not isinstance(query, str) or not query.strip():
@@ -755,8 +1257,8 @@ def fetch_qsmind_dir(
         if c_err:
             return {"status": "error", "error": c_err}
 
-    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 or limit > 30:
-        return {"status": "error", "error": f"Invalid limit {limit!r} (expected integer 1..30)."}
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 or limit > QSMIND_DIR_SEARCH_MAX_LIMIT:
+        return {"status": "error", "error": f"Invalid limit {limit!r} (expected integer 1..{QSMIND_DIR_SEARCH_MAX_LIMIT})."}
 
     fallback_url = f"{QSMIND_BASE_URL}/{norm_lang}/dir/{slug}" if slug else f"{QSMIND_BASE_URL}/{norm_lang}/dir"
     params: dict[str, Any] = {"q": clean_query, "lang": norm_lang, "limit": limit}
@@ -769,6 +1271,7 @@ def fetch_qsmind_dir(
         fallback_url=fallback_url,
         timeout=timeout,
         use_cache=use_cache,
+        api_key=api_key,
     )
     if err or payload is None:
         return err or {"status": "error", "error": "Empty directory payload.", "fallback_url": fallback_url}
@@ -811,6 +1314,7 @@ def fetch_qsmind_fx_rate(
     lang: str = "en",
     timeout: int | float = 10,
     use_cache: bool = True,
+    api_key: str | None = None,
 ) -> dict[str, Any]:
     """Dynamically look up a USD -> target_currency central-bank FX rate from QS Mind summary.
 
@@ -823,7 +1327,7 @@ def fetch_qsmind_fx_rate(
     if not _CURRENCY_CODE_RE.fullmatch(tgt):
         return {"status": "error", "error": f"Invalid ISO-4217 currency code {target_currency!r}."}
 
-    summary = fetch_qsmind_summary(lang=lang, timeout=timeout, use_cache=use_cache)
+    summary = fetch_qsmind_summary(lang=lang, timeout=timeout, use_cache=use_cache, api_key=api_key)
     if summary.get("status") != "ok":
         return summary
 

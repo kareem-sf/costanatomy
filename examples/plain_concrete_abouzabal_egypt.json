@@ -491,7 +491,7 @@
           "loss_mode": "compounding",
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://mawanmasr.com/",
+          "source_url": "https://mawanmasr.com/product-category/irons/",
           "as_of": "2026-12-23"
         },
         {
@@ -558,7 +558,7 @@
         },
         {
           "id": "vibrator_curing_plant",
-          "name": "إيجار هزاز خرسانة ميكانيكي ومضخة ومياه معالجة 7 أيام (شامل البنزين)",
+          "name": "إيجار هزاز خرسانة ميكانيكي ومضخة ومياه معالجة 7 أيام (إيجار جاف + 6 لتر بنزين 92 بسعر 24.50 ج.م/لتر)",
           "category": "equipment",
           "pillar": 3,
           "cost_basis": "per_unit",

@@ -95,14 +95,21 @@ def build_skill_zip(out_zip: Path) -> Path:
         entries.append((py_path, f"costanatomy/scripts/costanatomy/{py_path.name}"))
 
     out_zip.parent.mkdir(parents=True, exist_ok=True)
+    fixed_dt = (2026, 12, 26, 0, 0, 0)
     with zipfile.ZipFile(str(out_zip), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for src_file, arcname in entries:
             if not src_file.is_file():
                 raise FileNotFoundError(f"Missing required asset for skill archive: {src_file}")
-            zf.write(str(src_file), arcname=arcname)
+            raw_bytes = src_file.read_bytes().replace(b"\r\n", b"\n")
+            zinfo = zipfile.ZipInfo(arcname, date_time=fixed_dt)
+            zinfo.compress_type = zipfile.ZIP_DEFLATED
+            zinfo.create_system = 3
+            zinfo.external_attr = 0o644 << 16
+            zf.writestr(zinfo, raw_bytes)
 
-        runner_info = zipfile.ZipInfo("costanatomy/scripts/costanatomy_run.py")
+        runner_info = zipfile.ZipInfo("costanatomy/scripts/costanatomy_run.py", date_time=fixed_dt)
         runner_info.compress_type = zipfile.ZIP_DEFLATED
+        runner_info.create_system = 3
         runner_info.external_attr = 0o755 << 16
         zf.writestr(runner_info, RUNNER_SCRIPT.encode("utf-8"))
 

@@ -24,7 +24,7 @@ This repository has two distinct modes. Pick one before responding:
 ## Hard engineering invariants
 
 - **Zero external runtime dependencies (`dependencies = []`)**: All `.py` files under `costanatomy/`, `benchmarks/`, `tests/`, and `scripts/` must import only Python 3.10+ standard library modules and intra-repo packages (verified by AST scan in `tests/test_packaging_and_skills.py` and `benchmarks/run_eitl_behavioral_evals.py`).
-- **Python 3.10-3.13 + multi-OS parity**: CI tests Python 3.10-3.13 on Ubuntu and Python 3.12 on Windows (`PYTHONUTF8=1`). Never use PEP 701 f-string syntax (no backslashes or identical nested quotes inside `{...}`; bind locals first) and avoid Python 3.11+-only stdlib APIs (`tomllib`, `datetime.UTC`, `StrEnum`, `Self`, `ExceptionGroup`).
+- **Python 3.10-3.14 + multi-OS parity**: CI tests Python 3.10-3.14 on Ubuntu and Python 3.12 on Windows (`PYTHONUTF8=1`). Never use PEP 701 f-string syntax (no backslashes or identical nested quotes inside `{...}`; bind locals first), escape literal `%` as `%%` in `argparse` help strings (Python 3.14), and avoid Python 3.11+-only stdlib APIs (`tomllib`, `datetime.UTC`, `StrEnum`, `Self`, `ExceptionGroup`).
 - **Zero hardcoding**: Never hardcode country tax/social-insurance rates, customs duties, wages, or commodity prices in Python.
 
 ## Sync, packaging & version rules

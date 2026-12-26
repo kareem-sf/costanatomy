@@ -36,6 +36,7 @@ jobs:
           python benchmarks/run_benchmarks.py
           python -m build
           python scripts/build_skill_zip.py -o dist/costanatomy-skill.zip
+          sha256sum dist/costanatomy-skill.zip | sed 's|dist/||' > dist/costanatomy-skill.zip.sha256
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3

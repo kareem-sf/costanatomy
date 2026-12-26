@@ -1130,6 +1130,25 @@ class TestCostAnatomyEngine(unittest.TestCase):
                                 "output_unit": "m3",
                             },
                         },
+                        {
+                            "id": "night_ot",
+                            "name": "Evening Overtime Shift",
+                            "category": "labor",
+                            "basis_unit": "engineering",
+                            "currency": "EGP",
+                            "buildup": {
+                                "type": "overtime_shift",
+                                "crew_daily_wage_quotes": [1000.0, 1000.0],
+                                "standard_shift_hours": 8.0,
+                                "overtime_hours": 2.0,
+                                "overtime_multiplier": 1.5,
+                                "crew_headcount": 2.0,
+                                "evening_meal_per_worker": 62.5,
+                                "occurrence_share": 0.4,
+                                "daily_output": 20.0,
+                                "output_unit": "m3",
+                            },
+                        },
                     ],
                     "percentage_adders": [
                         {"name": "Contracting Social Ins", "basis": "stage_direct", "pct": 0.10}
@@ -1140,28 +1159,29 @@ class TestCostAnatomyEngine(unittest.TestCase):
         }
         res = analyze_cost_graph(base, include_sensitivity=False)
         # mat = 100/m2, mob = 10/m2 => s1 = 110.00
-        # crew = (1000/20)*0.1 = 5.00/m2; housing = (100*(2/20))*0.1 = 1.00/m2 => s2 direct = 6.00/m2
-        # s2 adder = 0.60, s2 pre_margin = 6.60, s2 margin = 0.66 => total sub net = 117.26/m2
-        self.assertAlmostEqual(res["summary"]["net_unit_rate_ex_recoverable_tax"], 117.26, places=2)
+        # crew = (1000/20)*0.1 = 5.00/m2; housing = (100*(2/20))*0.1 = 1.00/m2
+        # night_ot = (0.4 * ((1000/8)*2*1.5 + 2*62.5) / 20) * 0.1 = (0.4 * 500 / 20) * 0.1 = 1.00/m2
+        # s2 direct = 7.00/m2; s2 adder = 0.70; s2 pre_margin = 7.70; s2 margin = 0.77 => total sub net = 118.47/m2
+        self.assertAlmostEqual(res["summary"]["net_unit_rate_ex_recoverable_tax"], 118.47, places=2)
         ec = res["execution_comparison"]
         self.assertIsNotNone(ec)
-        # Direct wages exclude worker_allowance: only crew = 5.00/m2 -> 18.75% = 0.94/m2
-        # In-house net = 117.26 - 0.60 - 0.66 + 0.94 = 116.94/m2 (savings = 0.32/m2)
+        # Direct wages exclude BOTH worker_allowance AND overtime_shift: only crew = 5.00/m2 -> 18.75% = 0.94/m2
+        # In-house net = 118.47 - 0.70 - 0.77 + 0.94 = 117.94/m2 (savings = 0.53/m2)
         self.assertEqual(ec["direct_wage_component_ids"], ["crew"])
         self.assertAlmostEqual(ec["direct_labor_wages_boq"], 5.00, places=2)
         self.assertAlmostEqual(ec["in_house_social_insurance_boq"], 0.94, places=2)
-        self.assertAlmostEqual(ec["subcontractor_net_boq"], 117.26, places=2)
-        self.assertAlmostEqual(ec["in_house_net_boq"], 116.94, places=2)
-        self.assertAlmostEqual(ec["savings_boq"], 0.32, places=2)
+        self.assertAlmostEqual(ec["subcontractor_net_boq"], 118.47, places=2)
+        self.assertAlmostEqual(ec["in_house_net_boq"], 117.94, places=2)
+        self.assertAlmostEqual(ec["savings_boq"], 0.53, places=2)
 
-        # Quantity breakpoints: 25% (250 m2 -> mob=40 -> +30 = 147.26), 100% (117.26), 250% (2500 m2 -> mob=4 -> -6 = 111.26)
+        # Quantity breakpoints: 25% (250 m2 -> mob=40 -> +30 = 148.47), 100% (118.47), 250% (2500 m2 -> mob=4 -> -6 = 112.47)
         qbp = res["quantity_breakpoints"]
         self.assertTrue(qbp["has_fixed_costs"])
         self.assertAlmostEqual(qbp["fixed_cascade_factor"], 1.0, places=4)
         pts = {pt["multiplier"]: pt for pt in qbp["points"]}
-        self.assertAlmostEqual(pts[0.25]["net_boq"], 147.26, places=2)
-        self.assertAlmostEqual(pts[1.0]["net_boq"], 117.26, places=2)
-        self.assertAlmostEqual(pts[2.5]["net_boq"], 111.26, places=2)
+        self.assertAlmostEqual(pts[0.25]["net_boq"], 148.47, places=2)
+        self.assertAlmostEqual(pts[1.0]["net_boq"], 118.47, places=2)
+        self.assertAlmostEqual(pts[2.5]["net_boq"], 112.47, places=2)
 
         # Specialist Subcontractor as Asker suppresses subcontractor-vs-inhouse comparison
         g_sub = copy.deepcopy(base)
