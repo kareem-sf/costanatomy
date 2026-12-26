@@ -304,7 +304,7 @@ def render_chat_markdown(result: dict[str, Any]) -> str:
                 )
                 lines.append(
                     f"- **التنفيذ بعمالة الشركة الذاتية** (بحذف هامش مقاول الباطن وتمويل مستخلصاته وتأمينات المقاولات، "
-                    f"وإضافة تأمينات العمالة الدائمة {wrap_ltr_math(f'{ins_pct_val:.2f}%')} بقيمة {wrap_ltr_math(f'{ins_work:,.2f}')} {eng_rate_lbl}): "
+                    f"وإضافة تأمينات العمالة الدائمة على الأجور الأساسية {wrap_ltr_math(f'{ins_pct_val:.2f}%')} بقيمة {wrap_ltr_math(f'{ins_work:,.2f}')} {eng_rate_lbl}): "
                     f"**{wrap_ltr_math(f'{inh_work:,.2f}')} {eng_rate_lbl}** "
                     f"(**{wrap_ltr_math(f'{inh_boq:,.2f}')} {boq_rate_lbl}** | إجمالي الكمية: {wrap_ltr_math(f'{inh_tot:,.2f}')} {cur_lbl})"
                 )
@@ -320,7 +320,7 @@ def render_chat_markdown(result: dict[str, Any]) -> str:
                     f"(إجمالي الكمية: {wrap_ltr_math(f'{sub_tot:,.2f}')} {cur_lbl})"
                 )
                 lines.append(
-                    f"- **التنفيذ بعمالة الشركة الذاتية** (تأمينات العمالة الدائمة {wrap_ltr_math(f'{ins_pct_val:.2f}%')} = "
+                    f"- **التنفيذ بعمالة الشركة الذاتية** (تأمينات العمالة الدائمة على الأجور الأساسية {wrap_ltr_math(f'{ins_pct_val:.2f}%')} = "
                     f"{wrap_ltr_math(f'{ins_boq:,.2f}')} {boq_rate_lbl}): **{wrap_ltr_math(f'{inh_boq:,.2f}')} {boq_rate_lbl}** "
                     f"(إجمالي الكمية: {wrap_ltr_math(f'{inh_tot:,.2f}')} {cur_lbl})"
                 )
@@ -338,7 +338,7 @@ def render_chat_markdown(result: dict[str, Any]) -> str:
                 )
                 lines.append(
                     f"- **In-House Direct Labor** (removes subcontractor margin, financing & contracting insurance; "
-                    f"applies permanent-payroll insurance {ins_pct_val:.2f}% = {ins_work:,.2f} {eng_rate_lbl}): "
+                    f"applies permanent-payroll insurance on base wages {ins_pct_val:.2f}% = {ins_work:,.2f} {eng_rate_lbl}): "
                     f"**{inh_work:,.2f} {eng_rate_lbl}** (**{inh_boq:,.2f} {boq_rate_lbl}** | Full Qty: {inh_tot:,.2f} {cur_lbl})"
                 )
                 sav_dir = "In-House Saving" if sav_boq >= 0 else "In-House Premium"
@@ -351,7 +351,7 @@ def render_chat_markdown(result: dict[str, Any]) -> str:
                     f"- **Labor-Only Subcontractor:** **{sub_boq:,.2f} {boq_rate_lbl}** (Full Qty: {sub_tot:,.2f} {cur_lbl})"
                 )
                 lines.append(
-                    f"- **In-House Direct Labor** (permanent-payroll insurance {ins_pct_val:.2f}% = {ins_boq:,.2f} {boq_rate_lbl}): "
+                    f"- **In-House Direct Labor** (permanent-payroll insurance on base wages {ins_pct_val:.2f}% = {ins_boq:,.2f} {boq_rate_lbl}): "
                     f"**{inh_boq:,.2f} {boq_rate_lbl}** (Full Qty: {inh_tot:,.2f} {cur_lbl})"
                 )
                 sav_dir = "In-House Saving" if sav_boq >= 0 else "In-House Premium"

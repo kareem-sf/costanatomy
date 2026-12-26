@@ -175,7 +175,7 @@
         },
         {
           "id": "quarry_tipper_haul",
-          "name": "نولون نقل السن والرمل بالقلاب من المحاجر لمحطة الخلط (نقلتان × 12 م3 شامل السولار 22.50 ج.م/لتر)",
+          "name": "نولون نقل السن والرمل بالقلاب من المحاجر لمحطة الخلط (إيجار جاف للقلاب + 100 لتر سولار بسعر 22.50 ج.م/لتر، نقلتان × 12 م3)",
           "category": "logistics",
           "pillar": 1,
           "cost_basis": "per_unit",
@@ -247,7 +247,7 @@
       "components": [
         {
           "id": "batch_plant_line",
-          "name": "تشغيل خط الخلط المركزي واللودر والمولد (شامل سولار 22.50 ج.م/لتر)",
+          "name": "تشغيل خط الخلط المركزي واللودر والمولد (إيجار جاف + 160 لتر سولار بسعر 22.50 ج.م/لتر)",
           "category": "equipment",
           "pillar": 3,
           "cost_basis": "per_unit",
@@ -308,7 +308,7 @@
         },
         {
           "id": "transit_mixer_trucks",
-          "name": "نقل الخرسانة للموقع بعربات الميكسر (9-10 م3 شاملة السولار 22.50 ج.م/لتر)",
+          "name": "نقل الخرسانة للموقع بعربات الميكسر (إيجار جاف للميكسر 9-10 م3 + 40 لتر سولار بسعر 22.50 ج.م/لتر)",
           "category": "logistics",
           "pillar": 1,
           "cost_basis": "per_unit",
@@ -479,7 +479,7 @@
           "delivery_basis": "warehouse",
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://mawanmasr.com/",
+          "source_url": "https://mawanmasr.com/product-category/irons/",
           "as_of": "2026-12-23"
         },
         {
@@ -1058,7 +1058,7 @@
         },
         {
           "id": "night_lighting_generator",
-          "name": "مولد كهرباء محمول 7 ك.ف.أ وكشافات إنارة ليلية للسهرة (شامل بنزين 92 بسعر 24.50 ج.م/لتر)",
+          "name": "مولد كهرباء محمول 7 ك.ف.أ وكشافات إنارة ليلية للسهرة (إيجار جاف + 12 لتر بنزين 92 بسعر 24.50 ج.م/لتر)",
           "category": "equipment",
           "pillar": 5,
           "cost_basis": "per_unit",

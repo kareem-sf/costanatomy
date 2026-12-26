@@ -2602,8 +2602,9 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             for st in sub_exec_stages:
                 for c in st.get("components") or []:
                     bu = c.get("buildup")
-                    is_allowance = isinstance(bu, dict) and bu.get("type") == "worker_allowance"
-                    if c["category"] == "labor" and not is_allowance and float(c["cost_target"]) > 0.0:
+                    bu_type = bu.get("type") if isinstance(bu, dict) else None
+                    is_excluded_from_base_ins = bu_type in ("worker_allowance", "overtime_shift")
+                    if c["category"] == "labor" and not is_excluded_from_base_ins and float(c["cost_target"]) > 0.0:
                         direct_wage_ids.append(c["id"])
                         direct_wages_boq += Decimal(str(c["cost_target"]))
             in_house_ins_boq = _q2(direct_wages_boq * direct_labor_ins_pct)

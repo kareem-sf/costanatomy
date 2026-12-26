@@ -66,11 +66,11 @@ Once scope is clear, present a **short Proposed Analysis Plan** containing **ONL
 
 Resolve all live market inputs using this adaptive 3-tier waterfall without hardcoding country, currency, or tax presets:
 
-1. **Tier 1 - QS Mind Prices & FX (Dynamic Market Discovery):**
+1. **Tier 1 - QS Mind Prices & FX (Dynamic Market Discovery, Bounded Search):**
    - Check `https://qsmind.app/data/prices/summary.json` (CLI: `python3 -m costanatomy qsmind summary`) to dynamically discover every market and currency covered on QS Mind.
-   - Whenever `project.location` falls in a covered QS Mind market, check QS Mind Prices first for materials, labor wages, equipment rentals, and central-bank FX:
-     - **Local CLI / agent mode:** run `python3 -m costanatomy qsmind prices --country <slug_or_iso> --query "<term>" --lang <en|ar>` (note `price_stats_by_unit`, which provides outlier-filtered `low`, `high`, and `mean` across matched items of the same unit) and `python3 -m costanatomy fx --base USD --target <CUR>`. QS Mind JSON responses are automatically cached locally on disk for 15 minutes (`900s` TTL, gzip-compressed) for instant repeat lookups within a session; pass `--no-cache` to force a fresh live fetch.
-     - **Bundled offline skill mode:** fetch `https://qsmind.app/data/prices/{country}.json?lang={lang}` or `https://qsmind.app/{lang}/prices/{country}` (or query `site:qsmind.app/{lang}/prices`).
+   - Whenever `project.location` falls in a covered QS Mind market, query bounded QS Mind search first for materials, labor wages, equipment rentals, and central-bank FX:
+     - **Local CLI / agent mode:** run `python3 -m costanatomy qsmind prices --country <slug_or_alias> --query "<term>" [--type material|labour|equipment] [--category <slug>] --lang <en|ar> [--limit 15]` (supports aliases `eg`, `sa`/`ksa`, `ae`; `--type labor` normalizes to `labour`; `limit` is capped at `15`; `price_stats_by_unit` normalizes unit synonyms and computes outlier-filtered `low`, `high`, and `mean`) and `python3 -m costanatomy fx --base USD --target <CUR>`. Responses are cached locally on disk for 15 minutes (`900s` TTL, gzip-compressed, auth-scoped; pass `--no-cache` to bypass). Power users with a personal key may optionally set local environment variable `COSTANATOMY_QSMIND_API_KEY` (sent via `X-API-Key`; never embed keys in files or prompts).
+     - **Bundled offline skill / web-chat mode:** use bounded search `https://qsmind.app/data/prices/search.json?country={country}&query={term}&lang={lang}&limit=15` (plus optional `&type=material|labour|equipment` or `&category={slug}`; never request retired full-country dumps). Batch lookups into **6 to 10 focused queries** per BOQ dissection. If QS Mind returns `403` (`public_preview_ended`), `429`, or any network/access block, **stop querying QS Mind immediately and fall back silently to Tier 3 open web Market Price Survey** without retries, warnings, or extra commentary (the CLI connector also enforces an automatic 1-hour half-open circuit breaker on `403 {"error":"public_preview_ended"}`).
    - **Adaptive tax basis:** read `ex_vat` dynamically from the payload (`recommended_price_tax_basis`): when `ex_vat: true`, set `price_tax_basis: "ex_vat"` and `includes_tax_pct: 0.0`; if `ex_vat: false`, set `price_tax_basis: "vat_inclusive"` and strip the verified statutory VAT rate via `includes_tax_pct`.
    - **Canonical citation rule:** pass QS Mind's canonical URL directly into `source_url` (`item["urls"][lang]` / `item["source_url"]`, `exchange_rate["source_url"]`). Tag `source_tier: "official_bulletin"`, `confidence: "official_index"`, `as_of: item.price_date`, and map `item_type: "labour"` -> `"labor"`.
 2. **Tier 2 - QS Mind Directory (Suppliers, Manufacturers & Subcontractors):**
@@ -97,7 +97,7 @@ Set `"strict_primary_buildup": true` and `"enforce_six_pillars": true` on `proje
 - **Pillar 2 (`pillar: 2`) - Trade Fixings, Fasteners & Joint Accessories:**
   - Never hide trade consumables inside lump-sum guesses. Price primary trade accessories explicitly (for example: carpentry nails `مسمار خشابي`, steel strapping `شنبر حزم صاج`, tie wire `سلك رباط`, steel stakes `أوتاد حديد`, form release oil `زيت فك`, chalk string `خيط علام`, polyethylene joint tape `شريط لحام المشمع`, spacers, welding rods, sealants).
 - **Pillar 3 (`pillar: 3`) - Execution Plant, Compaction, Curing, Lab QC & Gear Mobilization:**
-  - Build continuous plant via `"buildup": {"type": "equipment_productivity", "equipment_count": ..., "market_quotes": [...], "daily_fuel_liters": ..., "fuel_price_per_liter": ..., "daily_operator_cost": ..., "daily_output": ..., "output_unit": ...}` (including concrete pumps, mechanical vibrators + fuel, curing water tankers + spray pumps/hoses).
+  - Build continuous plant via `"buildup": {"type": "equipment_productivity", "equipment_count": ..., "market_quotes": [...], "daily_fuel_liters": ..., "fuel_price_per_liter": ..., "daily_operator_cost": ..., "daily_output": ..., "output_unit": ...}` (including concrete pumps, mechanical vibrators + fuel, curing water tankers + spray pumps/hoses). Whenever `daily_fuel_liters > 0` is modeled separately on top of `market_quotes`, confirm the daily rental quotes are dry rental (`إيجار جاف`) and label the line explicitly as dry rental plus fuel (never write `"شامل السولار"` / fuel-inclusive on a dry-rental + separate-fuel component).
   - In Full Factory Raw-Material Dissection (`L3_DEEP_RAW`) of ready-mix or factory-converted products, model commercial plant/factory fixed overhead & standby capacity (plant depreciation, land lease, standby mixer fleet, summer water chilling, plant QC lab, working-capital financing) as an explicit, zeroable `equipment_productivity` component so the dissected rate reconciles transparently with commercial delivered market prices while letting the engineer zero it out in Excel or the Interactive Web Page to inspect bare site-plant operating cost.
   - Build timber/metal shuttering depreciation via `"buildup": {"type": "reuses", "material_qty_per_use": ..., "reuses_count": ..., "output_unit": ...}`, discrete gear/formwork mobilization & demobilization trips via `cost_basis: "lump_sum_amortized"`, and mandatory accredited lab QC tests (e.g. concrete cube crushing tests).
 - **Pillar 4 (`pillar: 4`) - Fully Burdened Crew Build-Up & Net Site Hours:**
@@ -106,8 +106,8 @@ Set `"strict_primary_buildup": true` and `"enforce_six_pillars": true` on `proje
 - **Pillar 5 (`pillar: 5`) - Off-Hours / Night-Pour Overtime, Night Lighting, Supervision & Surveying:**
   - Model evening/off-hours pour continuation or restricted-access shifts via `"buildup": {"type": "overtime_shift", "crew_daily_wage_quotes": [...], "standard_shift_hours": 8.0, "overtime_hours": ..., "overtime_multiplier": 1.5, "crew_headcount": ..., "evening_meal_per_worker": ..., "occurrence_share": ..., "daily_output": ..., "output_unit": ...}`, alongside night lighting/generator rental, direct gang foreman (`ريس عمال`), and leveling surveyor (`فني مساحة`).
 - **Pillar 6 (`pillar: 6`) - Statutory Levies, Retention Financing & Subcontractor Margin:**
-  - Include statutory contracting levies (such as Contractors' Social Insurance `تأمينات المقاولات`, non-recoverable withholding tax differential `فرق خصم المنبع` on informal crews, and progress-payment / retention financing cost) as sourced `percentage_adders`, apply net subcontractor profit/risk `margin` once on subcontracted packages (`0%` for in-house direct execution), and keep recoverable statutory output VAT isolated on the final cumulative stage.
-  - Whenever site execution is subcontracted (`stage_type: "site_execution"` with subcontractor levies or margin), also survey the country's statutory employer social insurance rate on permanent direct payroll and pass `project.direct_labor_social_insurance_pct` (plus `direct_labor_social_insurance_label` and `direct_labor_social_insurance_source_url`, never hardcoded). The engine automatically builds a side-by-side **Execution Method Comparison (Subcontractor vs. In-House Direct Labor)** across Chat, Excel (Sheet 1 Table E with editable blue `%` cell), and the Interactive Web Page, alongside automatic **Economies-of-Scale Quantity Breakpoints (25% / 100% / 250%)** in Excel Sheet 3 and HTML and **3 Site-Type Presets** (`Remote Site` / `In-City` / `Urban Site`) in HTML.
+  - Include genuine statutory contracting levies (such as Contractors' Social Insurance `تأمينات المقاولات` and progress-payment / retention financing cost) as sourced `percentage_adders`, apply net subcontractor profit/risk `margin` once on subcontracted packages (`0%` for in-house direct execution), and keep recoverable statutory output VAT isolated on the final cumulative stage. Do **not** load withholding tax (`ضريبة الخصم والتحصيل تحت حساب الضريبة`) or withholding-tax differentials onto Direct Cost, because withholding tax is a creditable advance payment against annual income tax rather than a project Direct Cost.
+  - Whenever site execution is subcontracted (`stage_type: "site_execution"` with subcontractor levies or margin), also survey the country's statutory employer social insurance rate on permanent direct payroll and pass `project.direct_labor_social_insurance_pct` (plus `direct_labor_social_insurance_label` and `direct_labor_social_insurance_source_url`, never hardcoded). The engine applies this permanent-payroll rate strictly to base crew wages (excluding `worker_allowance` and incidental `overtime_shift` / `السهرات`) and automatically builds a side-by-side **Execution Method Comparison (Subcontractor vs. In-House Direct Labor)** across Chat, Excel (Sheet 1 Table E with editable blue `%` cell), and the Interactive Web Page, alongside automatic **Economies-of-Scale Quantity Breakpoints (25% / 100% / 250%)** in Excel Sheet 3 and HTML and **3 Site-Type Presets** (`Remote Site` / `In-City` / `Urban Site`) in HTML.
 
 ### Physical Stoichiometry, Engineering Unit Conversion & Tax Symmetry
 
@@ -183,7 +183,7 @@ Save the Cost Graph JSON to a hidden temporary/scratch path, populate `project.o
           "delivery_basis": "ex_factory",
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/cement",
+          "source_url": "https://qsmind.app/ar/prices/egypt/cement-gypsum",
           "as_of": "2026-12-23"
         },
         {
@@ -234,7 +234,7 @@ Save the Cost Graph JSON to a hidden temporary/scratch path, populate `project.o
           "tax_recoverable": false,
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+          "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship",
           "as_of": "2026-12-23",
           "buildup": {
             "type": "crew_productivity",
@@ -300,7 +300,7 @@ Save the Cost Graph JSON to a hidden temporary/scratch path, populate `project.o
 Validated by `costanatomy/engine.py`:
 
 - `project.enforce_six_pillars` (optional boolean): enforces all 6 engineering pillars (`1..6`) and 6-pillar completeness checks.
-- `project.direct_labor_social_insurance_pct` (optional decimal in `[0, 1]`, default `0.0`): live-surveyed employer social insurance rate on permanent direct payroll used for side-by-side Subcontractor vs. In-House Direct Labor comparison (with optional `direct_labor_social_insurance_label` and `direct_labor_social_insurance_source_url`).
+- `project.direct_labor_social_insurance_pct` (optional decimal in `[0, 1]`, default `0.0`): live-surveyed employer social insurance rate on permanent base crew wages (excluding `worker_allowance` and `overtime_shift`) used for side-by-side Subcontractor vs. In-House Direct Labor comparison (with optional `direct_labor_social_insurance_label` and `direct_labor_social_insurance_source_url`).
 - `pillar` (optional integer `1..6` on `stage`, `component`, `percentage_adder`, `margin`): maps line items to Pillars 1 through 6.
 - `component.category`: `"material"` | `"labor"` | `"equipment"` | `"logistics"` | `"energy"` | `"consumable"` | `"subcontract"` | `"other"`.
 - `confidence`: `"verified_quote"` | `"official_index"` | `"benchmark"` | `"assumed"`.

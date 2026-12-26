@@ -737,9 +737,9 @@ class TestCostAnatomyExporters(unittest.TestCase):
                                     "loss_reason": "تفتيش البوابات وانتظار الصب",
                                 },
                                 "crew": [
-                                    {"role": "نجار مسلح", "count": 1, "market_quotes": [650.0, 750.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
-                                    {"role": "فورمجي", "count": 2, "market_quotes": [600.0, 700.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
-                                    {"role": "عامل عادي", "count": 5, "market_quotes": [400.0, 500.0], "source_url": "https://qsmind.app/ar/prices/egypt/labour", "as_of": "2026-12-23"},
+                                    {"role": "نجار مسلح", "count": 1, "market_quotes": [650.0, 750.0], "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship", "as_of": "2026-12-23"},
+                                    {"role": "فورمجي", "count": 2, "market_quotes": [600.0, 700.0], "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship", "as_of": "2026-12-23"},
+                                    {"role": "عامل عادي", "count": 5, "market_quotes": [400.0, 500.0], "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship", "as_of": "2026-12-23"},
                                 ],
                             },
                         },
@@ -778,7 +778,7 @@ class TestCostAnatomyExporters(unittest.TestCase):
                             "unit": "وردية",
                             "price_tax_basis": "ex_vat",
                             "confidence": "benchmark",
-                            "source_url": "https://qsmind.app/ar/prices/egypt/labour",
+                            "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship",
                             "as_of": "2026-12-23",
                             "buildup": {
                                 "type": "overtime_shift",

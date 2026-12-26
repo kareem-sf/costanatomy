@@ -8,14 +8,16 @@
 
 # CostAnatomy
 
-`v0.0.1` · English | [العربية](README.ar.md)
+`v0.0.1` · [Live Demo & Download](https://costanatomy.kareemsafwat.com) · English | [العربية](README.ar.md)
 
 Give your AI assistant one construction BOQ item, a city, a quantity, and your role. CostAnatomy performs a live Market Price Survey and 6-pillar first-principles Rate Build-Up (materials + freight/handling, trade fixings, execution plant/curing/QC, burdened crew wages + housing/transport/meals/PPE, off-hours overtime/supervision, and statutory levies/margin) to Direct Cost, plus automatic Subcontractor vs. In-House Direct Labor comparison and Economies-of-Scale Quantity Breakpoints (25% / 100% / 250%). Results export as a 3-sheet QS Rate Build-Up Excel workbook (live formulas with cached values and financial color coding), a minimalist warm interactive web report (System/Light/Dark modes, 3 Site-Type Presets, and automatic Arabic RTL / English LTR), and Bidi-proof step-by-step equations in chat. The assistant proposes a clean engineering plan and waits for your `Approve`, then runs a zero-dependency Python 3.10+ engine (`decimal.Decimal`) so the model never performs arithmetic in text.
 
 Ask your assistant:
 > Dissect 1,500 m2 of thermal-break stick curtain wall (6063-T6 aluminum + 6+12+6 mm Low-E Argon DGU) in New Cairo for me as a Main Contractor. Check a supplier quote of 24,500 EGP/m2.
 
-CostAnatomy builds a 7-stage, 6-pillar graph from primary aluminum billet to site hoisting and computes **18,461.97 EGP/m2** Direct Cost (2,267.26 EGP/m2 upstream margin, 2,584.68 EGP/m2 recoverable VAT kept separate; **16,076.30 EGP/m2** via in-house direct labor). That puts the 24,500 EGP/m2 quote **+32.7%** above Direct Cost, against a 16,500 to 22,500 EGP/m2 local market envelope.
+CostAnatomy builds a 7-stage, 6-pillar graph from primary aluminum billet to site hoisting and computes **18,461.97 EGP/m2** Direct Cost (2,267.26 EGP/m2 upstream margin, 2,584.68 EGP/m2 recoverable VAT kept separate; **16,060.27 EGP/m2** via in-house direct labor). That puts the 24,500 EGP/m2 quote **+32.7%** above Direct Cost, against a 16,500 to 22,500 EGP/m2 local market envelope.
+
+Explore two live interactive reports (New Cairo curtain wall + New Capital plain concrete) and grab the verified `v0.0.1` offline skill archive with SHA256 checksum at [costanatomy.kareemsafwat.com](https://costanatomy.kareemsafwat.com).
 
 <p align="center"><img src="assets/report_preview.png" alt="CostAnatomy interactive HTML report preview for a thermal-break stick curtain wall in New Cairo" width="860"></p>
 
@@ -56,7 +58,7 @@ python3 -m costanatomy analyze examples/plain_concrete_nac_egypt.json \
   --xlsx out/plain_concrete_nac.xlsx --html out/plain_concrete_nac.html --chat
 python3 -m costanatomy analyze examples/curtain_wall_egypt.json \
   --xlsx out/curtain_wall.xlsx --html out/curtain_wall.html --chat
-python3 -m costanatomy qsmind prices --country egypt --query "rebar"
+python3 -m costanatomy qsmind prices --country egypt --query "rebar" --limit 15
 python3 -m costanatomy fx --base USD --target EGP
 python3 -m unittest
 ```

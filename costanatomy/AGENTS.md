@@ -27,7 +27,7 @@ Scoped rules for editing the core Python 3.10+ standard-library package (`depend
   - Loss precedence: `comp.losses_pct` > `comp.loss_breakdown` > single comp loss > stage loss (stage inheritance applies ONLY to `cost_basis == "per_unit"` with `category in ("material", "consumable")`).
   - If `basis_unit` is omitted on a `buildup` component and `buildup.output_unit == eng_unit != item_unit`, `_buildup.py` auto-flips `basis_unit` to `"engineering"`.
   - Tagging ANY pillar (`1..6`) auto-activates `enforce_six_pillars_active`.
-  - `execution_comparison` applies `project.direct_labor_social_insurance_pct` only to `category == "labor"` components excluding `buildup.type == "worker_allowance"`.
+  - `execution_comparison` applies `project.direct_labor_social_insurance_pct` only to `category == "labor"` components excluding `buildup.type in ("worker_allowance", "overtime_shift")`.
   - Keep `STALE_VOLATILE_SOURCE` at `severity: "info"` in `engine.py` (grader applies benchmark penalty separately); keep `verification_gate["passed"]` ignoring `crew_productivity_buildup` while `strict_all_passed` requires all checks.
 
 ## Triple-surface parity & exporter gotchas (`export_*.py`)
@@ -49,8 +49,8 @@ Scoped rules for editing the core Python 3.10+ standard-library package (`depend
 
 ## Connectors & CLI (`connectors.py`, `__main__.py`)
 
-- Enforce HTTPS-only same-host redirects (loopback HTTP allowed only for `COSTANATOMY_QSMIND_BASE_URL`), `16 MiB` raw + decompressed gzip cap on QS Mind, `1 MiB` FX cap, and strict regex validators.
-- Preserve atomic `.json.gz` 15-min disk cache (`COSTANATOMY_QSMIND_CACHE_TTL`, `COSTANATOMY_QSMIND_CACHE_DIR`, `--no-cache`) and the unit-test hook (`urlopen.__module__ != "urllib.request"` bypasses `_STRICT_HTTPS_OPENER` and disables default temp cache).
+- Enforce HTTPS-only same-host redirects (loopback HTTP allowed only for `COSTANATOMY_QSMIND_BASE_URL`), `16 MiB` raw + decompressed gzip cap on QS Mind, `1 MiB` FX cap, bounded `/data/prices/search.json` (`query` required, `limit` `1..15`, `type`/`item_type` with `labor`->`labour`, `ksa`->`saudi`), optional local `COSTANATOMY_QSMIND_API_KEY` via `X-API-Key` (never leaked), 1-hour half-open circuit breaker ONLY on `403 {"error":"public_preview_ended"}` (silent web fallback without `fallback_url`; `429`/`401`/`502`-HTML stay transient), and strict regex validators.
+- Preserve atomic `.json.gz` 15-min auth-scoped disk cache (`COSTANATOMY_QSMIND_CACHE_TTL`, `COSTANATOMY_QSMIND_CACHE_DIR`, `--no-cache`) and the unit-test hook (`urlopen.__module__ != "urllib.request"` bypasses `_STRICT_HTTPS_OPENER` and disables default temp cache/circuit disk files).
 - Keep `_ensure_utf8_stdio()` for Windows `cp1252` Arabic safety, FX QS Mind primary + `open.er-api.com` fallback, and exit codes (`0` ok, `1` transient offline/unavailable/not_found, `2` validation/input/error).
 - Remember Python 3.10/3.11 f-string compatibility: never put backslashes or matching quotes inside `{...}`.
 

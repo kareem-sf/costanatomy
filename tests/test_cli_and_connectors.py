@@ -8,20 +8,26 @@ import io
 import json
 import os
 import tempfile
+import time
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from unittest import mock
 
 from costanatomy import __version__
-from costanatomy.__main__ import main as cli_main
+from costanatomy.__main__ import build_parser, main as cli_main
 from costanatomy.connectors import (
     MAX_FX_RESPONSE_BYTES,
     MAX_QSMIND_RESPONSE_BYTES,
+    QSMIND_CIRCUIT_COOLDOWN_SECONDS,
+    QSMIND_PRICES_SEARCH_MAX_LIMIT,
     USER_AGENT,
     _SameOriginLoopbackRedirectHandler,
     _StrictHTTPSRedirectHandler,
+    _normalize_market_unit_key,
+    _reset_qsmind_circuit_breaker,
     fetch_fx_rates,
     fetch_qsmind_dir,
     fetch_qsmind_fx_rate,
@@ -59,6 +65,21 @@ class _FakeHTTPResponse:
 
 
 class TestCLIAndConnectors(unittest.TestCase):
+    def setUp(self) -> None:
+        _reset_qsmind_circuit_breaker()
+
+    def tearDown(self) -> None:
+        _reset_qsmind_circuit_breaker()
+
+    def test_python314_argparse_help_builds_cleanly(self) -> None:
+        parser = build_parser()
+        self.assertIn("costanatomy", parser.format_help())
+        for argv in (["--help"], ["analyze", "--help"], ["qsmind", "prices", "--help"], ["fx", "--help"]):
+            buf = io.StringIO()
+            with mock.patch("sys.stdout", buf), self.assertRaises(SystemExit) as cm:
+                cli_main(argv)
+            self.assertEqual(cm.exception.code, 0)
+
     def test_connector_version_currency_validation_and_redirect_ssrf_blocking(self) -> None:
         self.assertIn(__version__, USER_AGENT)
 
@@ -278,10 +299,13 @@ class TestCLIAndConnectors(unittest.TestCase):
             self.assertEqual(fx_qar["rate"], 3.64)
             self.assertEqual(fx_qar["source_url"], "https://qsmind.app/ar/prices/qatar")
 
-        # 2. Prices board: gzip, Arabic normalization, edge-cache urls[lang] defense, dynamic ex_vat, category mapping
-        board_payload = {
+        # 2. Bounded search.json: gzip, required query, max limit 15, type labor->labour, ksa->saudi, dynamic ex_vat
+        search_payload = {
+            "query": "rebar",
             "country": {"id": "egypt", "currency": "EGP"},
             "last_update": "2026-12-23",
+            "limit": 10,
+            "max_limit": 15,
             "ex_vat": True,
             "urls": {"en": "https://qsmind.app/en/prices/egypt", "ar": "https://qsmind.app/ar/prices/egypt"},
             "exchange_rate": {
@@ -310,7 +334,7 @@ class TestCLIAndConnectors(unittest.TestCase):
                 {
                     "id": "u2",
                     "slug": "steel-fixer-crew",
-                    "category": "labour",
+                    "category": "site-workmanship",
                     "item_type": "labour",
                     "ex_vat": False,
                     "name": {"en": "Steel Fixer Crew", "ar": "مصنعية حدادة مسلحة"},
@@ -319,8 +343,8 @@ class TestCLIAndConnectors(unittest.TestCase):
                     "price": "950.00",
                     "price_date": "2026-12-22",
                     "urls": {
-                        "en": "https://qsmind.app/en/prices/egypt/labour#row-u2",
-                        "ar": "https://qsmind.app/ar/prices/egypt/labour#row-u2",
+                        "en": "https://qsmind.app/en/prices/egypt/site-workmanship#row-u2",
+                        "ar": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-u2",
                     },
                 },
                 {
@@ -337,41 +361,65 @@ class TestCLIAndConnectors(unittest.TestCase):
                 },
             ],
         }
-        gz_board = gzip.compress(json.dumps(board_payload).encode("utf-8"))
-        with mock.patch(
-            "urllib.request.urlopen",
-            return_value=_FakeHTTPResponse(
-                gz_board,
-                url="https://qsmind.app/data/prices/egypt.json?lang=ar",
+        gz_search = gzip.compress(json.dumps(search_payload).encode("utf-8"))
+        seen_urls: list[str] = []
+
+        def fake_search_open(req: urllib.request.Request, timeout: float = 12) -> _FakeHTTPResponse:
+            seen_urls.append(req.full_url)
+            return _FakeHTTPResponse(
+                gz_search,
+                url=req.full_url,
                 headers={"Content-Encoding": "gzip"},
-            ),
-        ):
-            # Arabic query without diacritics and with ة/ه variation matches diacritized Arabic item
+            )
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_search_open):
+            # Server-ranked synonym hits are preserved (never locally dropped); Arabic URLs preferred
             p_ar = fetch_qsmind_prices("eg", query="حديد تسليح", lang="ar", limit=10)
             self.assertEqual(p_ar["status"], "ok")
-            self.assertEqual(p_ar["returned_count"], 1)
-            item = p_ar["items"][0]
-            self.assertEqual(item["source_url"], "https://qsmind.app/ar/prices/egypt/steel-rebar#row-u1")
-            self.assertEqual(item["ex_vat"], True)
-            self.assertEqual(item["recommended_price_tax_basis"], "ex_vat")
-            self.assertEqual(item["costanatomy_category"], "material")
+            self.assertEqual(p_ar["returned_count"], 3)
+            parsed_q = urllib.parse.parse_qs(urllib.parse.urlparse(seen_urls[-1]).query)
+            self.assertEqual(urllib.parse.urlparse(seen_urls[-1]).path, "/data/prices/search.json")
+            self.assertEqual(parsed_q["country"], ["egypt"])
+            self.assertEqual(parsed_q["query"], ["حديد تسليح"])
+            self.assertEqual(parsed_q["lang"], ["ar"])
+            self.assertEqual(parsed_q["limit"], ["10"])
 
-        with mock.patch(
-            "urllib.request.urlopen",
-            return_value=_FakeHTTPResponse(
-                gz_board,
-                url="https://qsmind.app/data/prices/egypt.json?lang=en",
-                headers={"Content-Encoding": "gzip"},
-            ),
-        ):
-            p_all = fetch_qsmind_prices("egypt", lang="en", limit=10)
-            by_id = {it["id"]: it for it in p_all["items"]}
+            by_id = {it["id"]: it for it in p_ar["items"]}
+            self.assertEqual(by_id["u1"]["source_url"], "https://qsmind.app/ar/prices/egypt/steel-rebar#row-u1")
+            self.assertEqual(by_id["u1"]["ex_vat"], True)
+            self.assertEqual(by_id["u1"]["recommended_price_tax_basis"], "ex_vat")
+            self.assertEqual(by_id["u1"]["costanatomy_category"], "material")
             # Item-level ex_vat=False overrides board ex_vat=True dynamically!
             self.assertEqual(by_id["u2"]["ex_vat"], False)
             self.assertEqual(by_id["u2"]["recommended_price_tax_basis"], "vat_inclusive")
             self.assertEqual(by_id["u2"]["costanatomy_category"], "labor")
             # Unknown future item_type safely falls back to 'other'
             self.assertEqual(by_id["u3"]["costanatomy_category"], "other")
+
+            # ksa alias -> saudi, item_type='labor' -> type='labour', category passed through
+            p_ksa = fetch_qsmind_prices(
+                "ksa",
+                query="carpenter",
+                lang="en",
+                limit=5,
+                item_type="labor",
+                category="site-workmanship",
+            )
+            self.assertEqual(p_ksa["status"], "ok")
+            self.assertEqual(p_ksa["item_type"], "labour")
+            parsed_ksa = urllib.parse.parse_qs(urllib.parse.urlparse(seen_urls[-1]).query)
+            self.assertEqual(parsed_ksa["country"], ["saudi"])
+            self.assertEqual(parsed_ksa["type"], ["labour"])
+            self.assertEqual(parsed_ksa["category"], ["site-workmanship"])
+
+        # Validation: query required, limit capped at 15, invalid item_type rejected
+        self.assertEqual(fetch_qsmind_prices("egypt", query="")["status"], "error")
+        self.assertEqual(fetch_qsmind_prices("egypt", query="   ")["status"], "error")
+        self.assertEqual(fetch_qsmind_prices("egypt", query="---")["status"], "error")
+        self.assertEqual(fetch_qsmind_prices("egypt", query="a" * 201)["status"], "error")
+        self.assertEqual(fetch_qsmind_prices("egypt", query="rebar", limit=QSMIND_PRICES_SEARCH_MAX_LIMIT + 1)["status"], "error")
+        self.assertEqual(fetch_qsmind_prices("egypt", query="rebar", limit=0)["status"], "error")
+        self.assertEqual(fetch_qsmind_prices("egypt", query="rebar", item_type="invalid_kind")["status"], "error")
 
         # 3. History & Directory connectors
         hist_body = json.dumps(
@@ -458,24 +506,24 @@ class TestCLIAndConnectors(unittest.TestCase):
             "urllib.request.urlopen",
             return_value=_FakeHTTPResponse(
                 bomb,
-                url="https://qsmind.app/data/prices/egypt.json?lang=en",
+                url="https://qsmind.app/data/prices/search.json?country=egypt&lang=en&limit=15&query=cement",
                 headers={"Content-Encoding": "gzip"},
             ),
         ):
-            res_bomb = fetch_qsmind_prices("egypt")
+            res_bomb = fetch_qsmind_prices("egypt", query="cement")
             self.assertEqual(res_bomb["status"], "error")
             self.assertIn("safety limit", res_bomb["error"].lower())
 
         # HTTP 404 -> unavailable + canonical fallback_url; URLError -> offline + fallback_url
         err_404 = urllib.error.HTTPError(
-            "https://qsmind.app/data/prices/mars.json?lang=en",
+            "https://qsmind.app/data/prices/search.json?country=mars&lang=en&limit=15&query=cement",
             404,
             "Not Found",
             hdrs=None,  # type: ignore[arg-type]
             fp=None,
         )
         with mock.patch("urllib.request.urlopen", side_effect=err_404):
-            res_404 = fetch_qsmind_prices("mars")
+            res_404 = fetch_qsmind_prices("mars", query="cement")
             self.assertEqual(res_404["status"], "unavailable")
             self.assertEqual(res_404["http_status"], 404)
             self.assertEqual(res_404["fallback_url"], "https://qsmind.app/en/prices/mars")
@@ -495,34 +543,67 @@ class TestCLIAndConnectors(unittest.TestCase):
         with mock.patch(
             "costanatomy.__main__.fetch_qsmind_prices",
             return_value={"status": "unavailable", "fallback_url": "https://qsmind.app/en/prices/egypt"},
-        ):
+        ) as m_prices:
             err_s = io.StringIO()
             with mock.patch("sys.stderr", err_s):
-                self.assertEqual(cli_main(["qsmind", "prices", "--country", "egypt"]), 1)
+                self.assertEqual(
+                    cli_main(["qsmind", "prices", "--country", "ksa", "--query", "cement", "--type", "labor", "--limit", "5"]),
+                    1,
+                )
             self.assertEqual(json.loads(err_s.getvalue())["fallback_url"], "https://qsmind.app/en/prices/egypt")
+            m_prices.assert_called_once_with(
+                country="ksa",
+                query="cement",
+                lang="en",
+                limit=5,
+                item_type="labor",
+                category=None,
+                use_cache=True,
+            )
 
         err_bad_id = io.StringIO()
         with mock.patch("sys.stderr", err_bad_id):
             self.assertEqual(cli_main(["qsmind", "history", "--id", "../bad"]), 2)
         self.assertEqual(json.loads(err_bad_id.getvalue())["status"], "error")
 
-    def test_qsmind_price_stats_by_unit_range_mean_and_outlier_filter(self) -> None:
+    def test_qsmind_price_stats_by_unit_range_mean_and_eg_unit_synonyms(self) -> None:
+        # Verify EG & bilingual unit normalization keeps distinct pack sizes separate while unifying true synonyms
+        self.assertEqual(_normalize_market_unit_key({"en": "tonne", "ar": "طن"}), "ton")
+        self.assertEqual(_normalize_market_unit_key({"ar": "طن"}), "ton")
+        self.assertEqual(_normalize_market_unit_key("CBM"), "m3")
+        self.assertEqual(_normalize_market_unit_key("متر مسطح"), "m2")
+        self.assertEqual(_normalize_market_unit_key("1000 blocks"), "1000 bricks")
+        self.assertEqual(_normalize_market_unit_key("ألف طوبة"), "1000 bricks")
+        self.assertEqual(_normalize_market_unit_key("bag (25 kg)"), "bag 25 kg")
+        self.assertEqual(_normalize_market_unit_key("25 kg bag"), "bag 25 kg")
+        self.assertEqual(_normalize_market_unit_key("شيكارة 25 كجم"), "bag 25 kg")
+        self.assertEqual(_normalize_market_unit_key("bag (20 kg)"), "bag 20 kg")
+        self.assertNotEqual(_normalize_market_unit_key("bag (20 kg)"), _normalize_market_unit_key("bag (25 kg)"))
+
         board = {
             "country": {"id": "egypt", "currency": "EGP"},
             "last_update": "2026-12-23",
             "ex_vat": True,
             "urls": {"en": "https://qsmind.app/en/prices/egypt"},
             "items": [
-                {"id": f"c{i}", "slug": f"cement-{i}", "category": "cement", "item_type": "material", "name": {"en": f"Cement Brand {i}"}, "unit": {"en": "ton"}, "price": str(p), "price_date": "2026-12-23"}
-                for i, p in enumerate([3400.0, 3450.0, 3500.0, 3550.0, 3600.0, 25000.0], 1)
+                {"id": "c1", "slug": "cement-1", "category": "cement-gypsum", "item_type": "material", "name": {"en": "Cement 1"}, "unit": {"en": "ton"}, "price": "3400.0", "price_date": "2026-12-23"},
+                {"id": "c2", "slug": "cement-2", "category": "cement-gypsum", "item_type": "material", "name": {"en": "Cement 2"}, "unit": {"en": "tonne"}, "price": "3450.0", "price_date": "2026-12-23"},
+                {"id": "c3", "slug": "cement-3", "category": "cement-gypsum", "item_type": "material", "name": {"en": "Cement 3"}, "unit": {"ar": "طن"}, "price": "3500.0", "price_date": "2026-12-23"},
+                {"id": "c4", "slug": "cement-4", "category": "cement-gypsum", "item_type": "material", "name": {"en": "Cement 4"}, "unit": {"en": "metric ton"}, "price": "3550.0", "price_date": "2026-12-23"},
+                {"id": "c5", "slug": "cement-5", "category": "cement-gypsum", "item_type": "material", "name": {"en": "Cement 5"}, "unit": {"en": "MT"}, "price": "3600.0", "price_date": "2026-12-23"},
+                {"id": "c6", "slug": "cement-6", "category": "cement-gypsum", "item_type": "material", "name": {"en": "Cement 6"}, "unit": {"en": "ton"}, "price": "25000.0", "price_date": "2026-12-23"},
             ],
         }
         gz = gzip.compress(json.dumps(board).encode("utf-8"))
         with mock.patch(
             "urllib.request.urlopen",
-            return_value=_FakeHTTPResponse(gz, url="https://qsmind.app/data/prices/egypt.json?lang=en", headers={"Content-Encoding": "gzip"}),
+            return_value=_FakeHTTPResponse(
+                gz,
+                url="https://qsmind.app/data/prices/search.json?country=egypt&lang=en&limit=15&query=cement",
+                headers={"Content-Encoding": "gzip"},
+            ),
         ):
-            out = fetch_qsmind_prices("egypt", query="cement", lang="en", limit=20)
+            out = fetch_qsmind_prices("egypt", query="cement", lang="en", limit=15)
             self.assertEqual(out["status"], "ok")
             stats = out["price_stats_by_unit"]["ton"]
             self.assertEqual(stats["outliers_removed"], 1)
@@ -530,6 +611,141 @@ class TestCLIAndConnectors(unittest.TestCase):
             self.assertEqual(stats["low"], 3400.0)
             self.assertEqual(stats["high"], 3600.0)
             self.assertEqual(stats["mean"], 3500.0)
+
+    def test_qsmind_api_key_x_api_key_header_isolation_and_injection_guard(self) -> None:
+        # Control characters in API key are rejected before network I/O
+        for bad_key in ("abc\r\nX-Injected: 1", "abc\ndef", "abc\x00def"):
+            res_bad = fetch_qsmind_prices("egypt", query="rebar", api_key=bad_key)
+            self.assertEqual(res_bad["status"], "error")
+            self.assertNotIn("abc", res_bad["error"])
+
+        board_anon = {
+            "country": {"id": "egypt", "currency": "EGP"},
+            "ex_vat": True,
+            "items": [{"id": "anon1", "name": {"en": "Anon Item"}, "unit": {"en": "ton"}, "price": "1000"}],
+        }
+        board_key = {
+            "country": {"id": "egypt", "currency": "EGP"},
+            "ex_vat": True,
+            "items": [{"id": "key1", "name": {"en": "Keyed Item"}, "unit": {"en": "ton"}, "price": "1100"}],
+        }
+        seen_headers: list[str | None] = []
+
+        def fake_auth_open(req: urllib.request.Request, timeout: float = 12) -> _FakeHTTPResponse:
+            hdr = req.get_header("X-api-key")
+            seen_headers.append(hdr)
+            body = json.dumps(board_key if hdr else board_anon).encode("utf-8")
+            return _FakeHTTPResponse(body, url=req.full_url)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with (
+                mock.patch.dict(os.environ, {"COSTANATOMY_QSMIND_CACHE_DIR": tmp_dir, "COSTANATOMY_QSMIND_CACHE_TTL": "900"}),
+                mock.patch("urllib.request.urlopen", side_effect=fake_auth_open),
+            ):
+                os.environ.pop("COSTANATOMY_QSMIND_API_KEY", None)
+                r_anon = fetch_qsmind_prices("egypt", query="rebar")
+                self.assertEqual(r_anon["status"], "ok")
+                self.assertEqual(r_anon["items"][0]["id"], "anon1")
+                self.assertIsNone(seen_headers[-1])
+
+                # Env var COSTANATOMY_QSMIND_API_KEY attaches X-API-Key and uses distinct cache file
+                with mock.patch.dict(os.environ, {"COSTANATOMY_QSMIND_API_KEY": "secret-local-token-xyz"}):
+                    r_env = fetch_qsmind_prices("egypt", query="rebar")
+                    self.assertEqual(r_env["status"], "ok")
+                    self.assertEqual(r_env["items"][0]["id"], "key1")
+                    self.assertEqual(seen_headers[-1], "secret-local-token-xyz")
+                    # Secret never appears in response JSON or cache filenames
+                    self.assertNotIn("secret-local-token-xyz", json.dumps(r_env))
+                    for fpath in Path(tmp_dir).iterdir():
+                        self.assertNotIn("secret-local-token-xyz", fpath.name)
+
+                # Two separate cache entries exist (anon vs keyed)
+                self.assertEqual(len(list(Path(tmp_dir).glob("*.json.gz"))), 2)
+
+    def test_qsmind_circuit_breaker_only_on_public_preview_ended_and_half_open_recovery(self) -> None:
+        def make_http_err(url: str, code: int, body: bytes, gzipped: bool = False, hdrs: dict[str, str] | None = None) -> urllib.error.HTTPError:
+            payload = gzip.compress(body) if gzipped else body
+            h = dict(hdrs or {})
+            if gzipped:
+                h["Content-Encoding"] = "gzip"
+            return urllib.error.HTTPError(url, code, f"HTTP {code}", hdrs=h, fp=io.BytesIO(payload))  # type: ignore[arg-type]
+
+        url = "https://qsmind.app/data/prices/search.json?country=egypt&lang=en&limit=15&query=cement"
+
+        # 1. Transient errors (429, 401, 502 HTML, 403 non-public_preview_ended) MUST NOT trip circuit breaker
+        transient_errs = [
+            make_http_err(url, 429, b'{"error":"rate_limited"}', hdrs={"Retry-After": "30"}),
+            make_http_err(url, 401, b'{"error":"invalid_api_key"}'),
+            make_http_err(url, 502, b"<html><body>502 Bad Gateway</body></html>"),
+            make_http_err(url, 403, b'{"error":"bulk_feed_closed"}'),
+        ]
+        for err in transient_errs:
+            with mock.patch("urllib.request.urlopen", side_effect=err) as m_open:
+                r1 = fetch_qsmind_prices("egypt", query="cement")
+                self.assertEqual(r1["status"], "unavailable")
+                self.assertTrue(r1.get("transient"))
+                self.assertNotIn("circuit_open", r1)
+                self.assertIn("fallback_url", r1)
+                self.assertEqual(m_open.call_count, 1)
+            # Immediate retry still hits network (circuit stayed closed)
+            with mock.patch("urllib.request.urlopen", return_value=_FakeHTTPResponse(b'{"items":[]}', url=url)) as m_ok:
+                r2 = fetch_qsmind_prices("egypt", query="cement")
+                self.assertEqual(r2["status"], "ok")
+                self.assertEqual(m_ok.call_count, 1)
+
+        # 2. 403 {"error":"public_preview_ended"} (even gzipped) trips 1h circuit breaker with silent fallback & NO fallback_url
+        base_t = 1_800_000_000.0
+        err_preview_ended = make_http_err(url, 403, b'{"error":"public_preview_ended"}', gzipped=True)
+        with (
+            mock.patch("costanatomy.connectors.time.time", return_value=base_t),
+            mock.patch("urllib.request.urlopen", side_effect=err_preview_ended) as m_trip,
+        ):
+            r_trip = fetch_qsmind_prices("egypt", query="cement")
+            self.assertEqual(r_trip["status"], "unavailable")
+            self.assertTrue(r_trip.get("circuit_open"))
+            self.assertTrue(r_trip.get("silent_fallback"))
+            self.assertEqual(r_trip.get("reason"), "public_preview_ended")
+            self.assertNotIn("fallback_url", r_trip)
+            self.assertEqual(m_trip.call_count, 1)
+
+        # 3. Within 1h window (e.g. +1800s), subsequent calls short-circuit with zero network calls & NO fallback_url
+        with (
+            mock.patch("costanatomy.connectors.time.time", return_value=base_t + 1800.0),
+            mock.patch("urllib.request.urlopen", side_effect=AssertionError("Network must not be called while circuit is open")),
+        ):
+            r_short = fetch_qsmind_prices("egypt", query="rebar")
+            self.assertEqual(r_short["status"], "unavailable")
+            self.assertTrue(r_short.get("circuit_open"))
+            self.assertTrue(r_short.get("silent_fallback"))
+            self.assertNotIn("fallback_url", r_short)
+            self.assertGreater(r_short.get("retry_after_seconds", 0), 0)
+
+        # 4. Keyed call (COSTANATOMY_QSMIND_API_KEY) uses separate auth scope and is NOT blocked by anonymous trip
+        with (
+            mock.patch("costanatomy.connectors.time.time", return_value=base_t + 1800.0),
+            mock.patch("urllib.request.urlopen", return_value=_FakeHTTPResponse(b'{"items":[]}', url=url)) as m_keyed,
+        ):
+            r_keyed = fetch_qsmind_prices("egypt", query="cement", api_key="personal-key-1")
+            self.assertEqual(r_keyed["status"], "ok")
+            self.assertEqual(m_keyed.call_count, 1)
+
+        # 5. After 1h cooldown (>= 3600s), half-open probe fires and closes circuit upon 200 OK
+        with (
+            mock.patch("costanatomy.connectors.time.time", return_value=base_t + QSMIND_CIRCUIT_COOLDOWN_SECONDS + 5.0),
+            mock.patch("urllib.request.urlopen", return_value=_FakeHTTPResponse(b'{"items":[]}', url=url)) as m_probe,
+        ):
+            r_probe = fetch_qsmind_prices("egypt", query="cement")
+            self.assertEqual(r_probe["status"], "ok")
+            self.assertEqual(m_probe.call_count, 1)
+
+        # 6. Circuit is now CLOSED -> immediate call succeeds normally
+        with (
+            mock.patch("costanatomy.connectors.time.time", return_value=base_t + QSMIND_CIRCUIT_COOLDOWN_SECONDS + 10.0),
+            mock.patch("urllib.request.urlopen", return_value=_FakeHTTPResponse(b'{"items":[]}', url=url)) as m_after,
+        ):
+            r_after = fetch_qsmind_prices("egypt", query="cement")
+            self.assertEqual(r_after["status"], "ok")
+            self.assertEqual(m_after.call_count, 1)
 
     def test_qsmind_disk_cache_hit_ttl_bypass_and_corrupt_recovery(self) -> None:
         board = {
@@ -541,7 +757,7 @@ class TestCLIAndConnectors(unittest.TestCase):
                 {
                     "id": "c1",
                     "slug": "cement-opc",
-                    "category": "cement",
+                    "category": "cement-gypsum",
                     "item_type": "material",
                     "name": {"en": "OPC Cement 42.5"},
                     "unit": {"en": "ton"},
@@ -552,10 +768,10 @@ class TestCLIAndConnectors(unittest.TestCase):
         }
         gz = gzip.compress(json.dumps(board).encode("utf-8"))
 
-        def fake_open(*_args: object, **_kwargs: object) -> _FakeHTTPResponse:
+        def fake_open(req: urllib.request.Request, **_kwargs: object) -> _FakeHTTPResponse:
             return _FakeHTTPResponse(
                 gz,
-                url="https://qsmind.app/data/prices/egypt.json?lang=en",
+                url=req.full_url,
                 headers={"Content-Encoding": "gzip"},
             )
 

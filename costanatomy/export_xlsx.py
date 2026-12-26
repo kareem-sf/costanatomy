@@ -2075,7 +2075,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     ST_TXT,
                 ),
                 ("s", "إضافة ذاتية" if is_rtl else "IN_HOUSE_INS", ST_TXT_CENTER),
-                ("s", "الأجور الأساسية والسهرات" if is_rtl else "Crew & OT Wages", ST_TXT),
+                ("s", "الأجور الأساسية (بدون السهرات والبدلات)" if is_rtl else "Base Crew Wages (Excl. OT & Allowances)", ST_TXT),
                 ("s", "direct_wages", ST_TXT_CENTER),
                 ("n", ins_pct_v, ST_IN_PCT),
                 ("f", (f"IF($G$4>0,ROUND(J{r_ins}/$G$4,2),J{r_ins})", ins_work_v), ST_F_DEC2),

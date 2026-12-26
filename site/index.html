@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CostAnatomy v{{VERSION}} - First-Principles Construction Rate Build-Up</title>
+  <meta name="description" content="Dissect any construction BOQ item from raw materials to Direct Cost with a zero-dependency Python 3.10+ engine, live Excel workbooks, and interactive web reports."/>
+  <link rel="canonical" href="https://costanatomy.kareemsafwat.com/"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="CostAnatomy"/>
+  <meta property="og:title" content="CostAnatomy v{{VERSION}} - First-Principles Construction Rate Build-Up"/>
+  <meta property="og:description" content="Dissect any construction BOQ item from raw materials to Direct Cost. Offline AI skill archive (v{{VERSION}}) + live interactive engineering demos."/>
+  <meta property="og:url" content="https://costanatomy.kareemsafwat.com/"/>
+  <meta property="og:image" content="https://costanatomy.kareemsafwat.com/og-preview.png"/>
+  <meta property="og:image:width" content="1280"/>
+  <meta property="og:image:height" content="640"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="CostAnatomy v{{VERSION}} - First-Principles Construction Rate Build-Up"/>
+  <meta name="twitter:description" content="Zero-dependency construction BOQ cost-cycle dissection engine. Download costanatomy-skill.zip v{{VERSION}} and try live EN/AR demos."/>
+  <meta name="twitter:image" content="https://costanatomy.kareemsafwat.com/og-preview.png"/>
+  <meta name="theme-color" content="#FAF9F5"/>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png"/>
+  <link rel="icon" href="./favicon.ico" sizes="any"/>
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png"/>
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --surface: #FFFFFF;
+      --surface-alt: #F3F1EA;
+      --ink: #141413;
+      --muted: #6E6A61;
+      --border: #E8E6DC;
+      --border-strong: #D5D1C4;
+      --accent: #C96442;
+      --accent-hover: #B25434;
+      --accent-soft: rgba(201, 100, 66, 0.10);
+      --ok: #1D6F42;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px rgba(20, 20, 19, 0.03);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 249, 245, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+    .brand-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .ver-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-link:hover {
+      color: var(--ink);
+      background: var(--surface-alt);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08);
+    }
+
+    /* Above-the-fold Hero */
+    .hero {
+      padding: 38px 0 32px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+    }
+    .hero-lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 1.03rem;
+      max-width: 60ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 650;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+    .btn-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      opacity: 0.9;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* SHA256 Checksum Bar */
+    .sha-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .sha-meta {
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+    .sha-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .sha-label a {
+      color: var(--accent);
+      text-decoration: none;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 600;
+    }
+    .sha-label a:hover { text-decoration: underline; }
+    .sha-value {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--ink);
+      word-break: break-all;
+      direction: ltr;
+      text-align: start;
+      display: block;
+    }
+    .copy-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 650;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .copy-btn:hover { background: var(--border); }
+    .copy-btn.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: rgba(29, 111, 66, 0.08);
+    }
+
+    /* 3-Line Upload Steps Card (Above the Fold) */
+    .steps-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .steps-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .steps-sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .steps-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+    }
+    .step-body {
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .step-body strong {
+      display: inline-block;
+      margin-inline-end: 4px;
+    }
+    .step-code {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .steps-cli {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .steps-cli code {
+      display: block;
+      margin-top: 5px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink);
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    /* Interactive Demos Section */
+    .section {
+      padding: 26px 0 36px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+    .demo-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .demo-shell.is-expanded {
+      position: fixed;
+      inset: 14px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      border-color: var(--border-strong);
+      box-shadow: 0 24px 64px rgba(20, 20, 19, 0.28);
+    }
+    .demo-shell:fullscreen {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-radius: 0;
+    }
+    .demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .demo-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-tab {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .demo-tab:hover {
+      border-color: var(--accent);
+    }
+    .demo-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .tab-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(20, 20, 19, 0.08);
+    }
+    .demo-tab.active .tab-pill {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .demo-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-btn:hover {
+      background: var(--bg);
+      border-color: var(--accent);
+    }
+    .demo-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .demo-summary strong { color: var(--ink); }
+    .demo-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 760px;
+      background: var(--bg);
+    }
+    .demo-shell.is-expanded .demo-frame-wrap,
+    .demo-shell:fullscreen .demo-frame-wrap {
+      flex: 1 1 auto;
+      height: auto;
+    }
+    .demo-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--bg);
+    }
+
+    /* 6-Pillar & Capabilities Grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+    }
+    .pillar-k {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .pillar-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+    .pillar-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* License Strip */
+    .license-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .license-title {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .license-text {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    /* Clean Personal Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 28px;
+      padding: 22px 0 32px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-inner a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-inner a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .demo-frame-wrap { height: 640px; }
+    }
+    @media (max-width: 600px) {
+      .pillars-grid { grid-template-columns: 1fr; }
+      .demo-frame-wrap { height: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./" aria-label="CostAnatomy Home">
+        <svg width="30" height="30" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path fill="#141413" d="M83.11,81.11A44.00,44.00 0 0,1 25.58,85.19L35.77,74.99A29.80,29.80 0 0,0 73.07,71.07Z M16.81,76.42A44.00,44.00 0 0,1 78.42,14.81L68.23,25.01A29.80,29.80 0 0,0 27.01,66.23Z"/>
+          <path fill="#C96442" d="M68.69,66.69A23.60,23.60 0 0,1 40.10,70.38L46.37,64.12A15.20,15.20 0 0,0 62.75,60.75Z M31.62,61.90A23.60,23.60 0 0,1 63.90,29.62L57.63,35.88A15.20,15.20 0 0,0 37.88,55.63Z M15.02,83.02L85.02,13.02L88.98,16.98L18.98,86.98Z"/>
+          <circle cx="52.0" cy="50.0" r="8.2" fill="#C96442"/>
+        </svg>
+        <span class="brand-name">CostAnatomy</span>
+        <span class="ver-pill">v{{VERSION}}</span>
+      </a>
+      <nav class="nav-actions" aria-label="Primary">
+        <a class="nav-link" href="#demos" data-i18n="navDemos">Live Demos</a>
+        <a class="nav-link" href="#pillars" data-i18n="navPillars">6-Pillar Model</a>
+        <a class="nav-link" href="https://github.com/kareem-sf/costanatomy" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ar">العربية</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span data-i18n="eyebrow">Source-Available · PolyForm Noncommercial 1.0.0</span>
+          </div>
+          <h1 data-i18n="heroTitle">Dissect every construction BOQ rate to its raw origin.</h1>
+          <p class="hero-lead" data-i18n="heroLead">
+            Zero-dependency Python 3.10+ engineering engine that turns a single BOQ item into a 6-pillar Direct Cost build-up across Chat, a live-formula Excel workbook, and an interactive web report with 0.00-penny parity.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="./costanatomy-skill.zip" download="costanatomy-skill.zip">
+              <span data-i18n="downloadBtn">Download costanatomy-skill.zip</span>
+              <span class="btn-meta">v{{VERSION}} · {{SKILL_ZIP_SIZE_KB}} KB</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/kareem-sf/costanatomy" target="_blank" rel="noopener noreferrer" data-i18n="githubBtn">View on GitHub</a>
+            <a class="btn btn-secondary" href="#demos" data-i18n="demosBtn">Try Live Demos</a>
+          </div>
+
+          <div class="sha-card">
+            <div class="sha-meta">
+              <div class="sha-label">
+                <span>SHA256</span>
+                <a href="./costanatomy-skill.zip.sha256" download="costanatomy-skill.zip.sha256" data-i18n="shaFile">.sha256 file</a>
+                <span>·</span>
+                <a href="https://github.com/kareem-sf/costanatomy/releases/tag/v{{VERSION}}" target="_blank" rel="noopener noreferrer">Release v{{VERSION}}</a>
+              </div>
+              <code class="sha-value" id="sha-text">{{SKILL_ZIP_SHA256}}</code>
+            </div>
+            <button type="button" class="copy-btn" id="copy-sha-btn" data-i18n="copySha">Copy SHA256</button>
+          </div>
+        </div>
+
+        <aside class="steps-card" aria-label="Upload steps">
+          <div class="steps-title">
+            <span data-i18n="stepsTitle">Upload once in 30 seconds (keep zipped)</span>
+            <span class="ver-pill">0 deps</span>
+          </div>
+          <p class="steps-sub" data-i18n="stepsSub">Works offline inside consumer AI sandboxes. Upload costanatomy-skill.zip directly:</p>
+          <ol class="steps-list">
+            <li class="step-row">
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <strong>ChatGPT:</strong>
+                <span data-i18n="stepChatgpt">Open <span class="step-code">Plugins -> Skills -> Add</span> and upload <span class="step-code">costanatomy-skill.zip</span>.</span>
+              </div>
+            </li>
+            <li class="step-row">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <strong>Claude:</strong>
+                <span data-i18n="stepClaude">Enable Code execution, then open <span class="step-code">Customize -> Skills -> +</span> and upload the ZIP.</span>
+              </div>
+            </li>
+            <li class="step-row">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <strong>Gemini:</strong>
+                <span data-i18n="stepGemini">Open <span class="step-code">Skills -> + -> Upload skill</span> and select <span class="step-code">costanatomy-skill.zip</span>.</span>
+              </div>
+            </li>
+          </ol>
+          <div class="steps-cli">
+            <span data-i18n="cliHint">Or install locally for CLI and coding agents (Python 3.10+):</span>
+            <code>python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip</code>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="demos">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="demosTitle">Live Interactive Engineering Reports</h2>
+            <p data-i18n="demosSub">Edit any wage, material quote, or site preset below. Every equation recalculates live in 24-decimal fixed-point math.</p>
+          </div>
+        </div>
+
+        <div class="demo-shell" id="demo-shell">
+          <div class="demo-bar">
+            <div class="demo-tabs" role="tablist" aria-label="Interactive Demos">
+              <button type="button" class="demo-tab active" role="tab" aria-selected="true" data-demo="curtain-wall">
+                <span data-i18n="demoCwTitle">New Cairo Curtain Wall</span>
+                <span class="tab-pill">EN · 1,500 m²</span>
+              </button>
+              <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo="plain-concrete">
+                <span data-i18n="demoPcTitle">New Capital Plain Concrete</span>
+                <span class="tab-pill">AR · 1,000 m²</span>
+              </button>
+            </div>
+            <div class="demo-tools">
+              <a class="tool-btn" id="demo-standalone-link" href="./demos/curtain-wall.html" target="_blank" rel="noopener noreferrer" data-i18n="openStandalone">Open Standalone</a>
+              <button type="button" class="tool-btn" id="demo-fullscreen-btn" data-i18n="fullscreenEnter">Fullscreen</button>
+            </div>
+          </div>
+          <div class="demo-summary" id="demo-summary"></div>
+          <div class="demo-frame-wrap">
+            <iframe
+              id="demo-frame"
+              class="demo-frame"
+              src="./demos/curtain-wall.html"
+              title="CostAnatomy Live Interactive Engineering Report"
+              loading="eager"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pillars">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="pillarsTitle">6-Pillar First-Principles Build-Up</h2>
+            <p data-i18n="pillarsSub">Deterministic Decimal arithmetic, zero hardcoded tax tables, and live Subcontractor vs. In-House comparison.</p>
+          </div>
+        </div>
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-k">PILLAR 01</div>
+            <h3 data-i18n="p1Title">Core Materials & Haulage</h3>
+            <p data-i18n="p1Desc">Market ranges priced at exact arithmetic mean, trip-based freight, site unloading, and itemized physical waste.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-k">PILLAR 02</div>
+            <h3 data-i18n="p2Title">Trade Fixings & Accessories</h3>
+            <p data-i18n="p2Desc">Explicit fasteners, brackets, sealants, spacers, tie wire, and joint consumables with zero hidden lump sums.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-k">PILLAR 03</div>
+            <h3 data-i18n="p3Title">Plant, Reuses & Lab QC</h3>
+            <p data-i18n="p3Desc">Dry rental plus fuel, formwork depreciation across reuse cycles, gear mobilization, and accredited lab testing.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-k">PILLAR 04</div>
+            <h3 data-i18n="p4Title">Burdened Crews & Site Hours</h3>
+            <p data-i18n="p4Desc">Net productive shift hours plus zeroable crew housing, daily shuttle transport, meals, water, and PPE.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-k">PILLAR 05</div>
+            <h3 data-i18n="p5Title">Off-Hours & Supervision</h3>
+            <p data-i18n="p5Desc">Evening overtime shifts, portable night lighting, dedicated gang foreman, and total-station or level surveying.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-k">PILLAR 06</div>
+            <h3 data-i18n="p6Title">Statutory Levies & Margin</h3>
+            <p data-i18n="p6Desc">Contracting social insurance, retention financing, upstream subcontractor markup, and isolated recoverable VAT.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="license-card">
+          <div>
+            <h2 class="license-title">Source-Available · PolyForm Noncommercial 1.0.0</h2>
+            <p class="license-text" data-i18n="licenseDesc">
+              Every formula and Python module is public to inspect. Free for personal study, students, academic research, schools, charitable non-profits, and government use. A Commercial License applies to client work, consulting offices, contractors, and companies.
+            </p>
+          </div>
+          <div class="cta-row" style="margin:0;">
+            <a class="btn btn-secondary" href="https://github.com/kareem-sf/costanatomy/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="readLicense">Read LICENSE</a>
+            <a class="btn btn-secondary" href="https://github.com/kareem-sf/costanatomy/blob/main/COMMERCIAL-LICENSE.md" target="_blank" rel="noopener noreferrer" data-i18n="commercialBtn">Commercial License</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <a href="https://kareemsafwat.com" target="_blank" rel="noopener noreferrer">Kareem Safwat</a>
+        ·
+        <a href="https://kareemsafwat.com" target="_blank" rel="noopener noreferrer">kareemsafwat.com</a>
+        ·
+        <a href="https://github.com/kareem-sf/costanatomy/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>
+      </div>
+      <div>
+        <a href="https://github.com/kareem-sf/costanatomy" target="_blank" rel="noopener noreferrer">github.com/kareem-sf/costanatomy</a>
+        · v{{VERSION}}
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const DEMOS = {
+        'curtain-wall': {
+          href: './demos/curtain-wall.html',
+          en: '<strong>New Cairo · Thermal-Break Stick Curtain Wall (1,500 m²)</strong> · Direct Cost: <strong>18,461.97 EGP/m²</strong> · In-House Direct Labor: <strong>16,060.27 EGP/m²</strong> · Recoverable VAT isolated.',
+          ar: '<strong>القاهرة الجديدة · واجهة ستائرية ألومنيوم عازل للحرارة (1,500 م²)</strong> · التكلفة المباشرة: <strong>18,461.97 ج.م/م²</strong> · التنفيذ بالعمالة الذاتية: <strong>16,060.27 ج.م/م²</strong> · ض.ق.م المستردة معزولة.'
+        },
+        'plain-concrete': {
+          href: './demos/plain-concrete.html',
+          en: '<strong>New Administrative Capital · Plain Concrete Blinding 10 cm (1,000 m²)</strong> · Direct Cost: <strong>353.11 EGP/m²</strong> (<strong>3,531.10 EGP/m³</strong>) · In-House: <strong>344.84 EGP/m²</strong>.',
+          ar: '<strong>العاصمة الإدارية الجديدة · خرسانة عادية لزوم النظافة سمك 10 سم (1,000 م²)</strong> · التكلفة المباشرة: <strong>353.11 ج.م/م²</strong> (<strong>3,531.10 ج.م/م³</strong>) · التنفيذ الذاتي: <strong>344.84 ج.م/م²</strong>.'
+        }
+      };
+
+      const I18N = {
+        en: {
+          navDemos: 'Live Demos',
+          navPillars: '6-Pillar Model',
+          eyebrow: 'Source-Available · PolyForm Noncommercial 1.0.0',
+          heroTitle: 'Dissect every construction BOQ rate to its raw origin.',
+          heroLead: 'Zero-dependency Python 3.10+ engineering engine that turns a single BOQ item into a 6-pillar Direct Cost build-up across Chat, a live-formula Excel workbook, and an interactive web report with 0.00-penny parity.',
+          downloadBtn: 'Download costanatomy-skill.zip',
+          githubBtn: 'View on GitHub',
+          demosBtn: 'Try Live Demos',
+          shaFile: '.sha256 file',
+          copySha: 'Copy SHA256',
+          copiedSha: 'Copied',
+          stepsTitle: 'Upload once in 30 seconds (keep zipped)',
+          stepsSub: 'Works offline inside consumer AI sandboxes. Upload costanatomy-skill.zip directly:',
+          stepChatgpt: 'Open <span class="step-code">Plugins -&gt; Skills -&gt; Add</span> and upload <span class="step-code">costanatomy-skill.zip</span>.',
+          stepClaude: 'Enable Code execution, then open <span class="step-code">Customize -&gt; Skills -&gt; +</span> and upload the ZIP.',
+          stepGemini: 'Open <span class="step-code">Skills -&gt; + -&gt; Upload skill</span> and select <span class="step-code">costanatomy-skill.zip</span>.',
+          cliHint: 'Or install locally for CLI and coding agents (Python 3.10+):',
+          demosTitle: 'Live Interactive Engineering Reports',
+          demosSub: 'Edit any wage, material quote, or site preset below. Every equation recalculates live in 24-decimal fixed-point math.',
+          demoCwTitle: 'New Cairo Curtain Wall',
+          demoPcTitle: 'New Capital Plain Concrete',
+          openStandalone: 'Open Standalone',
+          fullscreenEnter: 'Fullscreen',
+          fullscreenExit: 'Exit Fullscreen',
+          pillarsTitle: '6-Pillar First-Principles Build-Up',
+          pillarsSub: 'Deterministic Decimal arithmetic, zero hardcoded tax tables, and live Subcontractor vs. In-House comparison.',
+          p1Title: 'Core Materials & Haulage',
+          p1Desc: 'Market ranges priced at exact arithmetic mean, trip-based freight, site unloading, and itemized physical waste.',
+          p2Title: 'Trade Fixings & Accessories',
+          p2Desc: 'Explicit fasteners, brackets, sealants, spacers, tie wire, and joint consumables with zero hidden lump sums.',
+          p3Title: 'Plant, Reuses & Lab QC',
+          p3Desc: 'Dry rental plus fuel, formwork depreciation across reuse cycles, gear mobilization, and accredited lab testing.',
+          p4Title: 'Burdened Crews & Site Hours',
+          p4Desc: 'Net productive shift hours plus zeroable crew housing, daily shuttle transport, meals, water, and PPE.',
+          p5Title: 'Off-Hours & Supervision',
+          p5Desc: 'Evening overtime shifts, portable night lighting, dedicated gang foreman, and total-station or level surveying.',
+          p6Title: 'Statutory Levies & Margin',
+          p6Desc: 'Contracting social insurance, retention financing, upstream subcontractor markup, and isolated recoverable VAT.',
+          licenseDesc: 'Every formula and Python module is public to inspect. Free for personal study, students, academic research, schools, charitable non-profits, and government use. A Commercial License applies to client work, consulting offices, contractors, and companies.',
+          readLicense: 'Read LICENSE',
+          commercialBtn: 'Commercial License'
+        },
+        ar: {
+          navDemos: 'العروض الحية',
+          navPillars: 'نموذج 6 محاور',
+          eyebrow: 'Source-Available · PolyForm Noncommercial 1.0.0',
+          heroTitle: 'فكّك سعر أي بند مقايسة إنشائي من خاماته الأولية حتى التكلفة المباشرة.',
+          heroLead: 'محرك هندسي بلغة بايثون 3.10+ بدون أي مكتبات خارجية يحوّل بند المقايسة إلى بناء سعر متكامل عبر 6 محاور في المحادثة وملف إكسيل بمعادلات حية وتقرير ويب تفاعلي بدقة مطابقة 0.00 قرش.',
+          downloadBtn: 'تحميل costanatomy-skill.zip',
+          githubBtn: 'المستودع على GitHub',
+          demosBtn: 'جرّب التقارير الحية',
+          shaFile: 'ملف .sha256',
+          copySha: 'نسخ SHA256',
+          copiedSha: 'تم النسخ',
+          stepsTitle: 'ارفع الحزمة مرة واحدة خلال 30 ثانية (أبقِها مضغوطة)',
+          stepsSub: 'تعمل دون اتصال داخل بيئة تشغيل تطبيقات الذكاء الاصطناعي. ارفع costanatomy-skill.zip مباشرة:',
+          stepChatgpt: 'افتح <span class="step-code">Plugins -&gt; Skills -&gt; Add</span> ثم ارفع <span class="step-code">costanatomy-skill.zip</span>.',
+          stepClaude: 'فعّل Code execution ثم افتح <span class="step-code">Customize -&gt; Skills -&gt; +</span> وارفع الملف المضغوط.',
+          stepGemini: 'افتح <span class="step-code">Skills -&gt; + -&gt; Upload skill</span> ثم اختر <span class="step-code">costanatomy-skill.zip</span>.',
+          cliHint: 'أو ثبّتها محلياً لسطر الأوامر ووكلاء البرمجة (Python 3.10+):',
+          demosTitle: 'تقارير هندسية تفاعلية حية',
+          demosSub: 'عدّل أي سعر أو يومية أو طبيعة موقع بالأسفل، وستُعاد كل المعادلات لحظياً بدقة عشرية ثابتة.',
+          demoCwTitle: 'واجهة ستائرية - القاهرة الجديدة',
+          demoPcTitle: 'خرسانة عادية - العاصمة الإدارية',
+          openStandalone: 'فتح في نافذة مستقلة',
+          fullscreenEnter: 'ملء الشاشة',
+          fullscreenExit: 'إنهاء ملء الشاشة',
+          pillarsTitle: 'بناء السعر الهندسي عبر 6 محاور شاملة',
+          pillarsSub: 'حسابات حتمية دقيقة دون جداول ضرائب ثابتة، مع مقارنة فورية بين مقاول الباطن والعمالة الذاتية.',
+          p1Title: 'الخامات الأساسية والنقل',
+          p1Desc: 'نطاقات سوقية مسعّرة بالمتوسط الحسابي الدقيق مع نولون النقل والتعتيق والهالك الفيزيائي المفصّل.',
+          p2Title: 'إكسسوارات ومستهلكات التثبيت',
+          p2Desc: 'تفصيل المسامير والسلك والسيليكون والكانات والشنبر والشرائط دون أي تقديرات جزافية مخفية.',
+          p3Title: 'المعدات ومرات الاستخدام والمعمل',
+          p3Desc: 'إيجار جاف مضاف إليه الوقود، وإهلاك الشدات على مرات الاستخدام، ونقل العدة، واختبارات المعمل المعتمدة.',
+          p4Title: 'الطواقم المحمّلة وساعات الموقع',
+          p4Desc: 'ساعات الإنتاج الفعلية بالموقع مع السكن والمواصلات والإعاشة ومهمات السلامة القابلة للتصفير.',
+          p5Title: 'السهرات والإنارة والإشراف',
+          p5Desc: 'ساعات العمل المسائي والإنارة الليلية وريس العمال المتفرغ وأعمال المساحة وضبط المناسيب.',
+          p6Title: 'الأعباء النظامية والهامش',
+          p6Desc: 'تأمينات المقاولات وتمويل المحجوزات وهامش مقاول الباطن مع عزل ضريبة القيمة المضافة المستردة.',
+          licenseDesc: 'كل معادلة وملف بايثون متاح علناً للمراجعة. مجاني للدراسة الشخصية والطلاب والبحث العلمي والمدارس والجمعيات غير الربحية والجهات الحكومية. يتطلب العمل التجاري أو الاستشاري أو المقاولات ترخيصاً تجارياً.',
+          readLicense: 'قراءة LICENSE',
+          commercialBtn: 'الترخيص التجاري'
+        }
+      };
+
+      const htmlKeys = new Set(['stepChatgpt', 'stepClaude', 'stepGemini']);
+      let curLang = 'en';
+      let curDemo = 'curtain-wall';
+
+      const frame = document.getElementById('demo-frame');
+      const shell = document.getElementById('demo-shell');
+      const summaryEl = document.getElementById('demo-summary');
+      const standaloneLink = document.getElementById('demo-standalone-link');
+      const fsBtn = document.getElementById('demo-fullscreen-btn');
+      const copyBtn = document.getElementById('copy-sha-btn');
+      const shaText = document.getElementById('sha-text');
+
+      function isFullscreenActive() {
+        return document.fullscreenElement === shell || shell.classList.contains('is-expanded');
+      }
+
+      function syncFullscreenButton() {
+        const t = I18N[curLang];
+        fsBtn.textContent = isFullscreenActive() ? t.fullscreenExit : t.fullscreenEnter;
+      }
+
+      function renderSummary() {
+        summaryEl.innerHTML = DEMOS[curDemo][curLang];
+      }
+
+      function applyLang(lang) {
+        curLang = lang === 'ar' ? 'ar' : 'en';
+        document.documentElement.lang = curLang;
+        document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
+        const t = I18N[curLang];
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (!key || !(key in t)) return;
+          if (htmlKeys.has(key)) {
+            el.innerHTML = t[key];
+          } else {
+            el.textContent = t[key];
+          }
+        });
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === curLang);
+        });
+        renderSummary();
+        syncFullscreenButton();
+        try { localStorage.setItem('costanatomy_site_lang', curLang); } catch (e) {}
+      }
+
+      function selectDemo(key) {
+        if (!DEMOS[key]) return;
+        curDemo = key;
+        const cfg = DEMOS[key];
+        if (frame.getAttribute('src') !== cfg.href) {
+          frame.setAttribute('src', cfg.href);
+        }
+        standaloneLink.setAttribute('href', cfg.href);
+        document.querySelectorAll('.demo-tab').forEach(function (tab) {
+          const active = tab.getAttribute('data-demo') === key;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        renderSummary();
+      }
+
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyLang(btn.getAttribute('data-lang'));
+        });
+      });
+
+      document.querySelectorAll('.demo-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          selectDemo(tab.getAttribute('data-demo'));
+        });
+      });
+
+      fsBtn.addEventListener('click', function () {
+        if (document.fullscreenElement === shell) {
+          document.exitFullscreen().catch(function () {});
+          return;
+        }
+        if (shell.classList.contains('is-expanded')) {
+          shell.classList.remove('is-expanded');
+          syncFullscreenButton();
+          return;
+        }
+        if (shell.requestFullscreen) {
+          shell.requestFullscreen().catch(function () {
+            shell.classList.add('is-expanded');
+            syncFullscreenButton();
+          });
+        } else {
+          shell.classList.add('is-expanded');
+          syncFullscreenButton();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', syncFullscreenButton);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && shell.classList.contains('is-expanded')) {
+          shell.classList.remove('is-expanded');
+          syncFullscreenButton();
+        }
+      });
+
+      copyBtn.addEventListener('click', function () {
+        const val = (shaText.textContent || '').trim();
+        const markCopied = function () {
+          copyBtn.classList.add('copied');
+          copyBtn.textContent = I18N[curLang].copiedSha;
+          setTimeout(function () {
+            copyBtn.classList.remove('copied');
+            copyBtn.textContent = I18N[curLang].copySha;
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(markCopied).catch(function () {
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            markCopied();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          markCopied();
+        }
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const qLang = params.get('lang');
+      let initLang = 'en';
+      if (qLang === 'ar' || qLang === 'en') {
+        initLang = qLang;
+      } else {
+        try {
+          const saved = localStorage.getItem('costanatomy_site_lang');
+          if (saved === 'ar' || saved === 'en') initLang = saved;
+        } catch (e) {}
+      }
+      applyLang(initLang);
+      selectDemo('curtain-wall');
+    })();
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@ Thanks for helping improve CostAnatomy.
 ## Engineering standards
 
 - **Zero external dependencies**: Keep `costanatomy/`, `benchmarks/`, `tests/`, and `scripts/` on the Python 3.10+ standard library only (`dependencies = []`). CostAnatomy must run on a fresh OS and inside offline AI sandboxes without third-party packages.
-- **Python 3.10-3.13 + multi-OS compatibility**: Avoid PEP 701 f-string syntax (no backslashes or matching nested quotes inside `{...}` expressions) and Python 3.11+-only stdlib APIs (`tomllib`, `datetime.UTC`, `StrEnum`, `Self`, `ExceptionGroup`).
+- **Python 3.10-3.14 + multi-OS compatibility**: Avoid PEP 701 f-string syntax (no backslashes or matching nested quotes inside `{...}` expressions), escape literal `%` as `%%` in `argparse` help strings (Python 3.14), and avoid Python 3.11+-only stdlib APIs (`tomllib`, `datetime.UTC`, `StrEnum`, `Self`, `ExceptionGroup`).
 - **Zero hardcoding**: Never hardcode country tax rates, social insurance rates, customs duties, wages, or commodity prices in Python. Keep `costanatomy/engine.py` universal and deterministic using `decimal.Decimal` (`ROUND_HALF_UP`).
 - **Skill parity and archive limits**: Keep `SKILL.md` and `skills/costanatomy/SKILL.md` byte-identical (LF line endings), and keep the YAML frontmatter `description` in `SKILL.md` at or under 200 characters so ChatGPT, Claude, and Gemini skill uploaders accept `dist/costanatomy-skill.zip`.
 - **Style and formatting**: Follow `.editorconfig` (UTF-8, LF, final newline, trim trailing whitespace) and do not use em-dashes (`U+2014`) in docs, comments, exporter outputs, or commit messages.
