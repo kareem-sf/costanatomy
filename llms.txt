@@ -5,7 +5,7 @@
 
 ## Installation and skill archive
 
-Offline skill archive for ChatGPT, Claude, and Gemini Web/Desktop (no Python network access required): download [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (or grab the live demos and checksum at [costanatomy.kareemsafwat.com](https://costanatomy.kareemsafwat.com)) and run `python3 scripts/costanatomy_run.py analyze <graph.json> ...`.
+Offline skill archive for ChatGPT, Claude, and Gemini Web/Desktop (no Python network access required): download [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (or grab the live demos and checksum at [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy)) and run `python3 scripts/costanatomy_run.py analyze <graph.json> ...`.
 
 Direct local install for Cursor, Antigravity, Claude Code, Codex, and Gemini CLI (no Git or PyPI required):
 
