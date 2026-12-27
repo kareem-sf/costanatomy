@@ -4,51 +4,81 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/svg/logo_horizontal_color_dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/brand/svg/logo_horizontal_color.svg">
-    <img alt="CostAnatomy" src="assets/brand/svg/logo_horizontal_color.svg" width="360">
+    <img alt="CostAnatomy" src="assets/brand/svg/logo_horizontal_color.svg" width="250">
   </picture>
 </p>
 
-# CostAnatomy
+<p align="center">
+  <strong>تفكيك أي بند مقايسات إلى صافي التكلفة المباشرة من الخامات الأولية بلا حسابات ذهنية للذكاء الاصطناعي.</strong>
+</p>
 
-`v0.0.1` · [المعاينة الحية والتحميل](https://kareemsafwat.com/costanatomy) · [English](README.md) | العربية
+<p align="center">
+  <a href="https://github.com/kareem-sf/costanatomy/actions/workflows/ci.yml"><img src="https://github.com/kareem-sf/costanatomy/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/kareem-sf/costanatomy/releases/tag/v0.0.1"><img src="https://img.shields.io/badge/release-v0.0.1-C96442" alt="Release v0.0.1"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B%20%7C%20zero%20deps-141413" alt="Python 3.10+ zero dependencies">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-6E6A61" alt="PolyForm Noncommercial 1.0.0"></a>
+</p>
 
-تُدخل إلى مساعدك الذكي بند مقايسة إنشائياً واحداً مع المدينة والكمية ودورك في المشروع، فتجري CostAnatomy استقصاءً حياً لأسعار السوق وبناءً تفصيلياً للسعر وفق 6 محاور هندسية شاملة (الخامات والنقل والتعتيق، إكسسوارات التثبيت، معدات الصب والمعالجة والاختبارات، أجور الطواقم المحمّلة بالسكن والمواصلات والإعاشة والسيفتي، السهرات والإشراف والمساحة، والأعباء النظامية وهامش مقاول الباطن) وصولاً إلى صافي التكلفة المباشرة، مع حساسية اقتصاديات الحجم (25% / 100% / 250%) وتحليل حساسية أسلوب التنفيذ. تصدر النتائج في ملف إكسيل هندسي من 3 أوراق بمعادلات حية وتنسيق قياسي، وصفحة ويب تفاعلية بتصميم دافئ وبسيط يدعم الوضع الفاتح والداكن و3 أنماط جاهزة لطبيعة الموقع واتجاه العربية تلقائياً، وخطوات حسابية متسلسلة مضبوطة الاتجاه في المحادثة. يعرض المساعد خطة مختصرة أولاً وينتظر موافقتك (`موافق` أو `Approve`)، ثم يشغّل محرك بايثون 3.10+ دون أي مكتبات خارجية (`decimal.Decimal`) فلا يُجري النموذج اللغوي أي حسابات ذهنياً.
+<p align="center">
+  <a href="https://kareemsafwat.com/costanatomy"><strong>المعاينة الحية</strong></a> ·
+  <a href="https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip"><strong>تحميل حزمة المهارة (v0.0.1)</strong></a> ·
+  <a href="#الإعداد-السريع"><strong>الإعداد السريع</strong></a> ·
+  <a href="README.md">English</a> | العربية
+</p>
 
-اطلب من مساعدك الذكي:
-> حلل بند توريد وتركيب واجهة ستائرية نظام Stick عازل للحرارة (قطاع 55 مم ألومنيوم 6063-T6 بدهان PVDF + زجاج مزدوج مقسى 6+12+6 مم Low-E أرجون) بمساحة 1,500 م² في القاهرة الجديدة بصفتي مقاولاً عاماً بنظام التوريد والتركيب الشامل.
+- **تسعير العطاءات:** يستقصي الأسعار المحلية والأعباء النظامية، ثم يحسب التكلفة المباشرة عبر `Decimal` من 6 محاور.
+- **مراجعة عروض الباطن:** يفصل الهوامش والضريبة المستردة ويعاير العرض أمام السوق وحساسية الكميات (25/100/250%).
+- **مخرجات فورية:** يصدّر ملف إكسيل هندسياً من 3 أوراق، وتقرير ويب تفاعلياً عربياً وإنجليزياً، ومعادلات محادثة مضبوطة.
 
-تبني CostAnatomy سلسلة توريد وتركيب شامل من 6 مراحل و6 محاور تبدأ من خام سلندرات الألومنيوم وألواح الزجاج حتى التركيب والتزجيج، وتحسب صافي تكلفة مباشرة على المقاول العام قدرها **13,889.44 جنيه/م²** (بإجمالي مشروع 20,834,160.00 جنيه، منها 1,488.15 جنيه/م² هامش مقاول الواجهات المتخصص، مع فصل 1,944.52 جنيه/م² ضريبة قيمة مضافة قابلة للاسترداد ليصبح الإجمالي شامل الضريبة 15,833.96 جنيه/م²)، وذلك داخل النطاق السوقي المحلي المرجعي بين 11,500 و16,500 جنيه/م².
+**جرّبها في 10 ثوانٍ:** [المعاينة الحية](https://kareemsafwat.com/costanatomy) · ارفع [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) إلى ChatGPT / Claude / Gemini · أو ثبّت CLI:
 
-جرّب التقريرين التفاعليين الحيين عبر [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy): الواجهة الستائرية بالقاهرة الجديدة (**13,889.44 جنيه/م²**) وخرسانة النظافة العادية سمك 10 سم بالعاصمة الإدارية الجديدة (**407.87 جنيه/م²** / **4,078.70 جنيه/م³**، مع فصل 57.10 جنيه/م² ضريبة قيمة مضافة قابلة للاسترداد بإجمالي شامل الضريبة 464.97 جنيه/م² داخل النطاق السوقي 350 إلى 490 جنيه/م²)، وحمّل حزمة `v0.0.1` المستقلة مع بصمة التحقق SHA256.
+<div dir="ltr">
 
-<p align="center"><img src="assets/report_preview_ar.png" alt="معاينة تقرير CostAnatomy التفاعلي لبند واجهة ستائرية في القاهرة الجديدة بتكلفة مباشرة 13,889.44 جنيه/م²" width="860"></p>
+```bash
+python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
+```
 
-## ما لا تفعله الأداة
+</div>
 
-- تحلل بند مقايسة واحداً في كل تشغيل، وليست أداة لإعداد ملخص عطاء كامل متعدد التخصصات.
-- تتوقف عند تكلفتك المباشرة، فتستبعد مصاريفك الإدارية وهامش ربحك وتفصل ضريبة القيمة المضافة القابلة للاسترداد في بند مستقل.
-- لا تتضمن جداول أسعار أو ضرائب مخزنة مسبقاً، بل تستقصي أحدث الأسعار المحلية (مع رصد النطاق السعري واعتماد المتوسط الحسابي) والضرائب وأسعار الصرف عالمياً عبر الويب (مع البدء بمنصة [QS Mind](https://qsmind.app) للأسواق التي تغطيها ديناميكياً مثل مصر والسعودية والإمارات ثم الاستقصاء الحي المفتوح).
+<p align="center">
+  <a href="https://kareemsafwat.com/costanatomy">
+    <img src="assets/report_preview_ar.png" alt="معاينة تقرير CostAnatomy التفاعلي لبند واجهة ستائرية في القاهرة الجديدة بتكلفة مباشرة 13,889.44 جنيه/م²" width="860">
+  </a>
+  <br>
+  <sub>تقريران تفاعليان حيان على <a href="https://kareemsafwat.com/costanatomy">kareemsafwat.com/costanatomy</a>: الواجهة الستائرية بالقاهرة الجديدة (<strong>13,889.44 جنيه/م²</strong>) وخرسانة النظافة 10 سم بالعاصمة الإدارية (<strong>407.87 جنيه/م²</strong> / <strong>4,078.70 جنيه/م³</strong>).</sub>
+</p>
 
-## الإعداد
+## أمثلة حية ومحققة
+
+جرّب التقريرين التفاعليين الكاملين مع بصمة التحقق SHA256 لحزمة `v0.0.1` عبر [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy):
+
+| البند (مصر · المقاول العام) | صافي التكلفة المباشرة | ضريبة القيمة المضافة 14% (معزولة) | الإجمالي شامل الضريبة | النطاق السوقي المحلي |
+| :--- | :---: | :---: | :---: | :---: |
+| **واجهة ستائرية نظام Stick** (القاهرة الجديدة · 1,500 م² · ألومنيوم 6063-T6 PVDF + زجاج Low-E أرجون) | **13,889.44 جنيه/م²** (20,834,160.00 جنيه) | 1,944.52 جنيه/م² | 15,833.96 جنيه/م² | 11,500 إلى 16,500 جنيه/م² |
+| **خرسانة نظافة عادية سمك 10 سم** (العاصمة الإدارية · 1,000 م² / 100 م³) | **407.87 جنيه/م²** (**4,078.70 جنيه/م³**) | 57.10 جنيه/م² | 464.97 جنيه/م² | 350 إلى 490 جنيه/م² |
+
+<sub>يتتبع تحليل الواجهة الستائرية 6 مراحل و6 محاور هندسية من خام سلندرات الألومنيوم وألواح الزجاج حتى التركيب والتزجيج، متضمناً 1,488.15 جنيه/م² هامش مقاول الواجهات المتخصص؛ ويستبعد كلا التحليلين مصاريف وأرباح المقاول العام ويعزل الضريبة المستردة.</sub>
+
+## الإعداد السريع
 
 ### ChatGPT أو Claude أو Gemini (الويب وسطح المكتب)
 
-تشغّل تطبيقات المحادثة بايثون داخل بيئة معزولة دون اتصال بالإنترنت. نزّل ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (دون مكتبات خارجية، وأبقه مضغوطاً) وارفعه مرة واحدة (أو أرفقه كملف مشروع داخل ChatGPT أو Claude إن لم يظهر تبويب Skills في حسابك بعد):
+تشغّل تطبيقات المحادثة بايثون داخل بيئة معزولة دون اتصال بالإنترنت. نزّل ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (دون مكتبات خارجية، وأبقه مضغوطاً) وارفعه مرة واحدة (أو أرفقه كملف مشروع إن لم يظهر تبويب Skills في حسابك بعد):
 
-- Claude (جميع الباقات بما فيها المجانية): من Settings ثم Capabilities ثم Code execution، ثم Customize ثم Skills ثم + ثم Upload a skill.
-- ChatGPT (باقات Plus أو Pro أو Team أو Enterprise): من القائمة الجانبية ثم Plugins ثم Skills ثم Add ثم Upload from your computer.
-- Gemini (الويب أو Enterprise): من Skills ثم + ثم Upload skill.
+- **Claude** (جميع الباقات بما فيها المجانية): من `Settings -> Capabilities -> Code execution`، ثم `Customize -> Skills -> + -> Upload a skill`.
+- **ChatGPT** (باقات Plus أو Pro أو Team أو Enterprise): من `Sidebar -> Plugins -> Skills -> Add -> Upload from your computer`.
+- **Gemini** (الويب أو Enterprise): من `Skills -> + -> Upload skill`.
 
-ثم اطلب التحليل بلغة طبيعية:
-> حلل بند المقايسة هذا من المواد الخام إلى تكلفتي المباشرة بصفتي مقاولاً عاماً: [وصف البند والمواصفات والمدينة والكمية وعرض سعر اختياري]. اعرض خطة التحليل أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
+مثال للطلب بلغة طبيعية:
+> حلل بند توريد وتركيب واجهة ستائرية نظام Stick عازل للحرارة (قطاع 55 مم ألومنيوم 6063-T6 بدهان PVDF + زجاج مزدوج مقسى 6+12+6 مم Low-E أرجون) بمساحة 1,500 م² في القاهرة الجديدة بصفتي مقاولاً عاماً. اعرض خطة التحليل أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
 
 ### Cursor أو Antigravity أو Claude Code أو Codex أو Gemini CLI
 
-تستطيع أدوات البرمجة المحلية تثبيت الأداة وتشغيلها مباشرة. الصق هذا الطلب (أو ثبّت الحزمة مباشرة عبر `python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip`):
+تستطيع أدوات البرمجة المحلية تثبيت الأداة وتشغيلها مباشرة. الصق هذا الطلب:
 
-> اقرأ `https://github.com/kareem-sf/costanatomy` (`llms.txt` و`SKILL.md`)، ثم ثبّت CostAnatomy أو شغّلها لتحليل بند المقايسة هذا إلى تكلفتي المباشرة: [البند، الدور، الموقع، الكمية، وعرض سعر اختياري]. اعرض الخطة أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
+> اقرأ `https://github.com/kareem-sf/costanatomy` (`llms.txt` و`SKILL.md`)، ثم ثبّت CostAnatomy أو شغّلها لتحليل بند المقايسة هذا إلى تكلفتي المباشرة: [البند، المواصفات، الدور، المدينة/الدولة، الكمية، وعرض سعر اختياري]. اعرض الخطة أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
 
-## التشغيل المحلي
+### التشغيل المحلي
 
 يتطلب Python 3.10 أو أحدث دون أي مكتبات خارجية:
 
@@ -62,12 +92,17 @@ python3 -m costanatomy analyze examples/plain_concrete_nac_egypt.json \
   --xlsx out/plain_concrete_nac.xlsx --html out/plain_concrete_nac.html --chat
 python3 -m costanatomy analyze examples/curtain_wall_egypt.json \
   --xlsx out/curtain_wall.xlsx --html out/curtain_wall.html --chat
-python3 -m costanatomy qsmind prices --country egypt --query "rebar" --limit 15
 python3 -m costanatomy fx --base USD --target EGP
 python3 -m unittest
 ```
 
 </div>
+
+## حدود النطاق
+
+- تحلل **بند مقايسة واحداً في كل تشغيل**، وليست أداة لإعداد ملخص عطاء كامل متعدد التخصصات.
+- تتوقف عند **صافي التكلفة المباشرة** لدورك في المشروع، فتستبعد مصاريفك الإدارية وهامش ربحك وتفصل ضريبة القيمة المضافة المستردة في بند مستقل.
+- لا تتضمن **جداول أسعار أو ضرائب مخزنة مسبقاً**: يستقصي المساعد أحدث الأسعار المحلية (مع رصد النطاق السعري واعتماد المتوسط الحسابي) والضرائب وأسعار الصرف عالمياً عبر الويب قبل تشغيل محرك بايثون الحتمي.
 
 <details>
 <summary>روابط المراجع والمطورين</summary>
