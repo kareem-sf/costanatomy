@@ -7,32 +7,26 @@
 </p>
 
 <p align="center">
-  <strong>Dissect any construction BOQ item to exact Net Direct Cost with zero AI mental math.</strong>
+  <strong>Exact BOQ Direct Cost build-ups inside ChatGPT, Claude, and Gemini with zero AI guessing.</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/kareem-sf/costanatomy/actions/workflows/ci.yml"><img src="https://github.com/kareem-sf/costanatomy/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/kareem-sf/costanatomy/releases/tag/v0.0.1"><img src="https://img.shields.io/badge/release-v0.0.1-C96442" alt="Release v0.0.1"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B%20%7C%20zero%20deps-141413" alt="Python 3.10+ zero dependencies">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-6E6A61" alt="PolyForm Noncommercial 1.0.0"></a>
+  &nbsp;·&nbsp; <code>v0.0.1</code> &nbsp;·&nbsp; Works in <strong>ChatGPT, Claude &amp; Gemini</strong> &nbsp;·&nbsp; <a href="LICENSE">PolyForm Noncommercial 1.0.0</a>
 </p>
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy"><strong>Live Demo</strong></a> ·
   <a href="https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip"><strong>Download Skill ZIP (v0.0.1)</strong></a> ·
-  <a href="#10-second-setup"><strong>10-Second Setup</strong></a> ·
+  <a href="#quick-start-no-coding"><strong>Quick Start</strong></a> ·
   English | <a href="README.ar.md">العربية</a>
 </p>
 
-- **Tender build-ups:** Surveys live local prices & levies, then computes 6-pillar Direct Cost via `Decimal`.
-- **Quote audits:** Isolates upstream margins & VAT; checks market ranges and 25% / 100% / 250% scale.
-- **Instant exports:** Builds a live-formula QS Excel, EN/AR interactive report, and chat equations in one run.
+- **Tender build-ups:** Surveys live local prices & levies, then computes exact 6-pillar Direct Cost after `Approve`.
+- **Quote audits:** Isolates upstream margins & VAT; checks local market ranges and 25% / 100% / 250% scale.
+- **Ready deliverables:** Exports a live-formula QS Excel workbook, interactive EN/AR report, and chat equations.
 
-**Try in 10 seconds:** [live demo](https://kareemsafwat.com/costanatomy) · upload [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) to ChatGPT / Claude / Gemini · or install CLI:
-
-```bash
-python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
-```
+> **Start in 30 seconds (no code):** 1) Download [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (keep zipped) · 2) Upload once inside **ChatGPT, Claude, or Gemini** · 3) Type a plain BOQ prompt (or try the **[live demo](https://kareemsafwat.com/costanatomy)** first).
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy">
@@ -44,7 +38,7 @@ python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/hea
 
 ## Verified live examples
 
-Both verified runs, interactive sliders, and the `v0.0.1` SHA256 checksum are live at [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy):
+Explore both full interactive reports and live price sliders at [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy):
 
 | Case (Egypt · Main Contractor) | Net Direct Cost | Recoverable 14% VAT | Gross Cash Outlay | Local Market Envelope |
 | :--- | :---: | :---: | :---: | :---: |
@@ -53,28 +47,42 @@ Both verified runs, interactive sliders, and the `v0.0.1` SHA256 checksum are li
 
 <sub>Curtain wall breakdown spans 6 stages and 6 engineering pillars from aluminum billet and float glass to site glazing, including 1,488.15 EGP/m2 upstream facade-subcontractor margin. Both runs exclude Main Contractor OH&P and isolate recoverable VAT.</sub>
 
-## 10-second setup
+## Quick start (no coding)
 
-### ChatGPT, Claude, or Gemini (web and desktop)
+No software to install. Upload the skill once inside **ChatGPT, Claude, or Gemini**, and every calculation runs offline inside your chat with exact arithmetic and zero AI mental math:
 
-Consumer chat apps run Python inside an offline sandbox. Download [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (zero external dependencies, keep it zipped) and upload it once (or attach it as a Project file if your account has no Skills tab yet):
+1. **Download** [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`, keep it zipped).
+2. **Upload once** in your AI assistant (or attach it as a Project file if your account has no Skills tab yet):
+   - **Claude** (all plans, including Free): `Settings -> Capabilities -> Code execution`, then `Customize -> Skills -> + -> Upload a skill`.
+   - **ChatGPT** (Plus, Pro, Team, or Enterprise): `Sidebar -> Plugins -> Skills -> Add -> Upload from your computer`.
+   - **Gemini** (Web or Enterprise): `Skills -> + -> Upload skill`.
+3. **Type a plain prompt** in English or Arabic:
+   > Dissect 1,500 m2 of turnkey thermal-break stick curtain wall (55 mm 6063-T6 PVDF aluminum + 6+12+6 mm Low-E Argon tempered DGU) in New Cairo for me as a Main Contractor. Show your plan and wait for my Approve before running.
 
-- **Claude** (all plans, including Free): `Settings -> Capabilities -> Code execution`, then `Customize -> Skills -> + -> Upload a skill`.
-- **ChatGPT** (Plus, Pro, Team, or Enterprise): `Sidebar -> Plugins -> Skills -> Add -> Upload from your computer`.
-- **Gemini** (Web or Enterprise): `Skills -> + -> Upload skill`.
+Your assistant surveys live local prices, presents a clear engineering plan, waits for your `Approve`, and returns your 3-sheet live-formula Excel workbook, interactive report, and step-by-step chat equations.
 
-Ask in plain language:
-> Dissect 1,500 m2 of turnkey thermal-break stick curtain wall (55 mm 6063-T6 PVDF aluminum + 6+12+6 mm Low-E Argon tempered DGU) in New Cairo for me as a Main Contractor. Show your plan and wait for my Approve before running.
+## Boundaries
 
-### Cursor, Antigravity, Claude Code, Codex, or Gemini CLI
+- Models **one BOQ item per run**, not full multi-trade tender summaries.
+- Stops at **Net Direct Cost** to your role: excludes your own company overhead and profit and keeps recoverable VAT separate.
+- Ships **no fixed price book or tax table**: your assistant surveys live local material prices (pricing verified market ranges at their arithmetic mean), statutory rules, and exchange rates globally before running exact offline calculations.
 
-Local coding agents can install and run the CLI directly. Paste one prompt:
+<details>
+<summary>For developers (Python CLI)</summary>
+
+Requires Python 3.10+ with zero external dependencies (`decimal.Decimal` arithmetic, 100% Python stdlib).
+
+**Install directly:**
+
+```bash
+python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
+```
+
+**Coding agents (Cursor, Antigravity, Claude Code, Codex, or Gemini CLI):**
 
 > Read `https://github.com/kareem-sf/costanatomy` (`llms.txt` and `SKILL.md`), install or run CostAnatomy, and dissect this BOQ item to my Direct Cost: [item, spec, role, city/country, quantity, optional quote]. Show your plan and wait for my Approve before running.
 
-### Run locally
-
-Requires Python 3.10+ with zero third-party packages:
+**Run from a local clone:**
 
 ```bash
 git clone https://github.com/kareem-sf/costanatomy.git
@@ -88,21 +96,14 @@ python3 -m costanatomy fx --base USD --target EGP
 python3 -m unittest
 ```
 
-## Boundaries
-
-- Models **one BOQ item per run**, not full multi-trade tender summaries.
-- Stops at **Net Direct Cost** to your role: excludes your own company overhead and profit and keeps recoverable VAT separate.
-- Ships **no built-in price book or tax table**: the assistant surveys live local material prices (recording verified market ranges and pricing at the arithmetic mean), statutory rules, and exchange rates globally before running the deterministic Python engine.
-
-<details>
-<summary>Reference and maintainer links</summary>
+**Reference and maintainer links:**
 
 - [`llms.txt`](llms.txt): machine-readable repository index.
 - [`SKILL.md`](SKILL.md): skill workflow and canonical Cost Graph schema (mirrored at [`skills/costanatomy/SKILL.md`](skills/costanatomy/SKILL.md)).
 - [`benchmarks/DATASET.md`](benchmarks/DATASET.md): 36-task, 12-country evaluation suite and parity checks.
 - [`assets/brand/README.md`](assets/brand/README.md): brand mark, warm palette, and SVG/PNG assets.
 - [`scripts/build_skill_zip.py`](scripts/build_skill_zip.py): builds self-contained `dist/costanatomy-skill.zip`.
-- [`CHANGELOG.md`](CHANGELOG.md): release notes.
+- [`CHANGELOG.md`](CHANGELOG.md): release notes and `v0.0.1` SHA256 checksum.
 
 </details>
 

@@ -9,36 +9,26 @@
 </p>
 
 <p align="center">
-  <strong>تفكيك أي بند مقايسات إلى صافي التكلفة المباشرة من الخامات الأولية بلا حسابات ذهنية للذكاء الاصطناعي.</strong>
+  <strong>حساب صافي التكلفة المباشرة لأي بند مقايسات داخل ChatGPT وClaude وGemini بدقة هندسية ودون أي تخمين.</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/kareem-sf/costanatomy/actions/workflows/ci.yml"><img src="https://github.com/kareem-sf/costanatomy/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="https://github.com/kareem-sf/costanatomy/releases/tag/v0.0.1"><img src="https://img.shields.io/badge/release-v0.0.1-C96442" alt="Release v0.0.1"></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B%20%7C%20zero%20deps-141413" alt="Python 3.10+ zero dependencies">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-6E6A61" alt="PolyForm Noncommercial 1.0.0"></a>
+  &nbsp;·&nbsp; <code>v0.0.1</code> &nbsp;·&nbsp; يعمل داخل <strong>ChatGPT وClaude وGemini</strong> &nbsp;·&nbsp; <a href="LICENSE">PolyForm Noncommercial 1.0.0</a>
 </p>
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy"><strong>المعاينة الحية</strong></a> ·
   <a href="https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip"><strong>تحميل حزمة المهارة (v0.0.1)</strong></a> ·
-  <a href="#الإعداد-السريع"><strong>الإعداد السريع</strong></a> ·
+  <a href="#البدء-السريع-دون-برمجة"><strong>البدء السريع</strong></a> ·
   <a href="README.md">English</a> | العربية
 </p>
 
-- **تسعير العطاءات:** يستقصي الأسعار المحلية والأعباء النظامية، ثم يحسب التكلفة المباشرة عبر `Decimal` من 6 محاور.
+- **تسعير العطاءات:** يستقصي الأسعار والأعباء المحلية الحية، ثم يحسب التكلفة المباشرة من 6 محاور بعد موافقتك.
 - **مراجعة عروض الباطن:** يفصل الهوامش والضريبة المستردة ويعاير العرض أمام السوق وحساسية الكميات (25/100/250%).
-- **مخرجات فورية:** يصدّر ملف إكسيل هندسياً من 3 أوراق، وتقرير ويب تفاعلياً عربياً وإنجليزياً، ومعادلات محادثة مضبوطة.
+- **مخرجات فورية:** يصدّر ملف إكسيل هندسياً بمعادلات حية، وتقرير ويب تفاعلياً عربياً وإنجليزياً، ومعادلات محادثة واضحة.
 
-**جرّبها في 10 ثوانٍ:** [المعاينة الحية](https://kareemsafwat.com/costanatomy) · ارفع [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) إلى ChatGPT / Claude / Gemini · أو ثبّت CLI:
-
-<div dir="ltr">
-
-```bash
-python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
-```
-
-</div>
+> **ابدأ في 30 ثانية (دون برمجة):** نزّل [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (أبقه مضغوطاً)، ثم ارفعه مرة واحدة داخل **ChatGPT أو Claude أو Gemini**، ثم اكتب طلبك بالعربية أو الإنجليزية (أو جرّب **[المعاينة الحية](https://kareemsafwat.com/costanatomy)**).
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy">
@@ -50,7 +40,7 @@ python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/hea
 
 ## أمثلة حية ومحققة
 
-جرّب التقريرين التفاعليين الكاملين مع بصمة التحقق SHA256 لحزمة `v0.0.1` عبر [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy):
+جرّب التقريرين التفاعليين الكاملين وتعديل الأسعار مباشرة عبر [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy):
 
 | البند (مصر · المقاول العام) | صافي التكلفة المباشرة | ضريبة القيمة المضافة 14% (معزولة) | الإجمالي شامل الضريبة | النطاق السوقي المحلي |
 | :--- | :---: | :---: | :---: | :---: |
@@ -59,28 +49,46 @@ python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/hea
 
 <sub>يتتبع تحليل الواجهة الستائرية 6 مراحل و6 محاور هندسية من خام سلندرات الألومنيوم وألواح الزجاج حتى التركيب والتزجيج، متضمناً 1,488.15 جنيه/م² هامش مقاول الواجهات المتخصص؛ ويستبعد كلا التحليلين مصاريف وأرباح المقاول العام ويعزل الضريبة المستردة.</sub>
 
-## الإعداد السريع
+## البدء السريع (دون برمجة)
 
-### ChatGPT أو Claude أو Gemini (الويب وسطح المكتب)
+لا تحتاج إلى تثبيت أي برامج. ارفع الحزمة مرة واحدة داخل **ChatGPT أو Claude أو Gemini**، وتُنفَّذ كل الحسابات داخلياً بدقة هندسية كاملة دون أي حسابات ذهنية من النموذج اللغوي:
 
-تشغّل تطبيقات المحادثة بايثون داخل بيئة معزولة دون اتصال بالإنترنت. نزّل ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (دون مكتبات خارجية، وأبقه مضغوطاً) وارفعه مرة واحدة (أو أرفقه كملف مشروع إن لم يظهر تبويب Skills في حسابك بعد):
+1. **نزّل الملف** [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (الإصدار `v0.0.1`، أبقه مضغوطاً دون فك الضغط).
+2. **ارفعه مرة واحدة** في مساعدك الذكي (أو أرفقه كملف مشروع إن لم يظهر تبويب Skills في حسابك بعد):
+   - **Claude** (جميع الباقات بما فيها المجانية): من `Settings -> Capabilities -> Code execution`، ثم `Customize -> Skills -> + -> Upload a skill`.
+   - **ChatGPT** (باقات Plus أو Pro أو Team أو Enterprise): من `Sidebar -> Plugins -> Skills -> Add -> Upload from your computer`.
+   - **Gemini** (الويب أو Enterprise): من `Skills -> + -> Upload skill`.
+3. **اكتب طلبك بلغة عادية** بالعربية أو الإنجليزية:
+   > حلل بند توريد وتركيب واجهة ستائرية نظام Stick عازل للحرارة (قطاع 55 مم ألومنيوم 6063-T6 بدهان PVDF + زجاج مزدوج مقسى 6+12+6 مم Low-E أرجون) بمساحة 1,500 م² في القاهرة الجديدة بصفتي مقاولاً عاماً. اعرض خطة التحليل أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
 
-- **Claude** (جميع الباقات بما فيها المجانية): من `Settings -> Capabilities -> Code execution`، ثم `Customize -> Skills -> + -> Upload a skill`.
-- **ChatGPT** (باقات Plus أو Pro أو Team أو Enterprise): من `Sidebar -> Plugins -> Skills -> Add -> Upload from your computer`.
-- **Gemini** (الويب أو Enterprise): من `Skills -> + -> Upload skill`.
+يستقصي المساعد أحدث الأسعار المحلية ويعرض خطة التحليل بوضوح، ثم ينتظر موافقتك (`موافق` أو `Approve`) ليصدر ملف إكسيل هندسياً من 3 أوراق بمعادلات حية، وتقريراً تفاعلياً، وخطوات حسابية واضحة في المحادثة.
 
-مثال للطلب بلغة طبيعية:
-> حلل بند توريد وتركيب واجهة ستائرية نظام Stick عازل للحرارة (قطاع 55 مم ألومنيوم 6063-T6 بدهان PVDF + زجاج مزدوج مقسى 6+12+6 مم Low-E أرجون) بمساحة 1,500 م² في القاهرة الجديدة بصفتي مقاولاً عاماً. اعرض خطة التحليل أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
+## حدود النطاق
 
-### Cursor أو Antigravity أو Claude Code أو Codex أو Gemini CLI
+- تحلل **بند مقايسة واحداً في كل تشغيل**، وليست أداة لإعداد ملخص عطاء كامل متعدد التخصصات.
+- تتوقف عند **صافي التكلفة المباشرة** لدورك في المشروع، فتستبعد مصاريفك الإدارية وهامش ربحك وتفصل ضريبة القيمة المضافة المستردة في بند مستقل.
+- لا تتضمن **جداول أسعار أو ضرائب ثابتة**: يستقصي المساعد أحدث الأسعار المحلية (مع رصد النطاق السعري واعتماد المتوسط الحسابي) والضرائب وأسعار الصرف عالمياً عبر الويب قبل تنفيذ الحسابات الهندسية الدقيقة داخلياً.
 
-تستطيع أدوات البرمجة المحلية تثبيت الأداة وتشغيلها مباشرة. الصق هذا الطلب:
+<details>
+<summary>للمطورين (سطر أوامر Python)</summary>
+
+يتطلب Python 3.10 أو أحدث دون أي مكتبات خارجية (حسابات `decimal.Decimal` بالمكتبة القياسية فقط).
+
+**التثبيت المباشر:**
+
+<div dir="ltr">
+
+```bash
+python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip
+```
+
+</div>
+
+**لوكلاء البرمجة المحليين (Cursor أو Antigravity أو Claude Code أو Codex أو Gemini CLI):**
 
 > اقرأ `https://github.com/kareem-sf/costanatomy` (`llms.txt` و`SKILL.md`)، ثم ثبّت CostAnatomy أو شغّلها لتحليل بند المقايسة هذا إلى تكلفتي المباشرة: [البند، المواصفات، الدور، المدينة/الدولة، الكمية، وعرض سعر اختياري]. اعرض الخطة أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
 
-### التشغيل المحلي
-
-يتطلب Python 3.10 أو أحدث دون أي مكتبات خارجية:
+**التشغيل من نسخة محلية:**
 
 <div dir="ltr">
 
@@ -98,27 +106,20 @@ python3 -m unittest
 
 </div>
 
-## حدود النطاق
-
-- تحلل **بند مقايسة واحداً في كل تشغيل**، وليست أداة لإعداد ملخص عطاء كامل متعدد التخصصات.
-- تتوقف عند **صافي التكلفة المباشرة** لدورك في المشروع، فتستبعد مصاريفك الإدارية وهامش ربحك وتفصل ضريبة القيمة المضافة المستردة في بند مستقل.
-- لا تتضمن **جداول أسعار أو ضرائب مخزنة مسبقاً**: يستقصي المساعد أحدث الأسعار المحلية (مع رصد النطاق السعري واعتماد المتوسط الحسابي) والضرائب وأسعار الصرف عالمياً عبر الويب قبل تشغيل محرك بايثون الحتمي.
-
-<details>
-<summary>روابط المراجع والمطورين</summary>
+**روابط المراجع والمطورين:**
 
 - [`llms.txt`](llms.txt): فهرس المستودع المقروء آلياً.
 - [`SKILL.md`](SKILL.md): خطوات العمل ومخطط البيانات القياسي (ومنسوخ في [`skills/costanatomy/SKILL.md`](skills/costanatomy/SKILL.md)).
 - [`benchmarks/DATASET.md`](benchmarks/DATASET.md): حزمة تقييم تضم 36 بنداً عبر 12 دولة وفحوصات التطابق الحسابي.
 - [`assets/brand/README.md`](assets/brand/README.md): الشعار ولوحة الألوان وملفات SVG وPNG.
 - [`scripts/build_skill_zip.py`](scripts/build_skill_zip.py): ينشئ حزمة `dist/costanatomy-skill.zip` المستقلة.
-- [`CHANGELOG.md`](CHANGELOG.md): سجل الإصدارات.
+- [`CHANGELOG.md`](CHANGELOG.md): سجل الإصدارات وبصمة التحقق SHA256 لحزمة `v0.0.1`.
 
 </details>
 
 ## الترخيص
 
-CostAnatomy برمجية متاحة المصدر (ليست مفتوحة المصدر وفق تعريف OSI)، ويمكن مراجعة جميع معادلاتها وملفاتها علناً.
+تُعد CostAnatomy برمجية متاحة المصدر (ليست مفتوحة المصدر وفق تعريف OSI)، ويمكن مراجعة جميع معادلاتها وملفاتها علناً.
 
 | نوع الاستخدام | الترخيص | التكلفة |
 | :--- | :--- | :--- |
