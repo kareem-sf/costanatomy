@@ -1,62 +1,114 @@
 {
   "schema_version": "1.0",
   "project": {
-    "item_name": "Stick Curtain Wall System - Thermal Break Aluminum (6063-T6) + Low-E Tempered Argon DGU",
+    "item_name": "Thermal-Break Stick Curtain Wall (55 mm 6063-T6 PVDF Aluminum + 6+12+6 mm Low-E Argon Tempered DGU)",
     "asker_role": "Main Contractor",
     "item_unit": "m2",
-    "analysis_quantity": 1500,
-    "target_currency": "EGP",
+    "analysis_quantity": 1500.0,
     "location": "New Cairo, Egypt",
+    "target_currency": "EGP",
+    "analysis_date": "2026-12-26",
     "depth_level": "L3_DEEP_RAW",
     "strict_primary_buildup": true,
     "enforce_six_pillars": true,
     "direct_labor_social_insurance_pct": 0.1875,
-    "direct_labor_social_insurance_label": "Permanent Crew Social Insurance (Employer Share 18.75% under Law 148/2019)",
-    "direct_labor_social_insurance_source_url": "https://assco-eg.com/blog/contracting-social-insurance-egypt",
-    "analysis_date": "2026-12-23",
-    "specification_summary": "Stick-built structural glazing curtain wall (55 mm thermal-break series), 6063-T6 aluminum profiles (13.2 kg/m2 net) with PA66 GF25 thermal break & PVDF coating, 6+12+6 mm Low-E tempered Argon DGU with structural silicone, SS304/galvanized slab-edge brackets, mineral wool firestop, full 6-pillar fabrication and site installation burden. Direct Cost to Main Contractor.",
-    "optional_quoted_unit_price": 24500,
+    "direct_labor_social_insurance_label": "Permanent crew employer social insurance (18.75% under Egypt Law 148/2019)",
+    "direct_labor_social_insurance_source_url": "https://www.salaryeg.com/ar/guides/social-insurance-rates-2026",
+    "specification_summary": "Turnkey supply and install of a thermal-break stick curtain wall via a specialist facade subcontractor (55 mm 6063-T6 aluminum profiles with 3-coat architectural PVDF coating, PA66-GF25 thermal break strips and EPDM gaskets, 6+12+6 mm Low-E Argon tempered DGU, structural and weather silicone, HDG steel brackets, SS316 anchors, rockwool perimeter firestop, wind-load calculations, shop drawings, and AAMA 501.2 / ASTM E1105 field water testing in New Cairo). Net Direct Cost to Main Contractor excluding Main Contractor OH&P and isolating recoverable 14% VAT.",
     "optional_market_reference_range": {
-      "low": 16500.0,
-      "high": 22500.0,
-      "as_of": "2026-12-16",
+      "low": 11500.0,
+      "high": 16500.0,
+      "as_of": "2026-12-26",
       "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
-      "notes": "Dec 2026 Egyptian thermal-break Low-E DGU stick curtain wall Direct-Cost market envelope (excl. Main Contractor OH&P and 14% recoverable VAT)"
+      "notes": "Verified Egyptian market reference envelope for full turnkey thermal-break stick curtain wall specification (11,500 to 16,500 EGP/m2 net ex-Main Contractor OH&P and ex-recoverable VAT)."
     }
   },
   "fx_rates": {
     "USD": {
-      "rate": 53.9221,
-      "as_of": "2026-12-22",
-      "source_url": "https://qsmind.app/en/prices/egypt"
+      "rate": 53.9831,
+      "as_of": "2026-12-24",
+      "source_url": "https://www.cbe.org.eg/"
     }
   },
   "stages": [
     {
-      "id": "s1_raw_aluminium_billet",
-      "name": "Primary Aluminium Billet (Egyptalum 6063-T6 Feedstock)",
-      "actor": "Primary Smelter (Egyptalum - Nag Hammadi)",
+      "id": "s1_raw_aluminium_and_glass",
+      "name": "Raw Materials (Egyptalum 6063 Aluminum Billet & Jumbo Float / Low-E Glass Sheets)",
+      "actor": "Egyptalum Primary Smelter & Primary Glass Mills",
       "stage_type": "raw_material",
-      "metadata": {
-        "alloy": "AA 6063-T6",
-        "origin_chain": "Bauxite -> Alumina -> Primary Ingot -> Homogenized Billet"
-      },
+      "depends_on": [],
       "components": [
         {
           "id": "al_billet",
-          "name": "Primary Aluminium 6063 Homogenized Billet (Ex-Works Excl. VAT)",
-          "category": "material",
           "pillar": 1,
+          "name": "Primary 6063-T6 Aluminum Billet Cylinders (Egyptalum Dec 2026 official list, ex-works Nag Hammadi)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.0125,
+          "unit": "ton",
+          "unit_cost": 195000.0,
+          "is_regulated_tariff": true,
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "Billet butt end, extrusion trim, and die-change scrap at extrusion plant",
+              "pct": 0.04
+            },
+            {
+              "reason": "6 m profile CNC cutting and optimization offcuts at facade workshop",
+              "pct": 0.05
+            }
+          ],
+          "loss_mode": "additive",
           "delivery_basis": "ex_works",
           "source_tier": "official_bulletin",
-          "quantity_per_unit": 13.2,
-          "conversion_multiplier": 1.0,
-          "unit": "kg",
+          "confidence": "official_index",
+          "source_url": "https://www.egyin.com/article/164079/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%AE%D8%A7%D9%85-%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A7%D9%84%D9%82%D8%A7%D8%A6%D9%85%D8%A9",
+          "as_of": "2026-12-03"
+        },
+        {
+          "id": "al_billet_freight",
+          "pillar": 1,
+          "name": "Aluminum Billet Haulage by 30-ton Flatbed Trailer (Nag Hammadi Smelter to Greater Cairo Extruder)",
+          "category": "logistics",
           "cost_basis": "per_unit",
+          "unit": "trip",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://amwalalghad.com/2026/12/03/%D9%85%D8%B5%D8%B1-%D9%84%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D8%AA%D8%AE%D9%81%D8%B6-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AE%D8%A7%D9%85-10-%D8%A2%D9%84%D8%A7%D9%81/",
+          "as_of": "2026-12-03",
+          "buildup": {
+            "type": "freight_trip",
+            "material_qty_per_output": 13.625,
+            "payload_capacity": 30000.0,
+            "payload_unit": "kg",
+            "output_unit": "m2",
+            "trip_cost_quotes": [
+              22000.0,
+              28000.0
+            ],
+            "unloading_cost_per_trip": 1200.0
+          }
+        },
+        {
+          "id": "float_glass_clear_6mm",
+          "pillar": 1,
+          "name": "Raw 6 mm Clear Float Glass Jumbo Sheets for Inner Lite (ex-factory before cutting and tempering)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.95,
+          "unit": "m2",
           "market_quotes": [
-            190.0,
-            195.0,
-            200.0
+            500.0,
+            660.0
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -64,201 +116,295 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "Extrusion press butt & profile cutting offcuts",
-              "pct": 0.08
+              "reason": "Jumbo glass sheet cutting and optimization waste",
+              "pct": 0.06
             },
             {
-              "reason": "Workshop handling & surface scratch rejection",
-              "pct": 0.03
+              "reason": "Tempering furnace breakage and factory handling scrap",
+              "pct": 0.02
             }
           ],
-          "loss_mode": "compounding",
-          "confidence": "official_index",
-          "as_of": "2026-12-16",
-          "source_url": "https://www.egyin.com/article/167253/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%AE%D8%A7%D9%85-%D8%A7%D9%84%D8%A3%D9%84%D9%88%D9%85%D9%86%D9%8A%D9%88%D9%85-%D9%81%D9%8A-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A7%D9%84%D8%B7%D9%86"
-        }
-      ]
-    },
-    {
-      "id": "s2_extrusion_coating",
-      "name": "Aluminum Extrusion, T6 Heat Treatment & PVDF Architectural Surface Coating",
-      "actor": "Aluminum Extruder & PVDF Coater",
-      "stage_type": "manufacturing",
-      "metadata": {
-        "finish": "PVDF 25-30 um exterior Kynar 500 grade"
-      },
-      "depends_on": [
-        "s1_raw_aluminium_billet"
-      ],
-      "components": [
-        {
-          "id": "extrusion_conv",
-          "name": "Extrusion Pressing & T6 Aging Conversion (on gross extruded profile mass)",
-          "category": "material",
-          "pillar": 1,
-          "delivery_basis": "ex_works",
+          "loss_mode": "additive",
+          "delivery_basis": "ex_factory",
           "source_tier": "b2b_wholesale",
-          "quantity_per_unit": 13.2,
-          "conversion_multiplier": 1.1206,
-          "unit": "kg",
+          "confidence": "benchmark",
+          "source_url": "https://shbabbek.com/show/269589",
+          "as_of": "2026-12-20"
+        },
+        {
+          "id": "float_glass_lowe_6mm",
+          "pillar": 1,
+          "name": "Raw 6 mm Double-Silver Low-E Coated Float Glass for Outer Lite (imported CIF before cutting and tempering)",
+          "category": "material",
           "cost_basis": "per_unit",
+          "quantity_per_unit": 0.95,
+          "unit": "m2",
           "market_quotes": [
-            29.0,
-            32.0,
-            35.0
+            17.5,
+            22.5
           ],
+          "currency": "USD",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "Jumbo Low-E glass sheet cutting and optimization waste",
+              "pct": 0.06
+            },
+            {
+              "reason": "Edge deletion and tempering furnace breakage",
+              "pct": 0.02
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "cif",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://eg.saint-gobain-glass.com/en",
+          "as_of": "2026-12-20"
+        },
+        {
+          "id": "jumbo_glass_freight",
+          "pillar": 1,
+          "name": "Jumbo Raw Glass Haulage and Unloading by In-Liner Glass Rack Truck to DGU Processor",
+          "category": "logistics",
+          "cost_basis": "per_unit",
+          "unit": "trip",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
-          "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://www.almanar-aluminium.com/index.php/product/ProductFeatures/48"
-        },
-        {
-          "id": "surface_pvdf",
-          "name": "3-Coat Architectural PVDF Fluorocarbon Coating & Chromate Pre-Treatment",
-          "category": "material",
-          "pillar": 1,
-          "delivery_basis": "ex_works",
+          "delivery_basis": "site_delivered",
           "source_tier": "b2b_wholesale",
-          "quantity_per_unit": 13.2,
-          "conversion_multiplier": 1.1206,
-          "unit": "kg",
+          "confidence": "benchmark",
+          "source_url": "https://bluecrestglass.com/double-glazing-egypt/ar/",
+          "as_of": "2026-12-20",
+          "buildup": {
+            "type": "freight_trip",
+            "material_qty_per_output": 2.052,
+            "payload_capacity": 650.0,
+            "payload_unit": "m2 glass",
+            "output_unit": "m2",
+            "trip_cost_quotes": [
+              8500.0,
+              11500.0
+            ],
+            "unloading_cost_per_trip": 1500.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "s2_extrusion_coating_and_dgu",
+      "name": "Extrusion, PVDF Coating, Thermal Break, DGU Tempering & Factory Fixed Overhead",
+      "actor": "Aluminum Extruder, PVDF Coater & Architectural Glass Processor",
+      "stage_type": "manufacturing",
+      "depends_on": [
+        "s1_raw_aluminium_and_glass"
+      ],
+      "components": [
+        {
+          "id": "extrusion_conv",
+          "pillar": 1,
+          "name": "55 mm 6063-T6 Profile Extrusion Conversion, T6 Aging Treatment & Die Amortization",
+          "category": "material",
           "cost_basis": "per_unit",
+          "quantity_per_unit": 13.125,
+          "unit": "kg",
           "market_quotes": [
-            40.0,
-            44.0,
+            38.0,
             48.0
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
+          "delivery_basis": "ex_factory",
+          "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://www.almanar-aluminium.com/index.php/product/ProductFeatures/48"
+          "source_url": "https://enalum.com/ar/",
+          "as_of": "2026-12-20"
         },
         {
-          "id": "die_amort",
-          "name": "Custom Thermal-Break Extrusion Die Set Tooling (Amortized over 1,500 m2)",
-          "category": "equipment",
-          "pillar": 3,
-          "quantity_per_unit": 1.0,
-          "unit": "lot",
-          "cost_basis": "lump_sum_amortized",
+          "id": "industrial_electricity",
+          "pillar": 1,
+          "name": "Medium-Voltage Industrial Electricity (11-22 kV) for Extrusion Presses, T6 Aging & Glass Tempering Furnaces",
+          "category": "energy",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 35.0,
+          "unit": "kWh",
+          "unit_cost": 2.55,
+          "is_regulated_tariff": true,
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://dafqaenergy.com/ar/guides/egypt-electricity-tariffs-2026/",
+          "as_of": "2026-12-04"
+        },
+        {
+          "id": "surface_pvdf",
+          "pillar": 1,
+          "name": "3-Coat Architectural PVDF Coating (AAMA 2605, 70% Kynar 500) incl. Chromate Pretreatment & Curing",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 13.125,
+          "unit": "kg",
           "market_quotes": [
-            320000.0,
-            360000.0,
-            400000.0
+            0.85,
+            1.25
           ],
+          "currency": "USD",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "ex_factory",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.shengxinaluminium.com/aluminum-extrusion-cost-breakdown-a-few-factors-that-make-or-break-your-quote_n1028",
+          "as_of": "2026-12-20"
+        },
+        {
+          "id": "pa66_thermal_break",
+          "pillar": 1,
+          "name": "PA66-GF25 Polyamide Thermal Break Strips incl. Knurling & Crimping Assembly",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 3.2,
+          "unit": "lm",
+          "market_quotes": [
+            0.95,
+            1.45
+          ],
+          "currency": "USD",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "Polyamide strip cutting and crimping length waste",
+              "pct": 0.06
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "ex_factory",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://enalum.com/ar/",
+          "as_of": "2026-12-20"
+        },
+        {
+          "id": "dgu_tempering_assembly",
+          "pillar": 1,
+          "name": "Dual 6 mm Tempering & 6+12+6 mm DGU Assembly (12 mm Spacer, Desiccant, Butyl, Secondary Silicone & 90% Argon Fill)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.95,
+          "unit": "m2",
+          "market_quotes": [
+            1350.0,
+            1750.0
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "IGU seal and argon fill QC rejection on assembly line",
+              "pct": 0.02
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "ex_factory",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://qabtanglass.com/guides/securit-glass-prices",
+          "as_of": "2026-12-20"
+        },
+        {
+          "id": "factory_fixed_overhead_qc",
+          "pillar": 3,
+          "name": "Factory Fixed Overhead, Extrusion/Coating/IGU Line Depreciation & Lab QC (DFT, Dew Point & Argon Checks)",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "unit": "equip-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://www.almanar-aluminium.com/index.php/product/ProductFeatures/48"
+          "source_url": "https://enalum.com/ar/",
+          "as_of": "2026-12-20",
+          "buildup": {
+            "type": "equipment_productivity",
+            "equipment_count": 1.0,
+            "market_quotes": [
+              24000.0,
+              32000.0
+            ],
+            "daily_fuel_liters": 0.0,
+            "fuel_price_per_liter": 0.0,
+            "daily_operator_cost": 0.0,
+            "daily_output": 75.0,
+            "output_unit": "m2"
+          }
         }
       ]
     },
     {
-      "id": "s3_glass_dgu",
-      "name": "Float Glass -> Soft-Coat Low-E -> Tempering & Argon DGU Assembly",
-      "actor": "Architectural Glass Processor (IGU Factory)",
-      "stage_type": "manufacturing",
-      "metadata": {
-        "makeup": "6mm Low-E Tempered + 12mm Argon Warm-Edge Spacer + 6mm Clear Tempered"
-      },
-      "components": [
-        {
-          "id": "dgu_unit",
-          "name": "Double Glazed Unit (6+12+6 Solar-Control Low-E Tempered + Argon + Structural Silicone Seal)",
-          "category": "material",
-          "pillar": 1,
-          "delivery_basis": "ex_works",
-          "source_tier": "manufacturer_list",
-          "quantity_per_unit": 1.0,
-          "unit": "m2",
-          "cost_basis": "per_unit",
-          "market_quotes": [
-            4161.0,
-            4389.0,
-            4617.0
-          ],
-          "currency": "EGP",
-          "price_tax_basis": "vat_inclusive",
-          "includes_tax_pct": 0.14,
-          "tax_recoverable": true,
-          "loss_breakdown": [
-            {
-              "reason": "Factory nesting & site glass breakage allowance",
-              "pct": 0.05
-            }
-          ],
-          "loss_mode": "compounding",
-          "confidence": "verified_quote",
-          "as_of": "2026-12-15",
-          "source_url": "https://eldarderyglass.com/%D8%B3%D8%B9%D8%B1-%D9%85%D8%AA%D8%B1-%D8%A7%D9%84%D8%B2%D8%AC%D8%A7%D8%AC-%D8%A7%D9%84%D8%B3%D9%8A%D9%83%D9%88%D8%B1%D9%8A%D8%AA-10-%D9%85%D9%85/",
-          "notes": "VAT-inclusive factory IGU quote stripped of 14% recoverable input VAT + 5% nesting/breakage allowance"
-        }
-      ]
-    },
-    {
-      "id": "s4_system_house_accessories",
-      "name": "Imported PA66 Thermal Break, EPDM Gaskets, Structural Silicone, Brackets, Fasteners & Firestop",
-      "actor": "System House & Specialty Facade Importers",
+      "id": "s3_accessories_and_firestop",
+      "name": "Facade Accessories, Structural & Weather Silicone, HDG Brackets, SS316 Anchors & Firestop",
+      "actor": "Facade Hardware, HDG Steel & Rockwool Suppliers",
       "stage_type": "intermediary",
       "depends_on": [
-        "s2_extrusion_coating",
-        "s3_glass_dgu"
+        "s2_extrusion_coating_and_dgu"
       ],
       "components": [
         {
-          "id": "pa66_epdm",
-          "name": "Imported PA66 GF25 Polyamide Thermal-Break Strips & Co-Extruded EPDM Gaskets (CIF)",
-          "category": "material",
-          "pillar": 1,
-          "delivery_basis": "cif",
-          "source_tier": "b2b_wholesale",
-          "quantity_per_unit": 1.0,
-          "unit": "m2",
+          "id": "epdm_gaskets",
+          "pillar": 2,
+          "name": "UV- & Ozone-Resistant Interior & Exterior EPDM Glazing Gaskets",
+          "category": "consumable",
           "cost_basis": "per_unit",
+          "quantity_per_unit": 6.8,
+          "unit": "lm",
           "market_quotes": [
-            22.0,
-            24.0,
-            26.0
+            30.0,
+            42.0
           ],
-          "currency": "USD",
+          "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "Thermal-break crimping & gasket corner trimming",
+              "reason": "Corner mitering and gasket cutting waste",
               "pct": 0.05
             }
           ],
-          "loss_mode": "compounding",
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-21",
-          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
+          "source_url": "https://enalum.com/ar/",
+          "as_of": "2026-12-20"
         },
         {
-          "id": "silicone_ssg",
-          "name": "Two-Part Structural & Weather Silicone Sealants & PE Backer Rod (Dow 795 / SikaHyflex CIF)",
-          "category": "consumable",
+          "id": "structural_silicone",
           "pillar": 2,
-          "delivery_basis": "cif",
-          "source_tier": "b2b_wholesale",
-          "quantity_per_unit": 1.0,
-          "unit": "m2",
+          "name": "Approved Structural Glazing Silicone 600 ml Sausages (DOWSIL 995 / SikaSil SG-20 equivalent)",
+          "category": "consumable",
           "cost_basis": "per_unit",
+          "quantity_per_unit": 0.28,
+          "unit": "600ml sausage",
           "market_quotes": [
-            15.0,
-            16.5,
-            18.0
+            20.0,
+            27.0
           ],
           "currency": "USD",
           "price_tax_basis": "ex_vat",
@@ -266,29 +412,28 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "Nozzle purge & joint tooling waste",
-              "pct": 0.08
+              "reason": "Nozzle purge and structural joint tooling waste",
+              "pct": 0.1
             }
           ],
-          "loss_mode": "compounding",
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-21",
-          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
+          "source_url": "https://www.yellowpages-uae.com/uae/sika",
+          "as_of": "2026-12-20"
         },
         {
-          "id": "brackets_firestop",
-          "name": "SS304/Galvanized Dead & Wind-Load Slab-Edge Brackets, SS316 Anchors, Setting Blocks & Firestop (CIF)",
-          "category": "consumable",
+          "id": "weather_silicone",
           "pillar": 2,
-          "delivery_basis": "cif",
-          "source_tier": "b2b_wholesale",
-          "quantity_per_unit": 1.0,
-          "unit": "m2",
+          "name": "Neutral Weatherseal Silicone 600 ml Sausages (DOWSIL 791 / SikaSil WS-605) incl. Backer Rod & Primer",
+          "category": "consumable",
           "cost_basis": "per_unit",
+          "quantity_per_unit": 0.32,
+          "unit": "600ml sausage",
           "market_quotes": [
-            24.0,
-            26.0,
-            28.0
+            12.0,
+            16.0
           ],
           "currency": "USD",
           "price_tax_basis": "ex_vat",
@@ -296,82 +441,309 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "Anchor alignment shims & fastener spare loss",
-              "pct": 0.03
+              "reason": "External weather-joint tooling and cleanup waste",
+              "pct": 0.1
             }
           ],
-          "loss_mode": "compounding",
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-21",
-          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
-        }
-      ],
-      "percentage_adders": [
+          "source_url": "https://www.yellowpages-uae.com/uae/sika",
+          "as_of": "2026-12-21"
+        },
         {
-          "name": "Customs Duty & Alexandria Port Clearance on Imported Facade Accessories (12% on CIF)",
-          "pct": 0.12,
-          "basis": "stage_direct",
-          "pillar": 1,
+          "id": "hdg_steel_brackets",
+          "pillar": 2,
+          "name": "Hot-Dip Galvanized Structural Slab-Edge Steel Brackets (8-10 mm plate, cut & drilled)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 2.0,
+          "unit": "kg",
+          "market_quotes": [
+            85.0,
+            105.0
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "Bracket plate cutting, slotting, and concrete slab-edge tolerance adjustments",
+              "pct": 0.05
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://elkayansteel.com/%D8%A7%D8%B3%D8%B9%D8%A7%D8%B1-%D9%82%D8%B7%D8%A7%D8%B9%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF/",
+          "as_of": "2026-12-24"
+        },
+        {
+          "id": "ss316_anchors",
+          "pillar": 2,
+          "name": "Marine-Grade SS316 Wedge Anchors M12x120 mm incl. Nuts & Bimetallic Isolation Washers",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.75,
+          "unit": "pcs",
+          "market_quotes": [
+            295.0,
+            355.0
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "Pull-out test anchors and rebar-clash replacements",
+              "pct": 0.04
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.al-farouq.com/products/stainless-wedge-anchor-316/",
+          "as_of": "2026-12-24"
+        },
+        {
+          "id": "a4_screws_setting_blocks",
+          "pillar": 2,
+          "name": "SS A4 Pressure-Plate Screws, EPDM Setting Blocks, Leveling Shims & Norton Glazing Tape",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 1.0,
+          "unit": "set/m2",
+          "market_quotes": [
+            135.0,
+            175.0
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "Dropped fasteners and consumables during work at height",
+              "pct": 0.05
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://hts-alu.com/aluminum-profiles-price/"
+          "source_url": "https://www.al-farouq.com/products/stainless-wedge-anchor-316/",
+          "as_of": "2026-12-24"
+        },
+        {
+          "id": "rockwool_firestop",
+          "pillar": 2,
+          "name": "Perimeter Mineral Wool Firestop (100 kg/m3, 2x50 mm) with GI Flashing & Smoke Sealant",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "quantity_per_unit": 0.25,
+          "unit": "m2 barrier",
+          "market_quotes": [
+            720.0,
+            880.0
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "Cutting and fitting rockwool batts around vertical mullions",
+              "pct": 0.06
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+          "as_of": "2026-12-20"
         }
       ]
     },
     {
-      "id": "s5_logistics_handling",
-      "name": "Crated Inland Transport, Stillage Racks & Site Offloading/Distribution",
-      "actor": "Dedicated Facade Haulage & Site Rigging",
-      "stage_type": "logistics",
-      "metadata": {
-        "incoterm": "CIF Alexandria & Ex-Works Local Factories -> DDP New Cairo Site"
-      },
+      "id": "s4_workshop_fabrication_and_eng",
+      "name": "Structural Wind-Load Engineering, Shop Drawings & CNC Workshop Fabrication",
+      "actor": "Facade Fabrication Workshop & Technical Office",
+      "stage_type": "fabrication",
       "depends_on": [
-        "s4_system_house_accessories"
+        "s3_accessories_and_firestop"
       ],
       "components": [
         {
-          "id": "freight_inland_trips",
-          "name": "Dedicated Flatbed & A-Frame Glass Rack Freight Trips (Extruder/IGU -> Workshop -> New Cairo Site)",
-          "category": "logistics",
-          "pillar": 1,
+          "id": "cnc_workshop_plant",
+          "pillar": 3,
+          "name": "Facade CNC Machining Center, Double-Head Mitre Saw, End-Mill & Workshop Utilities",
+          "category": "equipment",
           "cost_basis": "per_unit",
+          "unit": "equip-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://qsmind.app/en/prices/egypt/equipment-rental#row-cf551c7f-2d16-4323-a401-4ee973bfef89",
+          "source_url": "https://enalum.com/ar/",
+          "as_of": "2026-12-20",
           "buildup": {
-            "type": "freight_trip",
-            "material_qty_per_output": 1.0,
-            "payload_capacity": 60.0,
-            "payload_unit": "m2",
-            "output_unit": "m2",
-            "trip_cost_quotes": [
-              16000.0,
-              18500.0,
-              21000.0
+            "type": "equipment_productivity",
+            "equipment_count": 1.0,
+            "market_quotes": [
+              10500.0,
+              14000.0
             ],
-            "unloading_cost_per_trip": 3500.0
+            "daily_fuel_liters": 0.0,
+            "fuel_price_per_liter": 0.0,
+            "daily_operator_cost": 0.0,
+            "daily_output": 35.0,
+            "output_unit": "m2"
           }
         },
         {
-          "id": "site_glass_offload_handling",
-          "name": "Site Offloading, Floor Stacking & Horizontal Distribution of Crated Mullions & DGU Panels",
+          "id": "shop_cnc_crew",
+          "pillar": 4,
+          "name": "Workshop CNC Cutting, Drilling, Pre-Assembly & Labeling Crew",
           "category": "labor",
-          "pillar": 1,
           "cost_basis": "per_unit",
+          "unit": "crew-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "as_of": "2026-12-17",
-          "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://enalum.com/ar/",
+          "as_of": "2026-12-20",
+          "buildup": {
+            "type": "crew_productivity",
+            "output_unit": "m2",
+            "daily_output": 35.0,
+            "site_hours": {
+              "paid_shift_hours": 8.0,
+              "net_productive_hours": 7.2,
+              "loss_reason": "CNC program setup, cut-list QC verification, and protective profile wrapping"
+            },
+            "productivity_source": "Facade shop fabrication output 35 m2/day",
+            "productivity_source_url": "https://enalum.com/ar/",
+            "crew": [
+              {
+                "role": "CNC Machine & Profile Milling Operator",
+                "count": 1.0,
+                "market_quotes": [
+                  850.0,
+                  1050.0
+                ],
+                "source_url": "https://enalum.com/ar/",
+                "as_of": "2026-12-20"
+              },
+              {
+                "role": "Workshop Aluminum Fabricator & Assembler",
+                "count": 3.0,
+                "market_quotes": [
+                  650.0,
+                  850.0
+                ],
+                "source_url": "https://enalum.com/ar/",
+                "as_of": "2026-12-20"
+              },
+              {
+                "role": "Workshop Packaging & Tagging Helper",
+                "count": 2.0,
+                "market_quotes": [
+                  325.0,
+                  425.0
+                ],
+                "source_url": "https://enalum.com/ar/",
+                "as_of": "2026-12-23"
+              }
+            ]
+          }
+        },
+        {
+          "id": "eng_wind_load_shop_drawings",
+          "pillar": 3,
+          "name": "Structural Wind-Load Calculations, Thermal Modeling, Shop Drawings & Consultant Approval (lump sum for 1,500 m2)",
+          "category": "other",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "unit": "lump sum",
+          "market_quotes": [
+            135000.0,
+            195000.0
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+          "as_of": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "s5_site_logistics_and_handling",
+      "name": "A-Frame Freight Delivery, Site Offloading & Inter-Floor Distribution (New Cairo)",
+      "actor": "Logistics & Site Material Handling Contractor",
+      "stage_type": "logistics",
+      "depends_on": [
+        "s4_workshop_fabrication_and_eng"
+      ],
+      "components": [
+        {
+          "id": "aframe_site_freight",
+          "pillar": 1,
+          "name": "Fabricated Profiles & DGU Delivery on A-Frame Stillages from Workshop to New Cairo Site",
+          "category": "logistics",
+          "cost_basis": "per_unit",
+          "unit": "trip",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://qabtanglass.com/guides/securit-glass-prices",
+          "as_of": "2026-12-20",
+          "buildup": {
+            "type": "freight_trip",
+            "material_qty_per_output": 1.0,
+            "payload_capacity": 45.0,
+            "payload_unit": "m2 facade",
+            "output_unit": "m2",
+            "trip_cost_quotes": [
+              4200.0,
+              5400.0
+            ],
+            "unloading_cost_per_trip": 600.0
+          }
+        },
+        {
+          "id": "site_offloading_crew",
+          "pillar": 1,
+          "name": "Site Offloading, Storage & Inter-Floor Distribution of Aluminum Profiles and DGU Stillages",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "unit": "crew-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://qabtanglass.com/guides/securit-glass-prices",
+          "as_of": "2026-12-23",
           "buildup": {
             "type": "crew_productivity",
             "output_unit": "m2",
@@ -379,21 +751,30 @@
             "site_hours": {
               "paid_shift_hours": 8.0,
               "net_productive_hours": 6.5,
-              "loss_reason": "Gate security inspection, crane slot waiting & floor rack staging"
+              "loss_reason": "Site gate delivery permits, crane bay coordination, and glass stillage staging"
             },
-            "productivity_source": "4-man rigging/handling crew offloading & distributing 35 m2/day of crated curtain wall",
-            "productivity_source_url": "https://qsmind.app/en/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
+            "productivity_source": "5-worker offloading and floor-distribution crew at 35 m2/day",
+            "productivity_source_url": "https://qabtanglass.com/guides/securit-glass-prices",
             "crew": [
               {
-                "role": "Rigger / Glass Handler",
+                "role": "Rigger & Crane Banksman",
+                "count": 1.0,
+                "market_quotes": [
+                  550.0,
+                  700.0
+                ],
+                "source_url": "https://qabtanglass.com/guides/securit-glass-prices",
+                "as_of": "2026-12-23"
+              },
+              {
+                "role": "Glass & Profile Material Handler",
                 "count": 4.0,
                 "market_quotes": [
-                  350.0,
-                  400.0,
-                  450.0
+                  325.0,
+                  425.0
                 ],
-                "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
-                "as_of": "2026-12-17"
+                "source_url": "https://qabtanglass.com/guides/securit-glass-prices",
+                "as_of": "2026-12-23"
               }
             ]
           }
@@ -401,168 +782,104 @@
       ]
     },
     {
-      "id": "s6_fabrication_testing",
-      "name": "Shop Drawings, Structural Wind-Load Calc, CNC Fabrication & AAMA Water Testing",
-      "actor": "Facade Fabricator Workshop",
-      "stage_type": "fabrication",
+      "id": "s6_site_install_subcontractor",
+      "name": "Turnkey Facade Specialist Subcontractor (Gondolas, Crane, Field QC, Burdened Crew, Overtime, Survey, Levies & Margin)",
+      "actor": "Specialist Facade Subcontractor (Turnkey Supply & Install)",
+      "stage_type": "site_execution",
       "depends_on": [
-        "s5_logistics_handling"
+        "s5_site_logistics_and_handling"
       ],
       "components": [
         {
-          "id": "cnc_workshop_plant",
-          "name": "4-Axis CNC Machining Center, Thermal-Break Knurling/Rolling Line & Power Consumption",
-          "category": "equipment",
+          "id": "field_water_testing_qc",
           "pillar": 3,
-          "cost_basis": "per_unit",
+          "name": "Field Water Penetration Testing (AAMA 501.2 & ASTM E1105), Anchor Pull-Out & Silicone Adhesion QC (lump sum for 1,500 m2)",
+          "category": "other",
+          "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "unit": "lump sum",
+          "market_quotes": [
+            90000.0,
+            135000.0
+          ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
+          "source_url": "https://www.ul.com/news/building-envelope-testing-methods-help-achieve-code-compliance-performance-and-health-and",
+          "as_of": "2026-12-20"
+        },
+        {
+          "id": "suspended_gondolas",
+          "pillar": 3,
+          "name": "Rental & Operation of 3 Suspended Electric Cradles (ZLP630 Gondolas) for Glazing & Sealing",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "unit": "equip-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
           "as_of": "2026-12-16",
-          "source_url": "https://www.almanar-aluminium.com/index.php/product/ProductFeatures/48",
           "buildup": {
             "type": "equipment_productivity",
-            "equipment_count": 1.0,
+            "equipment_count": 3.0,
             "market_quotes": [
-              8500.0,
-              9500.0,
-              10500.0
+              1100.0,
+              1450.0
             ],
             "daily_fuel_liters": 0.0,
             "fuel_price_per_liter": 0.0,
-            "daily_operator_cost": 1800.0,
+            "daily_operator_cost": 0.0,
             "daily_output": 25.0,
             "output_unit": "m2"
           }
         },
         {
-          "id": "shop_cnc_crew",
-          "name": "Workshop Aluminum Fabrication, Assembly & Structural Glazing Crew",
-          "category": "labor",
-          "pillar": 4,
-          "cost_basis": "per_unit",
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": false,
-          "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-          "buildup": {
-            "type": "crew_productivity",
-            "output_unit": "m2",
-            "daily_output": 25.0,
-            "site_hours": {
-              "paid_shift_hours": 8.0,
-              "net_productive_hours": 7.0,
-              "loss_reason": "Profile jig setup, quality hold-points & protective crating"
-            },
-            "productivity_source": "Workshop fabrication & glazing output 25 m2/day for 12-technician stick-system line",
-            "productivity_source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-            "crew": [
-              {
-                "role": "Senior CNC / Aluminum Fabricator",
-                "count": 6.0,
-                "market_quotes": [
-                  650.0,
-                  750.0,
-                  850.0
-                ],
-                "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-                "as_of": "2026-12-16"
-              },
-              {
-                "role": "Glazing & Assembly Helper",
-                "count": 6.0,
-                "market_quotes": [
-                  350.0,
-                  425.0,
-                  500.0
-                ],
-                "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-                "as_of": "2026-12-16"
-              }
-            ]
-          }
-        },
-        {
-          "id": "eng_vmu_pmu",
-          "name": "Facade Engineering, Shop Drawings, VMU & AAMA 501.2 Hose Water Testing Rig (Amortized / 1,500 m2)",
-          "category": "equipment",
+          "id": "telescopic_crane_vacuum",
           "pillar": 3,
-          "quantity_per_unit": 1.0,
-          "unit": "lot",
-          "cost_basis": "lump_sum_amortized",
-          "market_quotes": [
-            400000.0,
-            450000.0,
-            500000.0
-          ],
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": true,
-          "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/"
-        }
-      ]
-    },
-    {
-      "id": "s7_site_install",
-      "name": "Site Installation, Mast-Climber Access, Burdened Crew, Off-Hours Hoisting & Specialist Margin",
-      "actor": "Facade Specialist Subcontractor (Site)",
-      "stage_type": "site_execution",
-      "depends_on": [
-        "s6_fabrication_testing"
-      ],
-      "components": [
-        {
-          "id": "hoist_scaffold",
-          "name": "Mast Climbers / Double External Scaffolding & Vacuum Glass Hoisting Equipment",
+          "name": "Dry Rental of 25-50t Mobile Telescopic Crane + Vacuum Glass Lifter, Operator & Diesel (official diesel 22.50 EGP/L)",
           "category": "equipment",
-          "pillar": 3,
           "cost_basis": "per_unit",
+          "unit": "equip-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "as_of": "2026-12-16",
-          "source_url": "https://qsmind.app/en/prices/egypt/equipment-rental",
+          "source_url": "https://www.almasryalyoum.com/news/details/4434133",
+          "as_of": "2026-12-10",
           "buildup": {
             "type": "equipment_productivity",
             "equipment_count": 1.0,
             "market_quotes": [
-              8500.0,
-              9500.0,
-              10500.0
+              6500.0,
+              7500.0
             ],
-            "daily_fuel_liters": 25.0,
+            "daily_fuel_liters": 45.0,
             "fuel_price_per_liter": 22.5,
-            "daily_operator_cost": 900.0,
-            "daily_output": 18.0,
+            "daily_operator_cost": 1100.0,
+            "daily_output": 50.0,
             "output_unit": "m2"
           }
         },
         {
-          "id": "facade_gear_mob_demob",
-          "name": "Mobilization & Demobilization of Mast Climbers, Vacuum Lifters & Rigging Gear (Amortized / 1,500 m2)",
-          "category": "logistics",
+          "id": "gondola_mob_demob",
           "pillar": 3,
-          "quantity_per_unit": 2.0,
-          "unit": "trip",
+          "name": "Gondola Roof Davit Rigging, Counterweights, Third-Party Load Certification & Demobilization (lump sum for 1,500 m2)",
+          "category": "logistics",
           "cost_basis": "lump_sum_amortized",
+          "quantity_per_unit": 1.0,
+          "unit": "lump sum",
           "market_quotes": [
-            35000.0,
-            42500.0,
-            50000.0
+            55000.0,
+            80000.0
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -570,66 +887,86 @@
           "tax_recoverable": true,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "as_of": "2026-12-16",
-          "source_url": "https://qsmind.app/en/prices/egypt/equipment-rental"
+          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+          "as_of": "2026-12-20"
         },
         {
-          "id": "site_crew",
-          "name": "Site Installation Crew (Brackets, Mullions, Transoms, DGU Glazing & Perimeter Weather Sealing)",
-          "category": "labor",
+          "id": "site_install_crew",
           "pillar": 4,
+          "name": "Site Curtain Wall Installation, Glazing, Firestop & Silicone Crew",
+          "category": "labor",
           "cost_basis": "per_unit",
+          "unit": "crew-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "as_of": "2026-12-16",
-          "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+          "as_of": "2026-12-23",
           "buildup": {
             "type": "crew_productivity",
             "output_unit": "m2",
-            "daily_output": 12.0,
+            "daily_output": 25.0,
             "site_hours": {
               "paid_shift_hours": 8.0,
               "net_productive_hours": 6.5,
-              "loss_reason": "Working-at-height safety permits, mast-climber positioning & consultant inspection"
+              "loss_reason": "Work-at-height permits, harness checks, gate security, and high-wind hoisting pauses"
             },
-            "productivity_source": "Stick curtain wall site installation benchmark: 12 m2/day per 10-man facade gang",
+            "productivity_source": "10-worker facade installation and glazing crew at 25 m2/day",
             "productivity_source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
             "crew": [
               {
-                "role": "Lead Curtain Wall Installer / Glazier",
-                "count": 5.0,
+                "role": "Senior Curtain Wall Installer",
+                "count": 2.0,
                 "market_quotes": [
-                  750.0,
                   850.0,
-                  950.0
+                  1050.0
                 ],
-                "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-                "as_of": "2026-12-16"
+                "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+                "as_of": "2026-12-23"
               },
               {
-                "role": "Silicone Applicator & Installation Helper",
-                "count": 5.0,
+                "role": "Aluminum & DGU Glazing Technician",
+                "count": 3.0,
                 "market_quotes": [
-                  380.0,
-                  440.0,
-                  500.0
+                  700.0,
+                  850.0
                 ],
-                "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-                "as_of": "2026-12-16"
+                "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+                "as_of": "2026-12-23"
+              },
+              {
+                "role": "Structural/Weather Silicone & Firestop Applicator",
+                "count": 2.0,
+                "market_quotes": [
+                  700.0,
+                  850.0
+                ],
+                "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+                "as_of": "2026-12-23"
+              },
+              {
+                "role": "Site Glazing Helper",
+                "count": 3.0,
+                "market_quotes": [
+                  325.0,
+                  425.0
+                ],
+                "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+                "as_of": "2026-12-23"
               }
             ]
           }
         },
         {
-          "id": "worker_housing_newcairo",
-          "name": "Worker Accommodation & Utilities Near New Cairo (3-BR Flat for 8 Technicians x 26 Working Days)",
-          "category": "labor",
+          "id": "worker_housing_badr_obour",
           "pillar": 4,
+          "name": "Shared Crew Accommodation in Badr / Obour Cities incl. Utilities (Electricity, Water & Gas)",
+          "category": "labor",
           "cost_basis": "per_unit",
+          "unit": "month",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
@@ -637,24 +974,24 @@
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
           "source_url": "https://www.dubizzle.com.eg/properties/apartments-duplex-for-rent/badr-city/",
-          "as_of": "2026-12-23",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "worker_allowance",
+            "allowance_kind": "housing",
             "period_unit": "month",
             "output_unit": "m2",
             "period_cost_quotes": [
-              5000.0,
-              6500.0,
-              8000.0
+              6000.0,
+              9000.0
             ],
             "extra_period_cost": 1200.0,
-            "extra_label": "Electricity, water & gas utilities",
+            "extra_label": "utilities & upkeep",
             "workers_shared": 8.0,
             "days_per_period": 26.0,
             "crews": [
               {
                 "count": 10.0,
-                "daily_output": 12.0
+                "daily_output": 25.0
               }
             ],
             "site_hours": {
@@ -665,33 +1002,34 @@
         },
         {
           "id": "worker_shuttle_newcairo",
-          "name": "Daily Crew Minibus Shuttle to New Cairo Site (14-Seat Van)",
-          "category": "labor",
           "pillar": 4,
+          "name": "Daily Crew Shift Shuttle Minibus from Accommodation to New Cairo Site",
+          "category": "labor",
           "cost_basis": "per_unit",
+          "unit": "month",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://elmasrialimousinen.com/%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1-%D8%A8%D8%A7%D8%B5-14-%D9%81%D8%B1%D8%AF-%D8%A7%D9%84%D9%8A-%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D9%87-%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%D9%87/",
-          "as_of": "2026-12-19",
+          "source_url": "https://www.almasryalyoum.com/news/details/4434133",
+          "as_of": "2026-12-10",
           "buildup": {
             "type": "worker_allowance",
-            "period_unit": "day",
+            "allowance_kind": "transport",
+            "period_unit": "month",
             "output_unit": "m2",
             "period_cost_quotes": [
-              1100.0,
-              1350.0,
-              1600.0
+              24000.0,
+              31000.0
             ],
-            "workers_shared": 14.0,
-            "days_per_period": 1.0,
+            "workers_shared": 12.0,
+            "days_per_period": 26.0,
             "crews": [
               {
                 "count": 10.0,
-                "daily_output": 12.0
+                "daily_output": 25.0
               }
             ],
             "site_hours": {
@@ -701,11 +1039,12 @@
           }
         },
         {
-          "id": "worker_meals_water_facade",
-          "name": "Daily Site Meals & Chilled Drinking Water per Worker",
-          "category": "labor",
+          "id": "worker_meals_water",
           "pillar": 4,
+          "name": "Daily Site Meals & Chilled Drinking Water for Installation Crew",
+          "category": "labor",
           "cost_basis": "per_unit",
+          "unit": "day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
@@ -716,19 +1055,19 @@
           "as_of": "2026-12-23",
           "buildup": {
             "type": "worker_allowance",
+            "allowance_kind": "subsistence",
             "period_unit": "day",
             "output_unit": "m2",
             "period_cost_quotes": [
-              120.0,
-              150.0,
-              180.0
+              140.0,
+              190.0
             ],
             "workers_shared": 1.0,
             "days_per_period": 1.0,
             "crews": [
               {
                 "count": 10.0,
-                "daily_output": 12.0
+                "daily_output": 25.0
               }
             ],
             "site_hours": {
@@ -739,33 +1078,34 @@
         },
         {
           "id": "worker_ppe_harness",
-          "name": "Working-at-Height Safety Harness, Cut-Proof Gloves, Helmet & Boots (Kit / 90 Working Days)",
-          "category": "labor",
           "pillar": 4,
+          "name": "Work-at-Height PPE (Twin-Lanyard Full-Body Harness, Helmet, Safety Boots, Cut-Resistant Gloves) & Personal Hand Tools",
+          "category": "labor",
           "cost_basis": "per_unit",
+          "unit": "month",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://offerssouqsafety.com/shop-2/",
-          "as_of": "2026-12-23",
+          "source_url": "https://www.shieldsouq.shop/ar/collections/safety-harness",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "worker_allowance",
-            "period_unit": "kit",
+            "allowance_kind": "ppe_tools",
+            "period_unit": "month",
             "output_unit": "m2",
             "period_cost_quotes": [
-              2100.0,
-              2500.0,
-              2900.0
+              1300.0,
+              1800.0
             ],
             "workers_shared": 1.0,
-            "days_per_period": 90.0,
+            "days_per_period": 26.0,
             "crews": [
               {
                 "count": 10.0,
-                "daily_output": 12.0
+                "daily_output": 25.0
               }
             ],
             "site_hours": {
@@ -776,154 +1116,184 @@
         },
         {
           "id": "facade_evening_overtime",
-          "name": "Off-Hours Glass Hoisting & Weather-Sealing Overtime (2 hrs x 1.5x + Meal at 30% Occurrence)",
-          "category": "labor",
           "pillar": 5,
+          "name": "Evening Overtime Shifts for Low-Wind Glass Hoisting & Silicone Curing Completion",
+          "category": "labor",
           "cost_basis": "per_unit",
+          "unit": "shift",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-          "as_of": "2026-12-16",
+          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+          "as_of": "2026-12-23",
           "buildup": {
             "type": "overtime_shift",
             "output_unit": "m2",
             "crew_daily_wage_quotes": [
-              5650.0,
-              6450.0,
-              7250.0
+              6350.0,
+              7450.0
             ],
             "standard_shift_hours": 8.0,
-            "overtime_hours": 2.0,
+            "overtime_hours": 2.5,
             "overtime_multiplier": 1.5,
             "crew_headcount": 10.0,
-            "evening_meal_per_worker": 100.0,
-            "occurrence_share": 0.3,
-            "daily_output": 12.0
+            "evening_meal_per_worker": 120.0,
+            "occurrence_share": 0.25,
+            "daily_output": 25.0
           }
         },
         {
           "id": "facade_night_lighting",
-          "name": "Portable LED Floodlights & Generator for Off-Hours Hoisting & Inspection",
-          "category": "equipment",
           "pillar": 5,
+          "name": "Dry Rental of Portable 7 kVA Generator & LED Floodlights for Evening Shifts + Diesel (22.50 EGP/L)",
+          "category": "equipment",
           "cost_basis": "per_unit",
+          "unit": "equip-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/en/prices/egypt/equipment-rental#row-7925f408-32dd-4864-a5db-58922a4f19fb",
+          "source_url": "https://hanafygenerators.com/generator-rental-cairo/",
           "as_of": "2026-12-19",
           "buildup": {
             "type": "equipment_productivity",
             "equipment_count": 1.0,
             "market_quotes": [
               550.0,
-              600.0,
               650.0
             ],
-            "daily_fuel_liters": 10.0,
-            "fuel_price_per_liter": 24.5,
+            "daily_fuel_liters": 6.0,
+            "fuel_price_per_liter": 22.5,
             "daily_operator_cost": 0.0,
-            "daily_output": 24.0,
+            "daily_output": 100.0,
             "output_unit": "m2"
           }
         },
         {
-          "id": "facade_foreman_surveyor",
-          "name": "Dedicated Facade Site Foreman & Total-Station Surveyor (Axis & Bracket Alignment)",
-          "category": "labor",
+          "id": "facade_foreman_hse",
           "pillar": 5,
+          "name": "Direct Field Supervision (Specialist Facade Foreman + Work-at-Height HSE Officer)",
+          "category": "labor",
           "cost_basis": "per_unit",
+          "unit": "crew-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://qsmind.app/en/prices/egypt/equipment-rental#row-dece00d7-9519-484e-b175-7e0bf57d4e01",
-          "as_of": "2026-12-16",
+          "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+          "as_of": "2026-12-23",
           "buildup": {
             "type": "crew_productivity",
             "output_unit": "m2",
-            "daily_output": 24.0,
+            "daily_output": 25.0,
             "site_hours": {
               "paid_shift_hours": 8.0,
               "net_productive_hours": 6.5,
-              "loss_reason": "Slab-edge axis verification & consultant bracket sign-off"
+              "loss_reason": "Daily consultant snag inspections, crane lift plans, and cradle safety permits"
             },
-            "productivity_source": "Foreman + Total-Station surveyor supervising 24 m2/day across two active facade drops",
-            "productivity_source_url": "https://qsmind.app/en/prices/egypt/equipment-rental#row-dece00d7-9519-484e-b175-7e0bf57d4e01",
+            "productivity_source": "Field supervision & HSE coverage at 25 m2/day",
+            "productivity_source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
             "crew": [
               {
-                "role": "Facade Installation Foreman",
-                "count": 1.0,
-                "market_quotes": [
-                  900.0,
-                  1050.0,
-                  1200.0
-                ],
-                "source_url": "https://qsmind.app/en/prices/egypt/site-workmanship",
-                "as_of": "2026-12-16"
-              },
-              {
-                "role": "Total-Station Surveyor (with Instrument)",
+                "role": "Specialist Facade Foreman",
                 "count": 1.0,
                 "market_quotes": [
                   1100.0,
-                  1300.0,
-                  1500.0
+                  1400.0
                 ],
-                "source_url": "https://qsmind.app/en/prices/egypt/equipment-rental#row-dece00d7-9519-484e-b175-7e0bf57d4e01",
-                "as_of": "2026-12-16"
+                "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+                "as_of": "2026-12-23"
+              },
+              {
+                "role": "Work-at-Height HSE Safety Officer",
+                "count": 1.0,
+                "market_quotes": [
+                  750.0,
+                  950.0
+                ],
+                "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
+                "as_of": "2026-12-23"
               }
             ]
+          }
+        },
+        {
+          "id": "facade_total_station_survey",
+          "pillar": 5,
+          "name": "Precision Total Station Surveying for Bracket Alignment & Mullion Plumbness incl. Surveyor",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "unit": "equip-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.dubizzle.com.eg/business-industrial-agriculture/construction-equipment/q-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1-%D9%84%D9%84%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1/",
+          "as_of": "2026-12-23",
+          "buildup": {
+            "type": "equipment_productivity",
+            "equipment_count": 1.0,
+            "market_quotes": [
+              900.0,
+              1100.0
+            ],
+            "daily_fuel_liters": 0.0,
+            "fuel_price_per_liter": 0.0,
+            "daily_operator_cost": 1200.0,
+            "daily_output": 50.0,
+            "output_unit": "m2"
           }
         }
       ],
       "percentage_adders": [
         {
-          "name": "Contracting Social Insurance (18.75% Employer Share x 60% Site Labor Coefficient, Law 148/2019)",
-          "pct": 0.1125,
-          "basis": "stage_direct",
+          "id": "facade_contracting_ins",
+          "name": "Contracting Social Insurance - Law 148/2019 & Exec. Reg. 2437/2021 Schedule 8 (18% deemed wages x 18.75% = 3.375%)",
+          "pct": 0.03375,
+          "basis": "cumulative_cost",
           "pillar": 6,
           "confidence": "official_index",
-          "source_url": "https://assco-eg.com/blog/contracting-social-insurance-egypt",
-          "as_of": "2026-12-21"
+          "source_url": "https://www.salaryeg.com/ar/guides/social-insurance-rates-2026",
+          "as_of": "2026-12-26"
         },
         {
-          "name": "Retention & Progress-Billing Financing Cost (5% Retention + 45-Day Cycle at 21% CBE Lending Rate)",
-          "pct": 0.0364,
-          "basis": "stage_direct",
+          "id": "facade_retention_financing",
+          "name": "Working Capital Financing for 5% Retention & 60-Day Progress-Billing Cycle (CBE lending rate 21%)",
+          "pct": 0.035,
+          "basis": "cumulative_cost",
           "pillar": 6,
           "confidence": "official_index",
-          "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098107/",
-          "as_of": "2026-12-23"
+          "source_url": "https://www.cbe.org.eg/",
+          "as_of": "2026-12-17"
         }
       ],
       "margin": {
-        "label": "Facade Specialist Subcontractor OH&P & 10-Year Warranty Markup",
+        "label": "Specialist Facade Subcontractor (Turnkey Supply & Install)",
         "mode": "markup",
         "basis": "cumulative_cost",
-        "pct": 0.14,
+        "pct": 0.12,
         "pillar": 6,
         "confidence": "benchmark",
         "source_url": "https://bluecrestglass.com/curtain-wall-egypt/ar/",
-        "as_of": "2026-12-16"
+        "as_of": "2026-12-26"
       },
       "tax": {
-        "name": "Egypt Contracting Output VAT (14% - Law No. 157 of 2025, Recoverable via E-Invoice)",
+        "name": "Output VAT (14% recoverable & isolated outside Direct Cost under Law 67/2016 & Law 157/2025)",
         "pct": 0.14,
         "basis": "cumulative_cost",
         "recoverable": true,
         "confidence": "official_index",
         "as_of": "2025-07-18",
-        "source_url": "https://eg.andersen.com/2026-construction-vat-amendments-egypt/"
+        "source_url": "https://mof.gov.eg/ar/legislation/legislation-34"
       }
     }
   ]

@@ -1,28 +1,28 @@
 {
   "schema_version": "1.0",
   "project": {
-    "item_name": "خرسانة عادية لزوم النظافة سمك 10 سم (التفكيك الصناعي الكامل من الخامات الأولية)",
-    "asker_role": "المقاول الرئيسي",
+    "item_name": "توريد وصب خرسانة عادية لزوم النظافة سمك 10 سم (إجهاد 200 كجم/سم2، محتوى أسمنت 250 كجم/م3)",
+    "asker_role": "المقاول العام",
     "item_unit": "م2",
     "engineering_unit": "م3",
     "engineering_to_boq_factor": 0.1,
     "analysis_quantity": 1000.0,
-    "location": "العاصمة الإدارية الجديدة، القاهرة، مصر",
+    "location": "العاصمة الإدارية الجديدة، مصر",
     "target_currency": "EGP",
-    "analysis_date": "2026-12-23",
+    "analysis_date": "2026-12-26",
     "depth_level": "L3_DEEP_RAW",
     "strict_primary_buildup": true,
     "enforce_six_pillars": true,
     "direct_labor_social_insurance_pct": 0.1875,
     "direct_labor_social_insurance_label": "تأمينات العمالة الدائمة (حصة صاحب العمل 18.75% وفق قانون 148/2019)",
-    "direct_labor_social_insurance_source_url": "https://assco-eg.com/blog/contracting-social-insurance-egypt",
-    "specification_summary": "خرسانة عادية نظافة سمك 10 سم (إجهاد 200 كجم/سم2، محتوى 250 كجم أسمنت بورتلاندي عادي 42.5/م3) شاملة المشمع وشدة الحواف والإكسسوارات والمضخة والهزازات والمعالجة واختبارات المكعبات والمصروفات الثابتة لمحطة الخلط التجارية (قابلة للتصفير لمقارنة المحطة الموقعية) وتنفيذ مقاول الباطن بكامل أعبائه، مع مقارنة التنفيذ بالعمالة الذاتية",
+    "direct_labor_social_insurance_source_url": "https://www.salaryeg.com/ar/guides/social-insurance-rates-2026",
+    "specification_summary": "توريد وصب خرسانة عادية لزوم النظافة سمك 10 سم، إجهاد 200 كجم/سم2، محتوى أسمنت 250 كجم/م3 (أسمنت بورتلاندي عادي CEM I 42.5N)، إسناد كامل من الخارج (محطة خرسانة جاهزة خارجية + مضخة + مقاول باطن توريد وتركيب شامل بدون تنفيذ ذاتي)، شاملة مشمع البولي إيثيلين 200 ميكرون، شدة الحواف وإكسسواراتها، الهزازات، المعالجة بالمياه 7 أيام، واختبارات تكسير المكعبات، صافي على المقاول العام بدون مصاريفه وأرباحه ومع عزل ضريبة القيمة المضافة المستردة 14%.",
     "optional_market_reference_range": {
-      "low": 280.0,
-      "high": 440.0,
-      "as_of": "2026-12-23",
-      "source_url": "https://qsmind.app/ar/prices/egypt/cement-gypsum#row-e284783f-774b-4000-9db6-ae08d021515c",
-      "notes": "نطاق التكلفة المباشرة من الخامات الأولية ومحطة الخلط التجارية وحتى صب وتسوية المتر المسطح خرسانة عادية سمك 10 سم بالعاصمة الإدارية بدون أرباح المقاول الرئيسي والضريبة المستردة"
+      "low": 350.0,
+      "high": 490.0,
+      "as_of": "2026-12-26",
+      "source_url": "https://alsakr-gc.com/prices/concrete/",
+      "notes": "نطاق المعايرة السوقية المستقل للعاصمة الإدارية الجديدة للمتر المسطح خرسانة عادية سمك 10 سم (3,500 إلى 4,900 ج.م/م3 توريد وصب شامل بمضخة ومحطة جاهزة ومقاول باطن بدون أرباح المقاول العام والضريبة المستردة)."
     }
   },
   "fx_rates": {},
@@ -30,91 +30,90 @@
     {
       "id": "s1_raw_quarry_cement",
       "name": "خامات المحاجر والأسمنت السائب ونولون النقل والإضافات",
-      "actor": "محاجر السويس ومصانع الأسمنت",
+      "actor": "مصانع الأسمنت والمحاجر ومقاولو النقل",
       "stage_type": "raw_material",
       "depends_on": [],
       "components": [
         {
           "id": "cement_opc_bulk",
-          "name": "أسمنت بورتلاندي عادي رتبة 42.5N (أرض المصنع غير شامل النقل، بخصم تعاقد سائب 3%)",
-          "category": "material",
           "pillar": 1,
+          "name": "أسمنت بورتلاندي عادي CEM I 42.5N (تسليم أرض المصنع - متوسط 7 مصانع مصرية)",
+          "category": "material",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
           "quantity_per_unit": 0.25,
           "unit": "طن",
           "market_quotes": [
-            3245.61,
+            3175.44,
             3263.16,
-            3271.93,
-            3302.63,
             3307.02,
-            3385.96,
-            3552.63
+            3315.79,
+            3377.19,
+            3403.51,
+            3535.09
           ],
-          "commercial_discount_pct": 0.03,
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "فاقد التفريغ بالصومعة والخلط",
+              "reason": "تطاير وترسيب بصوامع وموازين محطة الخلط",
               "pct": 0.015
             },
             {
-              "reason": "بواقي قمع ومواسير المضخة وزيادة سمك النظافة",
-              "pct": 0.025
+              "reason": "فاقد تفريغ حلة الخلاط والمضخة وفروقات تسوية تربة التأسيس لسمك 10 سم",
+              "pct": 0.035
             }
           ],
-          "loss_mode": "compounding",
+          "loss_mode": "additive",
           "delivery_basis": "ex_factory",
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/cement-gypsum#row-e284783f-774b-4000-9db6-ae08d021515c",
-          "as_of": "2026-12-23"
+          "source_url": "https://www.vetogate.com/5799187",
+          "as_of": "2026-12-26"
         },
         {
           "id": "cement_silo_freight",
-          "name": "نولون نقل الأسمنت السائب بتريلا صومعة (40 طن) من المصنع لمحطة الخلط",
-          "category": "logistics",
           "pillar": 1,
+          "name": "نولون نقل وتفريغ الأسمنت السائب بشاحنة سيلو (حمولة 40 طن من مصانع السويس وحلوان إلى محطة الخلط)",
+          "category": "logistics",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "نقلة",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
+          "delivery_basis": "site_delivered",
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://alborsaanews.com/2025/10/18/1922599",
-          "as_of": "2026-12-23",
+          "source_url": "https://www.egyptwindow.net/article/4910675/%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D9%83-%D9%81%D9%8A-%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D9%88%D9%85%D9%88%D8%A7%D8%AF-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1..-%D8%AA%D9%82%D9%8A%D9%8A%D8%AF-%D8%AD%D9%85%D9%88%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%86%D9%82%D9%84-%D9%8A%D8%B4%D8%B9%D9%84-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D9%88%D9%84%D9%88%D9%86-%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86-%D9%8A%D8%AF%D9%81%D8%B9-%D8%A7%D9%84%D8%AB%D9%85%D9%86",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "freight_trip",
-            "material_qty_per_output": 0.25,
+            "material_qty_per_output": 0.2625,
             "payload_capacity": 40.0,
             "payload_unit": "طن",
             "output_unit": "م3",
             "trip_cost_quotes": [
-              9600.0,
-              10800.0,
-              12000.0
+              8800.0,
+              10400.0
             ],
-            "unloading_cost_per_trip": 0.0
+            "unloading_cost_per_trip": 400.0
           }
         },
         {
           "id": "coarse_agg_quarry",
-          "name": "سن دولوميت مكسّر للخرسانة (أرض المحجر)",
-          "category": "material",
           "pillar": 1,
+          "name": "ركام كبير سن دولوميت مكسر مقاس 1 و 2 (تسليم المحجر بدون نقل)",
+          "category": "material",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
           "quantity_per_unit": 0.8,
           "unit": "م3",
           "market_quotes": [
             225.0,
-            250.0,
             275.0
           ],
           "currency": "EGP",
@@ -123,34 +122,63 @@
           "tax_recoverable": false,
           "loss_breakdown": [
             {
-              "reason": "فاقد التشوين والتداول بالمحطة",
-              "pct": 0.02
+              "reason": "هالك تشوين وغسيل ومناولة بساحة المحطة",
+              "pct": 0.03
             },
             {
-              "reason": "بواقي قمع ومواسير المضخة وزيادة سمك النظافة",
-              "pct": 0.025
+              "reason": "فاقد تفريغ المضخة وفروقات تسوية تربة التأسيس لسمك 10 سم",
+              "pct": 0.035
             }
           ],
-          "loss_mode": "compounding",
+          "loss_mode": "additive",
           "delivery_basis": "quarry",
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/masonry-aggregates#row-fb7767ea-2092-46d2-bb74-ca4be056264b",
-          "as_of": "2026-12-22"
+          "source_url": "https://alamarmasr.com/sand-gravel-price-egypt/",
+          "as_of": "2026-12-26"
+        },
+        {
+          "id": "coarse_agg_freight",
+          "pillar": 1,
+          "name": "نولون نقل سن الدولوميت من محاجر عتاقة وطريق السويس إلى محطة الخلط (تريلا قلاب 24 م3)",
+          "category": "logistics",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "نقلة",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://alamarmasr.com/sand-gravel-price-egypt/",
+          "as_of": "2026-12-26",
+          "buildup": {
+            "type": "freight_trip",
+            "material_qty_per_output": 0.852,
+            "payload_capacity": 24.0,
+            "payload_unit": "م3",
+            "output_unit": "م3",
+            "trip_cost_quotes": [
+              3600.0,
+              4320.0
+            ],
+            "unloading_cost_per_trip": 0.0
+          }
         },
         {
           "id": "sand_quarry",
-          "name": "رمل طبيعي حرش للخرسانة (أرض المحجر)",
-          "category": "material",
           "pillar": 1,
+          "name": "رمل سيليسي حرش طبيعي للخرسانة (تسليم المحجر بدون نقل)",
+          "category": "material",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
           "quantity_per_unit": 0.4,
           "unit": "م3",
           "market_quotes": [
-            115.0,
             125.0,
-            135.0
+            145.0
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -158,64 +186,94 @@
           "tax_recoverable": false,
           "loss_breakdown": [
             {
-              "reason": "فاقد التشوين والتداول بالمحطة",
-              "pct": 0.02
+              "reason": "هالك تشوين وتطاير بالرياح ومناولة بساحة المحطة",
+              "pct": 0.04
             },
             {
-              "reason": "بواقي قمع ومواسير المضخة وزيادة سمك النظافة",
-              "pct": 0.025
+              "reason": "فاقد تفريغ المضخة وفروقات تسوية تربة التأسيس لسمك 10 سم",
+              "pct": 0.035
             }
           ],
-          "loss_mode": "compounding",
+          "loss_mode": "additive",
           "delivery_basis": "quarry",
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/masonry-aggregates#row-e6bb6c37-414c-40d8-a40a-c40995602efb",
-          "as_of": "2026-12-22"
+          "source_url": "https://alamarmasr.com/sand-gravel-price-egypt/",
+          "as_of": "2026-12-26"
         },
         {
-          "id": "quarry_tipper_haul",
-          "name": "نولون نقل السن والرمل بالقلاب من المحاجر لمحطة الخلط (إيجار جاف للقلاب + 100 لتر سولار بسعر 22.50 ج.م/لتر، نقلتان × 12 م3)",
-          "category": "logistics",
+          "id": "sand_freight",
           "pillar": 1,
+          "name": "نولون نقل الرمل الحرش من محاجر شرق القاهرة وطريق السويس إلى محطة الخلط (تريلا قلاب 24 م3)",
+          "category": "logistics",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "نقلة",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-04733676-6bb3-4416-a696-69e12efa6a54",
-          "as_of": "2026-12-23",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://alamarmasr.com/sand-gravel-price-egypt/",
+          "as_of": "2026-12-26",
           "buildup": {
-            "type": "equipment_productivity",
-            "equipment_count": 1.0,
-            "market_quotes": [
-              2300.0,
-              2500.0,
-              2700.0
+            "type": "freight_trip",
+            "material_qty_per_output": 0.43,
+            "payload_capacity": 24.0,
+            "payload_unit": "م3",
+            "output_unit": "م3",
+            "trip_cost_quotes": [
+              3240.0,
+              3960.0
             ],
-            "daily_fuel_liters": 100.0,
-            "fuel_price_per_liter": 22.5,
-            "daily_operator_cost": 0.0,
-            "daily_output": 20.0,
-            "output_unit": "م3"
+            "unloading_cost_per_trip": 0.0
           }
         },
         {
-          "id": "admixture_and_water",
-          "name": "إضافات ملدنة ومياه خلط الخرسانة",
-          "category": "material",
+          "id": "mixing_water",
           "pillar": 1,
+          "name": "مياه خلط خرسانة صالحة للشرب (تسليم محطة الخلط - تعريفة صناعي وإنشائي)",
+          "category": "material",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
-          "quantity_per_unit": 2.5,
-          "unit": "لتر",
+          "quantity_per_unit": 0.165,
+          "unit": "م3",
           "market_quotes": [
-            30.0,
-            37.5,
-            45.0
+            15.0,
+            25.0
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "loss_breakdown": [
+            {
+              "reason": "فاقد غسيل حلة الخلاط وبخر",
+              "pct": 0.1
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://www.elwatannews.com/news/details/8392602",
+          "as_of": "2026-12-26"
+        },
+        {
+          "id": "admixture_plasticizer",
+          "pillar": 1,
+          "name": "إضافات ملدنة ومقللة لمياه الخلط (سيكا بلاستوكريت إن وسيكامنت Type A - تسليم محطة الخلط)",
+          "category": "material",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "quantity_per_unit": 1.5,
+          "unit": "كجم",
+          "market_quotes": [
+            15.79,
+            26.32,
+            29.82
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -223,153 +281,163 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "فاقد المعايرة وبواقي المضخة",
-              "pct": 0.03
+              "reason": "فاقد معايرة الجرعات وتفريغ المضخة",
+              "pct": 0.05
             }
           ],
-          "loss_mode": "compounding",
+          "loss_mode": "additive",
           "delivery_basis": "site_delivered",
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/waterproofing-chemicals#row-73bdbef9-a183-410d-aca3-ddd59d21af1a",
-          "as_of": "2026-12-18"
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://tawredate.com/product.php?id=583",
+          "as_of": "2026-12-26"
         }
       ]
     },
     {
       "id": "s2_batch_plant_transit",
       "name": "الخلط المركزي والمصروفات الثابتة للمحطة التجارية والنقل بعربات الميكسر للموقع",
-      "actor": "محطة الخرسانة الجاهزة",
+      "actor": "محطة الخرسانة الجاهزة الخارجية",
       "stage_type": "manufacturing",
       "depends_on": [
         "s1_raw_quarry_cement"
       ],
       "components": [
         {
-          "id": "batch_plant_line",
-          "name": "تشغيل خط الخلط المركزي واللودر والمولد (إيجار جاف + 160 لتر سولار بسعر 22.50 ج.م/لتر)",
-          "category": "equipment",
+          "id": "plant_electricity",
           "pillar": 3,
+          "name": "كهرباء تشغيل محطة الخلط المركزية (تعريفة الجهد المتوسط الصناعي 11-22 ك.ف الرسمية)",
+          "category": "energy",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": true,
-          "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-39de9b38-b24f-4a96-b394-46ac6385cc66",
-          "as_of": "2026-12-23",
-          "buildup": {
-            "type": "equipment_productivity",
-            "equipment_count": 1.0,
-            "market_quotes": [
-              14000.0,
-              16000.0,
-              18000.0
-            ],
-            "daily_fuel_liters": 160.0,
-            "fuel_price_per_liter": 22.5,
-            "daily_operator_cost": 2400.0,
-            "daily_output": 200.0,
-            "output_unit": "م3"
-          }
-        },
-        {
-          "id": "commercial_plant_fixed_overhead",
-          "name": "مصروفات ثابتة وطاقة احتياطية لمحطة الخلط التجارية (إهلاك المحطة وإيجار الأرض وأسطول الميكسر الاحتياطي والتبريد الصيفي ومعمل المحطة وتمويل رأس المال العامل - قابلة للتصفير لمقارنة المحطة الموقعية)",
-          "category": "equipment",
-          "pillar": 3,
-          "cost_basis": "per_unit",
-          "basis_unit": "engineering",
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": true,
-          "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
-          "source_url": "https://qsmind.app/ar/dir/company/deltamix-eamaraldelta",
-          "as_of": "2026-12-23",
-          "notes": "تغطي هذه التكلفة الثابتة فجوة التشغيل بين المحطة التجارية ومحطة الموقع (إهلاك الخط، إيجار الأرض، أسطول الميكسر الاحتياطي، التبريد، معمل المحطة، وتمويل رأس المال العامل)؛ يمكن تصفير السعر اليومي في الإكسيل أو صفحة الويب لعرض تكلفة التشغيل الصافية لمحطة موقعية.",
-          "buildup": {
-            "type": "equipment_productivity",
-            "equipment_count": 1.0,
-            "market_quotes": [
-              104000.0,
-              124000.0,
-              144000.0
-            ],
-            "daily_fuel_liters": 0.0,
-            "fuel_price_per_liter": 0.0,
-            "daily_operator_cost": 0.0,
-            "daily_output": 200.0,
-            "output_unit": "م3"
-          }
-        },
-        {
-          "id": "transit_mixer_trucks",
-          "name": "نقل الخرسانة للموقع بعربات الميكسر (إيجار جاف للميكسر 9-10 م3 + 40 لتر سولار بسعر 22.50 ج.م/لتر)",
-          "category": "logistics",
-          "pillar": 1,
-          "cost_basis": "per_unit",
-          "basis_unit": "engineering",
+          "quantity_per_unit": 4.0,
+          "unit": "ك.و.س",
+          "unit_cost": 2.55,
+          "is_regulated_tariff": true,
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-04fc2922-06a2-4fe9-a7a5-38678b04e5c1",
-          "as_of": "2026-12-01",
+          "source_url": "https://dafqaenergy.com/ar/guides/egypt-electricity-tariffs-2026/",
+          "as_of": "2026-12-04"
+        },
+        {
+          "id": "batch_plant_line",
+          "pillar": 3,
+          "name": "تشغيل محطة الخلط ولودر تغذية الركام (إيجار جاف للودر + سولار + طاقم تشغيل المحطة)",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "equip-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.masrawy.com/fuel-prices",
+          "as_of": "2026-12-10",
           "buildup": {
             "type": "equipment_productivity",
             "equipment_count": 1.0,
             "market_quotes": [
-              2800.0,
-              3300.0,
-              3800.0
+              4500.0,
+              5500.0
             ],
-            "daily_fuel_liters": 40.0,
+            "daily_fuel_liters": 110.0,
+            "fuel_price_per_liter": 22.5,
+            "daily_operator_cost": 4500.0,
+            "daily_output": 220.0,
+            "output_unit": "م3"
+          }
+        },
+        {
+          "id": "commercial_plant_fixed_overhead",
+          "pillar": 3,
+          "name": "المصاريف الثابتة والقدرة الاحتياطية وعائد التشغيل التجاري لمحطة الخرسانة الجاهزة (إهلاك، أرض، أسطول احتياطي، تبريد، معمل وتمويل - قابل للتصفير)",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "equip-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.cbe.org.eg/",
+          "as_of": "2026-12-17",
+          "buildup": {
+            "type": "equipment_productivity",
+            "equipment_count": 1.0,
+            "market_quotes": [
+              180000.0,
+              220000.0
+            ],
+            "daily_fuel_liters": 0.0,
+            "fuel_price_per_liter": 0.0,
+            "daily_operator_cost": 0.0,
+            "daily_output": 220.0,
+            "output_unit": "م3"
+          }
+        },
+        {
+          "id": "transit_mixer_trucks",
+          "pillar": 1,
+          "name": "نقل الخرسانة الجاهزة بالخلاطات المركزية 9-10 م3 من محطة بدر إلى الموقع (إيجار جاف بالسائق + سولار)",
+          "category": "logistics",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "equip-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://elsafa-company.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%AA%D8%A3%D8%AC%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%AB%D9%82%D9%8A%D9%84%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1/",
+          "as_of": "2026-12-26",
+          "buildup": {
+            "type": "equipment_productivity",
+            "equipment_count": 1.0,
+            "market_quotes": [
+              3100.0,
+              3500.0
+            ],
+            "daily_fuel_liters": 85.0,
             "fuel_price_per_liter": 22.5,
             "daily_operator_cost": 0.0,
-            "daily_output": 28.0,
+            "daily_output": 36.0,
             "output_unit": "م3"
           }
         }
-      ],
-      "margin": {
-        "mode": "markup",
-        "basis": "cumulative_cost",
-        "pct": 0.05,
-        "pillar": 6,
-        "confidence": "benchmark",
-        "source_url": "https://qsmind.app/ar/dir/company/deltamix-eamaraldelta",
-        "as_of": "2026-12-23"
-      }
+      ]
     },
     {
-      "id": "s3_site_materials_fixings_plant",
-      "name": "مشمع العزل والتعتيق وإكسسوارات التثبيت ومعدات الصب والمعالجة والاختبارات",
-      "actor": "موردو الموقع ومعدات الضخ ومعامل الاختبار",
-      "stage_type": "intermediary",
+      "id": "s3_turnkey_site_execution",
+      "name": "مقاول باطن توريد وتركيب شامل وخدمة ضخ الخرسانة (مشمع، شدة، مضخة، معالجة، طواقم محمّلة وأعباء نظامية)",
+      "actor": "مقاول باطن توريد وتركيب شامل وخدمة ضخ الخرسانة",
+      "stage_type": "site_execution",
       "depends_on": [
         "s2_batch_plant_transit"
       ],
       "components": [
         {
           "id": "polyethylene_sheet",
-          "name": "مشمع بولي إيثيلين عازل للرطوبة 200 ميكرون (1.84 كجم/م3 بمعامل ركوب 1.12)",
-          "category": "material",
           "pillar": 1,
+          "name": "مشمع بولي إيثيلين عازل للرطوبة سمك 200 ميكرون (وزن 0.184 كجم لكل م2 ومعامل ركوب وحواف 1.12 - تسليم الموقع)",
+          "category": "material",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
           "quantity_per_unit": 1.84,
           "conversion_multiplier": 1.12,
           "unit": "كجم",
           "market_quotes": [
-            63.16,
-            65.79,
-            68.42
+            61.4,
+            70.18
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -377,93 +445,66 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "قص وهالك الفرد على الحواف",
+              "reason": "قص وتفصيل حول الحواف وتمزق موقعي أثناء الفرد",
               "pct": 0.03
             }
           ],
-          "loss_mode": "compounding",
-          "delivery_basis": "warehouse",
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/waterproofing-chemicals#row-e191a722-5ff1-43dc-a931-f72075f07917",
+          "source_url": "https://stretch-packaging-factories.com/polyethylene-rolls/",
           "as_of": "2026-12-21"
         },
         {
-          "id": "site_materials_delivery_trip",
-          "name": "نولون توصيل مشمع العزل وخشب الحواف والإكسسوارات للموقع (نقلة نقل متوسط)",
-          "category": "logistics",
-          "pillar": 1,
-          "cost_basis": "lump_sum_amortized",
-          "quantity_per_unit": 1.0,
-          "unit": "نقلة",
-          "market_quotes": [
-            1500.0,
-            1650.0,
-            1800.0
-          ],
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-cf551c7f-2d16-4323-a401-4ee973bfef89",
-          "as_of": "2026-12-08"
-        },
-        {
           "id": "site_unloading_handling",
-          "name": "تعتيق وتشوين وتوزيع المشمع والخشب والإكسسوارات ونظافة بواقي الصب بالموقع",
-          "category": "labor",
           "pillar": 1,
+          "name": "تعتيق وتشوين وتوزيع المشمع وأخشاب شدة الحواف والإكسسوارات داخل الموقع",
+          "category": "logistics",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "crew-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
-          "as_of": "2026-12-01",
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
+          "as_of": "2026-12-23",
           "buildup": {
             "type": "crew_productivity",
             "output_unit": "م3",
-            "daily_output": 100.0,
-            "site_hours": {
-              "paid_shift_hours": 8.0,
-              "net_productive_hours": 6.5,
-              "loss_reason": "تعتيق وتشوين الخامات وتوزيعها داخل موقع العاصمة الإدارية"
-            },
-            "productivity_source": "يومية عاملي تعتيق وتشوين لتنزيل وتوزيع خامات 100 م3 فرشة نظافة",
-            "productivity_source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
+            "daily_output": 33.33,
+            "productivity_source": "عاملا تعتيق وتشوين لتنزيل وتوزيع خامات 33.33 م3/يوم",
+            "productivity_source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
             "crew": [
               {
-                "role": "عامل تعتيق وتشوين ومناولة",
+                "role": "عامل تعتيق وتشوين وتوزيع بالموقع",
                 "count": 2.0,
                 "market_quotes": [
-                  250.0,
-                  300.0,
-                  350.0
+                  350.0,
+                  450.0
                 ],
-                "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
-                "as_of": "2026-12-01"
+                "source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
+                "as_of": "2026-12-23"
               }
             ]
           }
         },
         {
           "id": "carpentry_nails",
-          "name": "مسمار خشابي 6-8 سم لتثبيت شدة الحواف (صافي بدون ض.ق.م)",
-          "category": "consumable",
           "pillar": 2,
+          "name": "مسمار خشابي نصار مقاس 6-8 سم لتثبيت شدة الحواف",
+          "category": "consumable",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
-          "quantity_per_unit": 0.35,
+          "quantity_per_unit": 0.15,
           "unit": "كجم",
           "market_quotes": [
+            50.88,
             52.63,
-            57.02,
-            61.4
+            57.02
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -471,59 +512,28 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "اعوجاج وهالك فك الشدة",
+              "reason": "انثناء وفقد مسامير أثناء الدق والفك",
               "pct": 0.1
             }
           ],
-          "loss_mode": "compounding",
-          "delivery_basis": "warehouse",
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
           "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
+          "confidence": "verified_quote",
           "source_url": "https://mawanmasr.com/product-category/irons/",
-          "as_of": "2026-12-23"
+          "as_of": "2026-12-26"
         },
         {
-          "id": "tie_wire_strapping_stakes",
-          "name": "سلك رباط وشنبر صاج وأوتاد حديد لتدعيم جناب الفرشة",
-          "category": "consumable",
+          "id": "tie_wire",
           "pillar": 2,
+          "name": "سلك رباط محروق لتربيط وتقوية شدة الحواف",
+          "category": "consumable",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
-          "quantity_per_unit": 0.45,
+          "quantity_per_unit": 0.1,
           "unit": "كجم",
           "market_quotes": [
-            42.0,
-            52.0,
-            62.0
-          ],
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": true,
-          "loss_breakdown": [
-            {
-              "reason": "قص وهالك التربيط والتثبيت",
-              "pct": 0.08
-            }
-          ],
-          "loss_mode": "compounding",
-          "delivery_basis": "warehouse",
-          "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
-          "source_url": "https://mawanmasr.com/product/%D8%B3%D9%84%D9%83-%D8%B1%D8%A8%D8%A7%D8%B7/",
-          "as_of": "2026-12-23"
-        },
-        {
-          "id": "pe_joint_tape",
-          "name": "شريط لاصق عريض (شكرتون 5-7 سم) للحام فواصل ركوب المشمع",
-          "category": "consumable",
-          "pillar": 2,
-          "cost_basis": "per_unit",
-          "basis_unit": "engineering",
-          "quantity_per_unit": 0.25,
-          "unit": "لفة",
-          "market_quotes": [
-            52.63,
+            54.39,
             57.02,
             61.4
           ],
@@ -533,30 +543,58 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "أطراف وتداخل اللحام",
-              "pct": 0.05
+              "reason": "قصاصات رباط وفاقد موقعي",
+              "pct": 0.08
             }
           ],
-          "loss_mode": "compounding",
-          "delivery_basis": "warehouse",
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
           "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
-          "source_url": "https://nasertrans.com/%D9%83%D8%B1%D8%A7%D8%AA%D9%8A%D9%86-%D9%85%D9%81%D8%B1%D9%88%D8%B4%D8%A7%D8%AA-%D9%83%D8%A8%D9%8A%D8%B1%D8%A9/",
-          "as_of": "2026-12-23"
+          "confidence": "verified_quote",
+          "source_url": "https://mawanmasr.com/product-category/irons/",
+          "as_of": "2026-12-26"
         },
         {
-          "id": "form_release_oil",
-          "name": "زيت فك شدات لحواف الخرسانة العادية",
-          "category": "consumable",
+          "id": "steel_stakes",
           "pillar": 2,
+          "name": "أوتاد حديد تسليح قطر 12 مم لتثبيت وتدعيم جوانب الشدة بالأرض (6 مرات استخدام)",
+          "category": "consumable",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
-          "quantity_per_unit": 0.06,
-          "unit": "لتر",
+          "unit": "كجم",
           "market_quotes": [
-            65.0,
-            75.0,
-            85.0
+            31.58,
+            33.77,
+            35.83
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://www.cnewsarab.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF-%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D9%85%D9%86%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3-24-%D8%AF%D9%8A/",
+          "as_of": "2026-12-24",
+          "buildup": {
+            "type": "reuses",
+            "material_qty_per_use": 0.71,
+            "reuses_count": 6.0,
+            "output_unit": "م3"
+          }
+        },
+        {
+          "id": "pe_joint_tape",
+          "pillar": 2,
+          "name": "شريط لاصق لحام فواصل مشمع البولي إيثيلين (لفة 20 ياردة)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "quantity_per_unit": 0.14,
+          "unit": "لفة",
+          "market_quotes": [
+            26.32,
+            35.09
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -564,90 +602,136 @@
           "tax_recoverable": true,
           "loss_breakdown": [
             {
-              "reason": "بواقي الدهان بالفرشاة",
-              "pct": 0.05
+              "reason": "فاقد قطع وتداخل شريط اللحام",
+              "pct": 0.1
             }
           ],
-          "loss_mode": "compounding",
-          "delivery_basis": "warehouse",
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
           "source_tier": "b2b_wholesale",
-          "confidence": "benchmark",
-          "source_url": "https://qsmind.app/ar/prices/egypt/waterproofing-chemicals",
-          "as_of": "2026-12-23"
+          "confidence": "verified_quote",
+          "source_url": "https://siantech-eg.com/",
+          "as_of": "2026-12-26"
+        },
+        {
+          "id": "form_release_oil",
+          "pillar": 2,
+          "name": "زيت فك شدات خشبية (سيكا سيبارول وفورم أويل)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "quantity_per_unit": 0.04,
+          "unit": "لتر",
+          "market_quotes": [
+            70.18,
+            74.56
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "loss_breakdown": [
+            {
+              "reason": "فاقد دهان بالفرشاة وتبخر",
+              "pct": 0.1
+            }
+          ],
+          "loss_mode": "additive",
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://tawredate.com/product.php?id=529",
+          "as_of": "2026-12-26"
+        },
+        {
+          "id": "chalk_line",
+          "pillar": 2,
+          "name": "خيط علام وبنا بالبودرة لضبط الاستقامة والمناسيب (لفة 30 م)",
+          "category": "consumable",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "quantity_per_unit": 0.04,
+          "unit": "لفة",
+          "market_quotes": [
+            100.88,
+            118.42
+          ],
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": true,
+          "delivery_basis": "site_delivered",
+          "source_tier": "b2b_wholesale",
+          "confidence": "verified_quote",
+          "source_url": "https://www.amztoolseg.com/ar/categories/hand-tools/products/chalk-line-reel-30-m",
+          "as_of": "2026-12-26"
         },
         {
           "id": "timber_edge_shuttering",
-          "name": "خشب سويدي موسكي لجناب وحواف الفرشة (استهلاك على 12 مرة إعادة استخدام)",
-          "category": "consumable",
           "pillar": 3,
+          "name": "إهلاك أخشاب شدة الحواف الجانبية (خشب سويدي موسكي ولتزانة - 6 مرات استخدام)",
+          "category": "material",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
           "unit": "م3",
           "market_quotes": [
             15789.47,
-            16666.67,
             17543.86
           ],
-          "buildup": {
-            "type": "reuses",
-            "material_qty_per_use": 0.024,
-            "reuses_count": 12.0,
-            "output_unit": "م3"
-          },
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
-          "loss_breakdown": [
-            {
-              "reason": "تقطيع وتلف الفك والتركيب",
-              "pct": 0.05
-            }
-          ],
-          "loss_mode": "compounding",
-          "delivery_basis": "warehouse",
+          "delivery_basis": "site_delivered",
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/timber-boards#row-3f53fa0d-7e53-4cc6-b147-5c660df184b9",
-          "as_of": "2026-12-23"
+          "source_url": "https://www.halansb.com/News/NewsDetails.aspx?NewsID=894503",
+          "as_of": "2026-12-26",
+          "buildup": {
+            "type": "reuses",
+            "material_qty_per_use": 0.008,
+            "reuses_count": 6.0,
+            "output_unit": "م3"
+          }
         },
         {
           "id": "mobile_boom_pump",
-          "name": "مضخة خرسانة متحركة (بامب) لصب الفرشة",
-          "category": "equipment",
           "pillar": 3,
+          "name": "مضخة خرسانة متحركة بذراع 42 م (إيجار جاف بالمشغل + سولار - معدل صب 33.33 م3 يومياً)",
+          "category": "equipment",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "equip-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": true,
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-1e0a0f2a-d974-45ff-95e6-8d2f0ae781ff",
+          "source_url": "https://elsafa-company.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%AA%D8%A3%D8%AC%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%AB%D9%82%D9%8A%D9%84%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1/",
           "as_of": "2026-11-29",
           "buildup": {
             "type": "equipment_productivity",
             "equipment_count": 1.0,
             "market_quotes": [
               7000.0,
-              7500.0,
               8000.0
             ],
-            "daily_fuel_liters": 0.0,
-            "fuel_price_per_liter": 0.0,
+            "daily_fuel_liters": 65.0,
+            "fuel_price_per_liter": 22.5,
             "daily_operator_cost": 0.0,
-            "daily_output": 100.0,
+            "daily_output": 33.33,
             "output_unit": "م3"
           }
         },
         {
           "id": "concrete_vibrators",
-          "name": "هزاز خرسانة ميكانيكي (2 وحدة + بنزين 92 بسعر 24.50 ج.م/لتر)",
-          "category": "equipment",
           "pillar": 3,
+          "name": "هزازات خرسانة ميكانيكية بالزنبة - عدد 2 هزاز (إيجار جاف + 4 لتر بنزين 92 لكل هزاز يومياً)",
+          "category": "equipment",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "equip-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
@@ -655,34 +739,63 @@
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
           "source_url": "https://www.dubizzle.com.eg/cairo/q-%D9%87%D8%B2%D8%A7%D8%B2-%D8%AE%D8%B1%D8%B3%D8%A7%D9%86%D9%87/",
-          "as_of": "2026-12-23",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "equipment_productivity",
             "equipment_count": 2.0,
             "market_quotes": [
-              350.0,
-              425.0,
-              500.0
+              450.0,
+              550.0
             ],
-            "daily_fuel_liters": 6.0,
+            "daily_fuel_liters": 4.0,
             "fuel_price_per_liter": 24.5,
             "daily_operator_cost": 0.0,
-            "daily_output": 50.0,
+            "daily_output": 33.33,
             "output_unit": "م3"
           }
         },
         {
           "id": "curing_water_tanker",
-          "name": "مياه معالجة الخرسانة بالغمر والرش 7 أيام (نقلتان فنطاس مياه 10 م3 + مضخة رش)",
-          "category": "equipment",
           "pillar": 3,
+          "name": "معالجة الخرسانة بالمياه لمدة 7 أيام (فنطاس مياه وطلمبة رش وخراطيم - إيجار جاف + سولار + عامل رش)",
+          "category": "equipment",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "equip-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "b2b_wholesale",
+          "confidence": "benchmark",
+          "source_url": "https://www.masrawy.com/fuel-prices",
+          "as_of": "2026-12-10",
+          "buildup": {
+            "type": "equipment_productivity",
+            "equipment_count": 1.0,
+            "market_quotes": [
+              1100.0,
+              1500.0
+            ],
+            "daily_fuel_liters": 12.0,
+            "fuel_price_per_liter": 22.5,
+            "daily_operator_cost": 400.0,
+            "daily_output": 14.2857,
+            "output_unit": "م3"
+          }
+        },
+        {
+          "id": "gear_mobilization_demob",
+          "pillar": 3,
+          "name": "تعبئة ونقل وإخلاء أخشاب الشدة والهزازات ومعدات المعالجة (ذهاب وعودة بسيارة جامبو لموقع العاصمة الإدارية)",
+          "category": "logistics",
           "cost_basis": "lump_sum_amortized",
-          "quantity_per_unit": 2.0,
-          "unit": "نقلة",
+          "basis_unit": "boq",
+          "quantity_per_unit": 1.0,
+          "unit": "مقطوعية",
           "market_quotes": [
-            1100.0,
-            1300.0,
-            1500.0
+            3600.0,
+            4800.0
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -690,43 +803,21 @@
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://www.exonfleet.com/ar/rent/trailers-tankers",
-          "as_of": "2026-12-23"
-        },
-        {
-          "id": "gear_mobilization_demob",
-          "name": "نقل وتوريد وإخلاء عدة النجارة والهزازات والأدوات ذهاباً وإياباً للموقع",
-          "category": "logistics",
-          "pillar": 3,
-          "cost_basis": "lump_sum_amortized",
-          "quantity_per_unit": 2.0,
-          "unit": "نقلة",
-          "market_quotes": [
-            1500.0,
-            1650.0,
-            1800.0
-          ],
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-cf551c7f-2d16-4323-a401-4ee973bfef89",
-          "as_of": "2026-12-08"
+          "source_url": "https://www.egyptwindow.net/article/4910675/%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D9%83-%D9%81%D9%8A-%D8%A3%D8%B3%D9%88%D8%A7%D9%82-%D8%A7%D9%84%D8%B3%D9%84%D8%B9-%D9%88%D9%85%D9%88%D8%A7%D8%AF-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1..-%D8%AA%D9%82%D9%8A%D9%8A%D8%AF-%D8%AD%D9%85%D9%88%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%86%D9%82%D9%84-%D9%8A%D8%B4%D8%B9%D9%84-%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D9%86%D9%88%D9%84%D9%88%D9%86-%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86-%D9%8A%D8%AF%D9%81%D8%B9-%D8%A7%D9%84%D8%AB%D9%85%D9%86",
+          "as_of": "2026-12-26"
         },
         {
           "id": "lab_cube_crushing_tests",
-          "name": "اختبارات معملية معتمدة لتكسير مكعبات الخرسانة (مجموعتان × 6 مكعبات لـ 100 م3)",
-          "category": "equipment",
           "pillar": 3,
+          "name": "اختبارات تكسير مكعبات الخرسانة بمعمل معتمد (3 مجموعات × 6 مكعبات لأعمار 7 و28 يوم شاملة السحب والشهادات)",
+          "category": "other",
           "cost_basis": "lump_sum_amortized",
-          "quantity_per_unit": 2.0,
-          "unit": "اختبار",
+          "basis_unit": "boq",
+          "quantity_per_unit": 1.0,
+          "unit": "مقطوعية",
           "market_quotes": [
-            1200.0,
-            1500.0,
-            1800.0
+            5400.0,
+            7800.0
           ],
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
@@ -735,132 +826,78 @@
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
           "source_url": "https://elsherifcc.com/lab/",
-          "as_of": "2026-12-23"
-        }
-      ]
-    },
-    {
-      "id": "s4_workmanship_subcontractor",
-      "name": "تنفيذ مقاول الباطن (الأجور المحمّلة والسهرات والإنارة والإشراف والأعباء النظامية)",
-      "actor": "مقاول باطن مصنعيات خرسانة",
-      "stage_type": "site_execution",
-      "depends_on": [
-        "s3_site_materials_fixings_plant"
-      ],
-      "components": [
-        {
-          "id": "carpentry_poly_crew",
-          "name": "طاقم فرش المشمع ونجارة الحواف وضبط المناسيب (بمعامل وقت موقع العاصمة الإدارية)",
-          "category": "labor",
-          "pillar": 4,
-          "cost_basis": "per_unit",
-          "basis_unit": "engineering",
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-d952ee94-38c5-44dd-a26e-f940c4a78359",
-          "as_of": "2026-12-17",
-          "buildup": {
-            "type": "crew_productivity",
-            "output_unit": "م3",
-            "daily_output": 10.0,
-            "site_hours": {
-              "paid_shift_hours": 8.0,
-              "net_productive_hours": 6.5,
-              "loss_reason": "إجراءات بوابات العاصمة الإدارية وتصاريح الدخول وتجهيز الشدة"
-            },
-            "productivity_source": "جدول معدلات الأداء القياسية: نجارة الخرسانة العادية للبلاطات 100 م2/يوم (10 م3/يوم)",
-            "productivity_source_url": "https://decor-finishing.new-compound.biz-sky.com/%D9%85%D8%B9%D8%AF%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%AF%D8%A7%D8%A1-%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%B3%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%AF%D9%86/",
-            "crew": [
-              {
-                "role": "نجار مسلح",
-                "count": 1.0,
-                "market_quotes": [
-                  450.0,
-                  525.0,
-                  600.0,
-                  604.17
-                ],
-                "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-d952ee94-38c5-44dd-a26e-f940c4a78359",
-                "as_of": "2026-12-17"
-              },
-              {
-                "role": "عامل مساعد (فرش مشمع وتثبيت حواف)",
-                "count": 2.0,
-                "market_quotes": [
-                  250.0,
-                  300.0,
-                  350.0
-                ],
-                "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
-                "as_of": "2026-12-01"
-              }
-            ]
-          }
+          "as_of": "2026-12-26"
         },
         {
-          "id": "pouring_finishing_crew",
-          "name": "طاقم الصب والدمك والتسوية بالقدة والمعالجة بالمياه (بمعامل وقت موقع العاصمة الإدارية)",
-          "category": "labor",
+          "id": "pouring_and_shuttering_crew",
           "pillar": 4,
+          "name": "طاقم فرش المشمع ونجارة الحواف وصب ودمك وتسوية الخرسانة العادية (وردية 8 ساعات، إنتاج فعلي 6.5 ساعة)",
+          "category": "labor",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "crew-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-c5698412-ae81-468e-9a49-138237740052",
-          "as_of": "2026-12-17",
+          "source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
+          "as_of": "2026-12-23",
           "buildup": {
             "type": "crew_productivity",
             "output_unit": "م3",
-            "daily_output": 50.0,
+            "daily_output": 33.33,
             "site_hours": {
               "paid_shift_hours": 8.0,
               "net_productive_hours": 6.5,
-              "loss_reason": "انتظار دخول عربات الميكسر وتجهيز المضخة واختبار الهبوط"
+              "loss_reason": "تفتيش بوابات العاصمة الإدارية وتصاريح السلامة وانتظار سيارات الخرسانة"
             },
-            "productivity_source": "معدل صب وتسوية فرشة نظافة رقيقة 10 سم بالمضخة (500 م2/يوم = 50 م3/يوم)",
-            "productivity_source_url": "https://decor-finishing.new-compound.biz-sky.com/%D9%85%D8%B9%D8%AF%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%AF%D8%A7%D8%A1-%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%B3%D9%8A%D8%A9-%D9%84%D9%84%D8%A7%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%AF%D9%86/",
+            "productivity_source": "طاقم 9 أفراد لفرش المشمع وشدة الحواف وصب 33.33 م3/يوم",
+            "productivity_source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
             "crew": [
               {
-                "role": "فورمجي خرسانة",
+                "role": "نجار مسلح لشدة الحواف",
                 "count": 2.0,
                 "market_quotes": [
-                  500.0,
-                  575.0,
-                  604.17,
-                  650.0
+                  650.0,
+                  700.0,
+                  800.0
                 ],
-                "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-c5698412-ae81-468e-9a49-138237740052",
-                "as_of": "2026-12-17"
+                "source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
+                "as_of": "2026-12-23"
               },
               {
-                "role": "عامل صب وتسوية ومعالجة",
-                "count": 6.0,
+                "role": "فورمجي خرسانة (صب وتسوية بالقدة)",
+                "count": 2.0,
                 "market_quotes": [
-                  250.0,
-                  300.0,
-                  350.0
+                  600.0,
+                  700.0
                 ],
-                "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-30fdb614-bca5-4c18-aba3-f05248d136ad",
-                "as_of": "2026-12-01"
+                "source_url": "https://aqaar24.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%84%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%AD%D8%AF/",
+                "as_of": "2026-12-19"
+              },
+              {
+                "role": "عامل صب وفرش مشمع وهزاز",
+                "count": 5.0,
+                "market_quotes": [
+                  350.0,
+                  450.0
+                ],
+                "source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
+                "as_of": "2026-12-23"
               }
             ]
           }
         },
         {
           "id": "worker_housing_badr",
-          "name": "سكن ومبيت العمال بمدينة بدر والمرافق (شقة 3 غرف لـ 8 عمال × 26 يوم عمل)",
-          "category": "labor",
           "pillar": 4,
+          "name": "سكن مشترك لطاقم التنفيذ بمدينة بدر شاملاً المرافق والكهرباء والمياه",
+          "category": "labor",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "شهر",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
@@ -868,28 +905,26 @@
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
           "source_url": "https://www.dubizzle.com.eg/properties/apartments-duplex-for-rent/badr-city/",
-          "as_of": "2026-12-23",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "worker_allowance",
+            "allowance_kind": "housing",
             "period_unit": "شهر",
             "output_unit": "م3",
             "period_cost_quotes": [
-              4000.0,
-              6000.0,
+              5000.0,
+              6200.0,
+              7500.0,
               8000.0
             ],
-            "extra_period_cost": 1200.0,
-            "extra_label": "مرافق كهرباء ومياه وغاز",
-            "workers_shared": 8.0,
+            "extra_period_cost": 900.0,
+            "extra_label": "مرافق وتجهيزات",
+            "workers_shared": 9.0,
             "days_per_period": 26.0,
             "crews": [
               {
-                "count": 3.0,
-                "daily_output": 10.0
-              },
-              {
-                "count": 8.0,
-                "daily_output": 50.0
+                "count": 9.0,
+                "daily_output": 33.33
               }
             ],
             "site_hours": {
@@ -900,38 +935,35 @@
         },
         {
           "id": "worker_shuttle_nac",
-          "name": "مواصلات وانتقالات العمال اليومية بميكروباص (بدر - العاصمة الإدارية ÷ 14 عاملاً)",
-          "category": "labor",
           "pillar": 4,
+          "name": "مواصلات نقل الطاقم يومياً (ميكروباص 14 راكب من مدينة بدر إلى موقع العاصمة الإدارية)",
+          "category": "labor",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "يوم",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://elmasrialimousinen.com/%D8%A7%D9%8A%D8%AC%D8%A7%D8%B1-%D8%A8%D8%A7%D8%B5-14-%D9%81%D8%B1%D8%AF-%D8%A7%D9%84%D9%8A-%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D9%87-%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%D9%87/",
-          "as_of": "2026-12-19",
+          "source_url": "https://elarbycars.com/ar/blog/microbus-rental-driver-egypt",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "worker_allowance",
+            "allowance_kind": "transport",
             "period_unit": "يوم",
             "output_unit": "م3",
             "period_cost_quotes": [
-              1200.0,
-              1500.0,
-              1800.0
+              1000.0,
+              1400.0
             ],
             "workers_shared": 14.0,
             "days_per_period": 1.0,
             "crews": [
               {
-                "count": 3.0,
-                "daily_output": 10.0
-              },
-              {
-                "count": 8.0,
-                "daily_output": 50.0
+                "count": 9.0,
+                "daily_output": 33.33
               }
             ],
             "site_hours": {
@@ -942,38 +974,35 @@
         },
         {
           "id": "worker_meals_water",
-          "name": "إعاشة العمال اليومية بالموقع (وجبة غداء ساخنة ومياه شرب مبردة)",
-          "category": "labor",
           "pillar": 4,
+          "name": "بدل إعاشة يومية ووجبة غداء ومياه شرب مبردة لأفراد الطاقم بالموقع",
+          "category": "labor",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "يوم",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://www.mourjan.com/eg/cairo/labors/vacancies/",
-          "as_of": "2026-12-23",
+          "source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "worker_allowance",
+            "allowance_kind": "subsistence",
             "period_unit": "يوم",
             "output_unit": "م3",
             "period_cost_quotes": [
-              120.0,
-              150.0,
-              180.0
+              130.0,
+              170.0
             ],
             "workers_shared": 1.0,
             "days_per_period": 1.0,
             "crews": [
               {
-                "count": 3.0,
-                "daily_output": 10.0
-              },
-              {
-                "count": 8.0,
-                "daily_output": 50.0
+                "count": 9.0,
+                "daily_output": 33.33
               }
             ],
             "site_hours": {
@@ -984,11 +1013,12 @@
         },
         {
           "id": "worker_ppe_tools",
-          "name": "مهمات السلامة المهنية والعدة اليدوية (خوذة وحذاء سيفتي وفيست وأدوات ÷ 90 يوم عمل)",
-          "category": "labor",
           "pillar": 4,
+          "name": "مهمات السلامة المهنية PPE والعدة اليدوية (خوذة، فيست، سيفتي شوز، قفازات وعدة - صافي بدون ض.ق.م، إهلاك 6 أشهر)",
+          "category": "labor",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "6 أشهر (156 يوم)",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
@@ -996,26 +1026,22 @@
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
           "source_url": "https://offerssouqsafety.com/shop-2/",
-          "as_of": "2026-12-23",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "worker_allowance",
-            "period_unit": "طقم",
+            "allowance_kind": "ppe_tools",
+            "period_unit": "6 أشهر (156 يوم)",
             "output_unit": "م3",
             "period_cost_quotes": [
-              850.0,
-              1050.0,
-              1250.0
+              1403.51,
+              1842.11
             ],
             "workers_shared": 1.0,
-            "days_per_period": 90.0,
+            "days_per_period": 156.0,
             "crews": [
               {
-                "count": 3.0,
-                "daily_output": 10.0
-              },
-              {
-                "count": 8.0,
-                "daily_output": 50.0
+                "count": 9.0,
+                "daily_output": 33.33
               }
             ],
             "site_hours": {
@@ -1026,114 +1052,113 @@
         },
         {
           "id": "pouring_evening_overtime",
-          "name": "سهرة استكمال الصب والتسوية خارج مواعيد العميل (3 ساعات × معامل 1.5 + عشاء بنسبة تحقق 50%)",
-          "category": "labor",
           "pillar": 5,
+          "name": "ساعات إضافية وسهرات استكمال الصب والتسوية بعد الوردية الرسمية (نسبة حدوث 40% - معامل 1.5)",
+          "category": "labor",
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
+          "unit": "shift",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "official_bulletin",
           "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-c5698412-ae81-468e-9a49-138237740052",
-          "as_of": "2026-12-17",
+          "source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
+          "as_of": "2026-12-23",
           "buildup": {
             "type": "overtime_shift",
             "output_unit": "م3",
             "crew_daily_wage_quotes": [
-              2500.0,
-              2964.59,
-              3400.0
+              4500.0,
+              4966.67
             ],
             "standard_shift_hours": 8.0,
-            "overtime_hours": 3.0,
+            "overtime_hours": 2.5,
             "overtime_multiplier": 1.5,
-            "crew_headcount": 8.0,
+            "crew_headcount": 9.0,
             "evening_meal_per_worker": 100.0,
-            "occurrence_share": 0.5,
-            "daily_output": 50.0
+            "occurrence_share": 0.4,
+            "daily_output": 33.33
           }
         },
         {
           "id": "night_lighting_generator",
-          "name": "مولد كهرباء محمول 7 ك.ف.أ وكشافات إنارة ليلية للسهرة (إيجار جاف + 12 لتر بنزين 92 بسعر 24.50 ج.م/لتر)",
+          "pillar": 5,
+          "name": "برج إنارة ومولد ديزل محمول 10 ك.ف.أ للصب المسائي (إيجار جاف + سولار، وردية إنارة لكل 83.33 م3)",
           "category": "equipment",
-          "pillar": 5,
           "cost_basis": "per_unit",
           "basis_unit": "engineering",
-          "currency": "EGP",
-          "price_tax_basis": "ex_vat",
-          "includes_tax_pct": 0.0,
-          "tax_recoverable": false,
-          "source_tier": "official_bulletin",
-          "confidence": "official_index",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-7925f408-32dd-4864-a5db-58922a4f19fb",
-          "as_of": "2026-12-19",
-          "buildup": {
-            "type": "equipment_productivity",
-            "equipment_count": 1.0,
-            "market_quotes": [
-              550.0,
-              600.0,
-              650.0
-            ],
-            "daily_fuel_liters": 12.0,
-            "fuel_price_per_liter": 24.5,
-            "daily_operator_cost": 0.0,
-            "daily_output": 100.0,
-            "output_unit": "م3"
-          }
-        },
-        {
-          "id": "direct_gang_foreman_surveyor",
-          "name": "إشراف مباشر ومساحة (ريس عمال متفرغ + فني مساحة لضبط منسوب النظافة بميزان القامة)",
-          "category": "labor",
-          "pillar": 5,
-          "cost_basis": "per_unit",
-          "basis_unit": "engineering",
+          "unit": "equip-day",
           "currency": "EGP",
           "price_tax_basis": "ex_vat",
           "includes_tax_pct": 0.0,
           "tax_recoverable": false,
           "source_tier": "b2b_wholesale",
           "confidence": "benchmark",
-          "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-dece00d7-9519-484e-b175-7e0bf57d4e01",
-          "as_of": "2026-12-16",
+          "source_url": "https://www.exonfleet.com/ar/rent/generators",
+          "as_of": "2026-12-26",
+          "buildup": {
+            "type": "equipment_productivity",
+            "equipment_count": 1.0,
+            "market_quotes": [
+              1200.0,
+              1600.0
+            ],
+            "daily_fuel_liters": 15.0,
+            "fuel_price_per_liter": 22.5,
+            "daily_operator_cost": 0.0,
+            "daily_output": 83.33,
+            "output_unit": "م3"
+          }
+        },
+        {
+          "id": "direct_gang_foreman_surveyor",
+          "pillar": 5,
+          "name": "إشراف ميداني مباشر ومساحة لضبط مناسيب سمك 10 سم (ريس عمال + مساح بميزان القامة نصف وردية)",
+          "category": "labor",
+          "cost_basis": "per_unit",
+          "basis_unit": "engineering",
+          "unit": "crew-day",
+          "currency": "EGP",
+          "price_tax_basis": "ex_vat",
+          "includes_tax_pct": 0.0,
+          "tax_recoverable": false,
+          "source_tier": "official_bulletin",
+          "confidence": "official_index",
+          "source_url": "https://www.jobs-arab.com/eg/job-category/engineering-construction/",
+          "as_of": "2026-12-26",
           "buildup": {
             "type": "crew_productivity",
             "output_unit": "م3",
-            "daily_output": 50.0,
+            "daily_output": 33.33,
             "site_hours": {
               "paid_shift_hours": 8.0,
               "net_productive_hours": 6.5,
-              "loss_reason": "توقيع النقاط والاستلام الهندسي قبل وأثناء الصب"
+              "loss_reason": "تفتيش البوابات وانتظار اعتماد الاستشاري للمناسيب قبل الصب"
             },
-            "productivity_source": "تغطية إشراف وضبط مناسيب يومية صب 50 م3/يوم",
-            "productivity_source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-dece00d7-9519-484e-b175-7e0bf57d4e01",
+            "productivity_source": "تغطية إشراف ومساحة ليومية صب 33.33 م3/يوم",
+            "productivity_source_url": "https://elemaneg.com/blog/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-2026-%D8%AF%D9%84%D9%8A%D9%84-%D8%A3%D8%AC%D9%88%D8%B1-%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1",
             "crew": [
               {
-                "role": "ريس عمال خرسانة (إشراف مباشر)",
+                "role": "ريس عمال صب ونجارة (مشرف طاقم)",
                 "count": 1.0,
                 "market_quotes": [
-                  650.0,
                   750.0,
-                  850.0
+                  950.0
                 ],
-                "source_url": "https://qsmind.app/ar/prices/egypt/site-workmanship#row-c5698412-ae81-468e-9a49-138237740052",
-                "as_of": "2026-12-17"
+                "source_url": "https://aqaar24.com/%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D9%8A%D9%88%D9%85%D9%8A%D8%A9-%D9%84%D9%84%D9%86%D8%AC%D8%A7%D8%B1%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D8%AD%D8%AF/",
+                "as_of": "2026-12-19"
               },
               {
-                "role": "فني مساحة بميزان قامة",
+                "role": "فني مساحة بميزان قامة (نصف وردية)",
                 "count": 0.5,
                 "market_quotes": [
-                  600.0,
-                  700.0,
-                  800.0
+                  1000.0,
+                  1400.0
                 ],
-                "source_url": "https://qsmind.app/ar/prices/egypt/equipment-rental#row-dece00d7-9519-484e-b175-7e0bf57d4e01",
-                "as_of": "2026-12-16"
+                "source_url": "https://www.jobs-arab.com/eg/job-category/engineering-construction/",
+                "as_of": "2026-12-26"
               }
             ]
           }
@@ -1141,32 +1166,35 @@
       ],
       "percentage_adders": [
         {
-          "name": "تأمينات المقاولات الاجتماعية (حصة صاحب العمل 18.75% × نسبة الأجور 60% لعقد المصنعيات وفق قانون 148/2019)",
-          "pct": 0.1125,
-          "basis": "stage_direct",
+          "id": "contracting_social_ins",
+          "name": "تأمينات المقاولات الاجتماعية (قانون 148 لسنة 2019 وقرار 2437 لسنة 2021 جدول 8: نسبة أجور 18% × حصة صاحب العمل 18% = 3.24%)",
+          "pct": 0.0324,
+          "basis": "cumulative_cost",
           "pillar": 6,
           "confidence": "official_index",
-          "source_url": "https://assco-eg.com/blog/contracting-social-insurance-egypt",
-          "as_of": "2026-12-21"
+          "source_url": "https://www.salaryeg.com/ar/guides/social-insurance-rates-2026",
+          "as_of": "2026-12-26"
         },
         {
-          "name": "تكلفة تمويل المحجوزات ودورة المستخلصات (5% ضمان سنوي + 45 يوماً صرف مستخلص بسعر إقراض المركزي 21%)",
-          "pct": 0.0364,
-          "basis": "stage_direct",
+          "id": "retention_financing",
+          "name": "تكلفة تمويل رأس المال العامل ومحجوز الضمان 5% وفترة صرف المستخلصات (بمعدل إقراض البنك المركزي المصري 21% سنوياً)",
+          "pct": 0.025,
+          "basis": "cumulative_cost",
           "pillar": 6,
           "confidence": "official_index",
-          "source_url": "https://www.masrawy.com/news/news_economy/details/2026/12/23/3098107/",
-          "as_of": "2026-12-23"
+          "source_url": "https://www.cbe.org.eg/",
+          "as_of": "2026-12-17"
         }
       ],
       "margin": {
+        "label": "مقاول باطن توريد وتركيب شامل وخدمة ضخ الخرسانة",
         "mode": "markup",
         "basis": "stage_total",
-        "pct": 0.12,
+        "pct": 0.1,
         "pillar": 6,
         "confidence": "benchmark",
-        "source_url": "https://qsmind.app/ar/dir/company/arcon-group-egypt",
-        "as_of": "2026-12-23"
+        "source_url": "https://alsakr-gc.com/prices/concrete/",
+        "as_of": "2026-12-26"
       },
       "tax": {
         "name": "ضريبة القيمة المضافة للمخرجات (14% - مستردة ومعزولة خارج التكلفة المباشرة وفق قانون 67/2016 وقانون 157/2025)",
@@ -1175,7 +1203,7 @@
         "recoverable": true,
         "confidence": "official_index",
         "as_of": "2025-07-18",
-        "source_url": "https://eg.andersen.com/2026-construction-vat-amendments-egypt/"
+        "source_url": "https://mof.gov.eg/ar/legislation/legislation-34"
       }
     }
   ]
