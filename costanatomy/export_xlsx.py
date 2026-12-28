@@ -6,12 +6,13 @@ Follows Anthropic spreadsheet financial modeling conventions and Quantity Survey
   - Cached <v> values written alongside every <f> formula cell for instant zero-error previewing
   - Automatic RTL (<sheetView rightToLeft="1"/> + Arabic UI) for Arabic & Mixed-language items,
     and LTR + English UI for pure English items
-  - 3 linked worksheets:
+  - 3 linked visible worksheets (+ 1 veryHidden _CostAnatomy_Audit provenance sheet):
       1. Rate Build-Up / بطاقة بناء السعر (Executive Summary, Materials, Crew & Productivity,
          Equipment & Formwork Reuses, Stage Waterfall & Markups)
       2. Market Price Survey / سجل استقصاء السوق (Live MIN, MAX, AVERAGE, Discount & VAT normalization)
       3. Sensitivity & Audit / الحساسية والتدقيق والمصادر (Sensitivity, Triangulation, Verification Gate,
          SUMIFS Confidence Breakdown, Sources Ledger)
+      4. _CostAnatomy_Audit (veryHidden provenance & copyright audit metadata)
 """
 
 from __future__ import annotations
@@ -251,7 +252,7 @@ class _SheetBuilder:
         if self.footer_text:
             ft_clean = _clean_xml_text(self.footer_text.replace("&", "&&"))
             if self.is_rtl:
-                odd_footer = f"&amp;R&amp;8{ft_clean}&amp;L&amp;8صفحة &amp;P / &amp;N"
+                odd_footer = f"&amp;L&amp;8صفحة &amp;P / &amp;N&amp;R&amp;8{ft_clean}"
             else:
                 odd_footer = f"&amp;L&amp;8{ft_clean}&amp;R&amp;8Page &amp;P / &amp;N"
             hf_xml = f'<headerFooter alignWithMargins="1"><oddFooter>{odd_footer}</oddFooter></headerFooter>'
@@ -561,7 +562,7 @@ def _write_xlsx_package(
 
 
 def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
-    """Export CostAnatomy engine result to a 3-sheet QS Rate Build-Up .xlsx workbook."""
+    """Export CostAnatomy engine result to a 3-sheet QS Rate Build-Up .xlsx workbook plus a veryHidden _CostAnatomy_Audit provenance sheet."""
     proj = result["project"]
     summ = result["summary"]
     is_rtl = bool(proj.get("is_rtl", False))
@@ -2591,12 +2592,11 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         height=26.0,
     )
     s_audit.add_row([("s", "Property", ST_TH), ("s", "Value", ST_TH)], height=22.0)
+    _audit_localized_keys = frozenset({"item_name", "asker_role", "location"})
     for k, v in build_audit_sheet_rows(result, generated_at_utc=generated_at_utc):
-        # Sanitize untrusted values with 'us' (and RTL cleanup when applicable) to neutralize formula triggers
-        if k in ("item_name", "asker_role", "location"):
-            s_audit.add_row([("s", k, ST_TXT), ("us", _loc_txt(v), ST_TXT)], height=20.0)
-        else:
-            s_audit.add_row([("s", k, ST_TXT), ("s", v, ST_TXT)], height=20.0)
+        # Neutralize formula triggers on every audit value with 'us' (plus RTL cleanup on prose fields)
+        val = _loc_txt(v) if k in _audit_localized_keys else v
+        s_audit.add_row([("s", k, ST_TXT), ("us", val, ST_TXT)], height=20.0)
 
     custom_props = [
         ("CostAnatomy_Tool", TOOL_NAME),

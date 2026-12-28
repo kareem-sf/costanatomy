@@ -11,7 +11,6 @@ import re
 from typing import Any
 from urllib.parse import urlparse
 
-from . import __version__
 from ._attribution import (
     AUTHOR_NAME,
     AUTHOR_NAME_AR,

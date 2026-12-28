@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from . import __version__
 from ._attribution import (
     AUTHOR_NAME,
     AUTHOR_NAME_AR,
@@ -106,7 +105,6 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     safe_json = _safe_embed_json(result)
 
     title_clean = _clean_text(proj.get("item_name", "Rate Build-Up"))
-    ver_clean = _clean_text(__version__)
     author_clean = _clean_text(AUTHOR_NAME)
     generator_clean = _clean_text(TOOL_LABEL)
     copyright_clean = _clean_text(COPYRIGHT_NOTICE)
@@ -992,8 +990,8 @@ const I18N = {{
     srcConf: 'درجة الموثوقية',
     srcDate: 'التاريخ',
     srcUrl: 'المصدر المرجعي',
-    ftrAttrPrefix: '{_clean_text(ftr_prefix_ar)}',
-    ftrNote: '{_clean_text(ftr_note_ar)}',
+    ftrAttrPrefix: {_safe_embed_json(ftr_prefix_ar)},
+    ftrNote: {_safe_embed_json(ftr_note_ar)},
   }},
   en: {{
     brandTag: 'First-Principles Engineering Rate Build-Up',
@@ -1082,8 +1080,8 @@ const I18N = {{
     srcConf: 'Confidence',
     srcDate: 'Date',
     srcUrl: 'Reference Source',
-    ftrAttrPrefix: '{_clean_text(ftr_prefix_en)}',
-    ftrNote: '{_clean_text(ftr_note_en)}',
+    ftrAttrPrefix: {_safe_embed_json(ftr_prefix_en)},
+    ftrNote: {_safe_embed_json(ftr_note_en)},
   }},
 }};
 

@@ -1156,6 +1156,105 @@ console.log(JSON.stringify({
                 self.assertIn("النسخة المجانية للاستخدام غير التجاري", html_txt)
                 self.assertNotIn("\u2014", html_txt)
 
+    def test_xlsx_rtl_odd_footer_ecma376_section_order(self) -> None:
+        cw_res = load_and_analyze(REPO_ROOT / "examples" / "curtain_wall_egypt.json", include_sensitivity=False)
+        nac_res = load_and_analyze(REPO_ROOT / "examples" / "plain_concrete_nac_egypt.json", include_sensitivity=False)
+        section_re = re.compile(r"^&L(?P<left>.*?)&R(?P<right>.*)$", flags=re.DOTALL)
+
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            for tag, res, is_rtl in (("ltr", cw_res, False), ("rtl", nac_res, True)):
+                xp = export_to_xlsx(res, tmp / f"{tag}_footer.xlsx")
+                _assert_valid_ooxml_zip(xp)
+                with zipfile.ZipFile(xp, "r") as zf:
+                    for idx in (1, 2, 3):
+                        sh_root = ET.fromstring(zf.read(f"xl/worksheets/sheet{idx}.xml"))
+                        odd_footer_el = sh_root.find(".//{*}headerFooter/{*}oddFooter")
+                        self.assertIsNotNone(odd_footer_el, f"Missing oddFooter in {tag} sheet{idx}")
+                        footer_val = odd_footer_el.text or ""
+                        self.assertTrue(
+                            footer_val.startswith("&L"),
+                            f"ECMA-376 oddFooter must start with &L before &R in {tag} sheet{idx}: {footer_val!r}",
+                        )
+                        self.assertLess(
+                            footer_val.index("&L"),
+                            footer_val.index("&R"),
+                            f"&L must precede &R in {tag} sheet{idx}: {footer_val!r}",
+                        )
+                        match = section_re.match(footer_val)
+                        self.assertIsNotNone(match, f"oddFooter failed &L...&R parse in {tag} sheet{idx}: {footer_val!r}")
+                        left_txt = match.group("left")
+                        right_txt = match.group("right")
+                        self.assertTrue(left_txt, f"Empty left footer section in {tag} sheet{idx}")
+                        self.assertTrue(right_txt, f"Empty right footer section in {tag} sheet{idx}")
+                        self.assertNotIn("&L", right_txt, f"Unexpected &L after &R in {tag} sheet{idx}")
+                        if is_rtl:
+                            self.assertIn("صفحة &P / &N", left_txt)
+                            self.assertIn(f"CostAnatomy v{__version__}", right_txt)
+                            self.assertIn("جميع الحقوق محفوظة © 2026 كريم صفوت", right_txt)
+                        else:
+                            self.assertIn(f"CostAnatomy v{__version__}", left_txt)
+                            self.assertIn("© 2026 Kareem Safwat (kareemsafwat.com)", left_txt)
+                            self.assertIn("Page &P / &N", right_txt)
+
+    def test_xlsx_audit_sheet_neutralizes_formula_injection_in_result_fields(self) -> None:
+        hostile_graph = {
+            "project": {
+                "item_name": "=HYPERLINK(\"http://evil.invalid\",\"Click\")",
+                "asker_role": "+SUM(1,2)",
+                "location": "-1+1",
+                "item_unit": "=CMD|' /C calc'!A0",
+                "target_currency": "=1+1",
+                "analysis_quantity": 10.0,
+                "analysis_date": "2026-12-28",
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "Stage 1",
+                    "actor": "Supplier",
+                    "components": [
+                        {
+                            "id": "c1",
+                            "name": "Material",
+                            "category": "material",
+                            "quantity_per_unit": 1,
+                            "unit": "m2",
+                            "unit_cost": 100.0,
+                        }
+                    ],
+                }
+            ],
+        }
+        res = analyze_cost_graph(hostile_graph, include_sensitivity=False)
+        res["project"]["analysis_date"] = "+2026-12-28"
+        res["schema_version"] = "@SUM(1,2)"
+
+        with tempfile.TemporaryDirectory() as tmp_s:
+            xp = export_to_xlsx(res, Path(tmp_s) / "hostile_audit.xlsx")
+            _assert_valid_ooxml_zip(xp)
+            with zipfile.ZipFile(xp, "r") as zf:
+                audit_root = ET.fromstring(zf.read("xl/worksheets/sheet4.xml"))
+                audit_map: dict[str, str] = {}
+                for row_el in audit_root.findall(".//{*}sheetData/{*}row"):
+                    cells = row_el.findall("{*}c")
+                    if len(cells) >= 2:
+                        k_el = cells[0].find("{*}is/{*}t")
+                        v_el = cells[1].find("{*}is/{*}t")
+                        if k_el is not None and k_el.text and v_el is not None:
+                            audit_map[k_el.text] = v_el.text or ""
+
+            self.assertEqual(audit_map["target_currency"], "'=1+1")
+            self.assertEqual(audit_map["item_unit"], "'=CMD|' /C calc'!A0")
+            self.assertEqual(audit_map["analysis_date"], "'+2026-12-28")
+            self.assertEqual(audit_map["schema_version"], "'@SUM(1,2)")
+            self.assertTrue(audit_map["item_name"].startswith("'="))
+            self.assertTrue(audit_map["asker_role"].startswith("'+"))
+            self.assertTrue(audit_map["location"].startswith("'-"))
+            # Static provenance metadata must remain clean without spurious leading quotes
+            self.assertEqual(audit_map["tool"], "CostAnatomy")
+            self.assertEqual(audit_map["author"], "Kareem Safwat")
+
 
 if __name__ == "__main__":
     unittest.main()
