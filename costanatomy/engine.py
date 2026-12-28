@@ -18,6 +18,7 @@ from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from ._attribution import build_attribution_metadata
 from ._buildup import (
     PILLAR_DEFS,
     build_primary_inputs_and_steps,
@@ -2673,6 +2674,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
 
     return {
         "schema_version": "1.0",
+        "_attribution": build_attribution_metadata(),
         "project": project_out,
         "fx_rates": fx_rates,
         "summary": summary_out,

@@ -16,6 +16,7 @@ Follows Anthropic spreadsheet financial modeling conventions and Quantity Survey
 
 from __future__ import annotations
 
+import datetime
 import math
 import re
 import zipfile
@@ -23,6 +24,25 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
+from ._attribution import (
+    AUTHOR_NAME,
+    COMMERCIAL_CONTACT,
+    COPYRIGHT_NOTICE,
+    CREATOR_LABEL,
+    LICENSE_SHORT,
+    REPOSITORY_URL,
+    TOOL_LABEL,
+    TOOL_NAME,
+    TOOL_VERSION,
+    WEBSITE_URL,
+    XLSX_COMPANY,
+    XLSX_DESCRIPTION,
+    XLSX_KEYWORDS,
+    XLSX_SUBJECT,
+    build_audit_sheet_rows,
+    xlsx_print_footer,
+    xlsx_sheet_attribution_row,
+)
 from ._buildup import (
     PILLAR_DEFS,
     format_currency_label,
@@ -61,6 +81,8 @@ ST_SUB_PCT = 18
 ST_TOT_LBL = 19
 ST_TOT_DEC2 = 20
 ST_TOT_PCT = 21
+ST_ATTR_FOOT = 22
+ST_ATTR_FOOT_RTL = 23
 
 
 def _clean_xml_text(value: Any) -> str:
@@ -118,13 +140,21 @@ class _SheetBuilder:
         col_widths: list[float],
         is_rtl: bool = False,
         freeze_row: int = 0,
+        state: str = "visible",
+        footer_text: str = "",
     ) -> None:
         self.name = _clean_sheet_name(name)
         self.col_widths = col_widths
         self.is_rtl = is_rtl
         self.freeze_row = freeze_row
+        self.state = state
+        self.footer_text = footer_text
         self.rows: list[tuple[int, float, list[str]]] = []
+        self.merges: list[str] = []
         self._cur_row = 0
+
+    def add_merge(self, cell_range: str) -> None:
+        self.merges.append(cell_range)
 
     def next_row(self) -> int:
         self._cur_row += 1
@@ -213,6 +243,18 @@ class _SheetBuilder:
             f'<row r="{r}" ht="{ht:.1f}" customHeight="1">{"".join(cells)}</row>'
             for r, ht, cells in sorted_rows
         )
+        merge_xml = ""
+        if self.merges:
+            mc_items = "".join(f'<mergeCell ref="{_clean_xml_text(rng)}"/>' for rng in self.merges)
+            merge_xml = f'<mergeCells count="{len(self.merges)}">{mc_items}</mergeCells>'
+        hf_xml = ""
+        if self.footer_text:
+            ft_clean = _clean_xml_text(self.footer_text.replace("&", "&&"))
+            if self.is_rtl:
+                odd_footer = f"&amp;R&amp;8{ft_clean}&amp;L&amp;8صفحة &amp;P / &amp;N"
+            else:
+                odd_footer = f"&amp;L&amp;8{ft_clean}&amp;R&amp;8Page &amp;P / &amp;N"
+            hf_xml = f'<headerFooter alignWithMargins="1"><oddFooter>{odd_footer}</oddFooter></headerFooter>'
         return (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
@@ -222,8 +264,10 @@ class _SheetBuilder:
             '<sheetFormatPr defaultRowHeight="21"/>'
             f"{cols_block}"
             f"<sheetData>{rows_xml}</sheetData>"
-            '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.25" footer="0.25"/>'
+            f"{merge_xml}"
+            '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.65" header="0.25" footer="0.25"/>'
             '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+            f"{hf_xml}"
             "</worksheet>"
         )
 
@@ -235,7 +279,7 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <numFmt numFmtId="165" formatCode="#,##0.0000;(#,##0.0000);&quot;-&quot;"/>
     <numFmt numFmtId="166" formatCode="0.0%"/>
   </numFmts>
-  <fonts count="9">
+  <fonts count="10">
     <font><sz val="10"/><color rgb="FF141413"/><name val="Calibri"/></font>
     <font><b/><sz val="13"/><color rgb="FFFAF9F5"/><name val="Calibri"/></font>
     <font><sz val="9.5"/><color rgb="FF4A4843"/><name val="Calibri"/></font>
@@ -245,6 +289,7 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <font><b/><sz val="10.5"/><color rgb="FF1E40AF"/><name val="Calibri"/></font>
     <font><sz val="10"/><color rgb="FF15803D"/><name val="Calibri"/></font>
     <font><b/><sz val="10.5"/><color rgb="FF141413"/><name val="Calibri"/></font>
+    <font><sz val="8.5"/><color rgb="FF6E6A61"/><name val="Calibri"/></font>
   </fonts>
   <fills count="7">
     <fill><patternFill patternType="none"/></fill>
@@ -255,7 +300,7 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFFCEEE8"/><bgColor indexed="64"/></patternFill></fill>
   </fills>
-  <borders count="6">
+  <borders count="7">
     <border><left/><right/><top/><bottom/><diagonal/></border>
     <border>
       <left style="thin"><color rgb="FFE5E2D9"/></left>
@@ -285,11 +330,16 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
       <top style="thin"><color rgb="FFC96442"/></top>
       <bottom style="double"><color rgb="FFC96442"/></bottom>
     </border>
+    <border>
+      <left/><right/>
+      <top style="thin"><color rgb="FFE5E2D9"/></top>
+      <bottom/>
+    </border>
   </borders>
   <cellStyleXfs count="1">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
   </cellStyleXfs>
-  <cellXfs count="22">
+  <cellXfs count="24">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
     <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
     <xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
@@ -312,6 +362,8 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <xf numFmtId="0" fontId="8" fillId="6" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
     <xf numFmtId="164" fontId="8" fillId="6" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
     <xf numFmtId="166" fontId="8" fillId="6" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="9" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="9" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" readingOrder="2" wrapText="1"/></xf>
   </cellXfs>
   <cellStyles count="1">
     <cellStyle name="Normal" xfId="0" builtinId="0"/>
@@ -320,7 +372,93 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 """
 
 
-def _write_xlsx_package(sheets: list[_SheetBuilder], output_path: Path) -> None:
+def _build_core_props_xml(title: str, created_iso: str) -> str:
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<cp:coreProperties '
+        'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
+        'xmlns:dc="http://purl.org/dc/elements/1.1/" '
+        'xmlns:dcterms="http://purl.org/dc/terms/" '
+        'xmlns:dcmitype="http://purl.org/dc/dcmitype/" '
+        'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
+        f"<dc:title>{_clean_xml_text(title)}</dc:title>"
+        f"<dc:subject>{_clean_xml_text(XLSX_SUBJECT)}</dc:subject>"
+        f"<dc:creator>{_clean_xml_text(CREATOR_LABEL)}</dc:creator>"
+        f"<cp:keywords>{_clean_xml_text(XLSX_KEYWORDS)}</cp:keywords>"
+        f"<dc:description>{_clean_xml_text(XLSX_DESCRIPTION)}</dc:description>"
+        f"<cp:lastModifiedBy>{_clean_xml_text(TOOL_LABEL)}</cp:lastModifiedBy>"
+        f'<dcterms:created xsi:type="dcterms:W3CDTF">{_clean_xml_text(created_iso)}</dcterms:created>'
+        f'<dcterms:modified xsi:type="dcterms:W3CDTF">{_clean_xml_text(created_iso)}</dcterms:modified>'
+        "</cp:coreProperties>"
+    )
+
+
+def _build_app_props_xml(sheet_names: list[str]) -> str:
+    lpstr_items = "".join(f"<vt:lpstr>{_clean_xml_text(nm)}</vt:lpstr>" for nm in sheet_names)
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" '
+        'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'
+        f"<Application>{_clean_xml_text(TOOL_LABEL)}</Application>"
+        "<DocSecurity>0</DocSecurity>"
+        "<ScaleCrop>false</ScaleCrop>"
+        "<HeadingPairs>"
+        '<vt:vector size="2" baseType="variant">'
+        "<vt:variant><vt:lpstr>Worksheets</vt:lpstr></vt:variant>"
+        f"<vt:variant><vt:i4>{len(sheet_names)}</vt:i4></vt:variant>"
+        "</vt:vector>"
+        "</HeadingPairs>"
+        "<TitlesOfParts>"
+        f'<vt:vector size="{len(sheet_names)}" baseType="lpstr">{lpstr_items}</vt:vector>'
+        "</TitlesOfParts>"
+        f"<Company>{_clean_xml_text(XLSX_COMPANY)}</Company>"
+        "<LinksUpToDate>false</LinksUpToDate>"
+        "<SharedDoc>false</SharedDoc>"
+        "<HyperlinksChanged>false</HyperlinksChanged>"
+        "</Properties>"
+    )
+
+
+def _build_custom_props_xml(custom_props: list[tuple[str, str]]) -> str:
+    items = "".join(
+        '<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" '
+        f'pid="{pid}" name="{_clean_xml_text(k)}">'
+        f"<vt:lpwstr>{_clean_xml_text(v)}</vt:lpwstr>"
+        "</property>"
+        for pid, (k, v) in enumerate(custom_props, start=2)
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" '
+        'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'
+        f"{items}"
+        "</Properties>"
+    )
+
+
+def _append_sheet_attribution_row(sheet: _SheetBuilder, is_rtl: bool) -> None:
+    """Append a sleek, unobtrusive bottom copyright/attribution row merged across the full sheet width."""
+    if sheet.rows:
+        sheet._cur_row = max(sheet._cur_row, max(r for r, _, _ in sheet.rows))
+    sheet.next_row()
+    ncols = max(len(sheet.col_widths), 1)
+    attr_txt = xlsx_sheet_attribution_row(is_rtl)
+    st_foot = ST_ATTR_FOOT_RTL if is_rtl else ST_ATTR_FOOT
+    r_attr = sheet.add_row(
+        [("s", attr_txt, st_foot)] + [("s", "", st_foot)] * (ncols - 1),
+        height=20.0,
+    )
+    if ncols > 1:
+        sheet.add_merge(f"A{r_attr}:{_col_letter(ncols)}{r_attr}")
+
+
+def _write_xlsx_package(
+    sheets: list[_SheetBuilder],
+    output_path: Path,
+    doc_title: str = XLSX_SUBJECT,
+    created_iso: str = "",
+    custom_props: list[tuple[str, str]] | None = None,
+) -> None:
     used_lower: set[str] = set()
     unique_names: list[str] = []
     for s in sheets:
@@ -335,6 +473,11 @@ def _write_xlsx_package(sheets: list[_SheetBuilder], output_path: Path) -> None:
         used_lower.add(cand.lower())
         unique_names.append(cand)
 
+    ts_iso = created_iso or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    core_xml = _build_core_props_xml(doc_title, ts_iso)
+    app_xml = _build_app_props_xml(unique_names)
+    custom_xml = _build_custom_props_xml(custom_props or [])
+
     content_types_sheets = "".join(
         f'<Override PartName="/xl/worksheets/sheet{i}.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
@@ -345,6 +488,12 @@ def _write_xlsx_package(sheets: list[_SheetBuilder], output_path: Path) -> None:
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
         '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/docProps/core.xml" '
+        'ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
+        '<Override PartName="/docProps/app.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'
+        '<Override PartName="/docProps/custom.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.custom-properties+xml"/>'
         '<Override PartName="/xl/workbook.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
         '<Override PartName="/xl/styles.xml" '
@@ -358,13 +507,20 @@ def _write_xlsx_package(sheets: list[_SheetBuilder], output_path: Path) -> None:
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
         'Target="xl/workbook.xml"/>'
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" '
+        'Target="docProps/core.xml"/>'
+        '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" '
+        'Target="docProps/app.xml"/>'
+        '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" '
+        'Target="docProps/custom.xml"/>'
         "</Relationships>"
     )
 
-    wb_sheets = "".join(
-        f'<sheet name="{_clean_xml_text(sname)}" sheetId="{i}" r:id="rId{i}"/>'
-        for i, sname in enumerate(unique_names, start=1)
-    )
+    wb_sheets_parts: list[str] = []
+    for i, (sname, sh) in enumerate(zip(unique_names, sheets), start=1):
+        state_attr = f' state="{_clean_xml_text(sh.state)}"' if sh.state and sh.state != "visible" else ""
+        wb_sheets_parts.append(f'<sheet name="{_clean_xml_text(sname)}" sheetId="{i}"{state_attr} r:id="rId{i}"/>')
+    wb_sheets = "".join(wb_sheets_parts)
     workbook_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
@@ -394,6 +550,9 @@ def _write_xlsx_package(sheets: list[_SheetBuilder], output_path: Path) -> None:
     with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("[Content_Types].xml", content_types)
         zf.writestr("_rels/.rels", root_rels)
+        zf.writestr("docProps/core.xml", core_xml)
+        zf.writestr("docProps/app.xml", app_xml)
+        zf.writestr("docProps/custom.xml", custom_xml)
         zf.writestr("xl/workbook.xml", workbook_xml)
         zf.writestr("xl/_rels/workbook.xml.rels", wb_rels)
         zf.writestr("xl/styles.xml", STYLES_XML)
@@ -430,6 +589,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     s3_title = "الحساسية والتدقيق والمصادر" if is_rtl else "Sensitivity & Audit"
     s1_q = _quote_sheet(s1_title)
     s2_q = _quote_sheet(s2_title)
+    sheet_footer = xlsx_print_footer(is_rtl)
 
     # -------------------------------------------------------------------------
     # STEP A: Collect all Market Price Survey entries & build Sheet 2 first
@@ -588,7 +748,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         n_qcols = max_q_len
 
     s2_widths = [6.0, 32.0, 12.0, 9.0] + [14.0] * n_qcols + [14.0, 14.0, 15.0, 12.0, 14.0, 18.0, 13.0, 38.0]
-    s2 = _SheetBuilder(s2_title, col_widths=s2_widths, is_rtl=is_rtl, freeze_row=4)
+    s2 = _SheetBuilder(s2_title, col_widths=s2_widths, is_rtl=is_rtl, freeze_row=4, footer_text=sheet_footer)
 
     s2_banner = (
         f"سجل استقصاء أسعار السوق والنطاق والمتوسط الحسابي: {_loc_txt(proj['item_name'])}"
@@ -689,11 +849,13 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         s2.add_row(row_cells, row_idx=r, height=21.0)
         s2_net_ref_by_key[entry["key"]] = (f"{s2_q}!{net_col_ltr}{r}", entry["net_mean_cached"])
 
+    _append_sheet_attribution_row(s2, is_rtl)
+
     # -------------------------------------------------------------------------
     # STEP B: Build Sheet 1 (Rate Build-Up / بطاقة بناء السعر)
     # -------------------------------------------------------------------------
     s1_widths = [11.0, 34.0, 14.0, 13.0, 13.0, 13.0, 15.0, 16.0, 11.0, 18.0, 15.0, 32.0]
-    s1 = _SheetBuilder(s1_title, col_widths=s1_widths, is_rtl=is_rtl, freeze_row=4)
+    s1 = _SheetBuilder(s1_title, col_widths=s1_widths, is_rtl=is_rtl, freeze_row=4, footer_text=sheet_footer)
 
     title_txt = (
         f"بطاقة بناء السعر الهندسي التفصيلي: {_loc_txt(proj['item_name'])}"
@@ -2158,12 +2320,13 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
 
     # Ensure Sheet 1 rows are sorted in strictly ascending order by row index for OOXML validity
     s1.rows.sort(key=lambda item: item[0])
+    _append_sheet_attribution_row(s1, is_rtl)
 
     # -------------------------------------------------------------------------
     # STEP C: Build Sheet 3 (Sensitivity, Verification Gate & Sources)
     # -------------------------------------------------------------------------
     s3_widths = [38.0, 16.0, 16.0, 16.0, 16.0, 46.0]
-    s3 = _SheetBuilder(s3_title, col_widths=s3_widths, is_rtl=is_rtl, freeze_row=0)
+    s3 = _SheetBuilder(s3_title, col_widths=s3_widths, is_rtl=is_rtl, freeze_row=0, footer_text=sheet_footer)
     s3_banner = (
         f"تحليل الحساسية وبوابة التدقيق الهندسي والمصادر: {_loc_txt(proj['item_name'])}"
         if is_rtl
@@ -2410,6 +2573,51 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ]
         )
 
+    _append_sheet_attribution_row(s3, is_rtl)
+
+    # -------------------------------------------------------------------------
+    # STEP D: Build veryHidden Provenance & Copyright Audit Sheet
+    # -------------------------------------------------------------------------
+    generated_at_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    s_audit = _SheetBuilder(
+        "_CostAnatomy_Audit",
+        col_widths=[34.0, 76.0],
+        is_rtl=is_rtl,
+        freeze_row=0,
+        state="veryHidden",
+    )
+    s_audit.add_row(
+        [("s", f"{TOOL_LABEL} Provenance & Copyright Audit", ST_BANNER), ("s", "", ST_BANNER)],
+        height=26.0,
+    )
+    s_audit.add_row([("s", "Property", ST_TH), ("s", "Value", ST_TH)], height=22.0)
+    for k, v in build_audit_sheet_rows(result, generated_at_utc=generated_at_utc):
+        # Sanitize untrusted values with 'us' (and RTL cleanup when applicable) to neutralize formula triggers
+        if k in ("item_name", "asker_role", "location"):
+            s_audit.add_row([("s", k, ST_TXT), ("us", _loc_txt(v), ST_TXT)], height=20.0)
+        else:
+            s_audit.add_row([("s", k, ST_TXT), ("s", v, ST_TXT)], height=20.0)
+
+    custom_props = [
+        ("CostAnatomy_Tool", TOOL_NAME),
+        ("CostAnatomy_Version", TOOL_VERSION),
+        ("CostAnatomy_Author", AUTHOR_NAME),
+        ("CostAnatomy_Copyright", COPYRIGHT_NOTICE),
+        ("CostAnatomy_Website", WEBSITE_URL),
+        ("CostAnatomy_Repository", REPOSITORY_URL),
+        ("CostAnatomy_License", LICENSE_SHORT),
+        ("CostAnatomy_Commercial_Contact", COMMERCIAL_CONTACT),
+        ("CostAnatomy_Item", str(proj.get("item_name") or "")),
+        ("CostAnatomy_Analysis_Date", str(proj.get("analysis_date") or "")),
+    ]
+    doc_title = f"{XLSX_SUBJECT}: {proj['item_name']}"
+
     out = Path(output_path)
-    _write_xlsx_package([s1, s2, s3], out)
+    _write_xlsx_package(
+        [s1, s2, s3, s_audit],
+        out,
+        doc_title=doc_title,
+        created_iso=generated_at_utc,
+        custom_props=custom_props,
+    )
     return out

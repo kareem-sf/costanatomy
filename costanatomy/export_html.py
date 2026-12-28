@@ -19,6 +19,17 @@ from typing import Any
 from urllib.parse import quote
 
 from . import __version__
+from ._attribution import (
+    AUTHOR_NAME,
+    AUTHOR_NAME_AR,
+    COPYRIGHT_NOTICE,
+    COPYRIGHT_YEAR,
+    EDITION_AR,
+    EDITION_EN,
+    TOOL_LABEL,
+    WEBSITE_HOST,
+    WEBSITE_URL,
+)
 from ._buildup import AR_CURRENCY_LABELS, PILLAR_DEFS, _UNIT_MAP_AR, _UNIT_MAP_EN
 from .engine import AACE_BANDS
 
@@ -96,6 +107,15 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
 
     title_clean = _clean_text(proj.get("item_name", "Rate Build-Up"))
     ver_clean = _clean_text(__version__)
+    author_clean = _clean_text(AUTHOR_NAME)
+    generator_clean = _clean_text(TOOL_LABEL)
+    copyright_clean = _clean_text(COPYRIGHT_NOTICE)
+    website_url_clean = _clean_text(WEBSITE_URL)
+    website_host_clean = _clean_text(WEBSITE_HOST)
+    ftr_prefix_en = f"{TOOL_LABEL} · © {COPYRIGHT_YEAR} {AUTHOR_NAME} · "
+    ftr_prefix_ar = f"{TOOL_LABEL} · جميع الحقوق محفوظة © {COPYRIGHT_YEAR} {AUTHOR_NAME_AR} · "
+    ftr_note_en = f"{EDITION_EN} · 100% deterministic fixed-point arithmetic parity"
+    ftr_note_ar = f"{EDITION_AR} · حسابات حتمية متطابقة 100% بدون أي تقريب عشوائي"
 
     page = f"""<!DOCTYPE html>
 <html lang="{html_lang}" dir="{html_dir}" data-theme="system">
@@ -103,6 +123,9 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="color-scheme" content="light dark"/>
+<meta name="author" content="{author_clean}"/>
+<meta name="generator" content="{generator_clean}"/>
+<meta name="copyright" content="{copyright_clean}"/>
 <link rel="icon" type="image/svg+xml" href="{FAVICON_DATA_URI}"/>
 <title>CostAnatomy - {title_clean}</title>
 <style>
@@ -736,10 +759,27 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     border-top: 1px solid var(--border);
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 8px 16px;
     font-size: 12px;
     color: var(--muted);
+  }}
+  .ftr-brand {{
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }}
+  footer a.ftr-link {{
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+    font-weight: 500;
+  }}
+  footer a.ftr-link:hover {{
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }}
   @media (max-width: 680px) {{
     body {{ padding: 16px 12px 48px; }}
@@ -765,6 +805,18 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     input.num-in {{ border: none; background: transparent; padding: 0; width: auto; }}
     details.drawer {{ break-inside: avoid; }}
     .stat-card, .step-card, tr {{ break-inside: avoid; page-break-inside: avoid; }}
+    footer {{
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px solid #CCCCCC;
+      color: #333333;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }}
+    footer a.ftr-link {{
+      color: #000000;
+      border-bottom: none;
+    }}
   }}
 </style>
 </head>
@@ -837,8 +889,8 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
   <section class="section-block" id="drawers-container"></section>
 
   <footer>
-    <span>CostAnatomy v{ver_clean}</span>
-    <span id="ftr-note"></span>
+    <span class="ftr-brand" id="ftr-attr">{_clean_text(ftr_prefix_ar if is_rtl else ftr_prefix_en)}<a class="ftr-link" dir="ltr" href="{website_url_clean}" target="_blank" rel="noopener noreferrer">{website_host_clean}</a></span>
+    <span id="ftr-note">{_clean_text(ftr_note_ar if is_rtl else ftr_note_en)}</span>
   </footer>
 </div>
 
@@ -940,7 +992,8 @@ const I18N = {{
     srcConf: 'درجة الموثوقية',
     srcDate: 'التاريخ',
     srcUrl: 'المصدر المرجعي',
-    ftrNote: 'حسابات حتمية متطابقة 100% بدون أي تقريب عشوائي',
+    ftrAttrPrefix: '{_clean_text(ftr_prefix_ar)}',
+    ftrNote: '{_clean_text(ftr_note_ar)}',
   }},
   en: {{
     brandTag: 'First-Principles Engineering Rate Build-Up',
@@ -1029,7 +1082,8 @@ const I18N = {{
     srcConf: 'Confidence',
     srcDate: 'Date',
     srcUrl: 'Reference Source',
-    ftrNote: '100% deterministic fixed-point arithmetic parity',
+    ftrAttrPrefix: '{_clean_text(ftr_prefix_en)}',
+    ftrNote: '{_clean_text(ftr_note_en)}',
   }},
 }};
 
@@ -2172,6 +2226,10 @@ function renderAll() {{
   document.getElementById('btn-rng-high').textContent = t.rngHigh;
   document.getElementById('sec2-title').textContent = t.sec2Title;
   document.getElementById('sec2-sub').textContent = t.sec2Sub;
+  const ftrAttrEl = document.getElementById('ftr-attr');
+  if (ftrAttrEl) {{
+    ftrAttrEl.innerHTML = `${{escHtml(t.ftrAttrPrefix)}}<a class="ftr-link" dir="ltr" href="{website_url_clean}" target="_blank" rel="noopener noreferrer">{website_host_clean}</a>`;
+  }}
   document.getElementById('ftr-note').textContent = t.ftrNote;
 
   document.querySelectorAll('[data-lang-btn]').forEach((b) => {{
