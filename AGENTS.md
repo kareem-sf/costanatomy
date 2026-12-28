@@ -2,7 +2,13 @@
 
 ## Mode router (check task intent first)
 
-This repository has two distinct modes. Pick one before responding:
+This repository has three clear entry modes. Pick one before responding:
+
+0. **Mode 0 - Instant Setup Request** (user pastes `"Set up CostAnatomy from https://github.com/kareem-sf/costanatomy and read its skill."` or asks to install/load the skill):
+   - Read [`SKILL.md`](SKILL.md) (`https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md`) in full.
+   - If you have shell access, ensure `costanatomy --version` (`0.0.1`) works (installing via `python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip` if outside a checkout).
+   - If you are in a browser chat sandbox without GitHub egress, give the user the direct 141 KB [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) link and tell them to drop it right into the chat (no settings menus).
+   - Confirm in 2 crisp engineer-to-engineer lines that CostAnatomy is ready and invite their BOQ item (spec, quantity, role, city/country, optional quote).
 
 1. **Mode A - BOQ / Cost-Cycle Dissection** (user asks to price, dissect, or analyze a construction BOQ item):
    - Read and follow [`SKILL.md`](SKILL.md) (mirrored at [`skills/costanatomy/SKILL.md`](skills/costanatomy/SKILL.md), or `https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md` outside a checkout) before replying.

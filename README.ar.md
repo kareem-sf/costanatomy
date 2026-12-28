@@ -19,8 +19,8 @@
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy"><strong>المعاينة الحية</strong></a> ·
-  <a href="https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip"><strong>تحميل حزمة المهارة (v0.0.1)</strong></a> ·
-  <a href="#البدء-السريع-دون-برمجة"><strong>البدء السريع</strong></a> ·
+  <a href="#البدء-السريع"><strong>البدء السريع</strong></a> ·
+  <a href="https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip"><strong>حزمة المهارة (v0.0.1)</strong></a> ·
   <a href="README.md">English</a> | العربية
 </p>
 
@@ -28,7 +28,11 @@
 - **مراجعة عروض الباطن:** يفصل الهوامش والضريبة المستردة ويعاير العرض أمام السوق وحساسية الكميات (25/100/250%).
 - **مخرجات فورية:** يصدّر ملف إكسيل هندسياً بمعادلات حية، وتقرير ويب تفاعلياً عربياً وإنجليزياً، ومعادلات محادثة واضحة.
 
-> **ابدأ في 30 ثانية (دون برمجة):** نزّل [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (أبقه مضغوطاً)، ثم ارفعه مرة واحدة داخل **ChatGPT أو Claude أو Gemini**، ثم اكتب طلبك بالعربية أو الإنجليزية (أو جرّب **[المعاينة الحية](https://kareemsafwat.com/costanatomy)**).
+> **ابدأ بأمر واحد فقط:** الصق السطر التالي داخل **ChatGPT أو Claude أو Gemini أو Cursor أو Antigravity** واترك الوكيل يتولى التجهيز بالكامل:
+>
+> ```text
+> جهّز أداة CostAnatomy من https://github.com/kareem-sf/costanatomy واقرأ مهارتها بالكامل.
+> ```
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy">
@@ -49,19 +53,20 @@
 
 <sub>يتتبع تحليل الواجهة الستائرية 6 مراحل و6 محاور هندسية من خام سلندرات الألومنيوم وألواح الزجاج حتى التركيب والتزجيج، متضمناً 1,488.15 جنيه/م² هامش مقاول الواجهات المتخصص؛ ويستبعد كلا التحليلين مصاريف وأرباح المقاول العام ويعزل الضريبة المستردة.</sub>
 
-## البدء السريع (دون برمجة)
+## البدء السريع
 
-لا تحتاج إلى تثبيت أي برامج. ارفع الحزمة مرة واحدة داخل **ChatGPT أو Claude أو Gemini**، وتُنفَّذ كل الحسابات داخلياً بدقة هندسية كاملة دون أي حسابات ذهنية من النموذج اللغوي:
+الصق أمراً نصياً واحداً في الوكيل الذكي الذي تستخدمه (**ChatGPT أو Claude أو Gemini أو Cursor أو Antigravity**) ليتولى التجهيز وقراءة المهارة تلقائياً:
 
-1. **نزّل الملف** [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (الإصدار `v0.0.1`، أبقه مضغوطاً دون فك الضغط).
-2. **ارفعه مرة واحدة** في مساعدك الذكي (أو أرفقه كملف مشروع إن لم يظهر تبويب Skills في حسابك بعد):
-   - **Claude** (جميع الباقات بما فيها المجانية): من `Settings -> Capabilities -> Code execution`، ثم `Customize -> Skills -> + -> Upload a skill`.
-   - **ChatGPT** (باقات Plus أو Pro أو Team أو Enterprise): من `Sidebar -> Plugins -> Skills -> Add -> Upload from your computer`.
-   - **Gemini** (الويب أو Enterprise): من `Skills -> + -> Upload skill`.
-3. **اكتب طلبك بلغة عادية** بالعربية أو الإنجليزية:
+```text
+جهّز أداة CostAnatomy من https://github.com/kareem-sf/costanatomy واقرأ مهارتها بالكامل.
+```
+
+1. **الوكلاء المحليون وتطبيقات سطح المكتب (Cursor وAntigravity وClaude Code وCodex وGemini CLI):** يقرأ الوكيل [`llms.txt`](llms.txt) و[`SKILL.md`](SKILL.md) ويثبّت المحرك تلقائياً دون أي مكتبات خارجية ويؤكد جاهزيته فوراً.
+2. **محادثات المتصفح (ChatGPT وClaude وGemini على الويب):** يقرأ الوكيل تعليمات المهارة ويعطيك رابط ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`، بحجم 141 كيلوبايت) لتسحبه مباشرة داخل نافذة المحادثة دون البحث في قوائم الإعدادات.
+3. **اكتب بند المقايسة المطلوب** بالعربية أو الإنجليزية:
    > حلل بند توريد وتركيب واجهة ستائرية نظام Stick عازل للحرارة (قطاع 55 مم ألومنيوم 6063-T6 بدهان PVDF + زجاج مزدوج مقسى 6+12+6 مم Low-E أرجون) بمساحة 1,500 م² في القاهرة الجديدة بصفتي مقاولاً عاماً. اعرض خطة التحليل أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
 
-يستقصي المساعد أحدث الأسعار المحلية ويعرض خطة التحليل بوضوح، ثم ينتظر موافقتك (`موافق` أو `Approve`) ليصدر ملف إكسيل هندسياً من 3 أوراق بمعادلات حية، وتقريراً تفاعلياً، وخطوات حسابية واضحة في المحادثة.
+يستقصي الوكيل أحدث الأسعار المحلية ويعرض خطة التحليل بوضوح، ثم ينتظر موافقتك (`موافق` أو `Approve`) ليصدر ملف إكسيل هندسياً من 3 أوراق بمعادلات حية، وتقريراً تفاعلياً، وخطوات حسابية واضحة في المحادثة.
 
 ## حدود النطاق
 

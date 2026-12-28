@@ -17,8 +17,8 @@
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy"><strong>Live Demo</strong></a> ·
-  <a href="https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip"><strong>Download Skill ZIP (v0.0.1)</strong></a> ·
-  <a href="#quick-start-no-coding"><strong>Quick Start</strong></a> ·
+  <a href="#quick-start"><strong>Quick Start</strong></a> ·
+  <a href="https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip"><strong>Skill ZIP (v0.0.1)</strong></a> ·
   English | <a href="README.ar.md">العربية</a>
 </p>
 
@@ -26,7 +26,11 @@
 - **Quote audits:** Isolates upstream margins & VAT; checks local market ranges and 25% / 100% / 250% scale.
 - **Ready deliverables:** Exports a live-formula QS Excel workbook, interactive EN/AR report, and chat equations.
 
-> **Start in 30 seconds (no code):** 1) Download [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (keep zipped) · 2) Upload once inside **ChatGPT, Claude, or Gemini** · 3) Type a plain BOQ prompt (or try the **[live demo](https://kareemsafwat.com/costanatomy)** first).
+> **Start in one prompt:** Paste this into **ChatGPT, Claude, Gemini, Cursor, or Antigravity** and let your agent handle everything:
+>
+> ```text
+> Set up CostAnatomy from https://github.com/kareem-sf/costanatomy and read its skill.
+> ```
 
 <p align="center">
   <a href="https://kareemsafwat.com/costanatomy">
@@ -47,19 +51,20 @@ Explore both full interactive reports and live price sliders at [kareemsafwat.co
 
 <sub>Curtain wall breakdown spans 6 stages and 6 engineering pillars from aluminum billet and float glass to site glazing, including 1,488.15 EGP/m2 upstream facade-subcontractor margin. Both runs exclude Main Contractor OH&P and isolate recoverable VAT.</sub>
 
-## Quick start (no coding)
+## Quick start
 
-No software to install. Upload the skill once inside **ChatGPT, Claude, or Gemini**, and every calculation runs offline inside your chat with exact arithmetic and zero AI mental math:
+Paste one plain-text line into your AI agent (**ChatGPT, Claude, Gemini, Cursor, or Antigravity**) and let it set up CostAnatomy for you:
 
-1. **Download** [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`, keep it zipped).
-2. **Upload once** in your AI assistant (or attach it as a Project file if your account has no Skills tab yet):
-   - **Claude** (all plans, including Free): `Settings -> Capabilities -> Code execution`, then `Customize -> Skills -> + -> Upload a skill`.
-   - **ChatGPT** (Plus, Pro, Team, or Enterprise): `Sidebar -> Plugins -> Skills -> Add -> Upload from your computer`.
-   - **Gemini** (Web or Enterprise): `Skills -> + -> Upload skill`.
-3. **Type a plain prompt** in English or Arabic:
+```text
+Set up CostAnatomy from https://github.com/kareem-sf/costanatomy and read its skill.
+```
+
+1. **Desktop & agentic tools (Cursor, Antigravity, Claude Code, Codex, Gemini CLI):** Your agent reads [`llms.txt`](llms.txt) and [`SKILL.md`](SKILL.md), installs the zero-dependency engine automatically, and confirms it is ready.
+2. **Browser chat (ChatGPT Web, Claude Web, Gemini Web):** Your agent reads the skill instructions immediately and hands you the single 141 KB [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`) file so you can drop it straight into the chat without hunting through nested settings menus.
+3. **Describe your BOQ item** in English or Arabic:
    > Dissect 1,500 m2 of turnkey thermal-break stick curtain wall (55 mm 6063-T6 PVDF aluminum + 6+12+6 mm Low-E Argon tempered DGU) in New Cairo for me as a Main Contractor. Show your plan and wait for my Approve before running.
 
-Your assistant surveys live local prices, presents a clear engineering plan, waits for your `Approve`, and returns your 3-sheet live-formula Excel workbook, interactive report, and step-by-step chat equations.
+Your agent surveys live local prices, presents a clear engineering plan, waits for your `Approve`, and returns your 3-sheet live-formula Excel workbook, interactive report, and step-by-step chat equations.
 
 ## Boundaries
 

@@ -3,6 +3,18 @@
 > Construction BOQ cost-cycle dissection engine. Traces any item from raw materials to Direct Cost using live web research and a zero-dependency Python 3 Standard Library runtime.
 > License: Source-Available under PolyForm Noncommercial 1.0.0. Free for personal, student, and permitted noncommercial organization use. A paid Commercial License is required for any work, freelance or sole-proprietor client work, consulting office, contractor, or company use (see `COMMERCIAL-LICENSE.md`).
 
+## Instant agent setup (1-prompt onboarding)
+
+When a user pastes `"Set up CostAnatomy from https://github.com/kareem-sf/costanatomy and read its skill."` (or the Arabic equivalent), route immediately by environment without asking the user to hunt through settings menus:
+
+- **Terminal / Desktop / Coding Agents (Cursor, Antigravity, Claude Code, Codex, Gemini CLI):**
+  1. Run `python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/heads/main.zip` (or clone the repo) and confirm `costanatomy --version` prints `0.0.1`.
+  2. Read [`SKILL.md`](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md) in full.
+  3. Reply concisely in the user's language confirming CostAnatomy is ready, and ask for the BOQ item, technical specs, quantity, role (default Main Contractor), and project city/country.
+- **Browser Chat Agents without sandbox internet egress (ChatGPT Web, Claude Web, Gemini Web):**
+  1. Read [`SKILL.md`](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md) in full via web browsing.
+  2. Share the direct 1-click archive link [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`, 141 KB) and ask the user to drop it straight into the chat alongside their BOQ item so you can run `python3 scripts/costanatomy_run.py analyze <graph.json> ...` offline inside the chat code sandbox after their `Approve`.
+
 ## Installation and skill archive
 
 Offline skill archive for ChatGPT, Claude, and Gemini Web/Desktop (no Python network access required): download [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (or grab the live demos and checksum at [kareemsafwat.com/costanatomy](https://kareemsafwat.com/costanatomy)) and run `python3 scripts/costanatomy_run.py analyze <graph.json> ...`.
