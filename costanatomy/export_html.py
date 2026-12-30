@@ -1,13 +1,21 @@
-"""Minimalist, Warm Engineering single-file interactive HTML exporter for CostAnatomy.
+"""Self-contained interactive HTML5 report exporter for CostAnatomy (Stitch v7 & Approved #02 Identity).
 
-Zero external dependencies (100% Python 3 Standard Library).
+Zero external dependencies (100% Python 3 Standard Library, zero CDN or network requests).
 Features:
-  - Sleek single-column layout with Warm Light & Warm Dark palettes + System/Light/Dark mode switcher
-  - Automatic RTL (Arabic & Mixed Arabic/English) and LTR (pure English), plus live Arabic/English toggle
-  - Tailored interactive Rate Build-Up tables (Materials, Crew & Productivity, Equipment & Formwork Reuses)
-  - Global Min / Mean / Max market-range scenario switcher + live editable inputs
-  - Live Step-by-Step Calculation Equations synchronized via exact 24-decimal BigInt fixed-point math
-  - Collapsible secondary drawers for Verification Audit, Sensitivity, and Sources Ledger
+  - Approved #02 Folded C-A Monogram inline SVG mark (CSS-variable dark/light reactive) + data-URI favicon
+  - Warm Charcoal (#11100E / #181614 / #151311) dark-first editorial palette + Warm Paper (#FAF8F5) light mode
+    + Burnt Copper (#D97757 dark / #C45C3A light) accents + Self-Perform Emerald (#22C55E / #10B981)
+  - Morphing floating glass topbar with frameless borderless utility icon buttons (AR/EN, Dark/Light, Reset)
+    and primary copper Print PDF pill button
+  - Editorial horizon header, live editable BOQ quantity, technical spec stripe, open hairline 4-KPI strip
+  - Top-lit specular dissection stage: 2D Architectural Cross-Section + Concentric Cost Ring + 3D Shaded
+    Isometric Cutaway with live Peel Subcon Margin toggle, Active Pillar Inspector, and 6-pillar hairline strip
+  - Open hairline 2-column decision panel: Execution Method Comparison (editable payroll insurance %) and
+    Economies of Scale Breakpoints (25% / 100% / 250%)
+  - Interactive First-Principles Rate Ledger with sliding-pill Site Burden & Market Range controls and
+    collapsible hairline accordions for all 6 CostAnatomy buildup types
+  - Exact 24-decimal BigInt fixed-point JS engine with 0.00-penny parity to Python Decimal and OOXML Excel
+  - Bilingual EN / AR RTL with Bidi-proof equation isolation and spotless light-paper @media print PDF layout
 """
 
 from __future__ import annotations
@@ -26,6 +34,7 @@ from ._attribution import (
     EDITION_AR,
     EDITION_EN,
     TOOL_LABEL,
+    TOOL_VERSION,
     WEBSITE_HOST,
     WEBSITE_URL,
 )
@@ -65,31 +74,144 @@ _AR_CURRENCIES_JS = _safe_embed_json(AR_CURRENCY_LABELS)
 _UNIT_MAP_AR_JS = _safe_embed_json(_UNIT_MAP_AR)
 _UNIT_MAP_EN_JS = _safe_embed_json(_UNIT_MAP_EN)
 
-
-LOGO_SVG_INLINE = (
-    '<svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="flex-shrink:0">'
-    '<path fill="currentColor" d="M83.11,81.11A44.00,44.00 0 0,1 25.58,85.19L35.77,74.99A29.80,29.80 0 0,0 73.07,71.07Z '
-    'M16.81,76.42A44.00,44.00 0 0,1 78.42,14.81L68.23,25.01A29.80,29.80 0 0,0 27.01,66.23Z"/>'
-    '<path fill="var(--accent)" d="M68.69,66.69A23.60,23.60 0 0,1 40.10,70.38L46.37,64.12A15.20,15.20 0 0,0 62.75,60.75Z '
-    'M31.62,61.90A23.60,23.60 0 0,1 63.90,29.62L57.63,35.88A15.20,15.20 0 0,0 37.88,55.63Z '
-    'M15.02,83.02L85.02,13.02L88.98,16.98L18.98,86.98Z"/>'
-    '<circle cx="52.0" cy="50.0" r="8.2" fill="var(--accent)"/>'
-    "</svg>"
+# Approved #02 Folded C-A Monogram vector paths (identical across customizable dark/light marks)
+_MARK_PATH_A = (
+    "M102.71 75.43 C101.42 74.39 100.54 72.93 99.36 71.76 "
+    "C97.19 69.60 94.52 67.69 91.80 66.30 C90.11 65.44 88.32 64.87 86.52 64.32 "
+    "C85.75 64.08 84.71 64.35 84.14 63.71 C82.61 62.00 81.87 59.47 80.87 57.46 "
+    "C79.01 53.70 76.79 50.03 75.18 46.15 C74.19 43.80 73.10 40.69 71.48 38.74 "
+    "C70.49 39.16 70.36 39.97 69.92 40.86 L66.94 46.90 "
+    "C64.88 51.16 62.82 55.59 60.44 59.65 C59.68 60.95 59.29 63.07 57.97 63.93 "
+    "C57.37 64.32 56.35 64.14 55.67 64.14 L50.67 64.14 "
+    "C48.89 64.14 46.41 64.57 44.83 63.77 C44.87 61.96 45.96 60.37 46.81 58.79 "
+    "L49.84 52.80 C52.50 47.56 55.05 42.24 57.88 37.08 "
+    "C59.83 33.54 61.13 29.58 63.44 26.23 C67.04 25.57 71.02 26.04 74.69 26.01 "
+    "C75.88 26.00 77.95 25.66 78.99 26.32 C80.12 27.04 80.75 28.68 81.19 29.87 "
+    "C81.77 31.44 82.62 33.17 83.43 34.63 C87.76 42.46 91.25 50.66 95.25 58.61 "
+    "L101.19 70.93 C101.80 72.24 103.36 74.17 102.71 75.43 Z"
 )
+_MARK_PATH_C = (
+    "M49.92 36.68 C49.68 37.99 48.80 39.19 48.18 40.38 "
+    "C46.96 42.73 45.96 45.30 44.41 47.46 C43.24 47.40 42.08 46.70 40.91 46.64 "
+    "C35.27 46.31 30.01 47.22 25.82 51.30 C18.39 58.54 19.17 70.55 26.82 77.23 "
+    "C28.40 78.61 30.38 80.04 32.44 80.59 C34.33 81.10 36.41 81.59 38.40 81.56 "
+    "C45.88 81.47 51.29 76.44 57.27 72.76 C61.60 70.09 65.61 67.33 70.29 65.26 "
+    "C75.76 62.85 82.33 62.73 87.80 65.02 C88.29 65.23 88.86 65.06 89.35 65.27 "
+    "C91.71 66.26 93.62 67.85 95.81 69.03 C98.33 70.38 100.65 73.33 102.30 75.58 "
+    "C102.91 76.42 103.97 76.97 104.46 77.90 C106.02 80.83 107.25 83.92 108.75 86.89 "
+    "C109.85 89.07 111.17 91.32 111.97 93.61 C110.54 94.32 108.37 93.97 106.72 93.96 "
+    "L100.96 94.00 C100.19 94.00 99.12 94.15 98.44 93.69 "
+    "C97.72 93.19 97.33 91.87 97.03 91.08 C96.48 89.61 95.67 88.08 94.93 86.68 "
+    "C92.27 81.56 88.08 76.77 81.94 76.18 C71.35 75.17 63.93 84.45 55.31 89.04 "
+    "C49.93 91.90 44.29 93.88 38.15 94.02 C25.46 94.31 13.88 85.36 9.62 73.67 "
+    "C8.92 71.73 8.74 69.80 8.45 67.79 C6.04 51.04 18.67 35.57 35.40 34.09 "
+    "C39.12 33.76 42.40 34.15 45.95 35.05 C47.32 35.39 48.84 35.76 49.92 36.68 Z"
+)
+_MARK_PATH_SHADOW = "M68 82 C78 73 94 74 108 98 L90 98 C83 84 74 83 68 82 Z"
+
+
+def _build_inline_brand_svg(uid: str, cls: str) -> str:
+    """Build CSS-variable reactive Approved #02 Folded C-A Monogram SVG with unique def IDs."""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" '
+        f'class="{cls}" role="img" aria-label="CostAnatomy logo">'
+        "<defs>"
+        f'<linearGradient id="ca-cr-{uid}" x1="70" y1="28" x2="94" y2="74" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0%" stop-color="var(--ca-accent-deep)"/>'
+        '<stop offset="55%" stop-color="var(--ca-accent-mid)"/>'
+        '<stop offset="100%" stop-color="var(--ca-accent-base)"/>'
+        "</linearGradient>"
+        f'<linearGradient id="ca-cf-{uid}" x1="74" y1="24" x2="48" y2="66" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0%" stop-color="var(--ca-accent-light)"/>'
+        '<stop offset="100%" stop-color="var(--ca-accent-base)"/>'
+        "</linearGradient>"
+        f'<linearGradient id="ca-rb-{uid}" x1="12" y1="36" x2="108" y2="96" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0%" stop-color="var(--ca-ribbon-start)"/>'
+        '<stop offset="100%" stop-color="var(--ca-ribbon-end)"/>'
+        "</linearGradient>"
+        f'<linearGradient id="ca-sh-{uid}" x1="76" y1="74" x2="104" y2="96" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0%" stop-color="var(--ca-shadow-col)" stop-opacity="0.38"/>'
+        '<stop offset="62%" stop-color="var(--ca-shadow-col)" stop-opacity="0.16"/>'
+        '<stop offset="100%" stop-color="var(--ca-shadow-col)" stop-opacity="0"/>'
+        "</linearGradient>"
+        f'<clipPath id="ca-fl-{uid}"><polygon points="0,0 76.2,0 76.2,25.5 57.5,65.5 0,65.5"/></clipPath>'
+        f'<clipPath id="ca-wv-{uid}"><path d="{_MARK_PATH_C}"/></clipPath>'
+        "</defs>"
+        "<g>"
+        f'<path fill-rule="evenodd" fill="url(#ca-cr-{uid})" d="{_MARK_PATH_A}"/>'
+        f'<path fill-rule="evenodd" fill="url(#ca-cf-{uid})" clip-path="url(#ca-fl-{uid})" d="{_MARK_PATH_A}"/>'
+        f'<path fill-rule="evenodd" fill="url(#ca-rb-{uid})" d="{_MARK_PATH_C}"/>'
+        f'<path clip-path="url(#ca-wv-{uid})" fill="url(#ca-sh-{uid})" d="{_MARK_PATH_SHADOW}"/>'
+        "</g></svg>"
+    )
+
+
+LOGO_SVG_HEADER = _build_inline_brand_svg("hdr", "nav-logo-mark")
+LOGO_SVG_FOOTER = _build_inline_brand_svg("ftr", "ftr-logo-mark")
 
 _FAVICON_SVG = (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-    '<rect width="100" height="100" rx="20" fill="#FAF9F5"/>'
-    '<g transform="translate(8,8) scale(0.84)">'
-    '<path fill="#141413" d="M83.11,81.11A44.00,44.00 0 0,1 25.58,85.19L35.77,74.99A29.80,29.80 0 0,0 73.07,71.07Z '
-    'M16.81,76.42A44.00,44.00 0 0,1 78.42,14.81L68.23,25.01A29.80,29.80 0 0,0 27.01,66.23Z"/>'
-    '<path fill="#C96442" d="M68.69,66.69A23.60,23.60 0 0,1 40.10,70.38L46.37,64.12A15.20,15.20 0 0,0 62.75,60.75Z '
-    'M31.62,61.90A23.60,23.60 0 0,1 63.90,29.62L57.63,35.88A15.20,15.20 0 0,0 37.88,55.63Z '
-    'M15.02,83.02L85.02,13.02L88.98,16.98L18.98,86.98Z"/>'
-    '<circle cx="52.0" cy="50.0" r="8.2" fill="#C96442"/>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">'
+    "<defs>"
+    '<linearGradient id="fr" x1="70" y1="28" x2="94" y2="74" gradientUnits="userSpaceOnUse">'
+    '<stop offset="0%" stop-color="#7C350C"/><stop offset="55%" stop-color="#C55F1D"/>'
+    '<stop offset="100%" stop-color="#DC7832"/></linearGradient>'
+    '<linearGradient id="ff" x1="74" y1="24" x2="48" y2="66" gradientUnits="userSpaceOnUse">'
+    '<stop offset="0%" stop-color="#F7AC6F"/><stop offset="100%" stop-color="#DE762E"/></linearGradient>'
+    '<linearGradient id="fb" x1="12" y1="36" x2="108" y2="96" gradientUnits="userSpaceOnUse">'
+    '<stop offset="0%" stop-color="#FAF7F2"/><stop offset="100%" stop-color="#EBE4DA"/></linearGradient>'
+    '<clipPath id="fc"><polygon points="0,0 76.2,0 76.2,25.5 57.5,65.5 0,65.5"/></clipPath>'
+    "</defs>"
+    '<rect width="100" height="100" rx="22" fill="#11100E"/>'
+    '<g transform="translate(8,8) scale(0.7)">'
+    f'<path fill-rule="evenodd" fill="url(#fr)" d="{_MARK_PATH_A}"/>'
+    f'<path fill-rule="evenodd" fill="url(#ff)" clip-path="url(#fc)" d="{_MARK_PATH_A}"/>'
+    f'<path fill-rule="evenodd" fill="url(#fb)" d="{_MARK_PATH_C}"/>'
     "</g></svg>"
 )
 FAVICON_DATA_URI = "data:image/svg+xml," + quote(_FAVICON_SVG, safe=",/:")
+
+_IC_TRANSLATE = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/>'
+    '<path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>'
+)
+_IC_SUN = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<circle cx="12" cy="12" r="4"/>'
+    '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41'
+    'M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+)
+_IC_MOON = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+)
+_IC_RESET = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>'
+)
+_IC_PRINT = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>'
+    '<path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/>'
+    '<rect x="6" y="14" width="12" height="8" rx="1"/></svg>'
+)
+_IC_PEEL = (
+    '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m2 2 20 20"/><path d="M12.83 2.18a2 2 0 0 0-1.66 0L7.5 3.85"/>'
+    '<path d="m22 10-8.97-4.15"/><path d="M2 10l10 4.62 3.16-1.46"/>'
+    '<path d="M2 15l10 4.62 6.08-2.81"/></svg>'
+)
+_IC_CHEV = (
+    '<svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m6 9 6 6 6-6"/></svg>'
+)
 
 
 def _clean_text(val: Any) -> str:
@@ -114,635 +236,1296 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     ftr_prefix_ar = f"{TOOL_LABEL} · جميع الحقوق محفوظة © {COPYRIGHT_YEAR} {AUTHOR_NAME_AR} · "
     ftr_note_en = f"{EDITION_EN} · 100% deterministic fixed-point arithmetic parity"
     ftr_note_ar = f"{EDITION_AR} · حسابات حتمية متطابقة 100% بدون أي تقريب عشوائي"
+    initial_lang_btn_label = "EN" if is_rtl else "AR"
 
     page = f"""<!DOCTYPE html>
-<html lang="{html_lang}" dir="{html_dir}" data-theme="system">
+<html lang="{html_lang}" dir="{html_dir}" class="dark">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="color-scheme" content="light dark"/>
+<meta name="color-scheme" content="dark light"/>
 <meta name="author" content="{author_clean}"/>
 <meta name="generator" content="{generator_clean}"/>
 <meta name="copyright" content="{copyright_clean}"/>
 <link rel="icon" type="image/svg+xml" href="{FAVICON_DATA_URI}"/>
 <title>CostAnatomy - {title_clean}</title>
 <style>
-  :root,
-  html[data-resolved-theme="light"] {{
+  :root {{
     color-scheme: light;
-    --bg: #FAF9F5;
+    --bg: #FAF8F5;
     --surface: #FFFFFF;
-    --surface-alt: #F3F1EA;
-    --ink: #141413;
-    --muted: #666259;
-    --border: #E6E3D8;
-    --border-strong: #CFCAB8;
-    --accent: #C96442;
-    --accent-soft: rgba(201, 100, 66, 0.10);
-    --input-bg: #FCFBF8;
-    --ok: #1D6F42;
-    --warn: #B45309;
-    --shadow: 0 1px 2px rgba(20, 20, 19, 0.04);
+    --stage: #FFFFFF;
+    --well: #F3EFEA;
+    --surface-low: #F3EFEA;
+    --surface-mid: #EBE5DD;
+    --fg: #1C1917;
+    --fg-muted: #57534E;
+    --fg-subtle: #78716C;
+    --primary: #C45C3A;
+    --primary-hover: #A34527;
+    --on-primary: #FAF8F5;
+    --accent: #C45C3A;
+    --accent-soft: rgba(196, 92, 58, 0.10);
+    --accent-soft-bar: rgba(196, 92, 58, 0.28);
+    --success: #10B981;
+    --success-ink: #15803D;
+    --success-soft: rgba(16, 185, 129, 0.10);
+    --warning: #C45C3A;
+    --cobalt: #1248B8;
+    --hairline: rgba(28, 25, 23, 0.09);
+    --hairline-soft: rgba(28, 25, 23, 0.06);
+    --hairline-input: rgba(28, 25, 23, 0.14);
+    --hover-ghost: rgba(28, 25, 23, 0.05);
+    --hover-row: rgba(28, 25, 23, 0.025);
+    --bezel-bg: rgba(28, 25, 23, 0.03);
+    --bezel-ring: rgba(28, 25, 23, 0.06);
+    --specular-top: rgba(28, 25, 23, 0.07);
+    --stage-shadow: 0 20px 60px -24px rgba(28, 25, 23, 0.14);
+    --header-bg: rgba(250, 248, 245, 0.78);
+    --header-border: rgba(28, 25, 23, 0.07);
+    --header-shadow: 0 4px 20px -8px rgba(28, 25, 23, 0.07);
+    --header-scrolled-bg: rgba(255, 255, 255, 0.88);
+    --header-scrolled-border: rgba(28, 25, 23, 0.10);
+    --header-scrolled-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 14px 36px -12px rgba(28, 25, 23, 0.14);
+    --horizon-glow: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(196, 92, 58, 0.08) 0%, rgba(163, 69, 39, 0.02) 52%, transparent 80%);
+    --ca-accent-deep: #6D2B07;
+    --ca-accent-mid: #A94A10;
+    --ca-accent-base: #C45C3A;
+    --ca-accent-light: #E88238;
+    --ca-ribbon-start: #29231F;
+    --ca-ribbon-end: #14110F;
+    --ca-shadow-col: #000000;
+    --font-display: "Aleo", "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }}
-  html[data-resolved-theme="dark"] {{
+
+  html.dark {{
     color-scheme: dark;
-    --bg: #141413;
-    --surface: #1C1B19;
-    --surface-alt: #252320;
-    --ink: #F5F3EC;
-    --muted: #A39E93;
-    --border: #2E2C28;
-    --border-strong: #433F39;
+    --bg: #11100E;
+    --surface: #181614;
+    --stage: #151311;
+    --well: #0D0C0B;
+    --surface-low: #1D1B18;
+    --surface-mid: #24211D;
+    --fg: #F3EFEA;
+    --fg-muted: #9E9890;
+    --fg-subtle: #78716C;
+    --primary: #D97757;
+    --primary-hover: #C45C3A;
+    --on-primary: #0B0A0A;
     --accent: #D97757;
-    --accent-soft: rgba(217, 119, 87, 0.15);
-    --input-bg: #171614;
-    --ok: #4ADE80;
-    --warn: #FBBF24;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+    --accent-soft: rgba(217, 119, 87, 0.14);
+    --accent-soft-bar: rgba(217, 119, 87, 0.30);
+    --success: #22C55E;
+    --success-ink: #22C55E;
+    --success-soft: rgba(34, 197, 94, 0.12);
+    --warning: #D97757;
+    --cobalt: #7CA6D4;
+    --hairline: rgba(255, 255, 255, 0.08);
+    --hairline-soft: rgba(255, 255, 255, 0.06);
+    --hairline-input: rgba(255, 255, 255, 0.11);
+    --hover-ghost: rgba(255, 255, 255, 0.06);
+    --hover-row: rgba(255, 255, 255, 0.025);
+    --bezel-bg: rgba(255, 255, 255, 0.025);
+    --bezel-ring: rgba(255, 255, 255, 0.07);
+    --specular-top: rgba(255, 255, 255, 0.16);
+    --stage-shadow: 0 24px 80px -24px rgba(0, 0, 0, 0.65);
+    --header-bg: rgba(17, 16, 14, 0.68);
+    --header-border: rgba(255, 255, 255, 0.07);
+    --header-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35);
+    --header-scrolled-bg: rgba(23, 21, 19, 0.86);
+    --header-scrolled-border: rgba(255, 255, 255, 0.10);
+    --header-scrolled-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 46px -12px rgba(0, 0, 0, 0.72);
+    --horizon-glow: radial-gradient(ellipse 75% 55% at 50% 0%, rgba(196, 92, 58, 0.19) 0%, rgba(124, 53, 12, 0.06) 52%, transparent 80%);
+    --ca-accent-deep: #7C350C;
+    --ca-accent-mid: #C55F1D;
+    --ca-accent-base: #DC7832;
+    --ca-accent-light: #F7AC6F;
+    --ca-ribbon-start: #FAF7F2;
+    --ca-ribbon-end: #EBE4DA;
+    --ca-shadow-col: #7E6F60;
   }}
-  @media (prefers-color-scheme: dark) {{
-    html[data-theme="system"]:not([data-resolved-theme="light"]) {{
-      color-scheme: dark;
-      --bg: #141413;
-      --surface: #1C1B19;
-      --surface-alt: #252320;
-      --ink: #F5F3EC;
-      --muted: #A39E93;
-      --border: #2E2C28;
-      --border-strong: #433F39;
-      --accent: #D97757;
-      --accent-soft: rgba(217, 119, 87, 0.15);
-      --input-bg: #171614;
-      --ok: #4ADE80;
-      --warn: #FBBF24;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
-    }}
-  }}
-  * {{ box-sizing: border-box; }}
+
+  *, *::before, *::after {{ box-sizing: border-box; }}
+  [hidden] {{ display: none !important; }}
+  html {{ scroll-behavior: smooth; }}
   body {{
     margin: 0;
-    padding: 28px 20px 72px;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.55;
     font-variant-numeric: tabular-nums;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.18s ease, color 0.18s ease;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
   }}
-  .shell {{
-    max-width: 1080px;
-    margin: 0 auto;
+
+  html[lang="ar"] h1,
+  html[lang="ar"] h2.display-h2,
+  html[lang="ar"] .font-display {{
+    font-family: "Thmanyah Serif Display", "Amiri", "IBM Plex Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif !important;
+    font-feature-settings: "swsh" 1, "ss01" 1;
+    font-synthesis: none;
+    letter-spacing: 0 !important;
+    line-height: 1.40 !important;
   }}
-  .topbar {{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 24px;
+  html[lang="ar"] body,
+  html[lang="ar"] button,
+  html[lang="ar"] input {{
+    font-family: "Thmanyah Sans", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    letter-spacing: 0 !important;
   }}
-  .brand {{
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--ink);
+  html[lang="ar"] h1 {{ font-size: 26px; }}
+  @media (min-width: 768px) {{
+    html[lang="ar"] h1 {{ font-size: 34px; }}
   }}
-  .brand-title {{
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+
+  .mono {{
+    font-family: var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
   }}
-  .brand-tag {{
-    font-size: 12px;
-    color: var(--muted);
-  }}
-  .controls {{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }}
-  .seg {{
-    display: inline-flex;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 2px;
-    gap: 2px;
-  }}
-  .seg button, .btn {{
-    appearance: none;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-    white-space: nowrap;
-  }}
-  .seg button:hover {{
-    color: var(--ink);
-  }}
-  .seg button.active {{
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: var(--shadow);
-  }}
-  .btn {{
-    background: var(--surface);
-    color: var(--ink);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 12px;
-  }}
-  .btn:hover {{
-    border-color: var(--accent);
-    color: var(--accent);
-  }}
-  .hero {{
-    margin-bottom: 28px;
-  }}
-  h1 {{
-    margin: 0 0 8px;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
-  }}
-  .meta-bar {{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 16px;
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 10px;
-  }}
-  .meta-item strong {{
-    color: var(--ink);
-    font-weight: 600;
-  }}
-  .spec-note {{
-    font-size: 13px;
-    color: var(--muted);
-    background: var(--surface-alt);
-    border-radius: 8px;
-    padding: 8px 12px;
-    margin-top: 8px;
-  }}
-  .summary-grid {{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-    gap: 12px;
-    margin-top: 18px;
-  }}
-  .stat-card {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 18px;
-    box-shadow: var(--shadow);
-  }}
-  .stat-card.primary {{
-    border-color: var(--accent);
-    background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--surface);
-  }}
-  .stat-label {{
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 6px;
-  }}
-  .stat-value {{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px;
-    font-size: 23px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-  }}
-  .stat-num {{
-    direction: ltr;
-    unicode-bidi: isolate;
-  }}
-  .stat-unit {{
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--muted);
-    white-space: nowrap;
-  }}
-  .stat-sub {{
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 6px;
-  }}
-  .section-block {{
-    margin-top: 30px;
-  }}
-  .section-head {{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }}
-  .controls-row {{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }}
-  .decision-grid {{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }}
-  .decision-card {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    box-shadow: var(--shadow);
-  }}
-  .decision-title {{
-    font-size: 13px;
-    font-weight: 700;
-    margin: 0 0 10px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }}
-  .cmp-cols {{
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }}
-  .cmp-box {{
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 11px;
-  }}
-  .cmp-box.highlight {{
-    border-color: var(--accent);
-    background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--surface);
-  }}
-  .cmp-box-lbl {{
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }}
-  .cmp-box-val {{
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.3;
-  }}
-  .cmp-box-sub {{
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 3px;
-  }}
-  .bp-cols {{
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }}
-  @media (max-width: 720px) {{
-    .cmp-cols, .bp-cols {{
-      grid-template-columns: 1fr;
-    }}
-  }}
-  h2 {{
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }}
-  .section-sub {{
-    font-size: 12px;
-    color: var(--muted);
-  }}
-  .card-table {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    margin-bottom: 18px;
-  }}
-  .table-title {{
-    padding: 11px 16px;
-    background: var(--surface-alt);
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }}
-  .table-wrap {{
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }}
-  table {{
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-  }}
-  th, td {{
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    text-align: start;
-    vertical-align: middle;
-  }}
-  tr:last-child td {{
-    border-bottom: none;
-  }}
-  th {{
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    background: var(--surface);
-    white-space: nowrap;
-  }}
-  tbody tr:hover td {{
-    background: rgba(201, 100, 66, 0.03);
-  }}
-  .num {{
-    text-align: end;
-    white-space: nowrap;
-  }}
+  .tabular {{ font-variant-numeric: tabular-nums; }}
   .ltr-num {{
     direction: ltr;
     unicode-bidi: isolate;
     display: inline-block;
   }}
-  .range-pill {{
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11.5px;
-    color: var(--muted);
-    background: var(--surface-alt);
-    padding: 2px 9px;
-    border-radius: 999px;
-    white-space: nowrap;
+
+  :focus-visible {{
+    outline: 2px solid #D97757;
+    outline-offset: 2px;
   }}
-  .sub-note {{
-    display: block;
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 3px;
-  }}
-  .in-stack {{
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-  }}
-  .crew-subrow td {{
-    background: var(--surface-alt);
-    font-weight: 600;
-  }}
-  input.num-in {{
-    width: 114px;
-    padding: 5px 8px;
-    border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    background: var(--input-bg);
-    color: var(--ink);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: right;
-    direction: ltr;
-    unicode-bidi: isolate;
-    transition: border-color 0.14s ease, box-shadow 0.14s ease;
-  }}
-  input.num-in.sm {{
-    width: 82px;
-  }}
-  input.num-in:hover {{
-    border-color: var(--accent);
-  }}
-  input.num-in:focus {{
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
-  }}
-  .steps-list {{
+
+  .page-wrap {{
+    min-height: 100vh;
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    background-image: var(--horizon-glow);
+    background-repeat: no-repeat;
   }}
-  .step-card {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 16px;
+
+  /* Morphing Floating Glass Topbar (ZERO borders/circles/boxes on utility icon buttons) */
+  #site-header {{
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    width: 100%;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    padding: 16px 24px 0;
+    transition: padding 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  #site-header-inner {{
+    pointer-events: auto;
+    width: 100%;
+    max-width: 1152px;
+    height: 60px;
+    padding-inline: 24px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background-color: var(--header-bg);
+    border: 1px solid var(--header-border);
+    box-shadow: var(--header-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition:
+      max-width 480ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 480ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 360ms ease,
+      border-color 360ms ease,
+      box-shadow 420ms ease;
+  }}
+  #site-header[data-scrolled="true"] {{
+    padding-top: 10px;
+  }}
+  #site-header[data-scrolled="true"] #site-header-inner {{
+    max-width: 880px;
+    height: 48px;
+    padding-inline: 16px;
+    border-radius: 9999px;
+    background-color: var(--header-scrolled-bg);
+    border-color: var(--header-scrolled-border);
+    box-shadow: var(--header-scrolled-shadow);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }}
+  html.dark #site-header[data-scrolled="true"] #site-header-inner {{
+    border-top-color: rgba(255, 255, 255, 0.18);
+  }}
+  .nav-brand {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-width: 0;
+  }}
+  .nav-logo-mark {{
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: block;
+    transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  #site-header[data-scrolled="true"] .nav-logo-mark {{
+    width: 26px;
+    height: 26px;
+  }}
+  .nav-wordmark {{
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }}
+  .nav-tag {{
+    font-size: 12px;
+    color: var(--fg-muted);
+    padding-inline-start: 6px;
+    white-space: nowrap;
+  }}
+  .nav-actions {{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }}
+  /* Strictly borderless & frameless utility icon controls */
+  .nav-util-btn {{
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--fg-muted);
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 180ms ease, background-color 180ms ease;
+  }}
+  .nav-util-btn.icon-only {{
+    width: 32px;
+    padding: 0;
+  }}
+  .nav-util-btn:hover {{
+    color: var(--fg);
+    background-color: var(--hover-ghost);
+  }}
+  .nav-cta-btn {{
+    appearance: none;
+    border: none;
+    height: 34px;
+    padding-inline: 16px;
+    margin-inline-start: 4px;
+    border-radius: 9999px;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+      height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      color 180ms ease;
+  }}
+  .nav-cta-btn:hover {{
+    background-color: var(--primary-hover);
+    color: #FAF8F5;
+  }}
+  #site-header[data-scrolled="true"] .nav-cta-btn {{
+    height: 30px;
+    padding-inline: 14px;
+  }}
+  .ic {{
+    width: 15px;
+    height: 15px;
+    display: block;
+    flex-shrink: 0;
+  }}
+
+  /* Main Editorial Container */
+  main {{
+    flex: 1 1 auto;
+    width: 100%;
+    padding: 108px 24px 56px;
+  }}
+  .container {{
+    max-width: 1152px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }}
+
+  /* Editorial Horizon Header */
+  .hero-section {{
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }}
+  .hero-kicker {{
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }}
+  html[lang="ar"] .hero-kicker {{
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 12.5px;
+  }}
+  h1 {{
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+    max-width: 920px;
+    text-wrap: balance;
+  }}
+  .meta-strip {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }}
+  .meta-pair {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }}
+  .meta-lbl {{
+    color: var(--fg);
+    font-weight: 500;
+  }}
+  .spec-stripe {{
+    border-inline-start: 2px solid var(--primary);
+    padding-inline-start: 16px;
+    padding-block: 4px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--fg-muted);
+  }}
+
+  /* Open Hairline 4-KPI Strip */
+  .kpi-strip {{
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    padding-block: 22px;
+  }}
+  .kpi-cell {{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-inline: 22px;
+    border-inline-start: 1px solid var(--hairline);
+  }}
+  .kpi-cell:first-child {{
+    padding-inline-start: 0;
+    border-inline-start: none;
+  }}
+  .kpi-cell:last-child {{
+    padding-inline-end: 0;
+  }}
+  .kpi-lbl {{
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }}
+  .kpi-big {{
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }}
+  .kpi-big.saving {{
+    color: var(--success-ink);
+  }}
+  .kpi-mid {{
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--fg);
+    margin-top: 4px;
+  }}
+  .kpi-unit-sm {{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }}
+  .kpi-big .kpi-unit-sm {{
+    color: inherit;
+    opacity: 0.85;
+  }}
+  .kpi-sub {{
+    font-size: 12px;
+    color: var(--fg-muted);
+    line-height: 1.45;
+  }}
+
+  /* Sliding-Pill Segmented Control */
+  [data-slot="segmented-control"] {{
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 9999px;
+    background-color: var(--surface-low);
+    border: 1px solid var(--hairline);
+  }}
+  .seg-indicator {{
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    right: auto;
+    border-radius: 9999px;
+    background-color: var(--primary);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  .seg-btn {{
+    appearance: none;
+    border: none;
+    background: transparent;
+    position: relative;
+    z-index: 1;
+    padding: 5px 14px;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--fg-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 180ms ease;
+  }}
+  .seg-btn.sm {{
+    padding: 4px 12px;
+    font-size: 12px;
+  }}
+  .seg-btn:hover {{
+    color: var(--fg);
+  }}
+  .seg-btn.active {{
+    color: var(--on-primary);
+  }}
+
+  /* Top-Lit Specular Dissection Stage */
+  .stage-bezel {{
+    padding: 8px;
+    border-radius: 24px;
+    background-color: var(--bezel-bg);
+    box-shadow: inset 0 0 0 1px var(--bezel-ring);
+  }}
+  .stage-card {{
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: var(--stage);
+    border: 1px solid var(--hairline-soft);
+    border-top-color: var(--specular-top);
+    box-shadow: var(--stage-shadow);
+    display: flex;
+    flex-direction: column;
+  }}
+  .stage-toolbar {{
+    border-bottom: 1px solid var(--hairline-soft);
+    padding: 12px 20px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 18px;
-    box-shadow: var(--shadow);
+    gap: 12px;
   }}
-  .step-card.subtotal-step {{
-    background: var(--surface-alt);
-  }}
-  .step-card.total-step {{
-    border-color: var(--accent);
-    background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--surface);
-  }}
-  .step-head {{
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    min-width: 220px;
-    flex: 1 1 280px;
-  }}
-  .step-idx {{
+  .peel-btn {{
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }}
+  .peel-btn:hover {{
+    background-color: var(--hover-ghost);
+  }}
+  .peel-btn[aria-pressed="true"] {{
+    color: var(--success-ink);
+    background-color: var(--success-soft);
+  }}
+
+  .stage-body {{
+    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+    gap: 24px;
+    align-items: center;
+  }}
+  .diagram-well {{
+    border-radius: 16px;
+    background-color: var(--well);
+    box-shadow: inset 0 0 0 1px var(--hairline-soft);
+    padding: 16px;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    min-width: 24px;
-    height: 24px;
-    padding: 0 7px;
-    margin-top: 1px;
-    border-radius: 999px;
-    background: var(--surface-alt);
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 700;
-    flex-shrink: 0;
     direction: ltr;
-    unicode-bidi: isolate;
   }}
-  .step-card.subtotal-step .step-idx {{
-    background: var(--surface);
-  }}
-  .step-meta {{
+  .donut-col {{
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
   }}
-  .step-title {{
+  .donut-well {{
+    width: 184px;
+    height: 184px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    direction: ltr;
+  }}
+  .peel-note {{
+    font-size: 11px;
+    text-align: center;
+    color: var(--fg-muted);
+    line-height: 1.4;
+  }}
+  .peel-note.active {{
+    color: var(--success-ink);
+  }}
+  .inspector-col {{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }}
+  .inspector-head {{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }}
+  .inspector-title {{
+    font-size: 14px;
     font-weight: 600;
+    color: var(--fg);
+    line-height: 1.38;
+  }}
+  .inspector-total {{
     font-size: 13.5px;
-    line-height: 1.4;
+    font-weight: 500;
+    color: var(--accent);
+    text-align: end;
+    white-space: nowrap;
+    flex-shrink: 0;
   }}
-  .step-basis {{
+  .inspector-items {{
+    border-top: 1px solid var(--hairline-soft);
+    border-bottom: 1px solid var(--hairline-soft);
+    display: flex;
+    flex-direction: column;
+  }}
+  .inspector-row {{
+    padding: 8px 0;
+    border-top: 1px solid var(--hairline-soft);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
     font-size: 12px;
-    color: var(--muted);
+  }}
+  .inspector-row:first-child {{
+    border-top: none;
+  }}
+  .inspector-row-name {{
+    color: var(--fg-muted);
     line-height: 1.4;
   }}
-  .step-eq-wrap {{
+  .inspector-row-val {{
+    color: var(--fg);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }}
+
+  /* Interactive 6-Pillar Hairline Strip */
+  .pillar-strip {{
+    border-top: 1px solid var(--hairline-soft);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }}
+  .pillar-cell {{
+    appearance: none;
+    border: none;
+    border-inline-start: 1px solid var(--hairline-soft);
+    background: transparent;
+    padding: 14px 14px 15px;
+    text-align: start;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    transition: background-color 160ms ease;
+  }}
+  .pillar-cell:first-child {{
+    border-inline-start: none;
+  }}
+  .pillar-cell:hover {{
+    background-color: var(--hover-row);
+  }}
+  .pillar-cell.active {{
+    background-color: var(--accent-soft);
+  }}
+  .pillar-cell.peeled {{
+    opacity: 0.52;
+  }}
+  .pillar-cell-top {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--fg-muted);
+    direction: ltr;
+  }}
+  .pillar-cell.active .pillar-cell-code {{
+    color: var(--accent);
+    font-weight: 600;
+  }}
+  .pillar-cell-val {{
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--fg);
+    margin-top: 2px;
+  }}
+  .pillar-cell-sub {{
+    font-size: 10.5px;
+    color: var(--fg-muted);
+  }}
+  .pillar-cell-name {{
+    font-size: 11px;
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }}
+
+  .svg-ink {{ color: var(--fg); }}
+  .svg-muted {{ color: var(--fg-muted); }}
+  .svg-accent {{ color: var(--accent); }}
+  .svg-cobalt {{ color: var(--cobalt); }}
+  .svg-success {{ color: var(--success-ink); }}
+  .svg-hit {{
+    cursor: pointer;
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  .svg-hit:hover {{ opacity: 1 !important; }}
+
+  /* Open Hairline 2-Column Decision Panel */
+  .decision-panel {{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--hairline);
+  }}
+  .decision-col {{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }}
+  .decision-head {{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }}
+  .section-h2-sm {{
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+  }}
+  .exec-bars {{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }}
+  .exec-item {{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }}
+  .exec-item-head {{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }}
+  .exec-bar-track {{
+    width: 100%;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: var(--hairline);
+    overflow: hidden;
+  }}
+  .exec-bar-fill {{
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  .exec-foot {{
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    flex: 1 1 320px;
+    font-size: 12.5px;
+  }}
+  .scale-grid {{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }}
+  .scale-card {{
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: start;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }}
+  .scale-card:hover {{
+    background-color: var(--hover-row);
+    border-color: var(--hairline-input);
+  }}
+  .scale-card.active {{
+    border-color: var(--primary);
+    background-color: var(--accent-soft);
+  }}
+  .scale-lbl {{
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }}
+  .scale-qty {{
+    font-size: 11.5px;
+    color: var(--fg-muted);
+  }}
+  .scale-rate {{
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+    margin-top: 4px;
+  }}
+  .scale-delta {{
+    font-size: 11px;
+    color: var(--fg-muted);
+  }}
+
+  /* Interactive First-Principles Rate Ledger */
+  .ledger-section {{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }}
+  .ledger-head {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }}
+  h2.display-h2 {{
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }}
+  .ledger-sub {{
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--fg-muted);
+  }}
+  .ledger-controls {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }}
+  .ledger-accordions {{
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }}
+  details.ca-accordion {{
+    border-top: 1px solid var(--hairline);
+  }}
+  details.ca-accordion:first-child {{
+    border-top: none;
+  }}
+  details.ca-accordion > summary {{
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    user-select: none;
+    transition: background-color 160ms ease;
+  }}
+  details.ca-accordion > summary::-webkit-details-marker {{
+    display: none;
+  }}
+  details.ca-accordion > summary:hover {{
+    background-color: var(--hover-row);
+  }}
+  .acc-left {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }}
+  .acc-code {{
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--accent);
+    flex-shrink: 0;
+  }}
+  .acc-title {{
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+  }}
+  .acc-right {{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--fg-muted);
+    flex-shrink: 0;
+  }}
+  .acc-right strong {{
+    color: var(--fg);
+    font-weight: 500;
+  }}
+  .acc-chev {{
+    width: 16px;
+    height: 16px;
+    color: var(--fg-muted);
+    flex-shrink: 0;
+    transition: transform 200ms ease;
+  }}
+  details.ca-accordion[open] > summary .acc-chev {{
+    transform: rotate(180deg);
+  }}
+
+  /* Clean Editorial Table & Recessed Numeric Inputs */
+  .table-wrap {{
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 12px;
+  }}
+  table {{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }}
+  th, td {{
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--hairline-soft);
+    text-align: start;
+    vertical-align: middle;
+  }}
+  tbody tr:last-child td {{
+    border-bottom: none;
+  }}
+  th {{
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }}
+  tbody tr:hover td {{
+    background-color: var(--hover-row);
+  }}
+  .num {{
+    text-align: end;
+    white-space: nowrap;
+  }}
+  .sub-note {{
+    display: block;
+    font-size: 11px;
+    color: var(--fg-muted);
+    margin-top: 2px;
+  }}
+  .range-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--fg-muted);
+    background-color: var(--surface-low);
+    border: 1px solid var(--hairline-soft);
+    padding: 2px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+  }}
+  .in-stack {{
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }}
+  .crew-subrow td {{
+    background-color: var(--surface-low);
+    font-weight: 600;
+  }}
+  input.num-in {{
+    width: 104px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--hairline-input);
+    background-color: var(--surface-low);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: end;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }}
+  input.num-in::-webkit-outer-spin-button,
+  input.num-in::-webkit-inner-spin-button {{
+    -webkit-appearance: none;
+    margin: 0;
+  }}
+  input.num-in.sm {{
+    width: 82px;
+  }}
+  input.num-in.xs {{
+    width: 72px;
+  }}
+  input.num-in:hover {{
+    border-color: var(--primary);
+  }}
+  input.num-in:focus {{
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+    border-color: var(--primary);
+  }}
+
+  /* Bottom 12-Col Split: Sequential Equations + Audit / Sensitivity / Sources */
+  .bottom-split {{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px;
+    align-items: start;
+  }}
+  .bottom-col {{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }}
+  .eq-toggle-btn {{
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 4px 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: start;
+    cursor: pointer;
+    color: var(--fg);
+  }}
+  .eq-scroll {{
+    max-height: 520px;
+    overflow-y: auto;
+    padding-inline-end: 4px;
+    border-top: 1px solid var(--hairline-soft);
+    border-bottom: 1px solid var(--hairline-soft);
+  }}
+  .pillar-step-hdr {{
+    padding: 8px 0 4px;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }}
+  .pillar-step-hdr:first-child {{
+    margin-top: 0;
+  }}
+  .step-row {{
+    padding: 9px 0;
+    border-top: 1px solid var(--hairline-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }}
+  .step-row:first-child {{
+    border-top: none;
+  }}
+  .step-row.subtotal-step {{
+    background-color: var(--hover-row);
+    padding-inline: 8px;
+    border-radius: 6px;
+  }}
+  .step-row.total-step {{
+    background-color: var(--accent-soft);
+    padding-inline: 10px;
+    border-radius: 8px;
+    margin-block: 4px;
+  }}
+  .step-top {{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }}
+  .step-name {{
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fg);
+    line-height: 1.4;
+  }}
+  .step-basis {{
+    font-size: 11px;
+    color: var(--fg-muted);
+    line-height: 1.4;
+  }}
+  .step-eq-line {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
   }}
   code.step-formula {{
     direction: ltr;
     unicode-bidi: isolate;
     display: inline-block;
     text-align: left;
-    font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg);
+    background: transparent;
+    padding: 0;
+    word-break: break-word;
+  }}
+  .step-row.total-step code.step-formula {{
+    color: var(--accent);
     font-weight: 600;
-    color: var(--ink);
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 4px 10px;
-    line-height: 1.45;
   }}
   html[dir="rtl"] code.step-formula {{
     direction: rtl;
     text-align: right;
   }}
-  .step-card.subtotal-step code.step-formula,
-  .step-card.total-step code.step-formula {{
-    background: var(--surface);
-  }}
   .step-unit {{
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: 11px;
+    color: var(--fg-muted);
     white-space: nowrap;
   }}
-  .pillar-grid {{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+
+  /* Market Gauge, Sensitivity Strip & Sources Register */
+  .audit-block {{
+    display: flex;
+    flex-direction: column;
     gap: 10px;
-    margin-top: 14px;
   }}
-  .pillar-card {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 11px 14px;
+  .audit-head {{
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    box-shadow: var(--shadow);
   }}
-  .pillar-name {{
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.35;
-  }}
-  .pillar-amt {{
-    text-align: end;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }}
-  .pillar-amt strong {{
-    display: block;
-    font-size: 14px;
-    color: var(--ink);
-  }}
-  .pillar-amt span {{
-    font-size: 11.5px;
-    color: var(--muted);
-  }}
-  .pillar-step-hdr {{
-    margin: 12px 0 4px;
-    padding: 6px 12px;
-    border-inline-start: 3px solid var(--accent);
-    background: var(--surface-alt);
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ink);
-  }}
-  details.drawer {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-top: 12px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-  }}
-  details.drawer summary {{
-    padding: 13px 18px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    user-select: none;
-  }}
-  details.drawer summary::-webkit-details-marker {{
-    display: none;
-  }}
-  details.drawer summary::after {{
-    content: "+";
-    font-size: 17px;
-    color: var(--muted);
-    font-weight: 500;
-  }}
-  details.drawer[open] summary {{
-    border-bottom: 1px solid var(--border);
-    background: var(--surface-alt);
-  }}
-  details.drawer[open] summary::after {{
-    content: "-";
-  }}
-  .drawer-body {{
-    padding: 14px 18px;
-  }}
-  .status-dot {{
+  .audit-pill {{
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
+    letter-spacing: 0.04em;
+    direction: ltr;
   }}
-  .status-dot.ok {{ color: var(--ok); }}
-  .status-dot.warn {{ color: var(--warn); }}
+  .audit-pill.ok {{ color: var(--success-ink); }}
+  .audit-pill.warn {{ color: var(--warning); }}
+  .audit-dot {{
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: currentColor;
+  }}
+  .gauge-wrap {{
+    padding: 12px 0 6px;
+    direction: ltr;
+  }}
+  .gauge-track {{
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: var(--hairline);
+    position: relative;
+  }}
+  .gauge-band {{
+    position: absolute;
+    inset-block: 0;
+    left: 15%;
+    right: 15%;
+    border-radius: 9999px;
+    background-color: var(--accent-soft-bar);
+  }}
+  .gauge-marker {{
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--bg);
+    transition: left 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }}
+  .gauge-labels {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--fg-muted);
+  }}
+  .sens-strip {{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    padding-block: 12px;
+  }}
+  .sens-cell {{
+    text-align: center;
+    padding-inline: 10px;
+    border-inline-start: 1px solid var(--hairline);
+  }}
+  .sens-cell:first-child {{
+    border-inline-start: none;
+  }}
+  .sens-k {{
+    font-size: 11.5px;
+    color: var(--fg-muted);
+  }}
+  .sens-v {{
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--fg);
+    margin-top: 3px;
+  }}
+  .src-summary {{
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--fg-muted);
+    margin: 0;
+  }}
+  details.sub-drawer {{
+    margin-top: 4px;
+  }}
+  details.sub-drawer > summary {{
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    padding: 4px 0;
+  }}
+  details.sub-drawer > summary::-webkit-details-marker {{
+    display: none;
+  }}
+  details.sub-drawer[open] > summary .acc-chev {{
+    transform: rotate(180deg);
+  }}
   a.src-link {{
     color: var(--accent);
     text-decoration: none;
@@ -751,144 +1534,338 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
   a.src-link:hover {{
     text-decoration: underline;
   }}
+  .status-txt.ok {{ color: var(--success-ink); font-weight: 600; }}
+  .status-txt.warn {{ color: var(--warning); font-weight: 600; }}
+
+  /* Quiet Editorial Footer */
   footer {{
-    margin-top: 40px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
+    width: 100%;
+    border-top: 1px solid var(--hairline-soft);
+    padding: 24px;
+  }}
+  .footer-inner {{
+    max-width: 1152px;
+    margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 16px;
-    font-size: 12px;
-    color: var(--muted);
+    gap: 12px 20px;
   }}
-  .ftr-brand {{
-    display: inline-flex;
+  .ftr-brand-wrap {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }}
+  .ftr-logo-mark {{
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: block;
+  }}
+  .ftr-meta {{
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: var(--fg-muted);
   }}
   footer a.ftr-link {{
-    color: var(--ink);
+    color: var(--fg);
     text-decoration: none;
-    border-bottom: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--hairline-input);
     font-weight: 500;
   }}
   footer a.ftr-link:hover {{
     color: var(--accent);
     border-bottom-color: var(--accent);
   }}
-  @media (max-width: 680px) {{
-    body {{ padding: 16px 12px 48px; }}
-    .step-eq {{ text-align: start; }}
-    h1 {{ font-size: 20px; }}
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1024px) {{
+    .kpi-strip {{
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-block: 10px;
+    }}
+    .kpi-cell {{
+      padding: 14px 16px;
+      border-inline-start: none;
+      border-top: 1px solid var(--hairline);
+    }}
+    .kpi-cell:nth-child(1),
+    .kpi-cell:nth-child(2) {{
+      border-top: none;
+    }}
+    .kpi-cell:nth-child(even) {{
+      border-inline-start: 1px solid var(--hairline);
+    }}
+    .stage-body {{
+      grid-template-columns: 1fr;
+    }}
+    .pillar-strip {{
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }}
+    .pillar-cell {{
+      border-top: 1px solid var(--hairline-soft);
+    }}
+    .pillar-cell:nth-child(3n+1) {{
+      border-inline-start: none;
+    }}
+    .decision-panel,
+    .bottom-split {{
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }}
   }}
+
+  @media (max-width: 639px) {{
+    #site-header {{
+      padding: 12px 12px 0;
+    }}
+    #site-header-inner {{
+      height: 54px;
+      padding-inline: 14px;
+    }}
+    #site-header[data-scrolled="true"] #site-header-inner {{
+      max-width: calc(100% - 8px);
+      height: 46px;
+      padding-inline: 12px;
+    }}
+    .nav-tag {{ display: none; }}
+    .nav-cta-text {{ display: none; }}
+    main {{
+      padding: 88px 16px 40px;
+    }}
+    h1 {{
+      font-size: 28px;
+    }}
+    h2.display-h2 {{
+      font-size: 23px;
+    }}
+    .kpi-strip {{
+      grid-template-columns: 1fr;
+    }}
+    .kpi-cell {{
+      padding: 12px 0;
+      border-inline-start: none !important;
+      border-top: 1px solid var(--hairline);
+    }}
+    .kpi-cell:first-child {{
+      border-top: none;
+    }}
+    .pillar-strip {{
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }}
+    .pillar-cell:nth-child(3n+1) {{
+      border-inline-start: 1px solid var(--hairline-soft);
+    }}
+    .pillar-cell:nth-child(odd) {{
+      border-inline-start: none;
+    }}
+    .scale-grid {{
+      grid-template-columns: 1fr;
+    }}
+  }}
+
+  /* Spotless Light Paper Print Stylesheet */
   @media print {{
-    :root, html[data-resolved-theme="dark"], html[data-resolved-theme="light"] {{
+    @page {{ size: A4; margin: 12mm; }}
+    :root, html.dark {{
+      color-scheme: light !important;
       --bg: #FFFFFF !important;
       --surface: #FFFFFF !important;
-      --surface-alt: #F5F5F5 !important;
-      --ink: #000000 !important;
-      --muted: #333333 !important;
-      --border: #CCCCCC !important;
-      --border-strong: #888888 !important;
-      --accent: #000000 !important;
-      --accent-soft: transparent !important;
-      --shadow: none !important;
+      --stage: #FFFFFF !important;
+      --well: #FAF8F5 !important;
+      --surface-low: #F3EFEA !important;
+      --fg: #1C1917 !important;
+      --fg-muted: #57534E !important;
+      --primary: #C45C3A !important;
+      --accent: #C45C3A !important;
+      --success-ink: #15803D !important;
+      --hairline: #E7E2DA !important;
+      --hairline-soft: #E7E2DA !important;
+      --stage-shadow: none !important;
+      --horizon-glow: none !important;
+      --ca-accent-deep: #6D2B07 !important;
+      --ca-accent-mid: #A94A10 !important;
+      --ca-accent-base: #C45C3A !important;
+      --ca-accent-light: #E88238 !important;
+      --ca-ribbon-start: #29231F !important;
+      --ca-ribbon-end: #14110F !important;
+      --ca-shadow-col: #000000 !important;
     }}
-    body {{ background: #FFFFFF; color: #000000; padding: 0; font-size: 11px; }}
-    .shell {{ max-width: 100%; }}
-    .controls {{ display: none !important; }}
-    input.num-in {{ border: none; background: transparent; padding: 0; width: auto; }}
-    details.drawer {{ break-inside: avoid; }}
-    .stat-card, .step-card, tr {{ break-inside: avoid; page-break-inside: avoid; }}
-    footer {{
-      margin-top: 24px;
-      padding-top: 10px;
-      border-top: 1px solid #CCCCCC;
-      color: #333333;
-      break-inside: avoid;
-      page-break-inside: avoid;
+    *, *::before, *::after {{
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      transition: none !important;
+      animation: none !important;
     }}
-    footer a.ftr-link {{
-      color: #000000;
-      border-bottom: none;
+    html, body {{
+      background: #FFFFFF !important;
+      color: #1C1917 !important;
+      font-size: 11px;
     }}
+    #site-header, .no-print {{ display: none !important; }}
+    main {{ padding: 0 !important; }}
+    .stage-bezel {{ padding: 0 !important; background: transparent !important; box-shadow: none !important; }}
+    .stage-card {{ border: 1px solid #E7E2DA !important; box-shadow: none !important; }}
+    .eq-scroll {{ max-height: none !important; overflow: visible !important; }}
+    input.num-in {{
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      height: auto !important;
+      width: 7ch !important;
+      text-align: start !important;
+      color: #1C1917 !important;
+    }}
+    tr, section, .step-row {{ break-inside: avoid; page-break-inside: avoid; }}
+    footer {{ padding: 12px 0 0; border-top: 1px solid #E7E2DA; }}
+  }}
+
+  @media (prefers-reduced-motion: reduce) {{
+    * {{ transition-duration: 0.01ms !important; }}
   }}
 </style>
 </head>
 <body>
-<div class="shell">
-  <header class="topbar">
-    <div class="brand">
-      {LOGO_SVG_INLINE}
-      <div>
-        <div class="brand-title">CostAnatomy</div>
-        <div class="brand-tag" id="lbl-brand-tag"></div>
+<div class="page-wrap">
+
+  <!-- Morphing Floating Glass Topbar -->
+  <header id="site-header" data-scrolled="false">
+    <div id="site-header-inner">
+      <div class="nav-brand">
+        {LOGO_SVG_HEADER}
+        <span class="nav-wordmark">CostAnatomy</span>
+        <span class="nav-tag" id="lbl-brand-tag"></span>
       </div>
-    </div>
-    <div class="controls">
-      <div class="seg" role="group" aria-label="Theme">
-        <button type="button" data-theme-btn="system" class="active" id="btn-theme-sys">System</button>
-        <button type="button" data-theme-btn="light" id="btn-theme-light">Light</button>
-        <button type="button" data-theme-btn="dark" id="btn-theme-dark">Dark</button>
+      <div class="nav-actions">
+        <button type="button" id="lang-toggle-btn" class="nav-util-btn" aria-label="Switch language" title="Switch language">
+          {_IC_TRANSLATE}
+          <span id="lang-toggle-label">{initial_lang_btn_label}</span>
+        </button>
+        <button type="button" id="theme-toggle-btn" class="nav-util-btn icon-only" aria-label="Toggle light or dark mode" title="Toggle light or dark mode" aria-pressed="true">
+          <span id="theme-toggle-icon">{_IC_SUN}</span>
+        </button>
+        <button type="button" id="btn-reset" class="nav-util-btn icon-only" aria-label="Reset inputs" title="Reset inputs">
+          {_IC_RESET}
+        </button>
+        <button type="button" id="btn-print" class="nav-cta-btn">
+          {_IC_PRINT}
+          <span class="nav-cta-text" id="lbl-print-pdf"></span>
+        </button>
       </div>
-      <div class="seg" role="group" aria-label="Language">
-        <button type="button" data-lang-btn="ar" id="btn-lang-ar">عربي</button>
-        <button type="button" data-lang-btn="en" id="btn-lang-en">English</button>
-      </div>
-      <button type="button" class="btn" id="btn-reset"></button>
-      <button type="button" class="btn" id="btn-print"></button>
     </div>
   </header>
 
-  <section class="hero">
-    <h1 id="hdr-title">{title_clean}</h1>
-    <div class="meta-bar" id="hdr-meta"></div>
-    <div class="spec-note" id="hdr-spec" style="display:none"></div>
-    <div class="summary-grid" id="summary-cards"></div>
-    <div class="pillar-grid" id="pillar-cards" style="display:none"></div>
-    <div class="decision-grid" id="decision-panel" style="display:none"></div>
-  </section>
+  <main>
+    <div class="container">
 
-  <section class="section-block">
-    <div class="section-head">
-      <div>
-        <h2 id="sec1-title"></h2>
-        <div class="section-sub" id="sec1-sub"></div>
-      </div>
-      <div class="controls-row">
-        <div class="seg" role="group" aria-label="Site Burden Preset" id="site-preset-group" style="display:none">
-          <button type="button" data-site-preset="remote" class="active" id="btn-site-remote"></button>
-          <button type="button" data-site-preset="incity" id="btn-site-incity"></button>
-          <button type="button" data-site-preset="urban" id="btn-site-urban"></button>
+      <!-- Editorial Horizon Header + Open Hairline 4-KPI Strip -->
+      <section class="hero-section">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <p class="hero-kicker mono" id="hero-kicker"></p>
+          <h1 id="hdr-title" dir="auto">{title_clean}</h1>
         </div>
-        <div class="seg" role="group" aria-label="Market Range Mode">
-          <button type="button" data-range-btn="low" id="btn-rng-low"></button>
-          <button type="button" data-range-btn="mean" class="active" id="btn-rng-mean"></button>
-          <button type="button" data-range-btn="high" id="btn-rng-high"></button>
+        <div class="meta-strip" id="hdr-meta"></div>
+        <div class="spec-stripe" id="hdr-spec" dir="auto" style="display:none"></div>
+        <div class="kpi-strip" id="summary-cards"></div>
+      </section>
+
+      <!-- Top-Lit Specular Dissection Stage -->
+      <section id="visual-specimen-plate">
+        <div class="stage-bezel">
+          <div class="stage-card">
+            <div class="stage-toolbar no-print">
+              <div id="diag-tablist" role="tablist" data-slot="segmented-control" aria-label="Dissection view">
+                <span id="diag-tab-indicator" class="seg-indicator" aria-hidden="true"></span>
+                <button type="button" role="tab" id="btn-viz-2d" data-viz-mode="2d" aria-selected="true" class="seg-btn active"></button>
+                <button type="button" role="tab" id="btn-viz-3d" data-viz-mode="3d" aria-selected="false" class="seg-btn"></button>
+              </div>
+              <button type="button" id="btn-peel-margin" class="peel-btn" aria-pressed="false" style="display:none">
+                {_IC_PEEL}
+                <span id="peel-label"></span>
+              </button>
+            </div>
+
+            <div class="stage-body">
+              <div id="diagram-well" class="diagram-well" dir="ltr"></div>
+              <div class="donut-col">
+                <div id="donut-well" class="donut-well" dir="ltr"></div>
+                <span id="peel-status-note" class="peel-note mono"></span>
+              </div>
+              <div class="inspector-col">
+                <div class="inspector-head">
+                  <span id="inspector-title" class="inspector-title"></span>
+                  <span id="inspector-total" class="inspector-total mono"></span>
+                </div>
+                <div id="inspector-items" class="inspector-items"></div>
+              </div>
+            </div>
+
+            <div id="pillar-cards" class="pillar-strip" style="display:none"></div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <!-- Open Hairline 2-Column Decision Panel -->
+      <section id="decision-panel" class="decision-panel" style="display:none"></section>
+
+      <!-- Interactive First-Principles Rate Ledger -->
+      <section class="ledger-section">
+        <div class="ledger-head">
+          <div>
+            <h2 class="display-h2" id="sec1-title"></h2>
+            <p class="ledger-sub" id="sec1-sub"></p>
+          </div>
+          <div class="ledger-controls no-print">
+            <div id="site-preset-group" role="tablist" data-slot="segmented-control" aria-label="Site Burden Preset" style="display:none">
+              <span id="burden-tab-indicator" class="seg-indicator" aria-hidden="true"></span>
+              <button type="button" role="tab" id="btn-site-remote" data-site-preset="remote" class="seg-btn sm active"></button>
+              <button type="button" role="tab" id="btn-site-incity" data-site-preset="incity" class="seg-btn sm"></button>
+              <button type="button" role="tab" id="btn-site-urban" data-site-preset="urban" class="seg-btn sm"></button>
+            </div>
+            <div id="range-tablist" role="tablist" data-slot="segmented-control" aria-label="Market Range Mode">
+              <span id="range-tab-indicator" class="seg-indicator" aria-hidden="true"></span>
+              <button type="button" role="tab" id="btn-rng-low" data-range-btn="low" class="seg-btn sm"></button>
+              <button type="button" role="tab" id="btn-rng-mean" data-range-btn="mean" class="seg-btn sm active"></button>
+              <button type="button" role="tab" id="btn-rng-high" data-range-btn="high" class="seg-btn sm"></button>
+            </div>
+          </div>
+        </div>
+        <div id="tables-container" class="ledger-accordions"></div>
+      </section>
+
+      <!-- Bottom 12-Col Split: Sequential Equations + Audit Gate / Sensitivity / Sources -->
+      <section class="bottom-split">
+        <div class="bottom-col">
+          <button type="button" id="eq-toggle-btn" class="eq-toggle-btn" aria-expanded="true">
+            <h2 class="section-h2-sm" id="sec2-title"></h2>
+            <span id="eq-chevron">{_IC_CHEV}</span>
+          </button>
+          <div id="steps-container" class="eq-scroll"></div>
+        </div>
+
+        <div class="bottom-col" id="right-audit-col"></div>
+      </section>
+
     </div>
-    <div id="tables-container"></div>
-  </section>
+  </main>
 
-  <section class="section-block">
-    <div class="section-head">
-      <div>
-        <h2 id="sec2-title"></h2>
-        <div class="section-sub" id="sec2-sub"></div>
-      </div>
-    </div>
-    <div class="steps-list" id="steps-container"></div>
-  </section>
-
-  <section class="section-block" id="drawers-container"></section>
-
+  <!-- Quiet Editorial Footer -->
   <footer>
-    <span class="ftr-brand" id="ftr-attr">{_clean_text(ftr_prefix_ar if is_rtl else ftr_prefix_en)}<a class="ftr-link" dir="ltr" href="{website_url_clean}" target="_blank" rel="noopener noreferrer">{website_host_clean}</a></span>
-    <span id="ftr-note">{_clean_text(ftr_note_ar if is_rtl else ftr_note_en)}</span>
+    <div class="footer-inner">
+      <div class="ftr-brand-wrap">
+        {LOGO_SVG_FOOTER}
+        <span class="nav-wordmark" style="font-size:14px;">CostAnatomy</span>
+      </div>
+      <div class="ftr-meta">
+        <span id="ftr-attr">{_clean_text(ftr_prefix_ar if is_rtl else ftr_prefix_en)}<a class="ftr-link" dir="ltr" href="{website_url_clean}" target="_blank" rel="noopener noreferrer">{website_host_clean}</a></span>
+        <span id="ftr-note">{_clean_text(ftr_note_ar if is_rtl else ftr_note_en)}</span>
+        <span id="ftr-aace" class="mono" dir="ltr"></span>
+      </div>
+    </div>
   </footer>
 </div>
 
@@ -898,55 +1875,74 @@ let state = JSON.parse(JSON.stringify(BASE_DATA));
 let uiLang = (BASE_DATA.project && BASE_DATA.project.is_rtl) ? 'ar' : 'en';
 let rangeMode = 'mean';
 let sitePreset = 'remote';
-let themePref = 'system';
+let isDarkTheme = true;
+let vizMode = '2d';
+let activeLayerIdx = 1;
+let peelMarginActive = false;
+let eqOpen = true;
+const ledgerOpenState = {{ mat: true, crew: false, burden: false, equip: false, levies: false }};
+const drawerOpenState = {{ auditChecks: false, sensAll: false, srcAll: false }};
 
 const PILLAR_DEFS = {_PILLAR_DEFS_JS};
 
+const SUN_SVG = {_safe_embed_json(_IC_SUN)};
+const MOON_SVG = {_safe_embed_json(_IC_MOON)};
+const CHEV_SVG = {_safe_embed_json(_IC_CHEV)};
+
 const I18N = {{
   ar: {{
-    brandTag: 'بناء السعر الهندسي من المدخلات الأولية',
-    themeSys: 'تلقائي',
-    themeLight: 'فاتح',
-    themeDark: 'داكن',
-    reset: 'إعادة ضبط',
-    print: 'طباعة / PDF',
-    role: 'الجهة الطالبة',
-    location: 'الموقع',
-    date: 'التاريخ',
-    boqQty: 'كمية المقايسة',
-    spec: 'التوصيف الفني',
-    netBoq: 'التكلفة المباشرة الصافية لوحدة المقايسة',
-    netBoqSub: 'بدون المصاريف الإدارية والأرباح والضريبة المستردة',
+    brandTag: 'تحليل السعر من المبادئ الهندسية',
+    printPdf: 'طباعة PDF',
+    kickerPrefix: 'تقرير تفاعلي أوفلاين',
+    gatePass: 'اجتاز التدقيق',
+    gateReview: 'يتطلب مراجعة',
+    switchLang: 'تبديل اللغة',
+    toggleTheme: 'تبديل الوضع الليلي والنهاري',
+    reset: 'إعادة ضبط المدخلات',
+    role: 'الدور:',
+    location: 'الموقع:',
+    date: 'التاريخ:',
+    boqQty: 'كمية المقايسة:',
+    netBoq: 'التكلفة المباشرة الصافية / وحدة',
+    netBoqSub: 'لا يشمل مصاريف المقاول الرئيسي والضريبة المستردة',
     netEng: 'التكلفة المباشرة للوحدة الهندسية',
-    totalProj: 'إجمالي التكلفة المباشرة لكامل الكمية',
+    totalProj: 'إجمالي التكلفة المباشرة',
+    envelopeLbl: 'النطاق السوقي:',
     recVat: 'ضريبة القيمة المضافة المستردة (معزولة)',
-    cashOutlay: 'إجمالي التدفق النقدي شامل الضريبة',
-    noRecVat: 'معفاة / غير خاضعة لضريبة مدخلات مستردة',
-    sec1Title: '1. المدخلات الأولية المعتمدة وبناء السعر (صافية بدون ضريبة)',
-    sec1Sub: 'يمكنك تعديل أو تصفير أي سعر أو سكن أو مواصلات أو سهرة أو إنتاجية أو التبديل بين الأدنى والمتوسط والأعلى.',
-    siteRemote: 'موقع ناءٍ (كامل الأعباء)',
-    siteInCity: 'موقع داخلي (بدون سكن)',
-    siteUrban: 'موقع حضري قريب',
-    execTitle: 'مقارنة أسلوب التنفيذ (مقاول باطن مقابل عمالة الشركة الذاتية)',
+    cashOutlay: 'إجمالي التدفق النقدي:',
+    noRecVat: 'بدون ضريبة قيمة مضافة مستردة',
+    inhouseKpi: 'وفر التنفيذ المباشر',
+    inhouseKpiPrem: 'فارق التنفيذ المباشر',
+    marginsKpi: 'هوامش الموردين والباطن المضمنة',
+    viz2d: 'مقطع معماري 2D',
+    viz3d: 'مجسم تفصيلي 3D',
+    peelOff: 'فصل هامش مقاول الباطن',
+    peelOn: 'تم فصل هامش الباطن',
+    peelNoteOff: 'اضغط على أي قطاع للتفاصيل',
+    peelNoteOn: 'تم فصل هامش الباطن',
+    execTitle: 'مقارنة أسلوب التنفيذ',
     execInsLbl: 'تأمينات العمالة الدائمة',
-    execSubLbl: 'مقاول باطن مصنعيات',
-    execInhLbl: 'عمالة الشركة الذاتية',
-    execSavLbl: 'صافي الوفر بالتنفيذ الذاتي',
-    execPremLbl: 'زيادة التكلفة بالتنفيذ الذاتي',
-    execSubNote: 'شامل تأمينات المقاولات والتمويل والهامش',
-    execInhNote: 'تأمينات دائمة على الأجور الأساسية (بدون السهرات والبدلات)',
-    bpTitle: 'حساسية الكميات واقتصاديات الحجم (تأثير البنود الثابتة)',
-    bpSmall: 'كمية صغيرة (25%)',
-    bpBase: 'الكمية المعتمدة (100%)',
-    bpLarge: 'كمية كبيرة (250%)',
-    rngLow: 'الأدنى',
-    rngMean: 'المتوسط المعتمد',
-    rngHigh: 'الأعلى',
-    tblMat: 'أولاً: الخامات الأساسية وإكسسوارات التثبيت والمستهلكات',
-    tblCrew: 'ثانياً: طواقم العمالة وساعات الإنتاج الصافية بالموقع والإنتاجية',
-    tblBurden: 'ثالثاً: السكن والمواصلات والإعاشة ومهمات السلامة والسهرات (قابلة للتعديل أو التصفير)',
-    tblEquip: 'رابعاً: المعدات والشدات (مرات الاستخدام) ونولون النقل واختبارات المعمل',
-    tblLevies: 'خامساً: الأعباء النظامية والتمويلية وهامش مقاول الباطن',
+    execSubLbl: 'مقاول باطن متخصص',
+    execInhLbl: 'تنفيذ ذاتي مباشر',
+    execSavLbl: 'صافي الوفر للوحدة',
+    execPremLbl: 'زيادة التنفيذ الذاتي',
+    bpTitle: 'نقاط اقتصاديات الحجم',
+    bpSmall: 'صغير 25%',
+    bpBase: 'أساسي 100%',
+    bpLarge: 'كبير 250%',
+    sec1Title: 'دفتر مدخلات السعر الأولية',
+    sec1Sub: 'عدّل أي بند أو غيّر بدائل أعباء الموقع والنطاق السوقي لإعادة حساب المؤشرات فوراً بدون أي فرق حسابي.',
+    siteRemote: 'نائي',
+    siteInCity: 'داخل المدينة',
+    siteUrban: 'كثافة حضرية',
+    rngLow: 'أدنى',
+    rngMean: 'متوسط',
+    rngHigh: 'أقصى',
+    tblMat: 'الخامات الأساسية وإكسسوارات التثبيت والمستهلكات',
+    tblCrew: 'طواقم العمالة وساعات الإنتاج الصافية بالموقع',
+    tblBurden: 'أعباء الموقع والسكن والمواصلات والسهرات',
+    tblEquip: 'المعدات والشدات والنقل والاختبارات',
+    tblLevies: 'الأعباء النظامية وهامش مقاول الباطن',
     colItem: 'البند / المدخل الأولي',
     colUnit: 'الوحدة',
     colRange: 'نطاق السوق',
@@ -965,7 +1961,6 @@ const I18N = {{
     colPct: 'النسبة %',
     fixedTariff: 'سعر موحد',
     reusesLbl: 'مرات استخدام',
-    outputLbl: 'إنتاجية/يوم',
     payloadLbl: 'حمولة النقلة',
     unloadLbl: 'تعتيق النقلة',
     netHrsLbl: 'ساعة إنتاج صافية من',
@@ -976,67 +1971,79 @@ const I18N = {{
     mealLbl: 'وجبة السهرة',
     convStepHdr: 'التحويل لوحدة المقايسة وإجمالي الكمية',
     lotLbl: 'مقطوعية موزعة على الكمية',
-    sec2Title: '2. خطوات بناء السعر بالمعادلات المتسلسلة',
-    sec2Sub: 'تتحدث المعادلات تلقائياً فور تعديل أو تصفير أي مدخل أعلاه.',
-    stepPrefix: 'الخطوة',
-    drwAudit: 'بوابة التدقيق الهندسي ومطابقة نطاق السوق',
-    drwSens: 'تحليل الحساسية لتغير الأسعار (-10% / +10% / +20%)',
-    drwSrc: 'سجل المصادر والمراجع السعرية',
+    sec2Title: 'معادلات الحساب المتسلسلة (فرق 0.00)',
+    gaugeTitle: 'النطاق السوقي وبوابة التدقيق',
+    auditPassBadge: 'AUDIT PASS',
+    auditReviewBadge: 'AUDIT REVIEW',
+    auditChecksToggle: 'فحوصات التدقيق الهندسي',
+    sensTitle: 'حساسية أسعار الخامات (-10% / +10% / +20%)',
+    sensAllToggle: 'عرض جميع محركات الحساسية',
+    sensMatLbl: 'خامات',
+    srcTitle: 'سجل مصادر الأسعار الموثقة',
+    srcAllToggle: 'عرض جميع المصادر الموثقة',
     pass: 'مطابق',
     review: 'مراجعة',
-    mktRange: 'نطاق السوق المرجعي المستقل',
     driver: 'المحرك السعري',
     srcItem: 'البند / المدخل',
-    srcConf: 'درجة الموثوقية',
+    srcConf: 'الموثوقية',
     srcDate: 'التاريخ',
     srcUrl: 'المصدر المرجعي',
     ftrAttrPrefix: {_safe_embed_json(ftr_prefix_ar)},
     ftrNote: {_safe_embed_json(ftr_note_ar)},
   }},
   en: {{
-    brandTag: 'First-Principles Engineering Rate Build-Up',
-    themeSys: 'System',
-    themeLight: 'Light',
-    themeDark: 'Dark',
-    reset: 'Reset',
-    print: 'Print / PDF',
-    role: 'Role',
-    location: 'Location',
-    date: 'Date',
-    boqQty: 'BOQ Quantity',
-    spec: 'Specification',
-    netBoq: 'Net Direct Cost per BOQ Unit',
-    netBoqSub: 'Excludes Asker OH&P and recoverable VAT',
-    netEng: 'Net Direct Cost per Engineering Unit',
-    totalProj: 'Total Direct Cost for Full Quantity',
+    brandTag: 'First-Principles Rate Build-Up',
+    printPdf: 'Print PDF',
+    kickerPrefix: 'OFFLINE INTERACTIVE REPORT',
+    gatePass: 'Audit Pass',
+    gateReview: 'Audit Review',
+    switchLang: 'Switch language',
+    toggleTheme: 'Toggle light or dark mode',
+    reset: 'Reset inputs',
+    role: 'Role:',
+    location: 'Location:',
+    date: 'Date:',
+    boqQty: 'BOQ Quantity:',
+    netBoq: 'Net Direct Cost / BOQ Unit',
+    netBoqSub: 'Excludes Asker OH&P & recoverable VAT',
+    netEng: 'Net Direct Cost / Engineering Unit',
+    totalProj: 'Total Project Direct Cost',
+    envelopeLbl: 'Envelope:',
     recVat: 'Recoverable VAT (Isolated)',
-    cashOutlay: 'Cash Outlay Incl. VAT',
+    cashOutlay: 'Gross Cash Outlay:',
     noRecVat: 'Zero recoverable VAT isolated',
-    sec1Title: '1. Approved Primary Inputs & Rate Build-Up (Net Ex-VAT)',
-    sec1Sub: 'Edit or zero out any rate, housing, shuttle, overtime, productivity, or reuse count, or switch Min / Mean / Max.',
-    siteRemote: 'Remote Site (Full Burden)',
-    siteInCity: 'In-City (No Housing)',
-    siteUrban: 'Urban Site (Bare Crew)',
-    execTitle: 'Execution Method Comparison (Subcontractor vs. In-House Direct Labor)',
-    execInsLbl: 'In-House Payroll Ins.',
-    execSubLbl: 'Labor-Only Subcontractor',
+    inhouseKpi: 'In-House Direct Saving',
+    inhouseKpiPrem: 'In-House Cost Variance',
+    marginsKpi: 'Embedded Upstream Margins',
+    viz2d: '2D Architectural Section',
+    viz3d: '3D Isometric Cutaway',
+    peelOff: 'Peel Subcon Margin',
+    peelOn: 'Subcon Margin Peeled',
+    peelNoteOff: 'Click ring or pillar to inspect',
+    peelNoteOn: 'P6 Peeled',
+    execTitle: 'Execution Method Comparison',
+    execInsLbl: 'Permanent Payroll Ins.',
+    execSubLbl: 'Specialist Subcontractor',
     execInhLbl: 'In-House Direct Labor',
-    execSavLbl: 'Net In-House Saving',
+    execSavLbl: 'Net Unit Saving',
     execPremLbl: 'Net In-House Premium',
-    execSubNote: 'Incl. contracting levies, financing & margin',
-    execInhNote: 'Permanent payroll insurance on base wages (excl. OT & allowances)',
-    bpTitle: 'Quantity Breakpoints & Economies of Scale (Fixed-Cost Impact)',
-    bpSmall: 'Small Batch (25%)',
-    bpBase: 'Baseline Qty (100%)',
-    bpLarge: 'Large Volume (250%)',
+    bpTitle: 'Economies of Scale Breakpoints',
+    bpSmall: 'Small 25%',
+    bpBase: 'Base 100%',
+    bpLarge: 'Large 250%',
+    sec1Title: 'First-Principles Rate Ledger',
+    sec1Sub: 'Edit any rate or switch site burden and market presets to recalculate all KPIs with zero arithmetic variance.',
+    siteRemote: 'Remote',
+    siteInCity: 'In-City',
+    siteUrban: 'Urban',
     rngLow: 'Min',
-    rngMean: 'Approved Mean',
+    rngMean: 'Mean',
     rngHigh: 'Max',
-    tblMat: 'A. Core Materials, Trade Fixings & Consumables',
-    tblCrew: 'B. Labor Crews, Net Site Hours & Daily Productivity',
-    tblBurden: 'C. Crew Housing, Shuttle, Subsistence, PPE & Overtime (Editable / Zeroable)',
-    tblEquip: 'D. Equipment, Formwork Reuses, Freight Trips & Lab QC',
-    tblLevies: 'E. Statutory Levies, Financing & Subcontractor Margin',
+    tblMat: 'Primary Materials, Fixings & Consumables',
+    tblCrew: 'Site Installation Crews & Productivity',
+    tblBurden: 'Site Burden, Housing, Transport & Overtime',
+    tblEquip: 'Equipment, Formwork Reuses, Freight & QC',
+    tblLevies: 'Statutory Levies & Subcontractor Margin',
     colItem: 'Primary Input',
     colUnit: 'Unit',
     colRange: 'Market Range',
@@ -1055,7 +2062,6 @@ const I18N = {{
     colPct: 'Rate %',
     fixedTariff: 'Single rate',
     reusesLbl: 'reuses',
-    outputLbl: 'output/day',
     payloadLbl: 'payload/trip',
     unloadLbl: 'unloading/trip',
     netHrsLbl: 'net hrs of',
@@ -1066,15 +2072,18 @@ const I18N = {{
     mealLbl: 'evening meal',
     convStepHdr: 'BOQ Unit Conversion & Full Quantity Total',
     lotLbl: 'Amortized across BOQ qty',
-    sec2Title: '2. Step-by-Step Calculation Equations',
-    sec2Sub: 'Equations recalculate live whenever any input above changes.',
-    stepPrefix: 'Step',
-    drwAudit: 'Engineering Verification Audit & Market Range',
-    drwSens: 'Price Sensitivity Analysis (-10% / +10% / +20%)',
-    drwSrc: 'Reference Sources & Provenance Ledger',
+    sec2Title: 'Sequential Calculation Equations (0.00 Variance)',
+    gaugeTitle: 'Market Range & Audit Gate',
+    auditPassBadge: 'AUDIT PASS',
+    auditReviewBadge: 'AUDIT REVIEW',
+    auditChecksToggle: 'Verification Checks',
+    sensTitle: 'Material Price Sensitivity (-10% / +10% / +20%)',
+    sensAllToggle: 'All Sensitivity Drivers',
+    sensMatLbl: 'Mat.',
+    srcTitle: 'Verified Price Sources Register',
+    srcAllToggle: 'All Verified Sources',
     pass: 'PASS',
     review: 'REVIEW',
-    mktRange: 'Independent Market Reference Range',
     driver: 'Cost Driver',
     srcItem: 'Stage / Input',
     srcConf: 'Confidence',
@@ -1864,7 +2873,6 @@ function computeGraphState(curState) {{
         totalNonRecTaxSc += tamtSc;
         const tConf = st.tax.confidence || 'official_index';
         confTotalsSc[tConf] = (confTotalsSc[tConf] || 0n) + tamtSc;
-
         const baseWork = scaledToNum2(mulScaled(tbaseSc, scaleToWorkSc));
         const tWork = scaledToNum2(mulScaled(tamtSc, scaleToWorkSc));
         const pctTxt = fmtFlex(Number(st.tax.pct) * 100);
@@ -1956,6 +2964,7 @@ function computeGraphState(curState) {{
         titleEn: pDef.en,
         amountWork: pWorkSum,
         amountBoq: scaledToNum2(pBoqSc),
+        items: pEnts.map((e) => ({{ titleAr: e.titleAr, titleEn: e.titleEn, amountWork: e.amountWork, amountBoq: scaledToNum2(e.amountBoqSc) }})),
       }});
     }});
     rawEntries.filter((e) => !PILLAR_DEFS[e.pillar]).forEach((ent) => {{
@@ -2177,19 +3186,65 @@ function computeLiveBreakpoints(curState, baseRes) {{
   return out;
 }}
 
-function applyTheme(pref) {{
-  themePref = pref;
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  root.setAttribute('data-theme', pref);
-  if (pref === 'light' || pref === 'dark') {{
-    root.setAttribute('data-resolved-theme', pref);
-  }} else {{
-    const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    root.setAttribute('data-resolved-theme', isDark ? 'dark' : 'light');
+function detectAssemblyKind(proj, stages) {{
+  const parts = [proj.item_name || '', proj.specification_summary || ''];
+  (stages || []).forEach((st) => {{
+    parts.push(st.name || '');
+    (st.components || []).slice(0, 6).forEach((c) => parts.push(c.name || ''));
+  }});
+  const blob = parts.join(' ').toLowerCase();
+  if (/(curtain\\s*wall|facade|glazing|mullion|dgu|low-e|aluminum\\s*billet|واجهة|واجهات|زجاج|ألومنيوم|ستائرية)/.test(blob)) {{
+    return 'curtain_wall';
   }}
-  document.querySelectorAll('[data-theme-btn]').forEach((b) => {{
-    b.classList.toggle('active', b.getAttribute('data-theme-btn') === pref);
+  if (/(concrete|blinding|slab|foundation|screed|rebar|formwork|cement|خرسانة|نظافة|فرشة|بلاطة|صب|أسمنت|مسلح|أساسات)/.test(blob)) {{
+    return 'concrete';
+  }}
+  if (/(hvac|duct|chiller|pipe|piping|cable|switchgear|conduit|mep|sprinkler|pump|مواسير|تكييف|كابل|كهرباء|صرف|مضخة|حريق)/.test(blob)) {{
+    return 'mep';
+  }}
+  return 'universal';
+}}
+
+function stripPillarPrefix(title) {{
+  return String(title || '')
+    .replace(/^Pillar\\s*\\d+\\s*[:\\-]\\s*/i, '')
+    .replace(/^المحور\\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|\\d+)\\s*[:\\-]\\s*/i, '')
+    .trim();
+}}
+
+function buildVisualLayers(res) {{
+  if (res.livePillars && res.livePillars.length > 0) {{
+    return res.livePillars.map((p) => {{
+      const topItems = (p.items || []).slice().sort((a, b) => b.amountBoq - a.amountBoq).slice(0, 4);
+      return {{
+        idx: p.pillar,
+        code: `P${{p.pillar}}`,
+        titleAr: stripPillarPrefix(p.titleAr),
+        titleEn: stripPillarPrefix(p.titleEn),
+        amountBoq: p.amountBoq,
+        amountWork: p.amountWork,
+        isSubconLayer: p.pillar === 6,
+        topItems,
+      }};
+    }});
+  }}
+  return (res.computedStages || []).slice(0, 6).map((st, idx) => {{
+    const topItems = (st.comps || []).slice().sort((a, b) => b.cost - a.cost).slice(0, 4).map((c) => ({{
+      titleAr: sanitizeRtlText(c.name),
+      titleEn: c.name,
+      amountWork: c.costWork,
+      amountBoq: c.cost,
+    }}));
+    return {{
+      idx: idx + 1,
+      code: `S${{idx + 1}}`,
+      titleAr: sanitizeRtlText(st.name),
+      titleEn: st.name,
+      amountBoq: st.stageNet,
+      amountWork: st.stageWork,
+      isSubconLayer: idx === (res.computedStages.length - 1) && Number(st.marginAmt || 0) > 0,
+      topItems,
+    }};
   }});
 }}
 
@@ -2204,6 +3259,361 @@ function formatRangeBadge(low, high, cur, t) {{
   return `<span class="range-pill"><bdi dir="ltr">${{fmt(low)}} - ${{fmt(high)}}</bdi> <span>${{escHtml(curDisp)}}</span></span>`;
 }}
 
+function renderAssemblySection2D(kind, layers, activeIdx) {{
+  const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
+  const op = (list) => (list.includes(activeIdx) ? '1' : '0.45');
+
+  if (kind === 'curtain_wall') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Curtain Wall Cross Section">
+        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · 55MM STICK + 6+12+6MM LOW-E</text>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([2, 3, 4])}}">
+          <rect x="20" y="96" width="100" height="48" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-ink" stroke-width="1.5"/>
+          <path d="M120 112 L162 112 L162 126 L120 126" fill="none" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+          <text x="24" y="160" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-muted">SLAB + HDG BRACKET</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
+          <rect x="162" y="42" width="46" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <rect x="208" y="88" width="14" height="84" fill="currentColor" class="svg-accent" fill-opacity="0.52"/>
+          <rect x="222" y="42" width="22" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 5])}}">
+          <rect x="226" y="46" width="8" height="168" fill="currentColor" class="svg-cobalt" fill-opacity="0.55"/>
+          <rect x="242" y="46" width="8" height="168" fill="currentColor" class="svg-cobalt" fill-opacity="0.35"/>
+          <line x1="256" y1="130" x2="296" y2="130" stroke="currentColor" class="svg-cobalt" stroke-width="1.5"/>
+          <text x="302" y="134" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-cobalt">6+12+6 IGU</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
+          <rect x="154" y="34" width="102" height="192" rx="6" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="154" y="246" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'concrete') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plain Concrete Blinding Cross Section">
+        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · 100MM PLAIN CONCRETE BLINDING</text>
+        <!-- Compacted Subgrade -->
+        <rect x="24" y="170" width="244" height="38" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <text x="34" y="193" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-muted">COMPACTED SUBGRADE</text>
+        <!-- 200um PE Membrane (P2) -->
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([1, 2])}}">
+          <line x1="48" y1="164" x2="264" y2="164" stroke="currentColor" class="svg-cobalt" stroke-width="3" stroke-linecap="round"/>
+          <line x1="264" y1="164" x2="294" y2="164" stroke="currentColor" class="svg-cobalt" stroke-width="1.2"/>
+          <text x="298" y="167" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-cobalt">200µm PE</text>
+        </g>
+        <!-- Concrete Slab Lift (P1) -->
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 4])}}">
+          <rect x="64" y="92" width="194" height="70" fill="currentColor" fill-opacity="0.14" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <polygon points="94,114 104,106 108,120" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <polygon points="154,140 166,130 169,144" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <polygon points="212,116 222,108 225,122" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <circle cx="130" cy="138" r="2.2" fill="currentColor" class="svg-muted"/>
+          <circle cx="188" cy="112" r="2.2" fill="currentColor" class="svg-muted"/>
+          <line x1="258" y1="126" x2="294" y2="126" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="298" y="129" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-ink">C20 MIX</text>
+        </g>
+        <!-- Timber Edge Formwork & Plant (P3) -->
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3])}}">
+          <rect x="46" y="88" width="18" height="76" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="30" y1="170" x2="46" y2="120" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+          <text x="24" y="70" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-accent">EDGE FORM</text>
+        </g>
+        <!-- Curing & Screed Top Plane (P4/P5) -->
+        <g class="svg-hit" data-select-layer="${{pick(4)}}" opacity="${{op([4, 5])}}">
+          <line x1="64" y1="84" x2="258" y2="84" stroke="currentColor" class="svg-cobalt" stroke-width="2" stroke-dasharray="6 3"/>
+          <line x1="258" y1="84" x2="294" y2="84" stroke="currentColor" class="svg-cobalt" stroke-width="1.2"/>
+          <text x="298" y="87" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-cobalt">7D CURING</text>
+        </g>
+        <!-- Subcon Envelope (P6) -->
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
+          <rect x="38" y="78" width="234" height="136" rx="6" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="38" y="242" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'mep') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D MEP Insulated Riser Cross Section">
+        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · INSULATED MEP CONDUIT ASSEMBLY</text>
+        <rect x="64" y="34" width="160" height="18" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3])}}">
+          <line x1="144" y1="52" x2="144" y2="86" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <path d="M90 144 A54 54 0 0 0 198 144" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <circle cx="144" cy="140" r="48" fill="currentColor" class="svg-accent" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <circle cx="144" cy="140" r="32" fill="currentColor" class="svg-cobalt" fill-opacity="0.28" stroke="currentColor" stroke-width="2"/>
+          <circle cx="144" cy="140" r="21" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.4"/>
+          <line x1="176" y1="140" x2="256" y2="140" stroke="currentColor" class="svg-cobalt" stroke-width="1.4"/>
+          <text x="262" y="144" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-cobalt">CORE RISER</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
+          <text x="72" y="242" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  const radii = [28, 44, 60, 76, 90, 104];
+  const shown = layers.slice(0, 6);
+  const rings = shown.slice().reverse().map((lay, revIdx) => {{
+    const idx = shown.length - 1 - revIdx;
+    const r = radii[Math.min(idx, radii.length - 1)];
+    const on = lay.idx === activeIdx;
+    return `<circle class="svg-hit ${{on ? 'svg-accent' : 'svg-ink'}}" data-select-layer="${{lay.idx}}" cx="146" cy="132" r="${{r}}" fill="none" stroke="currentColor" stroke-width="${{on ? 2.2 : 1.1}}" opacity="${{on ? '1' : '0.45'}}"/>`;
+  }}).join('');
+  const labels = shown.map((lay, idx) => {{
+    const y = 52 + idx * 32;
+    const on = lay.idx === activeIdx;
+    return `<g class="svg-hit" data-select-layer="${{lay.idx}}"><text x="268" y="${{y}}" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}">${{escHtml(lay.code)}}</text></g>`;
+  }}).join('');
+  return `
+    <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Concentric Cost Anatomy">
+      <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · CONCENTRIC COST ANATOMY</text>
+      ${{rings}}
+      <circle cx="146" cy="132" r="5" fill="currentColor" class="svg-accent"/>
+      ${{labels}}
+    </svg>
+  `;
+}}
+
+function render3DCutawaySvg(kind, layers, activeIdx) {{
+  const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
+  if (kind === 'curtain_wall') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="3D Isometric Curtain Wall Cutaway">
+        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">3D ISOMETRIC CUTAWAY ASSEMBLY</text>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}">
+          <polygon points="85,185 215,232 215,72 85,35" fill="currentColor" class="svg-cobalt" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/>
+          <polygon points="215,232 325,182 325,38 215,72" fill="currentColor" class="svg-cobalt" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}">
+          <line x1="85" y1="110" x2="215" y2="152" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <line x1="215" y1="152" x2="325" y2="110" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <line x1="150" y1="53" x2="150" y2="208" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+          <line x1="270" y1="55" x2="270" y2="207" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" style="${{peelMarginActive ? 'transform:translate(10px,-12px);opacity:0.42;' : ''}}">
+          <polygon points="85,35 215,72 325,38 195,12" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.4" stroke-dasharray="5 3"/>
+        </g>
+        <text x="88" y="248" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'IN-HOUSE / P6 PEELED VIEW' : 'FULL SUBCON BUILD-UP'}}</text>
+      </svg>
+    `;
+  }}
+
+  const shown = layers.slice(0, 6);
+  const stepY = shown.length <= 4 ? 38 : 30;
+  const baseY = 212;
+  const slabs = shown.map((lay, idx) => {{
+    const y = baseY - idx * stepY;
+    const on = lay.idx === activeIdx;
+    const peeled = Boolean(lay.isSubconLayer && peelMarginActive);
+    const lift = peeled ? -14 : (on ? -6 : 0);
+    const cls = peeled ? 'svg-success' : (on ? 'svg-accent' : (idx === 0 ? 'svg-cobalt' : 'svg-ink'));
+    return `
+      <g class="svg-hit" data-select-layer="${{lay.idx}}" style="transform:translateY(${{lift}}px);opacity:${{peeled ? 0.35 : (on ? 1 : 0.72)}};">
+        <polygon points="150,${{y - 24}} 246,${{y}} 150,${{y + 24}} 54,${{y}}" fill="currentColor" class="${{cls}}" fill-opacity="${{on ? 0.24 : 0.12}}" stroke="currentColor" stroke-width="${{on ? 1.8 : 1.1}}" ${{peeled ? 'stroke-dasharray="4 3"' : ''}}/>
+        <line x1="252" y1="${{y}}" x2="278" y2="${{y}}" stroke="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}" stroke-width="1.1"/>
+        <text x="284" y="${{y + 3}}" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peeled ? 'svg-success' : (on ? 'svg-accent' : 'svg-muted')}}">${{escHtml(lay.code)}}</text>
+      </g>
+    `;
+  }}).join('');
+  return `
+    <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;overflow:visible;" role="img" aria-label="3D Isometric Layer Cutaway">
+      <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">3D ISOMETRIC CUTAWAY LAYERS</text>
+      ${{slabs}}
+      <text x="54" y="250" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'IN-HOUSE / P6 PEELED VIEW' : 'FULL BUILD-UP LAYERS'}}</text>
+    </svg>
+  `;
+}}
+
+function updateIndicators() {{
+  if (typeof document === 'undefined') return;
+  const sync = (listId, indId, selector) => {{
+    const list = document.getElementById(listId);
+    const ind = document.getElementById(indId);
+    if (!list || !ind || list.style.display === 'none') return;
+    const el = list.querySelector(selector);
+    if (!el) return;
+    const lr = list.getBoundingClientRect();
+    const tr = el.getBoundingClientRect();
+    if (lr.width === 0 || tr.width === 0) return;
+    ind.style.transform = `translateX(${{Math.round(tr.left - lr.left)}}px)`;
+    ind.style.width = `${{Math.round(tr.width)}}px`;
+  }};
+  sync('diag-tablist', 'diag-tab-indicator', '.seg-btn.active');
+  sync('site-preset-group', 'burden-tab-indicator', '.seg-btn.active');
+  sync('range-tablist', 'range-tab-indicator', '.seg-btn.active');
+}}
+
+function renderVisualStage(res) {{
+  if (typeof document === 'undefined') return;
+  const diagWell = document.getElementById('diagram-well');
+  const donutWell = document.getElementById('donut-well');
+  const inspTitle = document.getElementById('inspector-title');
+  const inspTotal = document.getElementById('inspector-total');
+  const inspItems = document.getElementById('inspector-items');
+  const peelNote = document.getElementById('peel-status-note');
+  const pillarStrip = document.getElementById('pillar-cards');
+  if (!diagWell || !donutWell) return;
+
+  const t = I18N[uiLang] || I18N.en;
+  const isAr = uiLang === 'ar';
+  const proj = state.project || {{}};
+  const cur = String(proj.target_currency || '');
+  const unit = String(proj.item_unit || 'unit');
+  const engUnit = String(proj.engineering_unit || unit);
+  const engFactor = Number(proj.engineering_to_boq_factor || 1);
+  const hasConv = Math.abs(engFactor - 1) > 1e-9;
+  const boqRateDisp = fmtRateUnit(cur, unit, uiLang);
+  const engRateDisp = fmtRateUnit(cur, engUnit, uiLang);
+
+  const layers = buildVisualLayers(res);
+  if (layers.length === 0) {{
+    diagWell.innerHTML = '';
+    donutWell.innerHTML = '';
+    return;
+  }}
+  if (!layers.some((l) => l.idx === activeLayerIdx)) {{
+    activeLayerIdx = layers[0].idx;
+  }}
+
+  const subconLayer = layers.find((l) => l.isSubconLayer);
+  const p6Boq = subconLayer ? subconLayer.amountBoq : 0;
+  const displayNet = (peelMarginActive && p6Boq > 0) ? Math.max(0, round2(res.runningNet - p6Boq)) : res.runningNet;
+  const activeLayer = layers.find((l) => l.idx === activeLayerIdx) || layers[0];
+  const assemblyKind = detectAssemblyKind(proj, state.stages);
+
+  document.querySelectorAll('[data-viz-mode]').forEach((b) => {{
+    const on = b.getAttribute('data-viz-mode') === vizMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  }});
+
+  const peelBtn = document.getElementById('btn-peel-margin');
+  const peelLbl = document.getElementById('peel-label');
+  if (peelBtn && peelLbl) {{
+    if (p6Boq > 0 || res.liveExecCmp) {{
+      peelBtn.style.display = 'inline-flex';
+      peelBtn.setAttribute('aria-pressed', peelMarginActive ? 'true' : 'false');
+      peelLbl.textContent = peelMarginActive ? t.peelOn : t.peelOff;
+    }} else {{
+      peelBtn.style.display = 'none';
+    }}
+  }}
+
+  // 1. Diagram Well (2D Architectural Section or 3D Isometric Cutaway)
+  diagWell.innerHTML = vizMode === '2d'
+    ? renderAssemblySection2D(assemblyKind, layers, activeLayer.idx)
+    : render3DCutawaySvg(assemblyKind, layers, activeLayer.idx);
+
+  // 2. Concentric Cost Ring Donut
+  const colors = ['#D97757', '#C45C3A', '#9E9890', '#78716C', '#7CA6D4', '#E59A5E'];
+  const r = 64;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+  const segs = layers.map((lay, idx) => {{
+    const val = (peelMarginActive && lay.isSubconLayer) ? 0 : lay.amountBoq;
+    const pct = displayNet > 0 ? val / displayNet : 0;
+    const len = pct * c;
+    const dash = `${{len.toFixed(2)}} ${{(c - len).toFixed(2)}}`;
+    const isAct = lay.idx === activeLayer.idx;
+    const seg = `<circle class="svg-hit" data-select-layer="${{lay.idx}}" cx="88" cy="88" r="${{r}}" fill="none" stroke="${{colors[idx % colors.length]}}" stroke-width="${{isAct ? 18 : 13}}" stroke-dasharray="${{dash}}" stroke-dashoffset="${{(-offset).toFixed(2)}}"/>`;
+    offset += len;
+    return seg;
+  }}).join('');
+
+  donutWell.innerHTML = `
+    <svg viewBox="0 0 176 176" style="width:176px;height:176px;display:block;transform:rotate(-90deg);" role="img" aria-label="Cost pillar ring">
+      <circle cx="88" cy="88" r="${{r}}" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="13"/>
+      ${{segs}}
+    </svg>
+  `;
+  if (peelNote) {{
+    peelNote.className = `peel-note mono${{peelMarginActive ? ' active' : ''}}`;
+    peelNote.textContent = peelMarginActive && p6Boq > 0
+      ? `${{t.peelNoteOn}} (-${{fmt(p6Boq)}} ${{boqRateDisp}})`
+      : t.peelNoteOff;
+  }}
+
+  // 3. Active Pillar Inspector
+  const actValBoq = (peelMarginActive && activeLayer.isSubconLayer) ? 0 : activeLayer.amountBoq;
+  const actValWork = (peelMarginActive && activeLayer.isSubconLayer) ? 0 : activeLayer.amountWork;
+  if (inspTitle) {{
+    inspTitle.textContent = `${{activeLayer.code}} · ${{isAr ? activeLayer.titleAr : activeLayer.titleEn}}`;
+  }}
+  if (inspTotal) {{
+    inspTotal.innerHTML = hasConv
+      ? `<div><bdi dir="ltr">${{fmt(actValBoq)}}</bdi> ${{escHtml(boqRateDisp)}}</div><div style="font-size:11px;color:var(--fg-muted);"><bdi dir="ltr">${{fmt(actValWork)}}</bdi> ${{escHtml(engRateDisp)}}</div>`
+      : `<bdi dir="ltr">${{fmt(actValBoq)}}</bdi> ${{escHtml(boqRateDisp)}}`;
+  }}
+  if (inspItems) {{
+    inspItems.innerHTML = (activeLayer.topItems || []).map((it) => {{
+      const v = (peelMarginActive && activeLayer.isSubconLayer) ? 0 : it.amountBoq;
+      return `
+        <div class="inspector-row">
+          <span class="inspector-row-name" dir="auto">${{escHtml(isAr ? it.titleAr : it.titleEn)}}</span>
+          <span class="inspector-row-val mono" dir="ltr">${{fmt(v)}}</span>
+        </div>
+      `;
+    }}).join('');
+  }}
+
+  // 4. Bottom 6-Pillar Hairline Strip
+  if (pillarStrip) {{
+    pillarStrip.style.display = 'grid';
+    pillarStrip.innerHTML = layers.map((lay) => {{
+      const valBoq = (peelMarginActive && lay.isSubconLayer) ? 0 : lay.amountBoq;
+      const valWork = (peelMarginActive && lay.isSubconLayer) ? 0 : lay.amountWork;
+      const pct = displayNet > 0 ? (valBoq / displayNet) * 100 : 0;
+      const isAct = lay.idx === activeLayer.idx;
+      const isPeeled = peelMarginActive && lay.isSubconLayer;
+      return `
+        <button type="button" class="pillar-cell${{isAct ? ' active' : ''}}${{isPeeled ? ' peeled' : ''}}" data-pillar-card="${{lay.idx}}">
+          <div class="pillar-cell-top mono">
+            <span class="pillar-cell-code">${{escHtml(lay.code)}}</span>
+            <span>${{pct.toFixed(2)}}%</span>
+          </div>
+          <div class="pillar-cell-val mono" dir="ltr">${{fmt(valBoq)}}</div>
+          ${{hasConv ? `<div class="pillar-cell-sub mono" dir="ltr">${{fmt(valWork)}} / ${{escHtml(fmtUnit(engUnit, uiLang))}}</div>` : ''}}
+          <div class="pillar-cell-name">${{escHtml(isAr ? lay.titleAr : lay.titleEn)}}</div>
+        </button>
+      `;
+    }}).join('');
+    pillarStrip.querySelectorAll('[data-pillar-card]').forEach((btn) => {{
+      btn.addEventListener('click', () => {{
+        activeLayerIdx = Number(btn.getAttribute('data-pillar-card'));
+        renderVisualStage(res);
+      }});
+    }});
+  }}
+
+  [diagWell, donutWell].forEach((host) => {{
+    host.querySelectorAll('[data-select-layer]').forEach((el) => {{
+      el.addEventListener('click', () => {{
+        const idx = Number(el.getAttribute('data-select-layer'));
+        if (Number.isFinite(idx) && idx !== activeLayerIdx) {{
+          activeLayerIdx = idx;
+          renderVisualStage(res);
+        }}
+      }});
+    }});
+  }});
+
+  if (typeof requestAnimationFrame !== 'undefined') {{
+    requestAnimationFrame(updateIndicators);
+  }}
+}}
+
+let lastComputedRes = null;
+
 function renderAll() {{
   if (typeof document === 'undefined') return;
   const t = I18N[uiLang] || I18N.en;
@@ -2212,29 +3622,36 @@ function renderAll() {{
   document.documentElement.dir = isAr ? 'rtl' : 'ltr';
 
   document.getElementById('lbl-brand-tag').textContent = t.brandTag;
-  document.getElementById('btn-theme-sys').textContent = t.themeSys;
-  document.getElementById('btn-theme-light').textContent = t.themeLight;
-  document.getElementById('btn-theme-dark').textContent = t.themeDark;
-  document.getElementById('btn-reset').textContent = t.reset;
-  document.getElementById('btn-print').textContent = t.print;
+  document.getElementById('lbl-print-pdf').textContent = t.printPdf;
+  document.getElementById('lang-toggle-label').textContent = isAr ? 'EN' : 'AR';
+
+  const setTip = (id, label) => {{
+    const el = document.getElementById(id);
+    if (el) {{ el.setAttribute('aria-label', label); el.setAttribute('title', label); }}
+  }};
+  setTip('lang-toggle-btn', t.switchLang);
+  setTip('theme-toggle-btn', t.toggleTheme);
+  setTip('btn-reset', t.reset);
+
+  document.getElementById('btn-viz-2d').textContent = t.viz2d;
+  document.getElementById('btn-viz-3d').textContent = t.viz3d;
   document.getElementById('sec1-title').textContent = t.sec1Title;
   document.getElementById('sec1-sub').textContent = t.sec1Sub;
   document.getElementById('btn-rng-low').textContent = t.rngLow;
   document.getElementById('btn-rng-mean').textContent = t.rngMean;
   document.getElementById('btn-rng-high').textContent = t.rngHigh;
   document.getElementById('sec2-title').textContent = t.sec2Title;
-  document.getElementById('sec2-sub').textContent = t.sec2Sub;
+
   const ftrAttrEl = document.getElementById('ftr-attr');
   if (ftrAttrEl) {{
     ftrAttrEl.innerHTML = `${{escHtml(t.ftrAttrPrefix)}}<a class="ftr-link" dir="ltr" href="{website_url_clean}" target="_blank" rel="noopener noreferrer">{website_host_clean}</a>`;
   }}
   document.getElementById('ftr-note').textContent = t.ftrNote;
 
-  document.querySelectorAll('[data-lang-btn]').forEach((b) => {{
-    b.classList.toggle('active', b.getAttribute('data-lang-btn') === uiLang);
-  }});
   document.querySelectorAll('[data-range-btn]').forEach((b) => {{
-    b.classList.toggle('active', b.getAttribute('data-range-btn') === rangeMode);
+    const on = b.getAttribute('data-range-btn') === rangeMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
   }});
 
   const proj = state.project || {{}};
@@ -2258,86 +3675,115 @@ function renderAll() {{
   }}
 
   const res = computeGraphState(state);
-  const dispRecTax = res.totalRecTax > 0 ? res.totalRecTax : (res.grossRate > res.runningNet ? res.totalEmbRecTax : 0);
+  lastComputedRes = res;
+
+  const layers = buildVisualLayers(res);
+  const subconLayer = layers.find((l) => l.isSubconLayer);
+  const p6Boq = subconLayer ? subconLayer.amountBoq : 0;
+  const displayNet = (peelMarginActive && p6Boq > 0) ? Math.max(0, round2(res.runningNet - p6Boq)) : res.runningNet;
+  const displayEng = hasConv ? round2(displayNet / engFactor) : displayNet;
+  const displayTotal = round2(displayNet * res.liveQty);
+
+  const rawRecTax = res.totalRecTax > 0 ? res.totalRecTax : (res.grossRate > res.runningNet ? res.totalEmbRecTax : 0);
+  const effVatRatio = res.runningNet > 0 ? (rawRecTax / res.runningNet) : 0;
+  const displayRecTax = (peelMarginActive && p6Boq > 0) ? round2(displayNet * effVatRatio) : rawRecTax;
+  const displayGross = round2(displayNet + displayRecTax);
+
+  const vg = state.verification_gate || {{}};
+  const gateOk = vg.strict_all_passed !== false && vg.passed !== false;
+  const kickerEl = document.getElementById('hero-kicker');
+  if (kickerEl) {{
+    const clsTxt = isAr ? `AACE ${{res.aaceClass.replace('Class ', 'الفئة ')}}` : `AACE ${{res.aaceClass}}`;
+    kickerEl.textContent = `${{t.kickerPrefix}} · ${{clsTxt}} · ${{gateOk ? t.gatePass : t.gateReview}}`;
+  }}
+  const ftrAace = document.getElementById('ftr-aace');
+  if (ftrAace) {{
+    ftrAace.textContent = `AACE ${{res.aaceClass}}`;
+  }}
 
   document.getElementById('hdr-meta').innerHTML = `
-    <span class="meta-item">${{escHtml(t.role)}}: <strong>${{escHtml(proj.asker_role || 'Main Contractor')}}</strong></span>
-    <span class="meta-item">${{escHtml(t.location)}}: <strong>${{escHtml(proj.location || '-')}}</strong></span>
-    <span class="meta-item">${{escHtml(t.boqQty)}}:
+    <span class="meta-pair"><span class="meta-lbl">${{escHtml(t.role)}}</span> <span>${{escHtml(proj.asker_role || 'Main Contractor')}}</span></span>
+    <span class="meta-pair"><span class="meta-lbl">${{escHtml(t.location)}}</span> <span>${{escHtml(proj.location || '-')}}</span></span>
+    <span class="meta-pair">
+      <label for="inp-boq-qty" class="meta-lbl">${{escHtml(t.boqQty)}}</label>
       <input id="inp-boq-qty" class="num-in sm" type="number" step="any" min="0.0001" value="${{escHtml(String(res.liveQty))}}"/>
-      <strong>${{escHtml(unitDisp)}}</strong>
+      <span class="mono" style="font-size:12px;">${{escHtml(unitDisp)}}</span>
     </span>
-    <span class="meta-item">${{escHtml(t.date)}}: <strong class="ltr-num">${{escHtml(proj.analysis_date || '-')}}</strong></span>
+    <span class="meta-pair"><span class="meta-lbl">${{escHtml(t.date)}}</span> <bdi dir="ltr" class="mono" style="font-size:12px;">${{escHtml(proj.analysis_date || '-')}}</bdi></span>
   `;
 
   const specEl = document.getElementById('hdr-spec');
   if (proj.specification_summary) {{
     specEl.style.display = 'block';
     const specTxt = isAr ? sanitizeRtlText(proj.specification_summary) : String(proj.specification_summary);
-    specEl.innerHTML = `<strong>${{escHtml(t.spec)}}:</strong> ${{escHtml(specTxt)}}`;
+    specEl.textContent = specTxt;
   }} else {{
     specEl.style.display = 'none';
   }}
 
-  let cardsHtml = `
-    <div class="stat-card primary">
-      <div class="stat-label">${{escHtml(t.netBoq)}}</div>
-      <div class="stat-value"><span class="stat-num">${{fmt(res.runningNet)}}</span><span class="stat-unit">${{escHtml(boqRateDisp)}}</span></div>
-      <div class="stat-sub">${{escHtml(t.netBoqSub)}}</div>
-    </div>
-  `;
-  if (hasConv) {{
-    const convSubHtml = isAr
-      ? `كل <bdi dir="ltr">1</bdi> ${{escHtml(unitDisp)}} يعادل <bdi dir="ltr">${{fmtFlex(engFactor)}}</bdi> ${{escHtml(engUnitDisp)}}`
-      : `<bdi dir="ltr">1 ${{escHtml(unitDisp)}} = ${{fmtFlex(engFactor)}} ${{escHtml(engUnitDisp)}}</bdi>`;
-    cardsHtml += `
-      <div class="stat-card">
-        <div class="stat-label">${{escHtml(t.netEng)}} <span style="white-space:nowrap">(<bdi dir="ltr">1</bdi> ${{escHtml(engUnitDisp)}})</span></div>
-        <div class="stat-value"><span class="stat-num">${{fmt(res.netEngRate)}}</span><span class="stat-unit">${{escHtml(engRateDisp)}}</span></div>
-        <div class="stat-sub">${{convSubHtml}}</div>
+  // Open Hairline 4-KPI Strip
+  const kpi1Sub = hasConv
+    ? (isAr
+        ? `<bdi dir="ltr">${{fmt(displayEng)}}</bdi> ${{escHtml(engRateDisp)}} · كل <bdi dir="ltr">1</bdi> ${{escHtml(unitDisp)}} = <bdi dir="ltr">${{fmtFlex(engFactor)}}</bdi> ${{escHtml(engUnitDisp)}}`
+        : `<bdi dir="ltr">${{fmt(displayEng)}}</bdi> ${{escHtml(engRateDisp)}} · <bdi dir="ltr">1 ${{escHtml(unitDisp)}} = ${{fmtFlex(engFactor)}} ${{escHtml(engUnitDisp)}}</bdi>`)
+    : escHtml(t.netBoqSub);
+
+  const mr = state.market_reconciliation;
+  const kpi2Sub = mr
+    ? `${{escHtml(t.envelopeLbl)}} <bdi dir="ltr" class="mono">${{fmtFlex(mr.market_low)}} - ${{fmtFlex(mr.market_high)}}</bdi> ${{escHtml(boqRateDisp)}}`
+    : `<bdi dir="ltr" class="mono">${{fmt(res.lowRate)}} - ${{fmt(res.highRate)}}</bdi> ${{escHtml(boqRateDisp)}}`;
+
+  let kpi4Html = '';
+  if (res.liveExecCmp) {{
+    const ec = res.liveExecCmp;
+    const isSav = ec.savBoq >= 0;
+    kpi4Html = `
+      <div class="kpi-cell">
+        <span class="kpi-lbl">${{escHtml(isSav ? t.inhouseKpi : t.inhouseKpiPrem)}}</span>
+        <span class="kpi-big${{isSav ? ' saving' : ''}}"><bdi dir="ltr">${{isSav ? '-' : '+'}}${{fmtFlex(Math.abs(ec.savPct))}}%</bdi></span>
+        <span class="kpi-sub"><bdi dir="ltr" class="mono">${{fmt(Math.abs(ec.savTot))}}</bdi> ${{escHtml(curDisp)}} · <bdi dir="ltr" class="mono">${{fmt(ec.inhBoq)}}</bdi> ${{escHtml(boqRateDisp)}}</span>
+      </div>
+    `;
+  }} else if (hasConv) {{
+    kpi4Html = `
+      <div class="kpi-cell">
+        <span class="kpi-lbl">${{escHtml(t.netEng)}}</span>
+        <span class="kpi-big"><bdi dir="ltr">${{fmt(displayEng)}}</bdi> <span class="kpi-unit-sm">${{escHtml(engRateDisp)}}</span></span>
+        <span class="kpi-sub">${{escHtml(t.netBoqSub)}}</span>
+      </div>
+    `;
+  }} else {{
+    kpi4Html = `
+      <div class="kpi-cell">
+        <span class="kpi-lbl">${{escHtml(t.marginsKpi)}}</span>
+        <span class="kpi-mid"><bdi dir="ltr">${{fmt(res.totalMargins)}}</bdi> ${{escHtml(boqRateDisp)}}</span>
+        <span class="kpi-sub mono" dir="ltr">${{res.runningNet > 0 ? fmtFlex(Math.round((res.totalMargins / res.runningNet) * 1000) / 10) : '0'}}%</span>
       </div>
     `;
   }}
-  const confRangeHtml = isAr
-    ? `من ${{fmt(res.lowRate)}} إلى ${{fmt(res.highRate)}} ${{escHtml(boqRateDisp)}} (<bdi dir="ltr">${{escHtml(res.aaceClass)}}</bdi>)`
-    : `<bdi dir="ltr">${{fmt(res.lowRate)}} - ${{fmt(res.highRate)}}</bdi> ${{escHtml(boqRateDisp)}} (${{escHtml(res.aaceClass)}})`;
-  cardsHtml += `
-    <div class="stat-card">
-      <div class="stat-label">${{escHtml(t.totalProj)}} (<bdi dir="ltr">${{fmt(res.liveQty)}}</bdi> ${{escHtml(unitDisp)}})</div>
-      <div class="stat-value"><span class="stat-num">${{fmt(res.totalProjectNet)}}</span><span class="stat-unit">${{escHtml(curDisp)}}</span></div>
-      <div class="stat-sub">${{confRangeHtml}}</div>
+
+  document.getElementById('summary-cards').innerHTML = `
+    <div class="kpi-cell">
+      <span class="kpi-lbl">${{escHtml(t.netBoq)}}</span>
+      <span class="kpi-big"><bdi dir="ltr">${{fmt(displayNet)}}</bdi> <span class="kpi-unit-sm">${{escHtml(boqRateDisp)}}</span></span>
+      <span class="kpi-sub">${{kpi1Sub}}</span>
     </div>
-    <div class="stat-card">
-      <div class="stat-label">${{escHtml(t.recVat)}}</div>
-      <div class="stat-value"><span class="stat-num">${{fmt(dispRecTax)}}</span><span class="stat-unit">${{escHtml(boqRateDisp)}}</span></div>
-      <div class="stat-sub">${{dispRecTax > 0 ? `${{escHtml(t.cashOutlay)}}: <bdi dir="ltr">${{fmt(res.grossRate)}}</bdi> ${{escHtml(boqRateDisp)}}` : escHtml(t.noRecVat)}}</div>
+    <div class="kpi-cell">
+      <span class="kpi-lbl">${{escHtml(t.totalProj)}} (<bdi dir="ltr">${{fmtFlex(res.liveQty)}}</bdi> ${{escHtml(unitDisp)}})</span>
+      <span class="kpi-mid"><bdi dir="ltr">${{fmt(displayTotal)}}</bdi> ${{escHtml(curDisp)}}</span>
+      <span class="kpi-sub">${{kpi2Sub}}</span>
     </div>
+    <div class="kpi-cell">
+      <span class="kpi-lbl">${{escHtml(t.recVat)}}</span>
+      <span class="kpi-mid"><bdi dir="ltr">${{fmt(displayRecTax)}}</bdi> ${{escHtml(boqRateDisp)}}</span>
+      <span class="kpi-sub">${{displayRecTax > 0 ? `${{escHtml(t.cashOutlay)}} <bdi dir="ltr" class="mono">${{fmt(displayGross)}}</bdi> ${{escHtml(boqRateDisp)}}` : escHtml(t.noRecVat)}}</span>
+    </div>
+    ${{kpi4Html}}
   `;
-  document.getElementById('summary-cards').innerHTML = cardsHtml;
 
-  const pillarEl = document.getElementById('pillar-cards');
-  if (pillarEl) {{
-    if (res.livePillars && res.livePillars.length > 0) {{
-      pillarEl.style.display = 'grid';
-      pillarEl.innerHTML = res.livePillars.map((p) => {{
-        const pAmt = hasConv ? p.amountWork : p.amountBoq;
-        const sharePct = res.runningNet > 0 ? ((p.amountBoq / res.runningNet) * 100) : 0;
-        return `
-          <div class="pillar-card">
-            <div class="pillar-name">${{escHtml(isAr ? p.titleAr : p.titleEn)}}</div>
-            <div class="pillar-amt">
-              <strong><bdi dir="ltr">${{fmt(pAmt)}}</bdi> ${{escHtml(workRateDisp)}}</strong>
-              <span><bdi dir="ltr">${{fmtFlex(Math.round(sharePct * 100) / 100)}}%</bdi></span>
-            </div>
-          </div>
-        `;
-      }}).join('');
-    }} else {{
-      pillarEl.style.display = 'none';
-      pillarEl.innerHTML = '';
-    }}
-  }}
+  renderVisualStage(res);
 
+  // Site-Type Preset Controls
   const hasBurdenControls = (state.stages || []).some((st) =>
     (st.components || []).some((c) => c.buildup && (c.buildup.type === 'worker_allowance' || c.buildup.type === 'overtime_shift'))
   );
@@ -2351,79 +3797,102 @@ function renderAll() {{
     if (bIn) bIn.textContent = t.siteInCity;
     if (bUrb) bUrb.textContent = t.siteUrban;
     document.querySelectorAll('[data-site-preset]').forEach((b) => {{
-      b.classList.toggle('active', b.getAttribute('data-site-preset') === sitePreset);
+      const on = b.getAttribute('data-site-preset') === sitePreset;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     }});
   }}
 
+  // Open Hairline 2-Column Decision Panel
   const decEl = document.getElementById('decision-panel');
   if (decEl) {{
-    let decHtml = '';
+    let leftHtml = '';
+    let rightHtml = '';
     if (res.liveExecCmp) {{
       const ec = res.liveExecCmp;
       const insPctDisp = Math.round(ec.insPct * 10000) / 100;
-      const subMain = hasConv ? ec.subWork : ec.subBoq;
-      const inhMain = hasConv ? ec.inhWork : ec.inhBoq;
-      const savMain = hasConv ? ec.savWork : ec.savBoq;
       const isSaving = ec.savBoq >= 0;
-      decHtml += `
-        <div class="decision-card" id="exec-cmp-card">
-          <div class="decision-title">
-            <span>${{escHtml(t.execTitle)}}</span>
-            <span class="meta-item" style="font-weight:500;">${{escHtml(t.execInsLbl)}}:
-              <input class="num-in sm" type="number" step="any" min="0" max="100" data-edit="inhouse-ins-pct" value="${{escHtml(String(insPctDisp))}}"/>%
-            </span>
+      const maxVal = Math.max(ec.subBoq, ec.inhBoq, 1);
+      const subW = (ec.subBoq / maxVal) * 100;
+      const inhW = (ec.inhBoq / maxVal) * 100;
+      leftHtml = `
+        <div class="decision-col" id="exec-cmp-card">
+          <div class="decision-head">
+            <h2 class="section-h2-sm">${{escHtml(t.execTitle)}}</h2>
+            <label class="meta-pair" style="font-size:12px;color:var(--fg-muted);">
+              <span>${{escHtml(t.execInsLbl)}}</span>
+              <input class="num-in xs" type="number" step="any" min="0" max="100" data-edit="inhouse-ins-pct" value="${{escHtml(String(insPctDisp))}}"/>
+              <span class="mono">%</span>
+            </label>
           </div>
-          <div class="cmp-cols">
-            <div class="cmp-box">
-              <div class="cmp-box-lbl">${{escHtml(t.execSubLbl)}}</div>
-              <div class="cmp-box-val"><bdi dir="ltr">${{fmt(subMain)}}</bdi> <span class="stat-unit">${{escHtml(workRateDisp)}}</span></div>
-              <div class="cmp-box-sub">${{hasConv ? `<bdi dir="ltr">${{fmt(ec.subBoq)}}</bdi> ${{escHtml(boqRateDisp)}} | ` : ''}}<bdi dir="ltr">${{fmt(ec.subTot)}}</bdi> ${{escHtml(curDisp)}}</div>
+          <div class="exec-bars">
+            <div class="exec-item">
+              <div class="exec-item-head">
+                <span style="font-weight:500;">${{escHtml(t.execSubLbl)}}</span>
+                <span class="mono"><bdi dir="ltr">${{fmt(ec.subBoq)}}</bdi> ${{escHtml(boqRateDisp)}}</span>
+              </div>
+              <div class="exec-bar-track"><div class="exec-bar-fill" style="width:${{subW.toFixed(1)}}%;background:var(--fg-muted);"></div></div>
             </div>
-            <div class="cmp-box">
-              <div class="cmp-box-lbl">${{escHtml(t.execInhLbl)}}</div>
-              <div class="cmp-box-val"><bdi dir="ltr">${{fmt(inhMain)}}</bdi> <span class="stat-unit">${{escHtml(workRateDisp)}}</span></div>
-              <div class="cmp-box-sub">${{escHtml(t.execInhNote)}}: <bdi dir="ltr">${{fmt(hasConv ? ec.insWork : ec.insBoq)}}</bdi> ${{escHtml(workRateDisp)}}</div>
+            <div class="exec-item">
+              <div class="exec-item-head">
+                <span style="font-weight:500;">${{escHtml(t.execInhLbl)}}</span>
+                <span class="mono" style="color:var(--accent);"><bdi dir="ltr">${{fmt(ec.inhBoq)}}</bdi> ${{escHtml(boqRateDisp)}}</span>
+              </div>
+              <div class="exec-bar-track"><div class="exec-bar-fill" style="width:${{inhW.toFixed(1)}}%;background:var(--primary);"></div></div>
             </div>
-            <div class="cmp-box highlight">
-              <div class="cmp-box-lbl">${{escHtml(isSaving ? t.execSavLbl : t.execPremLbl)}}</div>
-              <div class="cmp-box-val"><bdi dir="ltr">${{fmt(Math.abs(savMain))}}</bdi> <span class="stat-unit">${{escHtml(workRateDisp)}}</span></div>
-              <div class="cmp-box-sub"><bdi dir="ltr">${{fmtFlex(Math.abs(ec.savPct))}}%</bdi> | <bdi dir="ltr">${{fmt(Math.abs(ec.savTot))}}</bdi> ${{escHtml(curDisp)}}</div>
+            <div class="exec-foot">
+              <span style="color:var(--fg-muted);">${{escHtml(isSaving ? t.execSavLbl : t.execPremLbl)}}</span>
+              <span class="mono" style="color:${{isSaving ? 'var(--success-ink)' : 'var(--accent)'}};"><bdi dir="ltr">${{fmt(Math.abs(ec.savBoq))}}</bdi> ${{escHtml(boqRateDisp)}} (<bdi dir="ltr">${{isSaving ? '-' : '+'}}${{fmtFlex(Math.abs(ec.savPct))}}%</bdi>)</span>
             </div>
           </div>
         </div>
       `;
     }}
+
     const liveBps = computeLiveBreakpoints(state, res);
     if (liveBps.length === 3) {{
       const bpLabels = [t.bpSmall, t.bpBase, t.bpLarge];
+      const baseOriginQty = Number(proj.analysis_quantity_exact != null ? proj.analysis_quantity_exact : (proj.analysis_quantity || 1));
       const bpCards = liveBps.map((bp, idx) => {{
-        const mainVal = hasConv ? bp.netWork : bp.netBoq;
-        const deltaTxt = idx === 1 ? '0%' : `${{bp.deltaPct > 0 ? '+' : ''}}${{fmtFlex(bp.deltaPct)}}%`;
+        const isCurrent = Math.abs(bp.qty - res.liveQty) < 0.01 || (idx === 1 && Math.abs(res.liveQty - baseOriginQty) < 0.01);
+        const deltaTxt = idx === 1 ? '0.00%' : `${{bp.deltaPct > 0 ? '+' : ''}}${{fmtFlex(bp.deltaPct)}}%`;
         return `
-          <div class="cmp-box ${{idx === 1 ? 'highlight' : ''}}">
-            <div class="cmp-box-lbl">${{escHtml(bpLabels[idx])}} (<bdi dir="ltr">${{fmt(bp.qty)}}</bdi> ${{escHtml(unitDisp)}})</div>
-            <div class="cmp-box-val"><bdi dir="ltr">${{fmt(mainVal)}}</bdi> <span class="stat-unit">${{escHtml(workRateDisp)}}</span></div>
-            <div class="cmp-box-sub">${{hasConv ? `<bdi dir="ltr">${{fmt(bp.netBoq)}}</bdi> ${{escHtml(boqRateDisp)}} | ` : ''}}<bdi dir="ltr">${{deltaTxt}}</bdi></div>
-          </div>
+          <button type="button" class="scale-card${{isCurrent ? ' active' : ''}}" data-apply-qty="${{bp.qty}}">
+            <span class="scale-lbl">${{escHtml(bpLabels[idx])}}</span>
+            <span class="scale-qty"><bdi dir="ltr" class="mono">${{fmtFlex(bp.qty)}}</bdi> ${{escHtml(unitDisp)}}</span>
+            <span class="scale-rate mono" dir="ltr">${{fmt(bp.netBoq)}}</span>
+            <span class="scale-delta mono" dir="ltr">${{deltaTxt}}</span>
+          </button>
         `;
       }}).join('');
-      decHtml += `
-        <div class="decision-card" id="qty-bp-card">
-          <div class="decision-title"><span>${{escHtml(t.bpTitle)}}</span></div>
-          <div class="bp-cols">${{bpCards}}</div>
+      rightHtml = `
+        <div class="decision-col" id="qty-bp-card">
+          <h2 class="section-h2-sm">${{escHtml(t.bpTitle)}}</h2>
+          <div class="scale-grid">${{bpCards}}</div>
         </div>
       `;
     }}
-    if (decHtml) {{
+
+    if (leftHtml || rightHtml) {{
       decEl.style.display = 'grid';
-      decEl.innerHTML = decHtml;
+      decEl.style.gridTemplateColumns = (leftHtml && rightHtml) ? '' : '1fr';
+      decEl.innerHTML = leftHtml + rightHtml;
+      decEl.querySelectorAll('[data-apply-qty]').forEach((box) => {{
+        box.addEventListener('click', () => {{
+          const q = parseFloat(box.getAttribute('data-apply-qty'));
+          if (Number.isFinite(q) && q > 0) {{
+            state.project._live_qty = q;
+            renderAll();
+          }}
+        }});
+      }});
     }} else {{
       decEl.style.display = 'none';
       decEl.innerHTML = '';
     }}
   }}
 
-  // Group components into Materials/Fixings, Crew & Site Hours, Burden/Overtime, and Equipment/Freight
+  // Collapsible Editable Rate Build-Up Ledger
   const matRows = [];
   const crewRows = [];
   const burdenRows = [];
@@ -2456,11 +3925,13 @@ function renderAll() {{
   let tablesHtml = '';
 
   if (matRows.length > 0) {{
+    let matSub = 0;
     const rows = matRows.map(({{ sIdx, c, cIdx, ps }}) => {{
       const workQ = c.cost_basis === 'lump_sum_amortized'
         ? c.raw_quantity_input
         : (hasConv ? (c.eng_raw_quantity_input != null ? c.eng_raw_quantity_input : c.raw_quantity_input / engFactor) : c.raw_quantity_input);
       const dispCost = hasConv ? c.costWork : c.cost;
+      matSub += dispCost;
       const dispName = isAr ? sanitizeRtlText(c.name) : c.name;
       const isForeignCur = String(c.currency || '').trim().toUpperCase() !== cur.toUpperCase();
       const lbParts = Array.isArray(c.loss_breakdown)
@@ -2473,7 +3944,7 @@ function renderAll() {{
       return `
         <tr>
           <td>
-            <strong>${{escHtml(dispName)}}</strong>
+            <span style="font-weight:500;">${{escHtml(dispName)}}</span>
             ${{c.cost_basis === 'lump_sum_amortized' ? `<span class="sub-note">${{escHtml(t.lotLbl)}}</span>` : ''}}
             ${{lbParts.length > 0 ? `<span class="sub-note">${{escHtml(lbParts.join(' + '))}}</span>` : ''}}
           </td>
@@ -2482,24 +3953,24 @@ function renderAll() {{
           <td class="num">
             <input class="num-in sm" type="number" step="any" min="0" data-edit="mat-qty" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(Number(workQ.toFixed(6))))}}"/>
           </td>
-          <td class="num"><span class="ltr-num">${{fmtFlex(c.loss_multiplier)}}x</span></td>
+          <td class="num"><span class="ltr-num mono">${{fmtFlex(c.loss_multiplier)}}x</span></td>
           <td class="num">
             <div class="in-stack">
               <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
               ${{isForeignCur ? `<span class="sub-note">${{escHtml(fmtCurrency(c.currency, uiLang))}}</span>` : ''}}
             </div>
           </td>
-          <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+          <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
         </tr>
       `;
     }}).join('');
 
     tablesHtml += `
-      <div class="card-table">
-        <div class="table-title">
-          <span>${{escHtml(t.tblMat)}}</span>
-          <span class="section-sub">${{escHtml(workRateDisp)}}</span>
-        </div>
+      <details class="ca-accordion" ${{ledgerOpenState.mat ? 'open' : ''}} data-ledger-key="mat">
+        <summary>
+          <span class="acc-left"><span class="acc-code mono" dir="ltr">01</span><span class="acc-title">${{escHtml(t.tblMat)}}</span></span>
+          <span class="acc-right"><strong class="mono"><bdi dir="ltr">${{fmt(matSub)}}</bdi> ${{escHtml(workRateDisp)}}</strong>${{CHEV_SVG}}</span>
+        </summary>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2516,13 +3987,15 @@ function renderAll() {{
             <tbody>${{rows}}</tbody>
           </table>
         </div>
-      </div>
+      </details>
     `;
   }}
 
   if (crewRows.length > 0) {{
+    let crewSub = 0;
     const rows = crewRows.map(({{ sIdx, c, cIdx, bu, ps }}) => {{
       const dispCost = hasConv ? c.costWork : c.cost;
+      crewSub += dispCost;
       const dispName = isAr ? sanitizeRtlText(c.name) : c.name;
       if (bu && bu.type === 'crew_productivity') {{
         const memberHtml = (bu.crew || []).map((m, mIdx) => `
@@ -2530,12 +4003,12 @@ function renderAll() {{
             <td>${{escHtml(isAr ? sanitizeRtlText(m.role) : m.role)}}</td>
             <td class="num">${{formatRangeBadge(m.daily_wage_low, m.daily_wage_high, c.currency, t)}}</td>
             <td class="num">
-              <input class="num-in sm" type="number" step="any" min="0.01" data-edit="crew-cnt" data-s="${{sIdx}}" data-c="${{cIdx}}" data-m="${{mIdx}}" value="${{escHtml(String(m.count))}}"/>
+              <input class="num-in xs" type="number" step="any" min="0.01" data-edit="crew-cnt" data-s="${{sIdx}}" data-c="${{cIdx}}" data-m="${{mIdx}}" value="${{escHtml(String(m.count))}}"/>
             </td>
             <td class="num">
               <input class="num-in" type="number" step="any" min="0" data-edit="crew-wage" data-s="${{sIdx}}" data-c="${{cIdx}}" data-m="${{mIdx}}" value="${{escHtml(fmtInputRate(m.daily_wage_mean))}}"/>
             </td>
-            <td class="num"><span class="ltr-num">${{fmt(Number(m.count) * Number(m.daily_wage_mean))}}</span></td>
+            <td class="num"><span class="ltr-num mono">${{fmt(Number(m.count) * Number(m.daily_wage_mean))}}</span></td>
             <td class="num">-</td>
             <td class="num">-</td>
           </tr>
@@ -2548,7 +4021,7 @@ function renderAll() {{
         const shHtml = bu.site_hours ? `
           <div class="sub-note" style="margin-top:5px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <span>${{escHtml(t.netHrsLbl)}} <bdi dir="ltr">${{fmtFlex(bu.site_hours.paid_shift_hours)}}</bdi>:</span>
-            <input class="num-in sm" type="number" step="any" min="0.5" max="${{escHtml(String(bu.site_hours.paid_shift_hours || 24))}}" data-edit="crew-net-hrs" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.site_hours.net_productive_hours))}}"/>
+            <input class="num-in xs" type="number" step="any" min="0.5" max="${{escHtml(String(bu.site_hours.paid_shift_hours || 24))}}" data-edit="crew-net-hrs" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.site_hours.net_productive_hours))}}"/>
             ${{bu.site_hours.loss_reason ? `<span>(${{escHtml(isAr ? sanitizeRtlText(bu.site_hours.loss_reason) : bu.site_hours.loss_reason)}})</span>` : ''}}
           </div>
         ` : '';
@@ -2559,39 +4032,39 @@ function renderAll() {{
               <div>${{escHtml(dispName)}}</div>
               ${{shHtml}}
             </td>
-            <td class="num"><bdi dir="ltr">${{fmt(c.unit_cost_native)}}</bdi> ${{escHtml(fmtCurrency(c.currency, uiLang))}}</td>
+            <td class="num mono"><bdi dir="ltr">${{fmt(c.unit_cost_native)}}</bdi> ${{escHtml(fmtCurrency(c.currency, uiLang))}}</td>
             <td class="num">
               <div class="in-stack">
                 <input class="num-in sm" type="number" step="any" min="0.01" data-edit="crew-out" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.daily_output))}}"/>
                 <span class="sub-note">${{escHtml(outUnitNote)}}</span>
               </div>
             </td>
-            <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+            <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
         `;
       }}
 
       return `
         <tr>
-          <td><strong>${{escHtml(dispName)}}</strong></td>
+          <td><span style="font-weight:500;">${{escHtml(dispName)}}</span></td>
           <td class="num">${{formatRangeBadge(ps.low_native_effective, ps.high_native_effective, c.currency, t)}}</td>
-          <td class="num"><bdi dir="ltr">${{fmtFlex(hasConv ? (c.eng_raw_quantity_input || c.raw_quantity_input) : c.raw_quantity_input)}}</bdi> ${{escHtml(fmtUnit(c.unit, uiLang))}}</td>
+          <td class="num"><bdi dir="ltr" class="mono">${{fmtFlex(hasConv ? (c.eng_raw_quantity_input || c.raw_quantity_input) : c.raw_quantity_input)}}</bdi> ${{escHtml(fmtUnit(c.unit, uiLang))}}</td>
           <td class="num">
             <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
           </td>
           <td class="num">-</td>
           <td class="num">-</td>
-          <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+          <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
         </tr>
       `;
     }}).join('');
 
     tablesHtml += `
-      <div class="card-table">
-        <div class="table-title">
-          <span>${{escHtml(t.tblCrew)}}</span>
-          <span class="section-sub">${{escHtml(workRateDisp)}}</span>
-        </div>
+      <details class="ca-accordion" ${{ledgerOpenState.crew ? 'open' : ''}} data-ledger-key="crew">
+        <summary>
+          <span class="acc-left"><span class="acc-code mono" dir="ltr">02</span><span class="acc-title">${{escHtml(t.tblCrew)}}</span></span>
+          <span class="acc-right"><strong class="mono"><bdi dir="ltr">${{fmt(crewSub)}}</bdi> ${{escHtml(workRateDisp)}}</strong>${{CHEV_SVG}}</span>
+        </summary>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2608,31 +4081,33 @@ function renderAll() {{
             <tbody>${{rows}}</tbody>
           </table>
         </div>
-      </div>
+      </details>
     `;
   }}
 
   if (burdenRows.length > 0) {{
+    let burdenSub = 0;
     const rows = burdenRows.map(({{ sIdx, c, cIdx, bu }}) => {{
       const dispCost = hasConv ? c.costWork : c.cost;
+      burdenSub += dispCost;
       const dispName = isAr ? sanitizeRtlText(c.name) : c.name;
       if (bu && bu.type === 'worker_allowance') {{
         const pUnitLbl = fmtUnit(bu.period_unit || c.unit, uiLang);
         return `
           <tr>
             <td>
-              <strong>${{escHtml(dispName)}}</strong>
+              <span style="font-weight:500;">${{escHtml(dispName)}}</span>
               <span class="sub-note"><bdi dir="ltr">${{fmtFlex(bu.paid_man_days)}}</bdi> ${{escHtml(fmtUnit('person-day', uiLang))}} (${{escHtml(pUnitLbl)}})</span>
             </td>
             <td class="num">${{formatRangeBadge(bu.period_cost_low, bu.period_cost_high, c.currency, t)}}</td>
             <td class="num">
               <div style="display:inline-flex;gap:6px;align-items:flex-start;">
                 <div class="in-stack">
-                  <input class="num-in sm" type="number" step="any" min="0.01" data-edit="allow-workers" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.workers_shared))}}"/>
+                  <input class="num-in xs" type="number" step="any" min="0.01" data-edit="allow-workers" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.workers_shared))}}"/>
                   <span class="sub-note">${{escHtml(t.workersLbl)}}</span>
                 </div>
                 <div class="in-stack">
-                  <input class="num-in sm" type="number" step="any" min="0.01" data-edit="allow-days" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.days_per_period))}}"/>
+                  <input class="num-in xs" type="number" step="any" min="0.01" data-edit="allow-days" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.days_per_period))}}"/>
                   <span class="sub-note">${{escHtml(t.daysLbl)}}</span>
                 </div>
               </div>
@@ -2646,7 +4121,7 @@ function renderAll() {{
             <td class="num">
               <input class="num-in" type="number" step="any" min="0" data-edit="allow-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.period_cost_mean))}}"/>
             </td>
-            <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+            <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
         `;
       }}
@@ -2656,18 +4131,18 @@ function renderAll() {{
       return `
         <tr>
           <td>
-            <strong>${{escHtml(dispName)}}</strong>
+            <span style="font-weight:500;">${{escHtml(dispName)}}</span>
             <span class="sub-note"><bdi dir="ltr">${{fmtFlex(bu.daily_output)}}</bdi> ${{escHtml(outUnitNote)}} (<bdi dir="ltr">x${{fmtFlex(bu.overtime_multiplier)}}</bdi>)</span>
           </td>
           <td class="num">${{formatRangeBadge(bu.crew_daily_wage_low, bu.crew_daily_wage_high, c.currency, t)}}</td>
           <td class="num">
             <div style="display:inline-flex;gap:6px;align-items:flex-start;">
               <div class="in-stack">
-                <input class="num-in sm" type="number" step="any" min="0" max="1" data-edit="ot-occ" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.occurrence_share != null ? bu.occurrence_share : 1))}}"/>
+                <input class="num-in xs" type="number" step="any" min="0" max="1" data-edit="ot-occ" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.occurrence_share != null ? bu.occurrence_share : 1))}}"/>
                 <span class="sub-note">${{escHtml(t.occLbl)}}</span>
               </div>
               <div class="in-stack">
-                <input class="num-in sm" type="number" step="any" min="0" data-edit="ot-hrs" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.overtime_hours))}}"/>
+                <input class="num-in xs" type="number" step="any" min="0" data-edit="ot-hrs" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(String(bu.overtime_hours))}}"/>
                 <span class="sub-note">${{escHtml(t.otHrsLbl)}}</span>
               </div>
             </div>
@@ -2681,17 +4156,17 @@ function renderAll() {{
           <td class="num">
             <input class="num-in" type="number" step="any" min="0" data-edit="ot-wage" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.crew_daily_wage_mean))}}"/>
           </td>
-          <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+          <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
         </tr>
       `;
     }}).join('');
 
     tablesHtml += `
-      <div class="card-table">
-        <div class="table-title">
-          <span>${{escHtml(t.tblBurden)}}</span>
-          <span class="section-sub">${{escHtml(workRateDisp)}}</span>
-        </div>
+      <details class="ca-accordion" ${{ledgerOpenState.burden ? 'open' : ''}} data-ledger-key="burden">
+        <summary>
+          <span class="acc-left"><span class="acc-code mono" dir="ltr">03</span><span class="acc-title">${{escHtml(t.tblBurden)}}</span></span>
+          <span class="acc-right"><strong class="mono"><bdi dir="ltr">${{fmt(burdenSub)}}</bdi> ${{escHtml(workRateDisp)}}</strong>${{CHEV_SVG}}</span>
+        </summary>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2707,24 +4182,26 @@ function renderAll() {{
             <tbody>${{rows}}</tbody>
           </table>
         </div>
-      </div>
+      </details>
     `;
   }}
 
   if (equipRows.length > 0) {{
+    let equipSub = 0;
     const rows = equipRows.map(({{ sIdx, c, cIdx, bu, ps }}) => {{
       const dispCost = hasConv ? c.costWork : c.cost;
+      equipSub += dispCost;
       const dispName = isAr ? sanitizeRtlText(c.name) : c.name;
       if (bu && bu.type === 'freight_trip') {{
         const pUnitLbl = fmtUnit(bu.payload_unit || c.unit, uiLang);
         return `
           <tr>
             <td>
-              <strong>${{escHtml(dispName)}}</strong>
+              <span style="font-weight:500;">${{escHtml(dispName)}}</span>
               <span class="sub-note"><bdi dir="ltr">${{fmtFlex(bu.material_qty_per_output)}}</bdi> ${{escHtml(pUnitLbl)}}</span>
             </td>
             <td>
-              <div class="in-stack">
+              <div class="in-stack" style="align-items:flex-start;">
                 <input class="num-in sm" type="number" step="any" min="0" data-edit="freight-unload" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.unloading_cost_per_trip || 0))}}"/>
                 <span class="sub-note">${{escHtml(t.unloadLbl)}} (${{escHtml(curDisp)}})</span>
               </div>
@@ -2739,15 +4216,15 @@ function renderAll() {{
             <td class="num">
               <input class="num-in" type="number" step="any" min="0" data-edit="freight-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.trip_cost_mean))}}"/>
             </td>
-            <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+            <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
         `;
       }}
       if (bu && bu.type === 'reuses') {{
         return `
           <tr>
-            <td><strong>${{escHtml(dispName)}}</strong></td>
-            <td><bdi dir="ltr">${{fmtFlex(bu.material_qty_per_use)}}</bdi> ${{escHtml(fmtUnit(c.unit, uiLang))}}</td>
+            <td><span style="font-weight:500;">${{escHtml(dispName)}}</span></td>
+            <td><bdi dir="ltr" class="mono">${{fmtFlex(bu.material_qty_per_use)}}</bdi> ${{escHtml(fmtUnit(c.unit, uiLang))}}</td>
             <td class="num">${{formatRangeBadge(ps.low_native_effective, ps.high_native_effective, c.currency, t)}}</td>
             <td class="num">
               <div class="in-stack">
@@ -2758,7 +4235,7 @@ function renderAll() {{
             <td class="num">
               <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
             </td>
-            <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+            <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
         `;
       }}
@@ -2768,8 +4245,8 @@ function renderAll() {{
           : `${{fmtUnit(bu.output_unit, 'en')}}/day`;
         return `
           <tr>
-            <td><strong>${{escHtml(dispName)}}</strong></td>
-            <td><span class="ltr-num">${{fmtFlex(bu.equipment_count)}}x</span></td>
+            <td><span style="font-weight:500;">${{escHtml(dispName)}}</span></td>
+            <td><span class="ltr-num mono">${{fmtFlex(bu.equipment_count)}}x</span></td>
             <td class="num">${{formatRangeBadge(bu.daily_rental_low, bu.daily_rental_high, c.currency, t)}}</td>
             <td class="num">
               <div class="in-stack">
@@ -2780,7 +4257,7 @@ function renderAll() {{
             <td class="num">
               <input class="num-in" type="number" step="any" min="0" data-edit="equip-rent" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.daily_rental_mean))}}"/>
             </td>
-            <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+            <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
         `;
       }}
@@ -2788,28 +4265,28 @@ function renderAll() {{
       const basisQty = fmtFlex(hasConv ? (c.eng_raw_quantity_input || c.raw_quantity_input) : c.raw_quantity_input);
       const uDisp = fmtUnit(c.unit, uiLang);
       const basisHtml = c.cost_basis === 'lump_sum_amortized'
-        ? `<bdi dir="ltr">${{escHtml(String(fmtFlex(c.raw_quantity_input)))}}</bdi> ${{escHtml(uDisp)}} (${{escHtml(t.lotLbl)}})`
-        : `<bdi dir="ltr">${{escHtml(String(basisQty))}}</bdi> ${{escHtml(uDisp)}}`;
+        ? `<bdi dir="ltr" class="mono">${{escHtml(String(fmtFlex(c.raw_quantity_input)))}}</bdi> ${{escHtml(uDisp)}} (${{escHtml(t.lotLbl)}})`
+        : `<bdi dir="ltr" class="mono">${{escHtml(String(basisQty))}}</bdi> ${{escHtml(uDisp)}}`;
       return `
         <tr>
-          <td><strong>${{escHtml(dispName)}}</strong></td>
+          <td><span style="font-weight:500;">${{escHtml(dispName)}}</span></td>
           <td>${{basisHtml}}</td>
           <td class="num">${{formatRangeBadge(ps.low_native_effective, ps.high_native_effective, c.currency, t)}}</td>
-          <td class="num"><span class="ltr-num">${{fmtFlex(c.loss_multiplier)}}x</span></td>
+          <td class="num"><span class="ltr-num mono">${{fmtFlex(c.loss_multiplier)}}x</span></td>
           <td class="num">
             <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
           </td>
-          <td class="num"><strong class="ltr-num">${{fmt(dispCost)}}</strong></td>
+          <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
         </tr>
       `;
     }}).join('');
 
     tablesHtml += `
-      <div class="card-table">
-        <div class="table-title">
-          <span>${{escHtml(t.tblEquip)}}</span>
-          <span class="section-sub">${{escHtml(workRateDisp)}}</span>
-        </div>
+      <details class="ca-accordion" ${{ledgerOpenState.equip ? 'open' : ''}} data-ledger-key="equip">
+        <summary>
+          <span class="acc-left"><span class="acc-code mono" dir="ltr">04</span><span class="acc-title">${{escHtml(t.tblEquip)}}</span></span>
+          <span class="acc-right"><strong class="mono"><bdi dir="ltr">${{fmt(equipSub)}}</bdi> ${{escHtml(workRateDisp)}}</strong>${{CHEV_SVG}}</span>
+        </summary>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2825,25 +4302,27 @@ function renderAll() {{
             <tbody>${{rows}}</tbody>
           </table>
         </div>
-      </div>
+      </details>
     `;
   }}
 
   if (levyRows.length > 0) {{
+    let levySub = 0;
     const rows = levyRows.map((item) => {{
       if (item.kind === 'adder') {{
         const a = item.a;
         const dispName = isAr ? sanitizeRtlText(a.name) : a.name;
         const dispAmt = hasConv ? a.amtWork : a.amt;
+        levySub += dispAmt;
         const pctVal = Number((Number(a.pct || 0) * 100).toFixed(4));
         return `
           <tr>
-            <td><strong>${{escHtml(dispName)}}</strong></td>
+            <td><span style="font-weight:500;">${{escHtml(dispName)}}</span></td>
             <td>${{escHtml(isAr ? sanitizeRtlText(item.st.name) : item.st.name)}}</td>
             <td class="num">
-              <input class="num-in sm" type="number" step="any" min="0" max="100" data-edit="adder-pct" data-s="${{item.sIdx}}" data-a="${{item.aIdx}}" value="${{escHtml(String(pctVal))}}"/>
+              <input class="num-in xs" type="number" step="any" min="0" max="100" data-edit="adder-pct" data-s="${{item.sIdx}}" data-a="${{item.aIdx}}" value="${{escHtml(String(pctVal))}}"/>
             </td>
-            <td class="num"><strong class="ltr-num">${{fmt(dispAmt)}}</strong></td>
+            <td class="num"><strong class="ltr-num mono">${{fmt(dispAmt)}}</strong></td>
           </tr>
         `;
       }}
@@ -2852,25 +4331,26 @@ function renderAll() {{
         ? `هامش مرحلة: ${{sanitizeRtlText(item.st.actor)}}`
         : (m.label || `Markup: ${{item.st.actor}}`);
       const dispAmt = hasConv ? item.st.marginAmtWork : item.st.marginAmt;
+      levySub += dispAmt;
       const pctVal = Number((Number(m.pct || 0) * 100).toFixed(4));
       return `
         <tr>
-          <td><strong>${{escHtml(mTitle)}}</strong></td>
+          <td><span style="font-weight:500;">${{escHtml(mTitle)}}</span></td>
           <td>${{escHtml(isAr ? sanitizeRtlText(item.st.name) : item.st.name)}}</td>
           <td class="num">
-            <input class="num-in sm" type="number" step="any" min="0" max="95" data-edit="margin-pct" data-s="${{item.sIdx}}" value="${{escHtml(String(pctVal))}}"/>
+            <input class="num-in xs" type="number" step="any" min="0" max="95" data-edit="margin-pct" data-s="${{item.sIdx}}" value="${{escHtml(String(pctVal))}}"/>
           </td>
-          <td class="num"><strong class="ltr-num">${{fmt(dispAmt)}}</strong></td>
+          <td class="num"><strong class="ltr-num mono">${{fmt(dispAmt)}}</strong></td>
         </tr>
       `;
     }}).join('');
 
     tablesHtml += `
-      <div class="card-table">
-        <div class="table-title">
-          <span>${{escHtml(t.tblLevies)}}</span>
-          <span class="section-sub">${{escHtml(workRateDisp)}}</span>
-        </div>
+      <details class="ca-accordion" ${{ledgerOpenState.levies ? 'open' : ''}} data-ledger-key="levies">
+        <summary>
+          <span class="acc-left"><span class="acc-code mono" dir="ltr">05</span><span class="acc-title">${{escHtml(t.tblLevies)}}</span></span>
+          <span class="acc-right"><strong class="mono"><bdi dir="ltr">${{fmt(levySub)}}</bdi> ${{escHtml(workRateDisp)}}</strong>${{CHEV_SVG}}</span>
+        </summary>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2884,164 +4364,217 @@ function renderAll() {{
             <tbody>${{rows}}</tbody>
           </table>
         </div>
-      </div>
+      </details>
     `;
   }}
 
-  document.getElementById('tables-container').innerHTML = tablesHtml;
+  const tblContainer = document.getElementById('tables-container');
+  tblContainer.innerHTML = tablesHtml;
+  tblContainer.querySelectorAll('details[data-ledger-key]').forEach((el) => {{
+    el.addEventListener('toggle', () => {{
+      ledgerOpenState[el.getAttribute('data-ledger-key')] = el.open;
+    }});
+  }});
 
-  // Step-by-Step Live Equations (RTL right-to-left flow in Arabic, LTR left-to-right flow in English)
-  const usePillarHdrs = res.livePillars && res.livePillars.length > 0;
-  let lastPillar = -1;
-  let shownConvHdr = false;
-  document.getElementById('steps-container').innerHTML = res.liveSteps.map((stp) => {{
-    let hdrHtml = '';
-    if (usePillarHdrs) {{
-      if (stp.pillar > 0 && PILLAR_DEFS[stp.pillar] && stp.pillar !== lastPillar) {{
-        lastPillar = stp.pillar;
-        hdrHtml = `<div class="pillar-step-hdr">${{escHtml(isAr ? PILLAR_DEFS[stp.pillar].ar : PILLAR_DEFS[stp.pillar].en)}}</div>`;
-      }} else if (stp.isFinalConv && !shownConvHdr) {{
-        shownConvHdr = true;
-        hdrHtml = `<div class="pillar-step-hdr">${{escHtml(t.convStepHdr)}}</div>`;
+  // Sequential Calculation Equations (Left Bottom Column)
+  const stepsEl = document.getElementById('steps-container');
+  const eqBtn = document.getElementById('eq-toggle-btn');
+  const eqChev = document.getElementById('eq-chevron');
+  if (stepsEl) {{
+    stepsEl.hidden = !eqOpen;
+    if (eqBtn) eqBtn.setAttribute('aria-expanded', eqOpen ? 'true' : 'false');
+    if (eqChev) eqChev.style.transform = eqOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    const usePillarHdrs = res.livePillars && res.livePillars.length > 0;
+    let lastPillar = -1;
+    let shownConvHdr = false;
+    stepsEl.innerHTML = res.liveSteps.map((stp) => {{
+      let hdrHtml = '';
+      if (usePillarHdrs) {{
+        if (stp.pillar > 0 && PILLAR_DEFS[stp.pillar] && stp.pillar !== lastPillar) {{
+          lastPillar = stp.pillar;
+          hdrHtml = `<div class="pillar-step-hdr">${{escHtml(isAr ? PILLAR_DEFS[stp.pillar].ar : PILLAR_DEFS[stp.pillar].en)}}</div>`;
+        }} else if (stp.isFinalConv && !shownConvHdr) {{
+          shownConvHdr = true;
+          hdrHtml = `<div class="pillar-step-hdr">${{escHtml(t.convStepHdr)}}</div>`;
+        }}
       }}
-    }}
-    return hdrHtml + `
-      <div class="step-card${{stp.isTotal ? ' total-step' : ''}}${{stp.isSubtotal ? ' subtotal-step' : ''}}">
-        <div class="step-head">
-          <span class="step-idx">${{escHtml(String(stp.step))}}</span>
-          <div class="step-meta">
-            <div class="step-title">${{escHtml(isAr ? stp.titleAr : stp.titleEn)}}</div>
-            <div class="step-basis">${{escHtml(isAr ? stp.basisAr : stp.basisEn)}}</div>
+      return hdrHtml + `
+        <div class="step-row${{stp.isTotal ? ' total-step' : ''}}${{stp.isSubtotal ? ' subtotal-step' : ''}}">
+          <div class="step-top">
+            <span class="step-name"><span class="mono" style="color:var(--accent);margin-inline-end:6px;">${{escHtml(String(stp.step))}}.</span>${{escHtml(isAr ? stp.titleAr : stp.titleEn)}}</span>
+          </div>
+          <div class="step-basis">${{escHtml(isAr ? stp.basisAr : stp.basisEn)}}</div>
+          <div class="step-eq-line">
+            <code class="step-formula" dir="${{isAr ? 'rtl' : 'ltr'}}">${{escHtml(isAr ? wrapRtlMath(stp.formula) : stp.formula)}}</code>
+            <span class="step-unit">${{escHtml(isAr ? stp.unitAr : stp.unitEn)}}</span>
           </div>
         </div>
-        <div class="step-eq-wrap">
-          <code class="step-formula" dir="${{isAr ? 'rtl' : 'ltr'}}">${{escHtml(isAr ? wrapRtlMath(stp.formula) : stp.formula)}}</code>
-          <span class="step-unit">${{escHtml(isAr ? stp.unitAr : stp.unitEn)}}</span>
-        </div>
-      </div>
-    `;
-  }}).join('');
-
-  // Secondary Drawers
-  let drawersHtml = '';
-  const vg = state.verification_gate || {{}};
-  const mr = state.market_reconciliation;
-  if ((vg.checks && vg.checks.length > 0) || mr) {{
-    let mktLine = '';
-    if (mr) {{
-      const mLow = Number(mr.market_low);
-      const mHigh = Number(mr.market_high);
-      const inEnv = res.runningNet >= mLow && res.runningNet <= mHigh;
-      const mktRangeValHtml = isAr
-        ? `من ${{fmt(mLow)}} إلى ${{fmt(mHigh)}} ${{escHtml(boqRateDisp)}}`
-        : `<bdi dir="ltr">${{fmt(mLow)}} - ${{fmt(mHigh)}}</bdi> ${{escHtml(boqRateDisp)}}`;
-      mktLine = `
-        <div style="margin-bottom:12px;padding:10px 12px;border-radius:8px;background:var(--surface-alt);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
-          <span><strong>${{escHtml(t.mktRange)}}:</strong> ${{mktRangeValHtml}}</span>
-          <span class="status-dot ${{inEnv ? 'ok' : 'warn'}}">${{inEnv ? escHtml(t.pass) : escHtml(t.review)}} (<bdi dir="ltr">${{fmt(res.runningNet)}}</bdi> ${{escHtml(boqRateDisp)}})</span>
-        </div>
-      `;
-    }}
-    const chkRows = (vg.checks || []).map((ch) => `
-      <tr>
-        <td>${{escHtml(isAr ? ch.label_ar : ch.label_en)}}</td>
-        <td><span class="status-dot ${{ch.passed ? 'ok' : 'warn'}}">${{ch.passed ? escHtml(t.pass) : escHtml(t.review)}}</span></td>
-        <td>${{escHtml(isAr ? ch.detail_ar : ch.detail_en)}}</td>
-      </tr>
-    `).join('');
-    drawersHtml += `
-      <details class="drawer">
-        <summary><span>${{escHtml(t.drwAudit)}}</span></summary>
-        <div class="drawer-body">
-          ${{mktLine}}
-          ${{chkRows ? `<div class="table-wrap"><table><tbody>${{chkRows}}</tbody></table></div>` : ''}}
-        </div>
-      </details>
-    `;
-  }}
-
-  const sens = state.sensitivity || [];
-  if (sens.length > 0) {{
-    const sRows = sens.map((d) => `
-      <tr>
-        <td>${{escHtml(isAr ? sanitizeRtlText(d.driver) : d.driver)}}</td>
-        <td class="num"><span class="ltr-num">${{d.delta_minus_10_pct >= 0 ? '+' : ''}}${{fmt(d.delta_minus_10_pct)}}</span></td>
-        <td class="num"><span class="ltr-num">${{d.delta_plus_10_pct >= 0 ? '+' : ''}}${{fmt(d.delta_plus_10_pct)}}</span></td>
-        <td class="num"><span class="ltr-num">${{d.delta_plus_20_pct >= 0 ? '+' : ''}}${{fmt(d.delta_plus_20_pct)}}</span></td>
-      </tr>
-    `).join('');
-    drawersHtml += `
-      <details class="drawer">
-        <summary><span>${{escHtml(t.drwSens)}}</span></summary>
-        <div class="drawer-body">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>${{escHtml(t.driver)}}</th>
-                  <th class="num"><bdi dir="ltr">-10%</bdi> (${{escHtml(curDisp)}})</th>
-                  <th class="num"><bdi dir="ltr">+10%</bdi> (${{escHtml(curDisp)}})</th>
-                  <th class="num"><bdi dir="ltr">+20%</bdi> (${{escHtml(curDisp)}})</th>
-                </tr>
-              </thead>
-              <tbody>${{sRows}}</tbody>
-            </table>
-          </div>
-        </div>
-      </details>
-    `;
-  }}
-
-  const srcs = state.sources_ledger || [];
-  if (srcs.length > 0) {{
-    const srcRows = srcs.map((s) => {{
-      const rawU = String(s.source_url || '');
-      const urlCell = rawU.startsWith('https://')
-        ? `<a class="src-link" dir="ltr" href="${{escHtml(rawU)}}" target="_blank" rel="noopener noreferrer">${{escHtml(rawU)}}</a>`
-        : escHtml(rawU || '-');
-      return `
-        <tr>
-          <td>${{escHtml(isAr ? sanitizeRtlText(s.item) : s.item)}}</td>
-          <td><span class="ltr-num">${{escHtml(s.confidence)}}</span></td>
-          <td class="num"><span class="ltr-num">${{escHtml(s.as_of || '-')}}</span></td>
-          <td>${{urlCell}}</td>
-        </tr>
       `;
     }}).join('');
-    drawersHtml += `
-      <details class="drawer">
-        <summary><span>${{escHtml(t.drwSrc)}}</span></summary>
-        <div class="drawer-body">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>${{escHtml(t.srcItem)}}</th>
-                  <th>${{escHtml(t.srcConf)}}</th>
-                  <th class="num">${{escHtml(t.srcDate)}}</th>
-                  <th>${{escHtml(t.srcUrl)}}</th>
-                </tr>
-              </thead>
-              <tbody>${{srcRows}}</tbody>
-            </table>
+  }}
+
+  // Right Bottom Column: Market Range & Audit Gate + Sensitivity Strip + Verified Price Sources
+  const rightCol = document.getElementById('right-audit-col');
+  if (rightCol) {{
+    let rightBlocks = '';
+
+    // 1. Market Range & Audit Gate
+    const lowRef = mr ? Number(mr.market_low) : res.lowRate;
+    const highRef = mr ? Number(mr.market_high) : res.highRate;
+    const inEnv = displayNet >= lowRef && displayNet <= highRef;
+    const pctPos = highRef > lowRef ? Math.min(96, Math.max(4, ((displayNet - lowRef) / (highRef - lowRef)) * 100)) : 50;
+    const chkList = vg.checks || [];
+    const passedCnt = chkList.filter((ch) => ch.passed).length;
+    const chkRows = chkList.map((ch) => `
+      <tr>
+        <td>${{escHtml(isAr ? ch.label_ar : ch.label_en)}}</td>
+        <td><span class="status-txt ${{ch.passed ? 'ok' : 'warn'}}">${{ch.passed ? escHtml(t.pass) : escHtml(t.review)}}</span></td>
+        <td style="color:var(--fg-muted);">${{escHtml(isAr ? ch.detail_ar : ch.detail_en)}}</td>
+      </tr>
+    `).join('');
+
+    rightBlocks += `
+      <div class="audit-block">
+        <div class="audit-head">
+          <h2 class="section-h2-sm">${{escHtml(t.gaugeTitle)}}</h2>
+          <span class="audit-pill mono ${{gateOk && inEnv ? 'ok' : 'warn'}}"><span class="audit-dot"></span>${{escHtml(gateOk && inEnv ? t.auditPassBadge : t.auditReviewBadge)}}</span>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-track">
+            <div class="gauge-band"></div>
+            <div class="gauge-marker" style="left:${{pctPos.toFixed(1)}}%;"></div>
+          </div>
+          <div class="gauge-labels mono">
+            <span>${{fmtFlex(lowRef)}} ${{escHtml(boqRateDisp)}}</span>
+            <span style="color:var(--accent);font-weight:600;">${{fmt(displayNet)}}</span>
+            <span>${{fmtFlex(highRef)}} ${{escHtml(boqRateDisp)}}</span>
           </div>
         </div>
-      </details>
+        ${{chkList.length > 0 ? `
+          <details class="sub-drawer" ${{drawerOpenState.auditChecks ? 'open' : ''}} data-drawer-key="auditChecks">
+            <summary>${{escHtml(t.auditChecksToggle)}} (<bdi dir="ltr" class="mono">${{passedCnt}}/${{chkList.length}}</bdi>)${{CHEV_SVG}}</summary>
+            <div class="table-wrap"><table><tbody>${{chkRows}}</tbody></table></div>
+          </details>
+        ` : ''}}
+      </div>
     `;
-  }}
-  document.getElementById('drawers-container').innerHTML = drawersHtml;
 
-  // Bind dynamic input listeners
+    // 2. Material Price Sensitivity (-10% / +10% / +20%)
+    const p1Layer = layers.find((l) => l.idx === 1) || layers[0];
+    const matBaseBoq = p1Layer ? p1Layer.amountBoq : (displayNet * 0.5);
+    const sensCells = [-0.10, 0.10, 0.20].map((sh) => {{
+      const nextRate = round2(displayNet + matBaseBoq * sh);
+      return `
+        <div class="sens-cell">
+          <div class="sens-k mono" dir="ltr">${{sh > 0 ? '+' : ''}}${{Math.round(sh * 100)}}% ${{escHtml(t.sensMatLbl)}}</div>
+          <div class="sens-v mono" dir="ltr">${{fmt(nextRate)}}</div>
+        </div>
+      `;
+    }}).join('');
+    const sensDrivers = state.sensitivity || [];
+    const sensTableRows = sensDrivers.map((d) => `
+      <tr>
+        <td>${{escHtml(isAr ? sanitizeRtlText(d.driver) : d.driver)}}</td>
+        <td class="num mono"><span class="ltr-num">${{d.delta_minus_10_pct >= 0 ? '+' : ''}}${{fmt(d.delta_minus_10_pct)}}</span></td>
+        <td class="num mono"><span class="ltr-num">${{d.delta_plus_10_pct >= 0 ? '+' : ''}}${{fmt(d.delta_plus_10_pct)}}</span></td>
+        <td class="num mono"><span class="ltr-num">${{d.delta_plus_20_pct >= 0 ? '+' : ''}}${{fmt(d.delta_plus_20_pct)}}</span></td>
+      </tr>
+    `).join('');
+
+    rightBlocks += `
+      <div class="audit-block">
+        <h3 class="section-h2-sm" style="font-size:14px;">${{escHtml(t.sensTitle)}}</h3>
+        <div class="sens-strip">${{sensCells}}</div>
+        ${{sensDrivers.length > 0 ? `
+          <details class="sub-drawer" ${{drawerOpenState.sensAll ? 'open' : ''}} data-drawer-key="sensAll">
+            <summary>${{escHtml(t.sensAllToggle)}} (<bdi dir="ltr" class="mono">${{sensDrivers.length}}</bdi>)${{CHEV_SVG}}</summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>${{escHtml(t.driver)}}</th>
+                    <th class="num mono"><bdi dir="ltr">-10%</bdi></th>
+                    <th class="num mono"><bdi dir="ltr">+10%</bdi></th>
+                    <th class="num mono"><bdi dir="ltr">+20%</bdi></th>
+                  </tr>
+                </thead>
+                <tbody>${{sensTableRows}}</tbody>
+              </table>
+            </div>
+          </details>
+        ` : ''}}
+      </div>
+    `;
+
+    // 3. Verified Price Sources Register
+    const srcs = state.sources_ledger || [];
+    if (srcs.length > 0) {{
+      const previewItems = [];
+      const seenSummary = new Set();
+      for (const s of srcs) {{
+        const lbl = isAr ? sanitizeRtlText(s.item) : String(s.item || '');
+        const cleanLbl = lbl.split('(')[0].trim();
+        if (cleanLbl && !seenSummary.has(cleanLbl)) {{
+          seenSummary.add(cleanLbl);
+          previewItems.push(`${{cleanLbl}}${{s.as_of ? ` (${{s.as_of}})` : ''}}`);
+          if (previewItems.length >= 4) break;
+        }}
+      }}
+      const srcRows = srcs.map((s) => {{
+        const rawU = String(s.source_url || '');
+        const urlCell = rawU.startsWith('https://')
+          ? `<a class="src-link" dir="ltr" href="${{escHtml(rawU)}}" target="_blank" rel="noopener noreferrer">${{escHtml(rawU)}}</a>`
+          : escHtml(rawU || '-');
+        return `
+          <tr>
+            <td>${{escHtml(isAr ? sanitizeRtlText(s.item) : s.item)}}</td>
+            <td><span class="ltr-num mono">${{escHtml(s.confidence)}}</span></td>
+            <td class="num"><span class="ltr-num mono">${{escHtml(s.as_of || '-')}}</span></td>
+            <td>${{urlCell}}</td>
+          </tr>
+        `;
+      }}).join('');
+      rightBlocks += `
+        <div class="audit-block">
+          <h3 class="section-h2-sm" style="font-size:14px;">${{escHtml(t.srcTitle)}}</h3>
+          <p class="src-summary">${{escHtml(previewItems.join(' · '))}}</p>
+          <details class="sub-drawer" ${{drawerOpenState.srcAll ? 'open' : ''}} data-drawer-key="srcAll">
+            <summary>${{escHtml(t.srcAllToggle)}} (<bdi dir="ltr" class="mono">${{srcs.length}}</bdi>)${{CHEV_SVG}}</summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>${{escHtml(t.srcItem)}}</th>
+                    <th>${{escHtml(t.srcConf)}}</th>
+                    <th class="num">${{escHtml(t.srcDate)}}</th>
+                    <th>${{escHtml(t.srcUrl)}}</th>
+                  </tr>
+                </thead>
+                <tbody>${{srcRows}}</tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      `;
+    }}
+
+    rightCol.innerHTML = rightBlocks;
+    rightCol.querySelectorAll('details[data-drawer-key]').forEach((el) => {{
+      el.addEventListener('toggle', () => {{
+        drawerOpenState[el.getAttribute('data-drawer-key')] = el.open;
+      }});
+    }});
+  }}
+
+  // Bind live editable input listeners
   const qtyEl = document.getElementById('inp-boq-qty');
   if (qtyEl) {{
     qtyEl.addEventListener('change', (e) => {{
       const v = parseFloat(e.target.value);
       if (Number.isFinite(v) && v > 0) {{
         state.project._live_qty = v;
-        renderAll();
-      }} else {{
-        renderAll();
       }}
+      renderAll();
     }});
   }}
 
@@ -3143,45 +4676,105 @@ function renderAll() {{
       renderAll();
     }});
   }});
+
+  if (typeof requestAnimationFrame !== 'undefined') {{
+    requestAnimationFrame(() => requestAnimationFrame(updateIndicators));
+  }}
+}}
+
+function setDarkMode(dark) {{
+  isDarkTheme = Boolean(dark);
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.toggle('dark', isDarkTheme);
+  const btn = document.getElementById('theme-toggle-btn');
+  const icon = document.getElementById('theme-toggle-icon');
+  if (btn) btn.setAttribute('aria-pressed', isDarkTheme ? 'true' : 'false');
+  if (icon) icon.innerHTML = isDarkTheme ? SUN_SVG : MOON_SVG;
 }}
 
 if (typeof document !== 'undefined') {{
-  document.querySelectorAll('[data-theme-btn]').forEach((btn) => {{
-    btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-btn')));
-  }});
-  if (window.matchMedia) {{
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    if (mq.addEventListener) {{
-      mq.addEventListener('change', () => {{ if (themePref === 'system') applyTheme('system'); }});
-    }}
+  const headerEl = document.getElementById('site-header');
+  if (headerEl && typeof window !== 'undefined') {{
+    const onScroll = () => {{ headerEl.dataset.scrolled = window.scrollY > 24 ? 'true' : 'false'; }};
+    window.addEventListener('scroll', onScroll, {{ passive: true }});
+    onScroll();
   }}
-  document.querySelectorAll('[data-lang-btn]').forEach((btn) => {{
-    btn.addEventListener('click', () => {{
-      uiLang = btn.getAttribute('data-lang-btn');
+
+  const langBtn = document.getElementById('lang-toggle-btn');
+  if (langBtn) {{
+    langBtn.addEventListener('click', () => {{
+      uiLang = uiLang === 'en' ? 'ar' : 'en';
       renderAll();
     }});
+  }}
+
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  if (themeBtn) {{
+    themeBtn.addEventListener('click', () => setDarkMode(!isDarkTheme));
+  }}
+
+  document.querySelectorAll('[data-viz-mode]').forEach((btn) => {{
+    btn.addEventListener('click', () => {{
+      vizMode = btn.getAttribute('data-viz-mode');
+      if (lastComputedRes) renderVisualStage(lastComputedRes);
+    }});
   }});
+
+  const peelBtn = document.getElementById('btn-peel-margin');
+  if (peelBtn) {{
+    peelBtn.addEventListener('click', () => {{
+      peelMarginActive = !peelMarginActive;
+      renderAll();
+    }});
+  }}
+
   document.querySelectorAll('[data-site-preset]').forEach((btn) => {{
     btn.addEventListener('click', () => {{
       applySitePreset(btn.getAttribute('data-site-preset'));
       renderAll();
     }});
   }});
+
   document.querySelectorAll('[data-range-btn]').forEach((btn) => {{
     btn.addEventListener('click', () => {{
       applyRangeScenario(btn.getAttribute('data-range-btn'));
       renderAll();
     }});
   }});
-  document.getElementById('btn-reset').addEventListener('click', () => {{
-    state = JSON.parse(JSON.stringify(BASE_DATA));
-    rangeMode = 'mean';
-    sitePreset = 'remote';
-    renderAll();
-  }});
-  document.getElementById('btn-print').addEventListener('click', () => window.print());
 
-  applyTheme('system');
+  const eqBtn = document.getElementById('eq-toggle-btn');
+  if (eqBtn) {{
+    eqBtn.addEventListener('click', () => {{
+      eqOpen = !eqOpen;
+      renderAll();
+    }});
+  }}
+
+  const resetBtn = document.getElementById('btn-reset');
+  if (resetBtn) {{
+    resetBtn.addEventListener('click', () => {{
+      state = JSON.parse(JSON.stringify(BASE_DATA));
+      rangeMode = 'mean';
+      sitePreset = 'remote';
+      peelMarginActive = false;
+      activeLayerIdx = 1;
+      renderAll();
+    }});
+  }}
+
+  const printBtn = document.getElementById('btn-print');
+  if (printBtn) {{
+    printBtn.addEventListener('click', () => window.print());
+  }}
+
+  if (typeof window !== 'undefined') {{
+    window.addEventListener('resize', updateIndicators);
+  }}
+  if (document.fonts && document.fonts.ready) {{
+    document.fonts.ready.then(updateIndicators);
+  }}
+
+  setDarkMode(true);
   renderAll();
 }}
 </script>
