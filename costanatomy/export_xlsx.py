@@ -1,17 +1,21 @@
 """Pure Python Standard Library OOXML (.xlsx) QS Rate Build-Up exporter for CostAnatomy.
 
-ZERO external dependencies (uses only math + re + zipfile + xml.sax.saxutils).
-Follows Anthropic spreadsheet financial modeling conventions and Quantity Surveying Rate Build-Up cards:
-  - Warm Engineering styling + Blue editable inputs, Black formulas, Green cross-sheet links
+ZERO external dependencies (uses only datetime + math + re + zipfile + xml.sax.saxutils).
+Approved #02 Executive Boardroom Workbook:
+  - Crisp printable sheets with dark Warm Charcoal (#11100E) executive banner + Burnt Copper (#C45C3A / #D97757)
+    accent rule, #FAF8F5 subtle zebra rows, #0044CC editable blue inputs, #166534 cross-sheet links,
+    and #ECFDF5 emerald highlight for In-House Direct Labor savings
+  - Dynamic row-height auto-sizing and wide merged summary/section bands (zero clipped text)
+  - Native OOXML Horizontal BarChart (xl/charts/chart1.xml + drawing rels) visualizing the 6-Pillar
+    cost breakdown in Burnt Copper & Warm Charcoal alongside the Executive Summary block
   - Cached <v> values written alongside every <f> formula cell for instant zero-error previewing
+  - Clean A4 landscape print setup (fitToWidth=1, repeating print title rows, ECMA-376 RTL/LTR oddFooter)
   - Automatic RTL (<sheetView rightToLeft="1"/> + Arabic UI) for Arabic & Mixed-language items,
     and LTR + English UI for pure English items
   - 3 linked visible worksheets (+ 1 veryHidden _CostAnatomy_Audit provenance sheet):
-      1. Rate Build-Up / بطاقة بناء السعر (Executive Summary, Materials, Crew & Productivity,
-         Equipment & Formwork Reuses, Stage Waterfall & Markups)
-      2. Market Price Survey / سجل استقصاء السوق (Live MIN, MAX, AVERAGE, Discount & VAT normalization)
-      3. Sensitivity & Audit / الحساسية والتدقيق والمصادر (Sensitivity, Triangulation, Verification Gate,
-         SUMIFS Confidence Breakdown, Sources Ledger)
+      1. Rate Build-Up / بطاقة بناء السعر
+      2. Market Price Survey / سجل استقصاء السوق
+      3. Sensitivity & Audit / الحساسية والتدقيق والمصادر
       4. _CostAnatomy_Audit (veryHidden provenance & copyright audit metadata)
 """
 
@@ -23,6 +27,7 @@ import re
 import zipfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 from xml.sax.saxutils import escape
 
 from ._attribution import (
@@ -59,31 +64,49 @@ _ILLEGAL_SHEET_CHARS_RE = re.compile(r"[:\\/?*\[\]]")
 _WHITESPACE_CTRL_RE = re.compile(r"[\r\n\t]+")
 _FORMULA_TRIGGER_RE = re.compile(r"^(?:[\t\r\n ]*[=+\-@]|[\t\r])")
 
-# Style IDs in STYLES_XML
+# Style IDs in STYLES_XML (Approved #02 Executive Boardroom)
 ST_EMPTY = 0
 ST_BANNER = 1
 ST_META = 2
-ST_SECTION = 3
-ST_TH = 4
-ST_TXT = 5
-ST_TXT_CENTER = 6
-ST_IN_DEC2 = 7
-ST_IN_DEC4 = 8
-ST_IN_PCT = 9
-ST_IN_HIGHLIGHT = 10
-ST_F_DEC2 = 11
-ST_F_DEC4 = 12
-ST_F_PCT = 13
-ST_LINK_DEC2 = 14
-ST_LINK_DEC4 = 15
-ST_SUB_LBL = 16
-ST_SUB_DEC2 = 17
-ST_SUB_PCT = 18
-ST_TOT_LBL = 19
-ST_TOT_DEC2 = 20
-ST_TOT_PCT = 21
-ST_ATTR_FOOT = 22
-ST_ATTR_FOOT_RTL = 23
+ST_LEGEND = 3
+ST_SECTION = 4
+ST_TH = 5
+ST_TXT = 6
+ST_TXT_CENTER = 7
+ST_TXT_ALT = 8
+ST_TXT_CENTER_ALT = 9
+ST_IN_DEC2 = 10
+ST_IN_DEC4 = 11
+ST_IN_PCT = 12
+ST_IN_DEC2_ALT = 13
+ST_IN_DEC4_ALT = 14
+ST_IN_PCT_ALT = 15
+ST_IN_HIGHLIGHT = 16
+ST_F_DEC2 = 17
+ST_F_DEC4 = 18
+ST_F_PCT = 19
+ST_F_DEC2_ALT = 20
+ST_F_DEC4_ALT = 21
+ST_F_PCT_ALT = 22
+ST_LINK_DEC2 = 23
+ST_LINK_DEC4 = 24
+ST_LINK_DEC2_ALT = 25
+ST_LINK_DEC4_ALT = 26
+ST_SUB_LBL = 27
+ST_SUB_DEC2 = 28
+ST_SUB_PCT = 29
+ST_TOT_LBL = 30
+ST_TOT_DEC2 = 31
+ST_TOT_PCT = 32
+ST_SAV_LBL = 33
+ST_SAV_DEC2 = 34
+ST_SAV_PCT = 35
+ST_BADGE_PASS = 36
+ST_BADGE_WARN = 37
+ST_ATTR_FOOT = 38
+ST_ATTR_FOOT_RTL = 39
+ST_SUB_CENTER = 40
+ST_TOT_CENTER = 41
 
 
 def _clean_xml_text(value: Any) -> str:
@@ -132,8 +155,45 @@ def _chunked_sum(refs: list[str], prefix: str = "") -> str:
     return "+".join(chunks)
 
 
+def _calc_row_height(
+    pairs: list[tuple[Any, float]],
+    min_ht: float = 22.5,
+    line_ht: float = 15.0,
+    max_ht: float = 128.0,
+) -> float:
+    """Estimate generous wrapped row height so labels and URLs never clip in Excel or LibreOffice PDF."""
+    max_lines = 1
+    for val, col_w in pairs:
+        txt = str("" if val is None else val).strip()
+        if not txt:
+            continue
+        usable = max(8.0, float(col_w) * 0.80)
+        lines = 0
+        for part in txt.splitlines():
+            lines += max(1, math.ceil(len(part) / usable))
+        if lines > max_lines:
+            max_lines = lines
+    return min(max_ht, max(min_ht, max_lines * line_ht + 10.0))
+
+
+def _display_ref_url(url: Any, max_len: int = 92) -> str:
+    """Make long percent-encoded URLs readable inside Sheet 1/2 reference columns (full URL stays in Sheet 3)."""
+    raw = str("" if url is None else url).strip()
+    if not raw or raw == "-":
+        return "-"
+    if raw.startswith("http://") or raw.startswith("https://"):
+        try:
+            decoded = unquote(raw)
+        except Exception:
+            decoded = raw
+        if len(decoded) > max_len:
+            return decoded[: max_len - 3].rstrip("/") + "..."
+        return decoded
+    return raw
+
+
 class _SheetBuilder:
-    """Pure-stdlib OOXML worksheet builder with cached formula values, RTL view, and A4 print setup."""
+    """Pure-stdlib OOXML worksheet builder with cached formula values, RTL view, A4 print setup, and optional chart drawing."""
 
     def __init__(
         self,
@@ -143,6 +203,7 @@ class _SheetBuilder:
         freeze_row: int = 0,
         state: str = "visible",
         footer_text: str = "",
+        print_title_rows: str = "",
     ) -> None:
         self.name = _clean_sheet_name(name)
         self.col_widths = col_widths
@@ -150,8 +211,10 @@ class _SheetBuilder:
         self.freeze_row = freeze_row
         self.state = state
         self.footer_text = footer_text
+        self.print_title_rows = print_title_rows
         self.rows: list[tuple[int, float, list[str]]] = []
         self.merges: list[str] = []
+        self.drawing_rid: str = ""
         self._cur_row = 0
 
     def add_merge(self, cell_range: str) -> None:
@@ -165,7 +228,7 @@ class _SheetBuilder:
         self,
         cells: list[tuple[str, Any, int]],
         row_idx: int | None = None,
-        height: float = 21.0,
+        height: float = 22.5,
     ) -> int:
         """Add a row of cells.
 
@@ -256,19 +319,22 @@ class _SheetBuilder:
             else:
                 odd_footer = f"&amp;L&amp;8{ft_clean}&amp;R&amp;8Page &amp;P / &amp;N"
             hf_xml = f'<headerFooter alignWithMargins="1"><oddFooter>{odd_footer}</oddFooter></headerFooter>'
+        drawing_xml = f'<drawing r:id="{_clean_xml_text(self.drawing_rid)}"/>' if self.drawing_rid else ""
+        rel_ns = ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' if self.drawing_rid else ""
         return (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"{rel_ns}>'
             '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
             f"{dim_xml}"
             f'<sheetViews><sheetView workbookViewId="0"{rtl_attr} showGridLines="1">{pane_xml}</sheetView></sheetViews>'
-            '<sheetFormatPr defaultRowHeight="21"/>'
+            '<sheetFormatPr defaultRowHeight="22.5"/>'
             f"{cols_block}"
             f"<sheetData>{rows_xml}</sheetData>"
             f"{merge_xml}"
             '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.65" header="0.25" footer="0.25"/>'
             '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
             f"{hf_xml}"
+            f"{drawing_xml}"
             "</worksheet>"
         )
 
@@ -280,28 +346,35 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <numFmt numFmtId="165" formatCode="#,##0.0000;(#,##0.0000);&quot;-&quot;"/>
     <numFmt numFmtId="166" formatCode="0.0%"/>
   </numFmts>
-  <fonts count="10">
-    <font><sz val="10"/><color rgb="FF141413"/><name val="Calibri"/></font>
-    <font><b/><sz val="13"/><color rgb="FFFAF9F5"/><name val="Calibri"/></font>
+  <fonts count="14">
+    <font><sz val="10"/><color rgb="FF11100E"/><name val="Calibri"/></font>
+    <font><b/><sz val="14"/><color rgb="FFFAF8F5"/><name val="Calibri"/></font>
     <font><sz val="9.5"/><color rgb="FF4A4843"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FF141413"/><name val="Calibri"/></font>
-    <font><b/><sz val="10"/><color rgb="FF141413"/><name val="Calibri"/></font>
-    <font><sz val="10"/><color rgb="FF1E40AF"/><name val="Calibri"/></font>
-    <font><b/><sz val="10.5"/><color rgb="FF1E40AF"/><name val="Calibri"/></font>
-    <font><sz val="10"/><color rgb="FF15803D"/><name val="Calibri"/></font>
-    <font><b/><sz val="10.5"/><color rgb="FF141413"/><name val="Calibri"/></font>
-    <font><sz val="8.5"/><color rgb="FF6E6A61"/><name val="Calibri"/></font>
+    <font><i/><sz val="9"/><color rgb="FF666259"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF11100E"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFAF8F5"/><name val="Calibri"/></font>
+    <font><sz val="10"/><color rgb="FF0044CC"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF0044CC"/><name val="Calibri"/></font>
+    <font><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF11100E"/><name val="Calibri"/></font>
+    <font><b/><sz val="10.5"/><color rgb="FF11100E"/><name val="Calibri"/></font>
+    <font><b/><sz val="10.5"/><color rgb="FF166534"/><name val="Calibri"/></font>
+    <font><b/><sz val="9.5"/><color rgb="FFB45309"/><name val="Calibri"/></font>
+    <font><sz val="8.5"/><color rgb="FF666259"/><name val="Calibri"/></font>
   </fonts>
-  <fills count="7">
+  <fills count="10">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF141413"/><bgColor indexed="64"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFFAF9F5"/><bgColor indexed="64"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFF3F1EA"/><bgColor indexed="64"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF11100E"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF181614"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFAF8F5"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF3EFEA"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF6E6"/><bgColor indexed="64"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFFCEEE8"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
   </fills>
-  <borders count="7">
+  <borders count="9">
     <border><left/><right/><top/><bottom/><diagonal/></border>
     <border>
       <left style="thin"><color rgb="FFE5E2D9"/></left>
@@ -310,67 +383,256 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
       <bottom style="thin"><color rgb="FFE5E2D9"/></bottom>
     </border>
     <border>
-      <left style="thin"><color rgb="FFD6D3C9"/></left>
-      <right style="thin"><color rgb="FFD6D3C9"/></right>
-      <top style="thin"><color rgb="FFD6D3C9"/></top>
-      <bottom style="medium"><color rgb="FFC96442"/></bottom>
+      <left style="thin"><color rgb="FF181614"/></left>
+      <right style="thin"><color rgb="FF181614"/></right>
+      <top style="thin"><color rgb="FF181614"/></top>
+      <bottom style="medium"><color rgb="FFC45C3A"/></bottom>
     </border>
     <border>
       <left/><right/><top/>
-      <bottom style="medium"><color rgb="FFC96442"/></bottom>
+      <bottom style="medium"><color rgb="FFC45C3A"/></bottom>
     </border>
     <border>
-      <left style="medium"><color rgb="FFD97706"/></left>
-      <right style="medium"><color rgb="FFD97706"/></right>
-      <top style="medium"><color rgb="FFD97706"/></top>
-      <bottom style="medium"><color rgb="FFD97706"/></bottom>
+      <left style="medium"><color rgb="FFC45C3A"/></left>
+      <right style="medium"><color rgb="FFC45C3A"/></right>
+      <top style="medium"><color rgb="FFC45C3A"/></top>
+      <bottom style="medium"><color rgb="FFC45C3A"/></bottom>
     </border>
     <border>
       <left style="thin"><color rgb="FFD6D3C9"/></left>
       <right style="thin"><color rgb="FFD6D3C9"/></right>
-      <top style="thin"><color rgb="FFC96442"/></top>
-      <bottom style="double"><color rgb="FFC96442"/></bottom>
+      <top style="thin"><color rgb="FFC45C3A"/></top>
+      <bottom style="double"><color rgb="FFC45C3A"/></bottom>
+    </border>
+    <border>
+      <left style="thin"><color rgb="FFBBF7D0"/></left>
+      <right style="thin"><color rgb="FFBBF7D0"/></right>
+      <top style="thin"><color rgb="FF166534"/></top>
+      <bottom style="double"><color rgb="FF166534"/></bottom>
     </border>
     <border>
       <left/><right/>
       <top style="thin"><color rgb="FFE5E2D9"/></top>
       <bottom/>
     </border>
+    <border>
+      <left/><right/><top/>
+      <bottom style="thin"><color rgb="FFE5E2D9"/></bottom>
+    </border>
   </borders>
   <cellStyleXfs count="1">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
   </cellStyleXfs>
-  <cellXfs count="24">
+  <cellXfs count="42">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
-    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
-    <xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="3" fillId="0" borderId="3" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
-    <xf numFmtId="0" fontId="4" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="4" borderId="8" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="5" borderId="8" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="5" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
     <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-    <xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="165" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="166" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="165" fontId="6" fillId="5" borderId="4" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="166" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="6" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="6" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="166" fontId="6" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="7" fillId="6" borderId="4" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
     <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
     <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
     <xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="164" fontId="7" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="165" fontId="7" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
-    <xf numFmtId="164" fontId="4" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="166" fontId="4" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="8" fillId="6" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
-    <xf numFmtId="164" fontId="8" fillId="6" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="166" fontId="8" fillId="6" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
-    <xf numFmtId="0" fontId="9" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="9" fillId="3" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" readingOrder="2" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="166" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="8" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="8" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="8" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="8" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="9" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="9" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="166" fontId="9" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="10" fillId="7" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="10" fillId="7" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="166" fontId="10" fillId="7" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="11" fillId="8" borderId="6" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="11" fillId="8" borderId="6" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="166" fontId="11" fillId="8" borderId="6" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="11" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="12" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="13" fillId="4" borderId="7" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="13" fillId="4" borderId="7" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" readingOrder="2" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="9" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="10" fillId="7" borderId="5" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
   </cellXfs>
   <cellStyles count="1">
     <cellStyle name="Normal" xfId="0" builtinId="0"/>
   </cellStyles>
 </styleSheet>
 """
+
+
+def _build_pillar_barchart_xml(
+    chart_title: str,
+    cat_formula: str,
+    val_formula: str,
+    categories: list[str],
+    values: list[float],
+    series_name: str,
+) -> str:
+    """Build native OOXML horizontal BarChart XML in Approved #02 Burnt Copper & Warm Charcoal."""
+    bar_colors = ["C45C3A", "D97757", "181614", "57534E", "9E9890", "9E470A"]
+    dpts_xml = "".join(
+        f'<c:dPt><c:idx val="{i}"/><c:invertIfNegative val="0"/>'
+        f'<c:spPr><a:solidFill><a:srgbClr val="{bar_colors[i % len(bar_colors)]}"/></a:solidFill>'
+        '<a:ln><a:noFill/></a:ln></c:spPr></c:dPt>'
+        for i in range(len(categories))
+    )
+    str_pts = "".join(
+        f'<c:pt idx="{i}"><c:v>{_clean_xml_text(cat)}</c:v></c:pt>'
+        for i, cat in enumerate(categories)
+    )
+    num_pts = "".join(
+        f'<c:pt idx="{i}"><c:v>{repr(float(val))}</c:v></c:pt>'
+        for i, val in enumerate(values)
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
+        'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        '<c:roundedCorners val="0"/>'
+        '<c:chart>'
+        '<c:title>'
+        '<c:tx><c:rich>'
+        '<a:bodyPr/>'
+        '<a:lstStyle/>'
+        '<a:p><a:pPr><a:defRPr sz="1100" b="1"><a:solidFill><a:srgbClr val="11100E"/></a:solidFill>'
+        '<a:latin typeface="Calibri"/></a:defRPr></a:pPr>'
+        f'<a:r><a:rPr lang="en-US" sz="1100" b="1"><a:solidFill><a:srgbClr val="11100E"/></a:solidFill>'
+        f'<a:latin typeface="Calibri"/></a:rPr><a:t>{_clean_xml_text(chart_title)}</a:t></a:r>'
+        '</a:p></c:rich></c:tx>'
+        '<c:overlay val="0"/>'
+        '</c:title>'
+        '<c:autoTitleDeleted val="0"/>'
+        '<c:plotArea>'
+        '<c:layout/>'
+        '<c:barChart>'
+        '<c:barDir val="bar"/>'
+        '<c:grouping val="clustered"/>'
+        '<c:varyColors val="0"/>'
+        '<c:ser>'
+        '<c:idx val="0"/>'
+        '<c:order val="0"/>'
+        f'<c:tx><c:v>{_clean_xml_text(series_name)}</c:v></c:tx>'
+        '<c:invertIfNegative val="0"/>'
+        '<c:spPr><a:solidFill><a:srgbClr val="C45C3A"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>'
+        f'{dpts_xml}'
+        '<c:dLbls>'
+        '<c:numFmt formatCode="#,##0.00" sourceLinked="0"/>'
+        '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="850" b="1">'
+        '<a:solidFill><a:srgbClr val="11100E"/></a:solidFill><a:latin typeface="Calibri"/></a:defRPr></a:pPr>'
+        '<a:endParaRPr lang="en-US"/></a:p></c:txPr>'
+        '<c:dLblPos val="outEnd"/>'
+        '<c:showLegendKey val="0"/><c:showVal val="1"/><c:showCatName val="0"/>'
+        '<c:showSerName val="0"/><c:showPercent val="0"/><c:showBubbleSize val="0"/>'
+        '</c:dLbls>'
+        '<c:cat><c:strRef>'
+        f'<c:f>{_clean_xml_text(cat_formula)}</c:f>'
+        f'<c:strCache><c:ptCount val="{len(categories)}"/>{str_pts}</c:strCache>'
+        '</c:strRef></c:cat>'
+        '<c:val><c:numRef>'
+        f'<c:f>{_clean_xml_text(val_formula)}</c:f>'
+        f'<c:numCache><c:formatCode>#,##0.00</c:formatCode><c:ptCount val="{len(values)}"/>{num_pts}</c:numCache>'
+        '</c:numRef></c:val>'
+        '</c:ser>'
+        '<c:gapWidth val="55"/>'
+        '<c:axId val="10101"/>'
+        '<c:axId val="10102"/>'
+        '</c:barChart>'
+        '<c:catAx>'
+        '<c:axId val="10101"/>'
+        '<c:scaling><c:orientation val="maxMin"/></c:scaling>'
+        '<c:delete val="0"/>'
+        '<c:axPos val="l"/>'
+        '<c:numFmt formatCode="General" sourceLinked="1"/>'
+        '<c:majorTickMark val="none"/>'
+        '<c:minorTickMark val="none"/>'
+        '<c:tickLblPos val="nextTo"/>'
+        '<c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="D6D3C9"/></a:solidFill></a:ln></c:spPr>'
+        '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="850">'
+        '<a:solidFill><a:srgbClr val="181614"/></a:solidFill><a:latin typeface="Calibri"/></a:defRPr></a:pPr>'
+        '<a:endParaRPr lang="en-US"/></a:p></c:txPr>'
+        '<c:crossAx val="10102"/>'
+        '<c:crosses val="autoZero"/>'
+        '<c:auto val="1"/>'
+        '<c:lblAlgn val="ctr"/>'
+        '<c:lblOffset val="100"/>'
+        '</c:catAx>'
+        '<c:valAx>'
+        '<c:axId val="10102"/>'
+        '<c:scaling><c:orientation val="minMax"/></c:scaling>'
+        '<c:delete val="0"/>'
+        '<c:axPos val="b"/>'
+        '<c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="E6E3D8"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>'
+        '<c:numFmt formatCode="#,##0" sourceLinked="0"/>'
+        '<c:majorTickMark val="none"/>'
+        '<c:minorTickMark val="none"/>'
+        '<c:tickLblPos val="nextTo"/>'
+        '<c:spPr><a:ln><a:noFill/></a:ln></c:spPr>'
+        '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="800">'
+        '<a:solidFill><a:srgbClr val="666259"/></a:solidFill><a:latin typeface="Calibri"/></a:defRPr></a:pPr>'
+        '<a:endParaRPr lang="en-US"/></a:p></c:txPr>'
+        '<c:crossAx val="10101"/>'
+        '<c:crosses val="autoZero"/>'
+        '<c:crossBetween val="between"/>'
+        '</c:valAx>'
+        '<c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>'
+        '</c:plotArea>'
+        '<c:plotVisOnly val="1"/>'
+        '<c:dispBlanksAs val="gap"/>'
+        '</c:chart>'
+        '<c:spPr><a:solidFill><a:srgbClr val="FAF8F5"/></a:solidFill>'
+        '<a:ln w="12700"><a:solidFill><a:srgbClr val="D6D3C9"/></a:solidFill></a:ln></c:spPr>'
+        '</c:chartSpace>'
+    )
+
+
+def _build_drawing_xml(
+    from_col: int,
+    from_row: int,
+    to_col: int,
+    to_row: int,
+    chart_rid: str = "rId1",
+) -> str:
+    """Build xl/drawings/drawing1.xml anchoring the native OOXML BarChart cleanly beside Executive Summary."""
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" '
+        'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+        'xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        '<xdr:twoCellAnchor>'
+        f'<xdr:from><xdr:col>{from_col}</xdr:col><xdr:colOff>114300</xdr:colOff>'
+        f'<xdr:row>{from_row}</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from>'
+        f'<xdr:to><xdr:col>{to_col}</xdr:col><xdr:colOff>0</xdr:colOff>'
+        f'<xdr:row>{to_row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>'
+        '<xdr:graphicFrame macro="">'
+        '<xdr:nvGraphicFramePr>'
+        '<xdr:cNvPr id="2" name="CostAnatomy 6-Pillar Breakdown"/>'
+        '<xdr:cNvGraphicFramePr/>'
+        '</xdr:nvGraphicFramePr>'
+        '<xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>'
+        '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">'
+        f'<c:chart r:id="{_clean_xml_text(chart_rid)}"/>'
+        '</a:graphicData></a:graphic>'
+        '</xdr:graphicFrame>'
+        '<xdr:clientData/>'
+        '</xdr:twoCellAnchor>'
+        '</xdr:wsDr>'
+    )
 
 
 def _build_core_props_xml(title: str, created_iso: str) -> str:
@@ -447,7 +709,7 @@ def _append_sheet_attribution_row(sheet: _SheetBuilder, is_rtl: bool) -> None:
     st_foot = ST_ATTR_FOOT_RTL if is_rtl else ST_ATTR_FOOT
     r_attr = sheet.add_row(
         [("s", attr_txt, st_foot)] + [("s", "", st_foot)] * (ncols - 1),
-        height=20.0,
+        height=22.0,
     )
     if ncols > 1:
         sheet.add_merge(f"A{r_attr}:{_col_letter(ncols)}{r_attr}")
@@ -459,6 +721,7 @@ def _write_xlsx_package(
     doc_title: str = XLSX_SUBJECT,
     created_iso: str = "",
     custom_props: list[tuple[str, str]] | None = None,
+    chart_bundle: dict[str, Any] | None = None,
 ) -> None:
     used_lower: set[str] = set()
     unique_names: list[str] = []
@@ -484,6 +747,14 @@ def _write_xlsx_package(
         'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
         for i in range(1, len(sheets) + 1)
     )
+    content_types_chart = ""
+    if chart_bundle is not None:
+        content_types_chart = (
+            '<Override PartName="/xl/drawings/drawing1.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'
+            '<Override PartName="/xl/charts/chart1.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>'
+        )
     content_types = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -500,6 +771,7 @@ def _write_xlsx_package(
         '<Override PartName="/xl/styles.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
         f"{content_types_sheets}"
+        f"{content_types_chart}"
         "</Types>"
     )
 
@@ -518,16 +790,27 @@ def _write_xlsx_package(
     )
 
     wb_sheets_parts: list[str] = []
+    defined_names_parts: list[str] = []
     for i, (sname, sh) in enumerate(zip(unique_names, sheets), start=1):
         state_attr = f' state="{_clean_xml_text(sh.state)}"' if sh.state and sh.state != "visible" else ""
         wb_sheets_parts.append(f'<sheet name="{_clean_xml_text(sname)}" sheetId="{i}"{state_attr} r:id="rId{i}"/>')
+        if sh.print_title_rows and sh.state == "visible":
+            qname = _quote_sheet(sname)
+            defined_names_parts.append(
+                f'<definedName name="_xlnm.Print_Titles" localSheetId="{i - 1}">'
+                f"{_clean_xml_text(f'{qname}!{sh.print_title_rows}')}</definedName>"
+            )
     wb_sheets = "".join(wb_sheets_parts)
+    defined_names_xml = (
+        f"<definedNames>{''.join(defined_names_parts)}</definedNames>" if defined_names_parts else ""
+    )
     workbook_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
         '<bookViews><workbookView activeTab="0"/></bookViews>'
         f"<sheets>{wb_sheets}</sheets>"
+        f"{defined_names_xml}"
         '<calcPr calcId="191029" fullCalcOnLoad="1"/>'
         "</workbook>"
     )
@@ -559,6 +842,28 @@ def _write_xlsx_package(
         zf.writestr("xl/styles.xml", STYLES_XML)
         for i, sheet in enumerate(sheets, start=1):
             zf.writestr(f"xl/worksheets/sheet{i}.xml", sheet.to_xml())
+        if chart_bundle is not None:
+            sh_idx = int(chart_bundle["sheet_idx"])
+            sh_rels = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" '
+                'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" '
+                'Target="../drawings/drawing1.xml"/>'
+                "</Relationships>"
+            )
+            dr_rels = (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" '
+                'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" '
+                'Target="../charts/chart1.xml"/>'
+                "</Relationships>"
+            )
+            zf.writestr(f"xl/worksheets/_rels/sheet{sh_idx}.xml.rels", sh_rels)
+            zf.writestr("xl/drawings/drawing1.xml", chart_bundle["drawing_xml"])
+            zf.writestr("xl/drawings/_rels/drawing1.xml.rels", dr_rels)
+            zf.writestr("xl/charts/chart1.xml", chart_bundle["chart_xml"])
 
 
 def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
@@ -584,6 +889,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
 
     def _loc_txt(val: Any) -> str:
         return sanitize_rtl_text(val) if is_rtl else str(val or "")
+
+    def _z(alt: bool, normal_st: int, alt_st: int) -> int:
+        return alt_st if alt else normal_st
 
     s1_title = "بطاقة بناء السعر" if is_rtl else "Rate Build-Up"
     s2_title = "سجل استقصاء السوق" if is_rtl else "Market Price Survey"
@@ -743,13 +1051,18 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
 
     max_q_len = max([3] + [len(e["raw_quotes"]) for e in survey_entries])
-    n_qcols = min(8, max_q_len)
-    # Trim any entry with >8 quotes down to its exact mean-preserving 8 or keep exact n_qcols
-    if max_q_len > n_qcols:
-        n_qcols = max_q_len
+    n_qcols = max_q_len
 
-    s2_widths = [6.0, 32.0, 12.0, 9.0] + [14.0] * n_qcols + [14.0, 14.0, 15.0, 12.0, 14.0, 18.0, 13.0, 38.0]
-    s2 = _SheetBuilder(s2_title, col_widths=s2_widths, is_rtl=is_rtl, freeze_row=4, footer_text=sheet_footer)
+    s2_widths = [6.0, 38.0, 12.0, 10.0] + [14.0] * n_qcols + [14.0, 14.0, 15.0, 12.0, 14.0, 18.0, 13.0, 42.0]
+    s2_last_col = _col_letter(len(s2_widths))
+    s2 = _SheetBuilder(
+        s2_title,
+        col_widths=s2_widths,
+        is_rtl=is_rtl,
+        freeze_row=4,
+        footer_text=sheet_footer,
+        print_title_rows="$1:$4",
+    )
 
     s2_banner = (
         f"سجل استقصاء أسعار السوق والنطاق والمتوسط الحسابي: {_loc_txt(proj['item_name'])}"
@@ -761,14 +1074,13 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         if is_rtl
         else "Blue cells are editable market quotes; Min, Max, Arithmetic Mean, and Net Ex-VAT rates recalculate automatically into the Rate Build-Up sheet."
     )
-    s2.add_row([("us", s2_banner, ST_BANNER)] + [("s", "", ST_BANNER)] * (len(s2_widths) - 1), height=30.0)
-    s2.add_row([("s", s2_note, ST_META)] + [("s", "", ST_META)] * (len(s2_widths) - 1), height=22.0)
-    s2.next_row()
+    s2.add_row([("us", s2_banner, ST_BANNER)] + [("s", "", ST_BANNER)] * (len(s2_widths) - 1), height=34.0)
+    s2.add_merge(f"A1:{s2_last_col}1")
+    s2.add_row([("s", s2_note, ST_META)] + [("s", "", ST_META)] * (len(s2_widths) - 1), height=24.0)
+    s2.add_merge(f"A2:{s2_last_col}2")
+    s2.add_row([], height=10.0)
 
-    q_headers = [
-        (f"عرض {i}" if is_rtl else f"Quote {i}")
-        for i in range(1, n_qcols + 1)
-    ]
+    q_headers = [(f"عرض {i}" if is_rtl else f"Quote {i}") for i in range(1, n_qcols + 1)]
     if is_rtl:
         s2_th = (
             ["#", "المدخل الأولي", "الوحدة", "العملة"]
@@ -799,7 +1111,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 "Source Reference",
             ]
         )
-    s2.add_row([("s", h, ST_TH) for h in s2_th], height=26.0)
+    s2.add_row([("s", h, ST_TH) for h in s2_th], height=28.0)
 
     col_q_start = 5  # E
     col_min = 4 + n_qcols + 1
@@ -809,8 +1121,6 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     col_vat = col_min + 4
     col_net = col_min + 5
     net_col_ltr = _col_letter(col_net)
-    min_col_ltr = _col_letter(col_min)
-    max_col_ltr = _col_letter(col_max)
     mean_col_ltr = _col_letter(col_mean)
     disc_col_ltr = _col_letter(col_disc)
     vat_col_ltr = _col_letter(col_vat)
@@ -818,13 +1128,20 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     s2_net_ref_by_key: dict[str, tuple[str, float]] = {}
     for idx, entry in enumerate(survey_entries, start=1):
         r = s2.next_row()
+        alt = (idx % 2 == 0)
         q_list = entry["raw_quotes"]
+        st_in4 = _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)
+        st_in_pct = _z(alt, ST_IN_PCT, ST_IN_PCT_ALT)
+        st_f4 = _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)
+        st_txt = _z(alt, ST_TXT, ST_TXT_ALT)
+        st_ctr = _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)
+
         q_cells: list[tuple[str, Any, int]] = []
         for q_i in range(n_qcols):
             if q_i < len(q_list):
-                q_cells.append(("n", q_list[q_i], ST_IN_DEC4))
+                q_cells.append(("n", q_list[q_i], st_in4))
             else:
-                q_cells.append(("s", "", ST_IN_DEC4))
+                q_cells.append(("s", "", st_in4))
 
         q_range = f"{_col_letter(col_q_start)}{r}:{_col_letter(col_q_start + len(q_list) - 1)}{r}"
         q_min_v = min(q_list)
@@ -833,21 +1150,22 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         net_f = f"({mean_col_ltr}{r}*(1-{disc_col_ltr}{r}))/(1+{vat_col_ltr}{r})"
 
         row_cells: list[tuple[str, Any, int]] = [
-            ("n", idx, ST_TXT_CENTER),
-            ("us", entry["label"], ST_TXT),
-            ("us", entry["unit"], ST_TXT_CENTER),
-            ("us", entry["currency"], ST_TXT_CENTER),
+            ("n", idx, st_ctr),
+            ("us", entry["label"], st_txt),
+            ("us", entry["unit"], st_ctr),
+            ("us", entry["currency"], st_ctr),
             *q_cells,
-            ("f", (f"MIN({q_range})", q_min_v), ST_F_DEC4),
-            ("f", (f"MAX({q_range})", q_max_v), ST_F_DEC4),
-            ("f", (f"AVERAGE({q_range})", q_mean_v), ST_F_DEC4),
-            ("n", entry["disc_pct"], ST_IN_PCT),
-            ("n", entry["rec_vat_pct"], ST_IN_PCT),
-            ("f", (net_f, entry["net_mean_cached"]), ST_F_DEC4),
-            ("us", entry["as_of"], ST_TXT_CENTER),
-            ("us", entry["source_url"], ST_TXT),
+            ("f", (f"MIN({q_range})", q_min_v), st_f4),
+            ("f", (f"MAX({q_range})", q_max_v), st_f4),
+            ("f", (f"AVERAGE({q_range})", q_mean_v), st_f4),
+            ("n", entry["disc_pct"], st_in_pct),
+            ("n", entry["rec_vat_pct"], st_in_pct),
+            ("f", (net_f, entry["net_mean_cached"]), st_f4),
+            ("us", entry["as_of"], st_ctr),
+            ("us", _display_ref_url(entry["source_url"]), st_txt),
         ]
-        s2.add_row(row_cells, row_idx=r, height=21.0)
+        ht = _calc_row_height([(entry["label"], 38.0), (_display_ref_url(entry["source_url"]), 42.0)], min_ht=22.5)
+        s2.add_row(row_cells, row_idx=r, height=ht)
         s2_net_ref_by_key[entry["key"]] = (f"{s2_q}!{net_col_ltr}{r}", entry["net_mean_cached"])
 
     _append_sheet_attribution_row(s2, is_rtl)
@@ -855,13 +1173,20 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     # -------------------------------------------------------------------------
     # STEP B: Build Sheet 1 (Rate Build-Up / بطاقة بناء السعر)
     # -------------------------------------------------------------------------
-    s1_widths = [11.0, 34.0, 14.0, 13.0, 13.0, 13.0, 15.0, 16.0, 11.0, 18.0, 15.0, 32.0]
-    s1 = _SheetBuilder(s1_title, col_widths=s1_widths, is_rtl=is_rtl, freeze_row=4, footer_text=sheet_footer)
+    s1_widths = [11.0, 38.0, 16.0, 15.0, 14.0, 14.0, 16.0, 17.0, 12.0, 18.0, 16.0, 36.0]
+    s1 = _SheetBuilder(
+        s1_title,
+        col_widths=s1_widths,
+        is_rtl=is_rtl,
+        freeze_row=4,
+        footer_text=sheet_footer,
+        print_title_rows="$1:$4",
+    )
 
     title_txt = (
-        f"بطاقة بناء السعر الهندسي التفصيلي: {_loc_txt(proj['item_name'])}"
+        f"بطاقة بناء السعر الهندسي (CostAnatomy): {_loc_txt(proj['item_name'])}"
         if is_rtl
-        else f"Engineering Rate Build-Up Card: {proj['item_name']}"
+        else f"CostAnatomy · Engineering Rate Build-Up: {proj['item_name']}"
     )
     date_meta = (
         wrap_ltr_math(date_disp)
@@ -876,8 +1201,11 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     if proj.get("specification_summary"):
         meta_txt += f" | {_loc_txt(proj['specification_summary'])}"
 
-    s1.add_row([("us", title_txt, ST_BANNER)] + [("s", "", ST_BANNER)] * 11, height=30.0)
-    s1.add_row([("us", meta_txt, ST_META)] + [("s", "", ST_META)] * 11, height=22.0)
+    s1.add_row([("us", title_txt, ST_BANNER)] + [("s", "", ST_BANNER)] * 11, height=34.0)
+    s1.add_merge("A1:L1")
+    meta_ht = _calc_row_height([(meta_txt, sum(s1_widths) * 0.92)], min_ht=26.0, line_ht=14.5, max_ht=64.0)
+    s1.add_row([("us", meta_txt, ST_META)] + [("s", "", ST_META)] * 11, height=meta_ht)
+    s1.add_merge("A2:L2")
 
     # Row 3: Color coding legend
     legend_txt = (
@@ -885,9 +1213,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         if is_rtl
         else "Color Key: Blue = Editable Input | Green = Live Link from Market Price Survey | Black = Live Formula"
     )
-    s1.add_row([("s", legend_txt, ST_META)] + [("s", "", ST_META)] * 11, height=20.0)
+    s1.add_row([("s", legend_txt, ST_LEGEND)] + [("s", "", ST_LEGEND)] * 11, height=22.0)
+    s1.add_merge("A3:L3")
 
-    # Row 4: Editable BOQ Quantity ($C$4) and Engineering-to-BOQ Conversion Factor ($G$4)
+    # Row 4: Editable BOQ Quantity ($C$4), Engineering-to-BOQ Factor ($G$4), AACE Class & Verification Badge
     qty_lbl = "كمية البند بالمقايسة (قابلة للتعديل):" if is_rtl else "BOQ Quantity (Editable):"
     conv_lbl = (
         f"معامل تحويل ({eng_unit_disp} إلى {unit_disp}):"
@@ -895,6 +1224,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         else f"Unit Factor ({eng_unit_disp} to {unit_disp}):"
     )
     conv_unit_cell = f"{eng_unit_disp} لكل {unit_disp}" if is_rtl else f"{eng_unit_disp}/{unit_disp}"
+    vgate_top = result.get("verification_gate") or {}
+    gate_ok_top = bool(vgate_top.get("strict_all_passed", vgate_top.get("passed", True)))
+    aace_badge = f"AACE: {summ['aace_class']}"
+    gate_badge = (
+        ("بوابة التدقيق: مطابق" if gate_ok_top else "بوابة التدقيق: مراجعة")
+        if is_rtl
+        else ("Audit Gate: PASS" if gate_ok_top else "Audit Gate: REVIEW")
+    )
+    gate_st = ST_BADGE_PASS if gate_ok_top else ST_BADGE_WARN
     s1.add_row(
         [
             ("s", qty_lbl, ST_SUB_LBL),
@@ -905,29 +1243,42 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("s", "", ST_SUB_LBL),
             ("n", eng_factor, ST_IN_HIGHLIGHT),
             ("us", conv_unit_cell, ST_TXT_CENTER),
-            ("s", "", ST_EMPTY),
-            ("s", "", ST_EMPTY),
-            ("s", "", ST_EMPTY),
-            ("s", "", ST_EMPTY),
+            ("s", aace_badge, ST_SUB_LBL),
+            ("s", "", ST_SUB_LBL),
+            ("s", gate_badge, gate_st),
+            ("s", "", gate_st),
         ],
-        height=25.0,
+        height=27.0,
     )
+    s1.add_merge("A4:B4")
+    s1.add_merge("E4:F4")
+    s1.add_merge("I4:J4")
+    s1.add_merge("K4:L4")
 
-    s1.next_row()
-    # Reserve rows for Executive Cost Summary (we will populate their exact cross-row formulas after Table D!)
-    s1.add_row(
+    pillar_summary = result.get("pillar_summary") or []
+    has_pillars = len(pillar_summary) > 0
+
+    s1.add_row([], height=10.0)
+    # Reserve rows for Executive Cost Summary (Columns A:E; Chart sits cleanly in Columns F:L when has_pillars)
+    r_exec_sec = s1.add_row(
         [("s", "ملخص التكلفة المباشرة للبند" if is_rtl else "Executive Direct Cost Summary", ST_SECTION)]
-        + [("s", "", ST_SECTION)] * 11,
-        height=25.0,
+        + [("s", "", ST_SECTION)] * (4 if has_pillars else 11),
+        height=26.0,
     )
-    s1.add_row(
+    s1.add_merge(f"A{r_exec_sec}:{'E' if has_pillars else 'L'}{r_exec_sec}")
+    r_exec_th = s1.add_row(
         [
             ("s", "البيان" if is_rtl else "Cost Metric", ST_TH),
+            ("s", "", ST_TH),
             ("s", "القيمة" if is_rtl else "Value", ST_TH),
             ("s", "الوحدة / ملاحظات" if is_rtl else "Unit / Basis", ST_TH),
+            ("s", "", ST_TH),
         ],
-        height=24.0,
+        height=26.0,
     )
+    s1.add_merge(f"A{r_exec_th}:B{r_exec_th}")
+    s1.add_merge(f"D{r_exec_th}:E{r_exec_th}")
+
     r_sum_eng = s1.next_row()
     r_sum_net = s1.next_row()
     r_sum_tot_proj = s1.next_row()
@@ -938,26 +1289,27 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     r_sum_low = s1.next_row()
     r_sum_high = s1.next_row()
 
-    pillar_summary = result.get("pillar_summary") or []
-    has_pillars = len(pillar_summary) > 0
     pillar_reserved_rows: list[tuple[int, dict[str, Any]]] = []
     pillar_cell_refs: dict[int, list[str]] = {p: [] for p in PILLAR_DEFS}
     if has_pillars:
-        s1.next_row()
-        s1.add_row(
+        s1.add_row([], height=10.0)
+        r_p_sec = s1.add_row(
             [("s", "توزيع التكلفة المباشرة حسب المحاور الهندسية الـ 6" if is_rtl else "6-Pillar Engineering Cost Breakdown", ST_SECTION)]
-            + [("s", "", ST_SECTION)] * 11,
-            height=25.0,
+            + [("s", "", ST_SECTION)] * 4,
+            height=26.0,
         )
-        s1.add_row(
+        s1.add_merge(f"A{r_p_sec}:E{r_p_sec}")
+        r_p_th = s1.add_row(
             [
                 ("s", "المحور الهندسي" if is_rtl else "Engineering Pillar", ST_TH),
+                ("s", "", ST_TH),
                 ("s", f"تكلفة {eng_unit_disp}" if is_rtl else f"Cost/{eng_unit_disp}", ST_TH),
                 ("s", f"تكلفة {unit_disp}" if is_rtl else f"Cost/{unit_disp}", ST_TH),
                 ("s", "النسبة %" if is_rtl else "Share %", ST_TH),
             ],
-            height=24.0,
+            height=26.0,
         )
+        s1.add_merge(f"A{r_p_th}:B{r_p_th}")
         for ps_item in pillar_summary:
             pillar_reserved_rows.append((s1.next_row(), ps_item))
 
@@ -993,12 +1345,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         if pv in pillar_cell_refs:
             pillar_cell_refs[pv].append(f"J{row_num}")
 
-    def _fx_cell_for(ccur: str, fx_val: float) -> tuple[str, Any, int]:
+    def _fx_cell_for(ccur: str, fx_val: float, alt: bool = False) -> tuple[str, Any, int]:
         norm_c = ccur.strip().upper()
         if norm_c != cur and f"fx::{norm_c}" in s2_net_ref_by_key:
             ref_str, cached_fx = s2_net_ref_by_key[f"fx::{norm_c}"]
-            return ("f", (ref_str, cached_fx), ST_LINK_DEC4)
-        return ("n", fx_val, ST_IN_DEC4)
+            return ("f", (ref_str, cached_fx), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT))
+        return ("n", fx_val, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT))
 
     def _track_embedded_input_vat(comp: dict[str, Any], g_ref: str, h_ref: str, i_ref: str) -> None:
         inc_t = float(comp.get("includes_tax_pct") or 0.0)
@@ -1020,15 +1372,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ]
             if parts:
                 lb_txt = ("هالك: " if is_rtl else "Waste: ") + " + ".join(parts)
-        src = comp.get("source_url") or _loc_txt(comp.get("notes")) or "-"
+        src = _display_ref_url(comp.get("source_url")) if comp.get("source_url") else (_loc_txt(comp.get("notes")) or "-")
         return f"{lb_txt} | {src}" if lb_txt else src
 
     # -------------------------------------------------------------------------
     # TABLE A: Materials, Raw Inputs & Consumables
     # -------------------------------------------------------------------------
     if mat_items:
-        s1.next_row()
-        s1.add_row(
+        s1.add_row([], height=10.0)
+        r_sa = s1.add_row(
             [
                 (
                     "s",
@@ -1039,8 +1391,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             ]
             + [("s", "", ST_SECTION)] * 11,
-            height=25.0,
+            height=26.0,
         )
+        s1.add_merge(f"A{r_sa}:L{r_sa}")
         th_a = (
             [
                 "المرحلة",
@@ -1072,10 +1425,11 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 "Source & Physical Waste Basis",
             ]
         )
-        s1.add_row([("s", h, ST_TH) for h in th_a], height=26.0)
+        s1.add_row([("s", h, ST_TH) for h in th_a], height=28.0)
 
-        for st, comp in mat_items:
+        for row_i, (st, comp) in enumerate(mat_items):
             r = s1.next_row()
+            alt = (row_i % 2 == 1)
             cid = comp["id"]
             cost_basis = comp.get("cost_basis") or "per_unit"
             basis_unit = comp.get("basis_unit") or "boq"
@@ -1094,23 +1448,27 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             g_cached = float(comp["gross_qty_per_unit"])
             j_cached = float(comp["cost_target"])
             _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+            cname = _loc_txt(comp["name"])
+            note_txt = _comp_ref_note(comp)
+            ht = _calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5)
 
             s1.add_row(
                 [
-                    ("n", st["order"], ST_TXT_CENTER),
-                    ("us", _loc_txt(comp["name"]), ST_TXT),
-                    ("us", format_unit_label(comp["unit"], is_rtl), ST_TXT_CENTER),
-                    ("n", d_val, ST_IN_DEC4),
-                    ("n", float(comp["conversion_multiplier"]), ST_IN_DEC4),
-                    ("n", float(comp["loss_multiplier"]), ST_IN_DEC4),
-                    ("f", (g_formula, g_cached), ST_F_DEC4),
-                    ("f", (s2_ref, s2_cached), ST_LINK_DEC4),
-                    _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                    ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), ST_F_DEC2),
-                    ("us", comp["confidence"], ST_TXT_CENTER),
-                    ("us", _comp_ref_note(comp), ST_TXT),
+                    ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                    ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
+                    ("us", format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                    ("n", d_val, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                    ("n", float(comp["conversion_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                    ("n", float(comp["loss_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                    ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
+                    ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT)),
+                    _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
+                    ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                    ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                    ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                 ],
                 row_idx=r,
+                height=ht,
             )
             comp_cost_row_map[cid] = r
             conf_cost_rows.append(r)
@@ -1120,8 +1478,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     # TABLE B: Labor Crews, Daily Wages, Site Hours & Productivity
     # -------------------------------------------------------------------------
     if crew_items:
-        s1.next_row()
-        s1.add_row(
+        s1.add_row([], height=10.0)
+        r_sb = s1.add_row(
             [
                 (
                     "s",
@@ -1132,8 +1490,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             ]
             + [("s", "", ST_SECTION)] * 11,
-            height=25.0,
+            height=26.0,
         )
+        s1.add_merge(f"A{r_sb}:L{r_sb}")
         th_b = (
             [
                 "المرحلة",
@@ -1165,7 +1524,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 "Wage & Output Reference",
             ]
         )
-        s1.add_row([("s", h, ST_TH) for h in th_b], height=26.0)
+        s1.add_row([("s", h, ST_TH) for h in th_b], height=28.0)
 
         for st, comp in crew_items:
             cid = comp["id"]
@@ -1174,26 +1533,30 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 member_rows: list[int] = []
                 for m_idx, m in enumerate(bu["crew"]):
                     rm = s1.next_row()
+                    alt = (m_idx % 2 == 1)
                     member_rows.append(rm)
                     m_ref, m_cached = s2_net_ref_by_key[f"crew::{cid}::{m_idx}"]
                     cnt_v = float(m["count"])
                     line_daily_v = round(cnt_v * m_cached, 4)
+                    role_lbl = f"  - {_loc_txt(m['role'])}"
+                    src_m = _display_ref_url(m.get("source_url") or comp.get("source_url"))
                     s1.add_row(
                         [
-                            ("n", st["order"], ST_TXT_CENTER),
-                            ("us", f"  - {_loc_txt(m['role'])}", ST_TXT),
-                            ("s", "فرد لكل يوم" if is_rtl else "person-day", ST_TXT_CENTER),
-                            ("n", cnt_v, ST_IN_DEC4),
-                            ("s", "", ST_TXT_CENTER),
-                            ("s", "", ST_TXT_CENTER),
-                            ("f", (f"ROUND(D{rm}*H{rm},4)", line_daily_v), ST_F_DEC2),
-                            ("f", (m_ref, m_cached), ST_LINK_DEC2),
-                            ("s", "", ST_TXT_CENTER),
-                            ("s", "", ST_TXT_CENTER),
-                            ("s", "CREW_MEMBER", ST_TXT_CENTER),
-                            ("us", m.get("source_url") or comp.get("source_url") or "-", ST_TXT),
+                            ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                            ("us", role_lbl, _z(alt, ST_TXT, ST_TXT_ALT)),
+                            ("s", "فرد لكل يوم" if is_rtl else "person-day", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                            ("n", cnt_v, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                            ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                            ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                            ("f", (f"ROUND(D{rm}*H{rm},4)", line_daily_v), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                            ("f", (m_ref, m_cached), _z(alt, ST_LINK_DEC2, ST_LINK_DEC2_ALT)),
+                            ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                            ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                            ("s", "CREW_MEMBER", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                            ("us", src_m, _z(alt, ST_TXT, ST_TXT_ALT)),
                         ],
                         row_idx=rm,
+                        height=_calc_row_height([(role_lbl, 38.0), (src_m, 36.0)], min_ht=22.0),
                     )
 
                 sh_meta = bu.get("site_hours")
@@ -1227,6 +1590,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                             ("us", sh_rsn, ST_TXT),
                         ],
                         row_idx=r_sh,
+                        height=_calc_row_height([(sh_lbl, 38.0), (sh_rsn, 36.0)], min_ht=22.5),
                     )
 
                 r = s1.next_row()
@@ -1252,25 +1616,27 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     h_cached = (crew_daily_cached * round(site_mult / d_out, 12)) * scale_val
 
                 j_cached = float(comp["cost_target"])
-                prod_ref = _loc_txt(bu.get("productivity_source")) or bu.get("productivity_source_url") or comp.get("source_url") or "-"
+                prod_ref = _loc_txt(bu.get("productivity_source")) or _display_ref_url(bu.get("productivity_source_url") or comp.get("source_url"))
                 out_u_lbl = format_unit_label(bu["output_unit"], is_rtl)
                 prod_unit_cell = f"{out_u_lbl} لكل يوم" if is_rtl else f"{out_u_lbl}/day"
+                cname = _loc_txt(comp["name"])
                 s1.add_row(
                     [
-                        ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_SUB_LBL),
-                        ("us", prod_unit_cell, ST_TXT_CENTER),
+                        ("n", st["order"], ST_SUB_LBL),
+                        ("us", cname, ST_SUB_LBL),
+                        ("us", prod_unit_cell, ST_SUB_LBL),
                         ("f", (f"SUM(D{rm_first}:D{rm_last})", sum(float(x["count"]) for x in bu["crew"])), ST_F_DEC4),
                         e_cell,
                         ("n", d_out, ST_IN_DEC4),
-                        ("f", (f"ROUND(SUM(G{rm_first}:G{rm_last}),4)", crew_daily_cached), ST_F_DEC2),
+                        ("f", (f"ROUND(SUM(G{rm_first}:G{rm_last}),4)", crew_daily_cached), ST_SUB_DEC2),
                         ("f", (h_formula, h_cached), ST_F_DEC4),
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (f"ROUND(H{r}*I{r},2)", j_cached), ST_F_DEC2),
-                        ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", prod_ref, ST_TXT),
+                        ("f", (f"ROUND(H{r}*I{r},2)", j_cached), ST_SUB_DEC2),
+                        ("us", comp["confidence"], ST_SUB_LBL),
+                        ("us", prod_ref, ST_SUB_LBL),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (prod_ref, 36.0)], min_ht=24.0),
                 )
                 comp_cost_row_map[cid] = r
                 conf_cost_rows.append(r)
@@ -1292,10 +1658,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 g_cached = float(comp["gross_qty_per_unit"])
                 j_cached = float(comp["cost_target"])
                 _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+                cname = _loc_txt(comp["name"])
+                note_txt = _comp_ref_note(comp)
                 s1.add_row(
                     [
                         ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_TXT),
+                        ("us", cname, ST_TXT),
                         ("us", format_unit_label(comp["unit"], is_rtl), ST_TXT_CENTER),
                         ("n", d_val, ST_IN_DEC4),
                         ("n", float(comp["conversion_multiplier"]), ST_IN_DEC4),
@@ -1305,9 +1673,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
                         ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), ST_F_DEC2),
                         ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", _comp_ref_note(comp), ST_TXT),
+                        ("us", note_txt, ST_TXT),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
                 )
                 comp_cost_row_map[cid] = r
                 conf_cost_rows.append(r)
@@ -1317,8 +1686,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     # TABLE B2: Worker Housing, Transport, Subsistence, PPE & Overtime Shifts
     # -------------------------------------------------------------------------
     if burden_ot_items:
-        s1.next_row()
-        s1.add_row(
+        s1.add_row([], height=10.0)
+        r_sb2 = s1.add_row(
             [
                 (
                     "s",
@@ -1329,8 +1698,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             ]
             + [("s", "", ST_SECTION)] * 11,
-            height=25.0,
+            height=26.0,
         )
+        s1.add_merge(f"A{r_sb2}:L{r_sb2}")
         th_b2 = (
             [
                 "المرحلة",
@@ -1362,9 +1732,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 "Engineering Basis & Source",
             ]
         )
-        s1.add_row([("s", h, ST_TH) for h in th_b2], height=26.0)
+        s1.add_row([("s", h, ST_TH) for h in th_b2], height=28.0)
 
-        for st, comp in burden_ot_items:
+        for row_i, (st, comp) in enumerate(burden_ot_items):
+            alt = (row_i % 2 == 1)
             cid = comp["id"]
             bu = comp["buildup"]
             btype = bu["type"]
@@ -1375,6 +1746,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             cl_mult = float(comp["conversion_multiplier"]) * float(comp["loss_multiplier"])
             cost_basis = comp.get("cost_basis") or "per_unit"
             basis_unit = comp.get("basis_unit") or "boq"
+            cname = _loc_txt(comp["name"])
+            src_c = _display_ref_url(comp.get("source_url"))
 
             if btype == "worker_allowance":
                 r = s1.next_row()
@@ -1398,26 +1771,26 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 j_cached = float(comp["cost_target"])
                 s1.add_row(
                     [
-                        ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_TXT),
-                        ("us", format_unit_label(bu.get("period_unit") or comp["unit"], is_rtl), ST_TXT_CENTER),
-                        ("n", extra_v, ST_IN_DEC2),
-                        ("n", ws_v, ST_IN_DEC4),
-                        ("n", dp_v, ST_IN_DEC4),
-                        ("n", pmd_v, ST_IN_DEC4),
-                        ("f", (s2_ref, s2_cached), ST_LINK_DEC2),
-                        _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (j_formula, j_cached), ST_F_DEC2),
-                        ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", comp.get("source_url") or "-", ST_TXT),
+                        ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        ("us", format_unit_label(bu.get("period_unit") or comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("n", extra_v, _z(alt, ST_IN_DEC2, ST_IN_DEC2_ALT)),
+                        ("n", ws_v, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", dp_v, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", pmd_v, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC2, ST_LINK_DEC2_ALT)),
+                        _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
+                        ("f", (j_formula, j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                        ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", src_c, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (src_c, 36.0)], min_ht=22.5),
                 )
                 comp_cost_row_map[cid] = r
                 conf_cost_rows.append(r)
                 _register_pillar_cell(comp.get("pillar"), st, r)
             else:
-                # overtime_shift: 1 editable parameter row + 1 live cost row
                 r_ot1 = s1.next_row()
                 ot_param_lbl = (
                     "  - محددات السهرة (ساعات الوردية / ساعات السهرة / المعامل / أفراد السهرة / وجبة الفرد)"
@@ -1437,9 +1810,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         ("s", "", ST_TXT_CENTER),
                         ("s", "", ST_TXT_CENTER),
                         ("s", "OT_PARAMS", ST_TXT_CENTER),
-                        ("us", comp.get("source_url") or "-", ST_TXT),
+                        ("us", src_c, ST_TXT),
                     ],
                     row_idx=r_ot1,
+                    height=_calc_row_height([(ot_param_lbl, 38.0), (src_c, 36.0)], min_ht=22.5),
                 )
 
                 r = s1.next_row()
@@ -1461,20 +1835,21 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 prod_unit_cell = f"{out_u_lbl} لكل يوم" if is_rtl else f"{out_u_lbl}/day"
                 s1.add_row(
                     [
-                        ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_SUB_LBL),
-                        ("us", prod_unit_cell, ST_TXT_CENTER),
+                        ("n", st["order"], ST_SUB_LBL),
+                        ("us", cname, ST_SUB_LBL),
+                        ("us", prod_unit_cell, ST_SUB_LBL),
                         ("n", occ_v, ST_IN_PCT),
-                        ("f", (e_formula, e_cached), ST_F_DEC2),
+                        ("f", (e_formula, e_cached), ST_SUB_DEC2),
                         ("n", d_out, ST_IN_DEC4),
                         ("f", (g_formula, g_cached), ST_F_DEC4),
                         ("f", (s2_ref, s2_cached), ST_LINK_DEC2),
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (f"ROUND(G{r}*E{r}*I{r},2)", j_cached), ST_F_DEC2),
-                        ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", comp.get("source_url") or "-", ST_TXT),
+                        ("f", (f"ROUND(G{r}*E{r}*I{r},2)", j_cached), ST_SUB_DEC2),
+                        ("us", comp["confidence"], ST_SUB_LBL),
+                        ("us", src_c, ST_SUB_LBL),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (src_c, 36.0)], min_ht=24.0),
                 )
                 comp_cost_row_map[cid] = r
                 conf_cost_rows.append(r)
@@ -1484,8 +1859,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     # TABLE C: Equipment, Formwork Reuses, Freight Trips & QC
     # -------------------------------------------------------------------------
     if equip_items:
-        s1.next_row()
-        s1.add_row(
+        s1.add_row([], height=10.0)
+        r_sc = s1.add_row(
             [
                 (
                     "s",
@@ -1496,8 +1871,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             ]
             + [("s", "", ST_SECTION)] * 11,
-            height=25.0,
+            height=26.0,
         )
+        s1.add_merge(f"A{r_sc}:L{r_sc}")
         th_c = (
             [
                 "المرحلة",
@@ -1529,13 +1905,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 "Basis & Source",
             ]
         )
-        s1.add_row([("s", h, ST_TH) for h in th_c], height=26.0)
+        s1.add_row([("s", h, ST_TH) for h in th_c], height=28.0)
 
-        for st, comp in equip_items:
+        for row_i, (st, comp) in enumerate(equip_items):
             r = s1.next_row()
+            alt = (row_i % 2 == 1)
             cid = comp["id"]
             bu = comp.get("buildup")
             btype = bu.get("type") if isinstance(bu, dict) else None
+            cname = _loc_txt(comp["name"])
 
             if btype == "equipment_productivity" and isinstance(bu, dict):
                 s2_ref, s2_cached = s2_net_ref_by_key[f"equip::{cid}"]
@@ -1550,22 +1928,24 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 j_cached = float(comp["cost_target"])
                 out_u_lbl = format_unit_label(bu["output_unit"], is_rtl)
                 prod_unit_cell = f"{out_u_lbl} لكل يوم" if is_rtl else f"{out_u_lbl}/day"
+                src_eq = _display_ref_url(comp.get("source_url"))
                 s1.add_row(
                     [
-                        ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_TXT),
-                        ("us", prod_unit_cell, ST_TXT_CENTER),
-                        ("n", eq_cnt, ST_IN_DEC4),
-                        ("n", fuel_op, ST_IN_DEC2),
-                        ("n", d_out, ST_IN_DEC4),
-                        ("f", (g_formula, g_cached), ST_F_DEC4),
-                        ("f", (s2_ref, s2_cached), ST_LINK_DEC2),
-                        _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (j_formula, j_cached), ST_F_DEC2),
-                        ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", comp.get("source_url") or "-", ST_TXT),
+                        ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        ("us", prod_unit_cell, _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("n", eq_cnt, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", fuel_op, _z(alt, ST_IN_DEC2, ST_IN_DEC2_ALT)),
+                        ("n", d_out, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
+                        ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC2, ST_LINK_DEC2_ALT)),
+                        _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
+                        ("f", (j_formula, j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                        ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", src_eq, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (src_eq, 36.0)], min_ht=22.5),
                 )
             elif btype == "freight_trip" and isinstance(bu, dict):
                 s2_ref, s2_cached = s2_net_ref_by_key[f"freight::{cid}"]
@@ -1595,22 +1975,24 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 j_cached = float(comp["cost_target"])
                 p_u_lbl = format_unit_label(bu.get("payload_unit") or comp["unit"], is_rtl)
                 trip_u_lbl = f"{p_u_lbl} لكل نقلة" if is_rtl else f"{p_u_lbl}/trip"
+                note_txt = _comp_ref_note(comp)
                 s1.add_row(
                     [
-                        ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_TXT),
-                        ("us", trip_u_lbl, ST_TXT_CENTER),
-                        ("n", mat_qf, ST_IN_DEC4),
-                        ("n", cap_f, ST_IN_DEC4),
-                        ("n", unload_f, ST_IN_DEC2),
-                        ("f", (g_formula, g_cached), ST_F_DEC4),
-                        ("f", (s2_ref, s2_cached), ST_LINK_DEC2),
-                        _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (j_formula, j_cached), ST_F_DEC2),
-                        ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", _comp_ref_note(comp), ST_TXT),
+                        ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        ("us", trip_u_lbl, _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("n", mat_qf, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", cap_f, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", unload_f, _z(alt, ST_IN_DEC2, ST_IN_DEC2_ALT)),
+                        ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
+                        ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC2, ST_LINK_DEC2_ALT)),
+                        _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
+                        ("f", (j_formula, j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                        ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
                 )
             elif btype == "reuses" and isinstance(bu, dict):
                 s2_ref, s2_cached = s2_net_ref_by_key[f"comp::{cid}"]
@@ -1623,22 +2005,24 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 g_cached = float(comp["gross_qty_per_unit"])
                 j_cached = float(comp["cost_target"])
                 _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+                note_txt = _comp_ref_note(comp)
                 s1.add_row(
                     [
-                        ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_TXT),
-                        ("us", format_unit_label(comp["unit"], is_rtl), ST_TXT_CENTER),
-                        ("n", mat_q, ST_IN_DEC4),
-                        ("n", reuses_n, ST_IN_DEC4),
-                        ("n", loss_m, ST_IN_DEC4),
-                        ("f", (g_formula, g_cached), ST_F_DEC4),
-                        ("f", (s2_ref, s2_cached), ST_LINK_DEC4),
-                        _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), ST_F_DEC2),
-                        ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", _comp_ref_note(comp), ST_TXT),
+                        ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        ("us", format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("n", mat_q, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", reuses_n, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", loss_m, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
+                        ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT)),
+                        _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
+                        ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                        ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
                 )
             else:
                 cost_basis = comp.get("cost_basis") or "per_unit"
@@ -1656,22 +2040,24 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 g_cached = float(comp["gross_qty_per_unit"])
                 j_cached = float(comp["cost_target"])
                 _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+                note_txt = _comp_ref_note(comp)
                 s1.add_row(
                     [
-                        ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(comp["name"]), ST_TXT),
-                        ("us", format_unit_label(comp["unit"], is_rtl), ST_TXT_CENTER),
-                        ("n", d_val, ST_IN_DEC4),
-                        ("n", float(comp["conversion_multiplier"]), ST_IN_DEC4),
-                        ("n", float(comp["loss_multiplier"]), ST_IN_DEC4),
-                        ("f", (g_formula, g_cached), ST_F_DEC4),
-                        ("f", (s2_ref, s2_cached), ST_LINK_DEC4),
-                        _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), ST_F_DEC2),
-                        ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", _comp_ref_note(comp), ST_TXT),
+                        ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        ("us", format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("n", d_val, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", float(comp["conversion_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("n", float(comp["loss_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
+                        ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
+                        ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT)),
+                        _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
+                        ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                        ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
                 )
 
             comp_cost_row_map[cid] = r
@@ -1681,8 +2067,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     # -------------------------------------------------------------------------
     # TABLE D: Stage Waterfall, Upstream Markups & Statutory Taxes
     # -------------------------------------------------------------------------
-    s1.next_row()
-    s1.add_row(
+    s1.add_row([], height=10.0)
+    r_sd = s1.add_row(
         [
             (
                 "s",
@@ -1693,8 +2079,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             )
         ]
         + [("s", "", ST_SECTION)] * 11,
-        height=25.0,
+        height=26.0,
     )
+    s1.add_merge(f"A{r_sd}:L{r_sd}")
     th_d = (
         [
             "رقم المرحلة",
@@ -1726,7 +2113,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             "Reference",
         ]
     )
-    s1.add_row([("s", h, ST_TH) for h in th_d], height=26.0)
+    s1.add_row([("s", h, ST_TH) for h in th_d], height=28.0)
 
     stage_subtotal_rows: list[int] = []
     stage_margin_rows: list[int] = []
@@ -1758,12 +2145,14 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             else:
                 b_expr = _chunked_sum(running_sub_refs + stage_line_refs)
             ad_cached = float(adder["amount_target"])
+            ad_name = _loc_txt(adder["name"])
+            ad_src = _display_ref_url(adder.get("source_url"))
             s1.add_row(
                 [
                     ("n", st["order"], ST_TXT_CENTER),
-                    ("us", adder["name"], ST_TXT),
+                    ("us", ad_name, ST_TXT),
                     ("s", "إضافة نسبية" if is_rtl else "ADDER", ST_TXT_CENTER),
-                    ("us", st["actor"], ST_TXT),
+                    ("us", _loc_txt(st["actor"]), ST_TXT),
                     ("us", adder["basis"], ST_TXT_CENTER),
                     ("n", float(adder["pct"]), ST_IN_PCT),
                     ("s", "", ST_TXT),
@@ -1771,9 +2160,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     ("s", "", ST_TXT),
                     ("f", (f"ROUND(({b_expr})*F{r},2)", ad_cached), ST_F_DEC2),
                     ("us", adder["confidence"], ST_TXT_CENTER),
-                    ("us", adder.get("source_url") or "-", ST_TXT),
+                    ("us", ad_src, ST_TXT),
                 ],
                 row_idx=r,
+                height=_calc_row_height([(ad_name, 38.0), (ad_src, 36.0)], min_ht=22.5),
             )
             stage_line_refs.append(f"J{r}")
             conf_cost_rows.append(r)
@@ -1795,22 +2185,25 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             else:
                 m_f = f"IF(F{r}>=1,NA(),ROUND((({b_expr})/(1-F{r}))-({b_expr}),2))"
             m_cached = float(m["amount_target"])
+            m_lbl = _loc_txt(m["label"])
+            m_src = _display_ref_url(m.get("source_url"))
             s1.add_row(
                 [
-                    ("n", st["order"], ST_TXT_CENTER),
-                    ("us", m["label"], ST_TXT),
-                    ("s", "هامش مورد/مقاول" if is_rtl else "MARGIN", ST_TXT_CENTER),
-                    ("us", st["actor"], ST_TXT),
-                    ("us", f"{m['mode']} ({m['basis']})", ST_TXT_CENTER),
-                    ("n", float(m["pct"]), ST_IN_PCT),
-                    ("s", "", ST_TXT),
-                    ("s", "", ST_TXT),
-                    ("s", "", ST_TXT),
-                    ("f", (m_f, m_cached), ST_F_DEC2),
-                    ("us", m["confidence"], ST_TXT_CENTER),
-                    ("us", m.get("source_url") or "-", ST_TXT),
+                    ("n", st["order"], ST_TXT_CENTER_ALT),
+                    ("us", m_lbl, ST_TXT_ALT),
+                    ("s", "هامش مورد/مقاول" if is_rtl else "MARGIN", ST_TXT_CENTER_ALT),
+                    ("us", _loc_txt(st["actor"]), ST_TXT_ALT),
+                    ("us", f"{m['mode']} ({m['basis']})", ST_TXT_CENTER_ALT),
+                    ("n", float(m["pct"]), ST_IN_PCT_ALT),
+                    ("s", "", ST_TXT_ALT),
+                    ("s", "", ST_TXT_ALT),
+                    ("s", "", ST_TXT_ALT),
+                    ("f", (m_f, m_cached), ST_F_DEC2_ALT),
+                    ("us", m["confidence"], ST_TXT_CENTER_ALT),
+                    ("us", m_src, ST_TXT_ALT),
                 ],
                 row_idx=r,
+                height=_calc_row_height([(m_lbl, 38.0), (m_src, 36.0)], min_ht=22.5),
             )
             stage_line_refs.append(f"J{r}")
             conf_cost_rows.append(r)
@@ -1834,9 +2227,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 s1.add_row(
                     [
                         ("n", st["order"], ST_TXT_CENTER),
-                        ("us", t["name"], ST_TXT),
+                        ("us", _loc_txt(t["name"]), ST_TXT),
                         ("s", "ضريبة غير مستردة" if is_rtl else "NON_REC_TAX", ST_TXT_CENTER),
-                        ("us", st["actor"], ST_TXT),
+                        ("us", _loc_txt(st["actor"]), ST_TXT),
                         ("us", t["basis"], ST_TXT_CENTER),
                         ("n", float(t["pct"]), ST_IN_PCT),
                         ("s", "", ST_TXT),
@@ -1870,9 +2263,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             s1.add_row(
                 [
                     ("n", st["order"], ST_TXT_CENTER),
-                    ("us", rec_tax_obj["name"], ST_TXT),
+                    ("us", _loc_txt(rec_tax_obj["name"]), ST_TXT),
                     ("s", "ض.ق.م مستردة معزولة" if is_rtl else "RECOVERABLE_VAT", ST_TXT_CENTER),
-                    ("us", st["actor"], ST_TXT),
+                    ("us", _loc_txt(st["actor"]), ST_TXT),
                     ("us", rec_tax_obj["basis"], ST_TXT_CENTER),
                     ("n", float(rec_tax_obj["pct"]), ST_IN_PCT),
                     ("s", "", ST_TXT),
@@ -1889,18 +2282,19 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     rec_total_row = s1.next_row()
     gross_total_row = s1.next_row()
 
-    # Now write each stage subtotal row with exact share % referencing $J${net_total_row}
+    # Stage subtotal rows with exact share % referencing $J${net_total_row}
     net_boq_val = float(summ["net_unit_rate_ex_recoverable_tax"])
     for sub_r, st, sub_expr, cum_refs_here in stage_sub_meta:
         sub_val = float(st["stage_net_addition"])
         cum_val = float(st["cumulative_net_cost"])
         shr_val = (sub_val / net_boq_val) if net_boq_val > 0 else 0.0
+        st_name_disp = _loc_txt(st["name"])
         s1.add_row(
             [
                 ("n", st["order"], ST_SUB_LBL),
-                ("us", st["name"], ST_SUB_LBL),
+                ("us", st_name_disp, ST_SUB_LBL),
                 ("s", "إجمالي المرحلة" if is_rtl else "STAGE_SUBTOTAL", ST_SUB_LBL),
-                ("us", st["actor"], ST_SUB_LBL),
+                ("us", _loc_txt(st["actor"]), ST_SUB_LBL),
                 ("s", "", ST_SUB_LBL),
                 ("s", "", ST_SUB_LBL),
                 ("s", "", ST_SUB_LBL),
@@ -1911,7 +2305,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "", ST_SUB_LBL),
             ],
             row_idx=sub_r,
-            height=22.5,
+            height=_calc_row_height([(st_name_disp, 38.0)], min_ht=24.0),
         )
 
     wf_total_lbl = (
@@ -1936,7 +2330,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("s", summ["aace_class"], ST_TOT_LBL),
         ],
         row_idx=net_total_row,
-        height=25.0,
+        height=27.0,
     )
 
     rec_refs = [f"J{r}" for r in stage_rec_tax_rows]
@@ -1963,6 +2357,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("s", "", ST_TXT),
         ],
         row_idx=rec_total_row,
+        height=23.0,
     )
 
     engine_counts_emb_rec_in_gross = (
@@ -1998,70 +2393,87 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("s", "", ST_SUB_LBL),
         ],
         row_idx=gross_total_row,
-    )
-
-    # Populate reserved Executive Summary rows at top of Sheet 1
-    net_eng_val = float(summ.get("net_engineering_unit_rate", net_boq_val))
-    aace_disp = wrap_ltr_math(summ["aace_class"]) if is_rtl else summ["aace_class"]
-    s1.add_row(
-        [
-            (
-                "s",
-                f"التكلفة المباشرة الصافية للوحدة الهندسية (1 {eng_unit_disp})"
-                if is_rtl
-                else f"Net Direct Cost per Engineering Unit (1 {eng_unit_disp})",
-                ST_TXT,
-            ),
-            ("f", (f"IF($G$4>0,ROUND(B{r_sum_net}/$G$4,2),B{r_sum_net})", net_eng_val), ST_F_DEC2),
-            ("us", eng_rate_disp, ST_TXT_CENTER),
-        ],
-        row_idx=r_sum_eng,
-    )
-    s1.add_row(
-        [
-            (
-                "s",
-                "التكلفة المباشرة الصافية لوحدة المقايسة (بدون أرباح ومصاريف الجهة الطالبة والضريبة المستردة)"
-                if is_rtl
-                else "Net Direct Cost per BOQ Unit (Excl. Asker OH&P & Recoverable VAT)",
-                ST_TOT_LBL,
-            ),
-            ("f", (f"J{net_total_row}", net_boq_val), ST_TOT_DEC2),
-            ("us", boq_rate_disp, ST_TOT_LBL),
-        ],
-        row_idx=r_sum_net,
         height=24.0,
     )
-    s1.add_row(
-        [
-            (
-                "s",
-                "إجمالي التكلفة المباشرة لكامل كمية المقايسة"
-                if is_rtl
-                else "Total Direct Cost for Full BOQ Quantity",
-                ST_SUB_LBL,
-            ),
-            ("f", (f"ROUND(B{r_sum_net}*$C$4,2)", float(summ["total_project_net_cost"])), ST_SUB_DEC2),
-            ("us", cur_disp, ST_SUB_LBL),
-        ],
-        row_idx=r_sum_tot_proj,
+
+    # -------------------------------------------------------------------------
+    # Populate reserved Executive Summary rows (A:B merged label, C live value, D:E merged unit)
+    # -------------------------------------------------------------------------
+    net_eng_val = float(summ.get("net_engineering_unit_rate", net_boq_val))
+    aace_disp = wrap_ltr_math(summ["aace_class"]) if is_rtl else summ["aace_class"]
+
+    def _add_exec_row(
+        row_num: int,
+        label: str,
+        formula_pair: tuple[str, float],
+        unit_txt: str,
+        lbl_st: int,
+        val_st: int,
+        unit_st: int,
+        height: float = 23.0,
+    ) -> None:
+        s1.add_row(
+            [
+                ("s", label, lbl_st),
+                ("s", "", lbl_st),
+                ("f", formula_pair, val_st),
+                ("us", unit_txt, unit_st),
+                ("s", "", unit_st),
+            ],
+            row_idx=row_num,
+            height=_calc_row_height([(label, 49.0)], min_ht=height),
+        )
+        s1.add_merge(f"A{row_num}:B{row_num}")
+        s1.add_merge(f"D{row_num}:E{row_num}")
+
+    _add_exec_row(
+        r_sum_eng,
+        f"التكلفة المباشرة الصافية للوحدة الهندسية (1 {eng_unit_disp})"
+        if is_rtl
+        else f"Net Direct Cost per Engineering Unit (1 {eng_unit_disp})",
+        (f"IF($G$4>0,ROUND(C{r_sum_net}/$G$4,2),C{r_sum_net})", net_eng_val),
+        eng_rate_disp,
+        ST_TXT,
+        ST_F_DEC2,
+        ST_TXT_CENTER,
+    )
+    _add_exec_row(
+        r_sum_net,
+        "التكلفة المباشرة الصافية لوحدة المقايسة (بدون أرباح ومصاريف الجهة الطالبة والضريبة المستردة)"
+        if is_rtl
+        else "Net Direct Cost per BOQ Unit (Excl. Asker OH&P & Recoverable VAT)",
+        (f"J{net_total_row}", net_boq_val),
+        boq_rate_disp,
+        ST_TOT_LBL,
+        ST_TOT_DEC2,
+        ST_TOT_CENTER,
+        height=27.0,
+    )
+    _add_exec_row(
+        r_sum_tot_proj,
+        "إجمالي التكلفة المباشرة لكامل كمية المقايسة"
+        if is_rtl
+        else "Total Direct Cost for Full BOQ Quantity",
+        (f"ROUND(C{r_sum_net}*$C$4,2)", float(summ["total_project_net_cost"])),
+        cur_disp,
+        ST_SUB_LBL,
+        ST_SUB_DEC2,
+        ST_SUB_CENTER,
+        height=24.0,
     )
 
     margin_refs = [f"J{r}" for r in stage_margin_rows]
     margins_val = float(summ["total_actor_margins_per_unit"])
-    s1.add_row(
-        [
-            (
-                "s",
-                "هوامش الموردين ومقاولي الباطن المضمنة بالتكلفة"
-                if is_rtl
-                else "Upstream Supplier & Subcontractor Margins Included",
-                ST_TXT,
-            ),
-            ("f", (_chunked_sum(margin_refs), margins_val), ST_F_DEC2),
-            ("us", boq_rate_disp, ST_TXT_CENTER),
-        ],
-        row_idx=r_sum_margins,
+    _add_exec_row(
+        r_sum_margins,
+        "هوامش الموردين ومقاولي الباطن المضمنة بالتكلفة"
+        if is_rtl
+        else "Upstream Supplier & Subcontractor Margins Included",
+        (_chunked_sum(margin_refs), margins_val),
+        boq_rate_disp,
+        ST_TXT_ALT,
+        ST_F_DEC2_ALT,
+        ST_TXT_CENTER_ALT,
     )
 
     non_rec_refs = [f"J{r}" for r in stage_non_rec_tax_rows]
@@ -2070,106 +2482,136 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     non_rec_val = float(summ["non_recoverable_tax_per_unit"]) + float(
         summ.get("embedded_non_recoverable_input_tax_per_unit") or 0.0
     )
-    s1.add_row(
-        [
-            (
-                "s",
-                "ضرائب غير مستردة محملة ضمن التكلفة المباشرة"
-                if is_rtl
-                else "Non-Recoverable Tax Included in Direct Cost",
-                ST_TXT,
-            ),
-            ("f", (_chunked_sum(non_rec_refs), non_rec_val), ST_F_DEC2),
-            ("us", boq_rate_disp, ST_TXT_CENTER),
-        ],
-        row_idx=r_sum_non_rec,
+    _add_exec_row(
+        r_sum_non_rec,
+        "ضرائب غير مستردة محملة ضمن التكلفة المباشرة"
+        if is_rtl
+        else "Non-Recoverable Tax Included in Direct Cost",
+        (_chunked_sum(non_rec_refs), non_rec_val),
+        boq_rate_disp,
+        ST_TXT,
+        ST_F_DEC2,
+        ST_TXT_CENTER,
     )
-    s1.add_row(
-        [
-            (
-                "s",
-                "ضريبة القيمة المضافة المستردة (معزولة خارج التكلفة المباشرة)"
-                if is_rtl
-                else "Recoverable VAT (Isolated Outside Direct Cost)",
-                ST_TXT,
-            ),
-            ("f", (f"J{rec_total_row}", rec_val), ST_F_DEC2),
-            ("us", boq_rate_disp, ST_TXT_CENTER),
-        ],
-        row_idx=r_sum_rec,
+    _add_exec_row(
+        r_sum_rec,
+        "ضريبة القيمة المضافة المستردة (معزولة خارج التكلفة المباشرة)"
+        if is_rtl
+        else "Recoverable VAT (Isolated Outside Direct Cost)",
+        (f"J{rec_total_row}", rec_val),
+        boq_rate_disp,
+        ST_TXT_ALT,
+        ST_F_DEC2_ALT,
+        ST_TXT_CENTER_ALT,
     )
-    s1.add_row(
-        [
-            (
-                "s",
-                "إجمالي التدفق النقدي للوحدة (شامل الضريبة المستردة)"
-                if is_rtl
-                else "Total Cash Outlay per Unit (Incl. Recoverable VAT)",
-                ST_SUB_LBL,
-            ),
-            ("f", (f"J{gross_total_row}", gross_val), ST_SUB_DEC2),
-            ("us", boq_rate_disp, ST_SUB_LBL),
-        ],
-        row_idx=r_sum_gross,
+    _add_exec_row(
+        r_sum_gross,
+        "إجمالي التدفق النقدي للوحدة (شامل الضريبة المستردة)"
+        if is_rtl
+        else "Total Cash Outlay per Unit (Incl. Recoverable VAT)",
+        (f"J{gross_total_row}", gross_val),
+        boq_rate_disp,
+        ST_SUB_LBL,
+        ST_SUB_DEC2,
+        ST_SUB_CENTER,
+        height=24.0,
     )
 
     low_mult = round(1.0 + float(summ["confidence_band_low_pct"]) / 100.0, 6)
     high_mult = round(1.0 + float(summ["confidence_band_high_pct"]) / 100.0, 6)
-    s1.add_row(
-        [
-            (
-                "s",
-                "نطاق الثقة التقديري - الحد الأدنى"
-                if is_rtl
-                else "Estimate Confidence Band - Low Rate",
-                ST_TXT,
-            ),
-            ("f", (f"ROUND(B{r_sum_net}*{low_mult},2)", float(summ["confidence_band_low_rate"])), ST_F_DEC2),
-            ("us", f"{boq_rate_disp} ({aace_disp})", ST_TXT_CENTER),
-        ],
-        row_idx=r_sum_low,
+    _add_exec_row(
+        r_sum_low,
+        "نطاق الثقة التقديري - الحد الأدنى"
+        if is_rtl
+        else "Estimate Confidence Band - Low Rate",
+        (f"ROUND(C{r_sum_net}*{low_mult},2)", float(summ["confidence_band_low_rate"])),
+        f"{boq_rate_disp} ({aace_disp})",
+        ST_TXT,
+        ST_F_DEC2,
+        ST_TXT_CENTER,
     )
-    s1.add_row(
-        [
-            (
-                "s",
-                "نطاق الثقة التقديري - الحد الأعلى"
-                if is_rtl
-                else "Estimate Confidence Band - High Rate",
-                ST_TXT,
-            ),
-            ("f", (f"ROUND(B{r_sum_net}*{high_mult},2)", float(summ["confidence_band_high_rate"])), ST_F_DEC2),
-            ("us", f"{boq_rate_disp} ({aace_disp})", ST_TXT_CENTER),
-        ],
-        row_idx=r_sum_high,
+    _add_exec_row(
+        r_sum_high,
+        "نطاق الثقة التقديري - الحد الأعلى"
+        if is_rtl
+        else "Estimate Confidence Band - High Rate",
+        (f"ROUND(C{r_sum_net}*{high_mult},2)", float(summ["confidence_band_high_rate"])),
+        f"{boq_rate_disp} ({aace_disp})",
+        ST_TXT_ALT,
+        ST_F_DEC2_ALT,
+        ST_TXT_CENTER_ALT,
     )
 
-    for rp, ps_item in pillar_reserved_rows:
-        p_idx = int(ps_item["pillar"])
-        p_boq = float(ps_item["amount_boq"])
-        p_work = float(ps_item["amount_work"])
-        p_shr = (p_boq / net_boq_val) if net_boq_val > 0 else 0.0
-        p_sum_expr = _chunked_sum(pillar_cell_refs.get(p_idx) or [])
-        s1.add_row(
-            [
-                ("us", _loc_txt(ps_item["title_ar"]) if is_rtl else ps_item["title_en"], ST_TXT),
-                ("f", (f"IF($G$4>0,ROUND(C{rp}/$G$4,2),C{rp})", p_work), ST_F_DEC2),
-                ("f", (p_sum_expr, p_boq), ST_F_DEC2),
-                ("f", (f"IF($B${r_sum_net}>0,C{rp}/$B${r_sum_net},0)", p_shr), ST_F_PCT),
-            ],
-            row_idx=rp,
+    # Populate 6-Pillar Breakdown table + prepare Native OOXML Horizontal BarChart
+    chart_bundle: dict[str, Any] | None = None
+    if pillar_reserved_rows:
+        chart_cats: list[str] = []
+        chart_vals: list[float] = []
+        for idx_p, (rp, ps_item) in enumerate(pillar_reserved_rows):
+            alt = (idx_p % 2 == 1)
+            p_idx = int(ps_item["pillar"])
+            p_boq = float(ps_item["amount_boq"])
+            p_work = float(ps_item["amount_work"])
+            p_shr = (p_boq / net_boq_val) if net_boq_val > 0 else 0.0
+            p_sum_expr = _chunked_sum(pillar_cell_refs.get(p_idx) or [])
+            p_lbl = _loc_txt(ps_item["title_ar"]) if is_rtl else ps_item["title_en"]
+            chart_cats.append(p_lbl)
+            chart_vals.append(p_boq)
+            s1.add_row(
+                [
+                    ("us", p_lbl, _z(alt, ST_TXT, ST_TXT_ALT)),
+                    ("s", "", _z(alt, ST_TXT, ST_TXT_ALT)),
+                    ("f", (f"IF($G$4>0,ROUND(D{rp}/$G$4,2),D{rp})", p_work), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                    ("f", (p_sum_expr, p_boq), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                    ("f", (f"IF($C${r_sum_net}>0,D{rp}/$C${r_sum_net},0)", p_shr), _z(alt, ST_F_PCT, ST_F_PCT_ALT)),
+                ],
+                row_idx=rp,
+                height=_calc_row_height([(p_lbl, 49.0)], min_ht=23.0),
+            )
+            s1.add_merge(f"A{rp}:B{rp}")
+
+        p_first_r = pillar_reserved_rows[0][0]
+        p_last_r = pillar_reserved_rows[-1][0]
+        chart_title = (
+            f"توزيع التكلفة المباشرة حسب المحاور الستة ({boq_rate_disp})"
+            if is_rtl
+            else f"6-Pillar Direct Cost Breakdown ({boq_rate_disp})"
         )
+        chart_series_name = f"التكلفة ({boq_rate_disp})" if is_rtl else f"Direct Cost ({boq_rate_disp})"
+        chart_xml = _build_pillar_barchart_xml(
+            chart_title=chart_title,
+            cat_formula=f"{s1_q}!$A${p_first_r}:$A${p_last_r}",
+            val_formula=f"{s1_q}!$D${p_first_r}:$D${p_last_r}",
+            categories=chart_cats,
+            values=chart_vals,
+            series_name=chart_series_name,
+        )
+        # Anchor cleanly in Columns F..L (0-based col 5..12) alongside Executive Summary & 6-Pillar rows
+        drawing_xml = _build_drawing_xml(
+            from_col=5,
+            from_row=max(5, r_exec_sec - 1),
+            to_col=12,
+            to_row=p_last_r,
+            chart_rid="rId1",
+        )
+        s1.drawing_rid = "rId1"
+        chart_bundle = {
+            "sheet_idx": 1,
+            "chart_xml": chart_xml,
+            "drawing_xml": drawing_xml,
+        }
 
     # Table E: Execution Method Comparison (Subcontractor vs In-House Direct Labor)
     exec_cmp = result.get("execution_comparison")
     if isinstance(exec_cmp, dict):
-        s1.next_row()
+        s1.add_row([], height=10.0)
         ec_hdr = (
             "خامساً: مقارنة أسلوب التنفيذ (مقاول باطن مصنعيات مقابل عمالة الشركة الذاتية)"
             if is_rtl
             else "Table E: Execution Method Comparison (Subcontractor vs. In-House Direct Labor)"
         )
-        s1.add_row([("s", ec_hdr, ST_SECTION)] + [("s", "", ST_SECTION)] * 11, height=25.0)
+        r_se = s1.add_row([("s", ec_hdr, ST_SECTION)] + [("s", "", ST_SECTION)] * 11, height=26.0)
+        s1.add_merge(f"A{r_se}:L{r_se}")
         ec_th = (
             [
                 "#",
@@ -2178,10 +2620,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 "النطاق",
                 "الوعاء",
                 "النسبة %",
-                f"التكلفة ({cur_disp}/{eng_unit_disp})",
+                f"التكلفة ({cur_disp} لكل {eng_unit_disp})",
                 "",
                 "الوفر %",
-                f"التكلفة ({cur_disp}/{unit_disp})",
+                f"التكلفة ({cur_disp} لكل {unit_disp})",
                 f"الإجمالي ({cur_disp})",
                 "ملاحظات",
             ]
@@ -2201,7 +2643,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 "Notes",
             ]
         )
-        s1.add_row([("s", h, ST_TH) for h in ec_th], height=25.0)
+        s1.add_row([("s", h, ST_TH) for h in ec_th], height=28.0)
 
         sub_stage_ids = list(exec_cmp.get("subcontractor_stage_ids") or [])
         sub_wage_refs = [
@@ -2227,16 +2669,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             else ("نسبة قابلة للتعديل وفق قانون التأمينات المحلي" if is_rtl else "Editable permanent payroll social insurance %")
         )
         r_ins = s1.next_row()
+        ins_lbl = (
+            "تأمينات العمالة الدائمة للشركة (قابلة للتعديل في الخانة الزرقاء)"
+            if is_rtl
+            else "In-House Permanent Staff Social Insurance (Editable Blue %)"
+        )
         s1.add_row(
             [
                 ("s", "E1", ST_TXT_CENTER),
-                (
-                    "s",
-                    "تأمينات العمالة الدائمة للشركة (قابلة للتعديل في الخانة الزرقاء)"
-                    if is_rtl
-                    else "In-House Permanent Staff Social Insurance (Editable Blue %)",
-                    ST_TXT,
-                ),
+                ("s", ins_lbl, ST_TXT),
                 ("s", "إضافة ذاتية" if is_rtl else "IN_HOUSE_INS", ST_TXT_CENTER),
                 ("s", "الأجور الأساسية (بدون السهرات والبدلات)" if is_rtl else "Base Crew Wages (Excl. OT & Allowances)", ST_TXT),
                 ("s", "direct_wages", ST_TXT_CENTER),
@@ -2249,6 +2690,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("us", ins_lbl_note, ST_TXT),
             ],
             row_idx=r_ins,
+            height=_calc_row_height([(ins_lbl, 38.0), (ins_lbl_note, 36.0)], min_ht=24.0),
         )
 
         sub_boq_v = float(exec_cmp.get("subcontractor_net_boq", net_boq_val))
@@ -2271,6 +2713,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "", ST_SUB_LBL),
             ],
             row_idx=r_sub,
+            height=24.0,
         )
 
         inh_boq_v = float(exec_cmp.get("in_house_net_boq", net_boq_val))
@@ -2293,30 +2736,34 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "", ST_SUB_LBL),
             ],
             row_idx=r_inh,
+            height=24.0,
         )
 
         sav_boq_v = float(exec_cmp.get("savings_boq", 0.0))
         sav_work_v = float(exec_cmp.get("savings_work", 0.0))
         sav_tot_v = float(exec_cmp.get("savings_total_project", 0.0))
         sav_pct_v = float(exec_cmp.get("savings_pct", 0.0)) / 100.0
+        st_sv_lbl = ST_SAV_LBL if sav_boq_v >= 0 else ST_TOT_LBL
+        st_sv_num = ST_SAV_DEC2 if sav_boq_v >= 0 else ST_TOT_DEC2
+        st_sv_pct = ST_SAV_PCT if sav_boq_v >= 0 else ST_TOT_PCT
         r_sav = s1.next_row()
         s1.add_row(
             [
-                ("s", "E4", ST_TOT_LBL),
-                ("s", "صافي الوفر / الفارق عند التنفيذ بعمالة الشركة الذاتية" if is_rtl else "Net Saving / Variance (In-House vs. Subcontractor)", ST_TOT_LBL),
-                ("s", "الفارق الصافي" if is_rtl else "VARIANCE", ST_TOT_LBL),
-                ("s", "", ST_TOT_LBL),
-                ("s", "", ST_TOT_LBL),
-                ("s", "", ST_TOT_LBL),
-                ("f", (f"ROUND(G{r_sub}-G{r_inh},2)", sav_work_v), ST_TOT_DEC2),
-                ("s", "", ST_TOT_LBL),
-                ("f", (f"IF(J{r_sub}>0,(J{r_sub}-J{r_inh})/J{r_sub},0)", sav_pct_v), ST_TOT_PCT),
-                ("f", (f"ROUND(J{r_sub}-J{r_inh},2)", sav_boq_v), ST_TOT_DEC2),
-                ("f", (f"ROUND(K{r_sub}-K{r_inh},2)", sav_tot_v), ST_TOT_DEC2),
-                ("s", "موجب = وفر بالتنفيذ الذاتي" if is_rtl else "Positive = In-House Saving", ST_TOT_LBL),
+                ("s", "E4", st_sv_lbl),
+                ("s", "صافي الوفر / الفارق عند التنفيذ بعمالة الشركة الذاتية" if is_rtl else "Net Saving / Variance (In-House vs. Subcontractor)", st_sv_lbl),
+                ("s", "الفارق الصافي" if is_rtl else "VARIANCE", st_sv_lbl),
+                ("s", "", st_sv_lbl),
+                ("s", "", st_sv_lbl),
+                ("s", "", st_sv_lbl),
+                ("f", (f"ROUND(G{r_sub}-G{r_inh},2)", sav_work_v), st_sv_num),
+                ("s", "", st_sv_lbl),
+                ("f", (f"IF(J{r_sub}>0,(J{r_sub}-J{r_inh})/J{r_sub},0)", sav_pct_v), st_sv_pct),
+                ("f", (f"ROUND(J{r_sub}-J{r_inh},2)", sav_boq_v), st_sv_num),
+                ("f", (f"ROUND(K{r_sub}-K{r_inh},2)", sav_tot_v), st_sv_num),
+                ("s", "موجب = وفر بالتنفيذ الذاتي" if is_rtl else "Positive = In-House Saving", st_sv_lbl),
             ],
             row_idx=r_sav,
-            height=24.0,
+            height=27.0,
         )
 
     # Ensure Sheet 1 rows are sorted in strictly ascending order by row index for OOXML validity
@@ -2326,75 +2773,102 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     # -------------------------------------------------------------------------
     # STEP C: Build Sheet 3 (Sensitivity, Verification Gate & Sources)
     # -------------------------------------------------------------------------
-    s3_widths = [38.0, 16.0, 16.0, 16.0, 16.0, 46.0]
-    s3 = _SheetBuilder(s3_title, col_widths=s3_widths, is_rtl=is_rtl, freeze_row=0, footer_text=sheet_footer)
+    s3_widths = [42.0, 17.0, 17.0, 17.0, 17.0, 50.0]
+    s3 = _SheetBuilder(
+        s3_title,
+        col_widths=s3_widths,
+        is_rtl=is_rtl,
+        freeze_row=0,
+        footer_text=sheet_footer,
+        print_title_rows="$1:$1",
+    )
     s3_banner = (
         f"تحليل الحساسية وبوابة التدقيق الهندسي والمصادر: {_loc_txt(proj['item_name'])}"
         if is_rtl
         else f"Sensitivity, Verification Audit & Provenance Sources: {proj['item_name']}"
     )
-    s3.add_row([("us", s3_banner, ST_BANNER)] + [("s", "", ST_BANNER)] * 5, height=30.0)
-    s3.next_row()
+    s3.add_row([("us", s3_banner, ST_BANNER)] + [("s", "", ST_BANNER)] * 5, height=34.0)
+    s3.add_merge("A1:F1")
+    s3.add_row([], height=10.0)
 
     # 1. Verification Gate Checklist
     vgate = result.get("verification_gate") or {}
     if vgate.get("checks"):
-        s3.add_row(
+        r_vg_sec = s3.add_row(
             [("s", "بوابة التدقيق والتحقق الهندسي الذاتي" if is_rtl else "Engineering Self-Audit & Verification Gate", ST_SECTION)]
             + [("s", "", ST_SECTION)] * 5,
-            height=25.0,
+            height=26.0,
         )
-        s3.add_row(
+        s3.add_merge(f"A{r_vg_sec}:F{r_vg_sec}")
+        r_vg_th = s3.add_row(
             [
                 ("s", "عنصر الفحص" if is_rtl else "Verification Check", ST_TH),
                 ("s", "الحالة" if is_rtl else "Status", ST_TH),
                 ("s", "التفاصيل" if is_rtl else "Audit Detail", ST_TH),
+                ("s", "", ST_TH),
+                ("s", "", ST_TH),
+                ("s", "", ST_TH),
             ],
-            height=25.0,
+            height=26.0,
         )
-        for chk in vgate["checks"]:
+        s3.add_merge(f"C{r_vg_th}:F{r_vg_th}")
+        for idx_c, chk in enumerate(vgate["checks"]):
+            alt = (idx_c % 2 == 1)
             passed = bool(chk["passed"])
             st_lbl = ("مطابق" if passed else "يحتاج مراجعة") if is_rtl else ("PASS" if passed else "REVIEW")
-            s3.add_row(
+            chk_lbl = _loc_txt(chk["label_ar"]) if is_rtl else chk["label_en"]
+            chk_det = _loc_txt(chk["detail_ar"]) if is_rtl else chk["detail_en"]
+            r_ck = s3.add_row(
                 [
-                    ("us", _loc_txt(chk["label_ar"]) if is_rtl else chk["label_en"], ST_TXT),
-                    ("s", st_lbl, ST_TXT_CENTER),
-                    ("us", _loc_txt(chk["detail_ar"]) if is_rtl else chk["detail_en"], ST_TXT),
-                ]
+                    ("us", chk_lbl, _z(alt, ST_TXT, ST_TXT_ALT)),
+                    ("s", st_lbl, ST_BADGE_PASS if passed else ST_BADGE_WARN),
+                    ("us", chk_det, _z(alt, ST_TXT, ST_TXT_ALT)),
+                    ("s", "", _z(alt, ST_TXT, ST_TXT_ALT)),
+                    ("s", "", _z(alt, ST_TXT, ST_TXT_ALT)),
+                    ("s", "", _z(alt, ST_TXT, ST_TXT_ALT)),
+                ],
+                height=_calc_row_height([(chk_lbl, 42.0), (chk_det, 96.0)], min_ht=22.5),
             )
-        s3.next_row()
+            s3.add_merge(f"C{r_ck}:F{r_ck}")
+        s3.add_row([], height=10.0)
 
     # 2. Independent Market Reality Triangulation
     if result.get("market_reconciliation"):
         mr = result["market_reconciliation"]
-        s3.add_row(
+        r_mr_sec = s3.add_row(
             [("s", "المقارنة بنطاق السوق المرجعي المستقل" if is_rtl else "Independent Market Reality Triangulation", ST_SECTION)]
             + [("s", "", ST_SECTION)] * 5,
-            height=25.0,
+            height=26.0,
         )
+        s3.add_merge(f"A{r_mr_sec}:F{r_mr_sec}")
         s3.add_row(
             [
                 ("s", "المؤشر" if is_rtl else "Benchmark", ST_TH),
                 ("s", "القيمة" if is_rtl else "Value", ST_TH),
                 ("s", "الوحدة / الحالة" if is_rtl else "Unit / Status", ST_TH),
+                ("s", "", ST_TH),
+                ("s", "", ST_TH),
+                ("s", "", ST_TH),
             ],
-            height=25.0,
+            height=26.0,
         )
         r_mlo = s3.add_row(
             [
                 ("s", "الحد الأدنى لنطاق السوق" if is_rtl else "Market Reference Low", ST_TXT),
                 ("n", float(mr["market_low"]), ST_IN_DEC2),
                 ("us", boq_rate_disp, ST_TXT_CENTER),
-            ]
+            ],
+            height=23.0,
         )
         r_mhi = s3.add_row(
             [
-                ("s", "الحد الأعلى لنطاق السوق" if is_rtl else "Market Reference High", ST_TXT),
-                ("n", float(mr["market_high"]), ST_IN_DEC2),
-                ("us", boq_rate_disp, ST_TXT_CENTER),
-            ]
+                ("s", "الحد الأعلى لنطاق السوق" if is_rtl else "Market Reference High", ST_TXT_ALT),
+                ("n", float(mr["market_high"]), ST_IN_DEC2_ALT),
+                ("us", boq_rate_disp, ST_TXT_CENTER_ALT),
+            ],
+            height=23.0,
         )
-        net_link = f"{s1_q}!$B${r_sum_net}"
+        net_link = f"{s1_q}!$C${r_sum_net}"
         pos_f = f"IF((B{r_mhi}-B{r_mlo})>0,({net_link}-B{r_mlo})/(B{r_mhi}-B{r_mlo}),0.5)"
         pos_cached = float(mr["position_in_envelope_pct"]) / 100.0
         status_f = (
@@ -2406,15 +2880,16 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "موقع التكلفة داخل نطاق السوق" if is_rtl else "Position Inside Market Range", ST_SUB_LBL),
                 ("f", (pos_f, pos_cached), ST_LINK_DEC4),
                 ("fs", (status_f, str(mr["status"])), ST_SUB_LBL),
-            ]
+            ],
+            height=24.0,
         )
-        s3.next_row()
+        s3.add_row([], height=10.0)
 
     # 2B. Quantity Breakpoints & Economies of Scale (25% / 100% / 250%)
     qty_bp = result.get("quantity_breakpoints") or {}
     bp_points = qty_bp.get("points") or []
     if bp_points:
-        s3.add_row(
+        r_bp_sec = s3.add_row(
             [
                 (
                     "s",
@@ -2425,8 +2900,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             ]
             + [("s", "", ST_SECTION)] * 5,
-            height=25.0,
+            height=26.0,
         )
+        s3.add_merge(f"A{r_bp_sec}:F{r_bp_sec}")
         s3.add_row(
             [
                 ("s", "نقطة الكمية" if is_rtl else "Volume Scenario", ST_TH),
@@ -2436,11 +2912,11 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", f"الإجمالي ({cur_disp})" if is_rtl else f"Project Total ({cur})", ST_TH),
                 ("s", "التغير % عن الكمية المعتمدة" if is_rtl else "Variance % vs. Baseline", ST_TH),
             ],
-            height=25.0,
+            height=27.0,
         )
         fixed_s1_expr = _chunked_sum(lump_sum_row_refs, prefix=f"{s1_q}!") if lump_sum_row_refs else "0"
         cascade_f = float(qty_bp.get("fixed_cascade_factor", 1.0))
-        base_net_ref = f"{s1_q}!$B${r_sum_net}"
+        base_net_ref = f"{s1_q}!$C${r_sum_net}"
         qty_ref = f"{s1_q}!$C$4"
         conv_ref = f"{s1_q}!$G$4"
         for pt in bp_points:
@@ -2448,9 +2924,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             mult_v = float(pt["multiplier"])
             is_base_pt = abs(mult_v - 1.0) < 1e-9
             lbl_pt = pt["label_ar"] if is_rtl else pt["label_en"]
-            st_lbl_p = ST_SUB_LBL if is_base_pt else ST_TXT
-            st_num_p = ST_SUB_DEC2 if is_base_pt else ST_LINK_DEC2
-            st_pct_p = ST_SUB_PCT if is_base_pt else ST_F_PCT
+            st_lbl_p = ST_TOT_LBL if is_base_pt else ST_TXT
+            st_num_p = ST_TOT_DEC2 if is_base_pt else ST_LINK_DEC2
+            st_pct_p = ST_TOT_PCT if is_base_pt else ST_F_PCT
             q_f = f"ROUND({qty_ref}*{mult_v},2)"
             if is_base_pt or not lump_sum_row_refs:
                 boq_f = base_net_ref
@@ -2471,15 +2947,17 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     ("f", (dpct_f, float(pt["delta_pct"]) / 100.0), st_pct_p),
                 ],
                 row_idx=r_bp,
+                height=24.0,
             )
-        s3.next_row()
+        s3.add_row([], height=10.0)
 
     # 3. Sensitivity Drivers
-    s3.add_row(
+    r_sn_sec = s3.add_row(
         [("s", "محركات الحساسية وتأثير تغير الأسعار على التكلفة المباشرة" if is_rtl else "Top Sensitivity Drivers (Impact on Direct Cost)", ST_SECTION)]
         + [("s", "", ST_SECTION)] * 5,
-        height=25.0,
+        height=26.0,
     )
+    s3.add_merge(f"A{r_sn_sec}:F{r_sn_sec}")
     pct_m10 = f"{wrap_ltr_math('-10%')} ({cur_disp})" if is_rtl else f"-10% ({cur})"
     pct_p10 = f"{wrap_ltr_math('+10%')} ({cur_disp})" if is_rtl else f"+10% ({cur})"
     pct_p20 = f"{wrap_ltr_math('+20%')} ({cur_disp})" if is_rtl else f"+20% ({cur})"
@@ -2492,39 +2970,44 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("s", pct_p20, ST_TH),
             ("s", "الأثر الهندسي" if is_rtl else "Impact Note", ST_TH),
         ],
-        height=25.0,
+        height=27.0,
     )
-    for drv in result.get("sensitivity") or []:
+    for idx_d, drv in enumerate(result.get("sensitivity") or []):
+        alt = (idx_d % 2 == 1)
+        drv_nm = _loc_txt(drv["driver"])
         s3.add_row(
             [
-                ("us", _loc_txt(drv["driver"]), ST_TXT),
-                ("us", drv["driver_type"], ST_TXT_CENTER),
-                ("n", float(drv["delta_minus_10_pct"]), ST_F_DEC2),
-                ("n", float(drv["delta_plus_10_pct"]), ST_F_DEC2),
-                ("n", float(drv["delta_plus_20_pct"]), ST_F_DEC2),
-                ("s", "تأثير مباشر وتراكمي على تكلفة الوحدة" if is_rtl else "Direct and cascading unit-rate impact", ST_TXT),
-            ]
+                ("us", drv_nm, _z(alt, ST_TXT, ST_TXT_ALT)),
+                ("us", drv["driver_type"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                ("n", float(drv["delta_minus_10_pct"]), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                ("n", float(drv["delta_plus_10_pct"]), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                ("n", float(drv["delta_plus_20_pct"]), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                ("s", "تأثير مباشر وتراكمي على تكلفة الوحدة" if is_rtl else "Direct and cascading unit-rate impact", _z(alt, ST_TXT, ST_TXT_ALT)),
+            ],
+            height=_calc_row_height([(drv_nm, 42.0)], min_ht=22.5),
         )
 
     # 4. Data Confidence Breakdown via live SUMIFS
-    s3.next_row()
-    s3.add_row(
+    s3.add_row([], height=10.0)
+    r_cf_sec = s3.add_row(
         [("s", "توزيع موثوقية البيانات (SUMIFS)" if is_rtl else "Data Confidence Breakdown (SUMIFS)", ST_SECTION)]
         + [("s", "", ST_SECTION)] * 5,
-        height=25.0,
+        height=26.0,
     )
+    s3.add_merge(f"A{r_cf_sec}:F{r_cf_sec}")
     s3.add_row(
         [
             ("s", "درجة الموثوقية" if is_rtl else "Confidence Tier", ST_TH),
             ("s", f"القيمة ({cur_disp})" if is_rtl else f"Amount ({cur})", ST_TH),
             ("s", "النسبة %" if is_rtl else "Share %", ST_TH),
         ],
-        height=25.0,
+        height=26.0,
     )
     min_conf_r = min(conf_cost_rows) if conf_cost_rows else 0
     max_conf_r = max(conf_cost_rows) if conf_cost_rows else 0
     conf_bk = result.get("confidence_breakdown") or {}
-    for tier, tier_meta in conf_bk.items():
+    for idx_t, (tier, tier_meta) in enumerate(conf_bk.items()):
+        alt = (idx_t % 2 == 1)
         r_t = s3.next_row()
         t_amt = float(tier_meta.get("amount_target", tier_meta.get("amount", 0.0)) if isinstance(tier_meta, dict) else 0.0)
         t_shr = float(tier_meta.get("share_pct", 0.0) if isinstance(tier_meta, dict) else 0.0) / 100.0
@@ -2533,46 +3016,58 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 f"SUMIFS({s1_q}!$J${min_conf_r}:$J${max_conf_r},"
                 f"{s1_q}!$K${min_conf_r}:$K${max_conf_r},A{r_t})"
             )
-            shr_f = f"IF({s1_q}!$B${r_sum_net}>0,B{r_t}/{s1_q}!$B${r_sum_net},0)"
+            shr_f = f"IF({s1_q}!$C${r_sum_net}>0,B{r_t}/{s1_q}!$C${r_sum_net},0)"
         else:
             amt_f = "0"
             shr_f = "0"
         s3.add_row(
             [
-                ("us", tier, ST_TXT),
-                ("f", (amt_f, t_amt), ST_LINK_DEC2),
-                ("f", (shr_f, t_shr), ST_F_PCT),
+                ("us", tier, _z(alt, ST_TXT, ST_TXT_ALT)),
+                ("f", (amt_f, t_amt), _z(alt, ST_LINK_DEC2, ST_LINK_DEC2_ALT)),
+                ("f", (shr_f, t_shr), _z(alt, ST_F_PCT, ST_F_PCT_ALT)),
             ],
             row_idx=r_t,
+            height=23.0,
         )
 
     # 5. Sources & Provenance Ledger
-    s3.next_row()
-    s3.add_row(
+    s3.add_row([], height=10.0)
+    r_sr_sec = s3.add_row(
         [("s", "سجل المصادر والمراجع السعرية" if is_rtl else "Sources & Provenance Ledger", ST_SECTION)]
         + [("s", "", ST_SECTION)] * 5,
-        height=25.0,
+        height=26.0,
     )
-    s3.add_row(
+    s3.add_merge(f"A{r_sr_sec}:F{r_sr_sec}")
+    r_sr_th = s3.add_row(
         [
             ("s", "البند / المدخل" if is_rtl else "Stage / Input", ST_TH),
             ("s", "درجة الموثوقية" if is_rtl else "Confidence", ST_TH),
             ("s", "التاريخ" if is_rtl else "Date", ST_TH),
             ("s", "رابط المصدر المرجعي" if is_rtl else "Source URL / Reference", ST_TH),
+            ("s", "", ST_TH),
+            ("s", "", ST_TH),
         ],
-        height=25.0,
+        height=26.0,
     )
-    for src in result.get("sources_ledger") or []:
+    s3.add_merge(f"D{r_sr_th}:F{r_sr_th}")
+    for idx_s, src in enumerate(result.get("sources_ledger") or []):
+        alt = (idx_s % 2 == 1)
         as_of_val = src.get("as_of")
         url_val = src.get("source_url")
-        s3.add_row(
+        s_item = _loc_txt(src["item"])
+        u_disp = url_val if url_val else ("مرجع هندسي" if is_rtl else "Engineering input")
+        r_sr = s3.add_row(
             [
-                ("us", _loc_txt(src["item"]), ST_TXT),
-                ("us", src["confidence"], ST_TXT_CENTER),
-                ("us", as_of_val, ST_TXT_CENTER) if as_of_val else ("s", "-", ST_TXT_CENTER),
-                ("us", url_val, ST_TXT) if url_val else ("s", "مرجع هندسي" if is_rtl else "Engineering input", ST_TXT),
-            ]
+                ("us", s_item, _z(alt, ST_TXT, ST_TXT_ALT)),
+                ("us", src["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                ("us", as_of_val, _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)) if as_of_val else ("s", "-", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                ("us", url_val, _z(alt, ST_TXT, ST_TXT_ALT)) if url_val else ("s", u_disp, _z(alt, ST_TXT, ST_TXT_ALT)),
+                ("s", "", _z(alt, ST_TXT, ST_TXT_ALT)),
+                ("s", "", _z(alt, ST_TXT, ST_TXT_ALT)),
+            ],
+            height=_calc_row_height([(s_item, 42.0), (u_disp, 80.0)], min_ht=22.5),
         )
+        s3.add_merge(f"D{r_sr}:F{r_sr}")
 
     _append_sheet_attribution_row(s3, is_rtl)
 
@@ -2589,14 +3084,14 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     )
     s_audit.add_row(
         [("s", f"{TOOL_LABEL} Provenance & Copyright Audit", ST_BANNER), ("s", "", ST_BANNER)],
-        height=26.0,
+        height=28.0,
     )
-    s_audit.add_row([("s", "Property", ST_TH), ("s", "Value", ST_TH)], height=22.0)
+    s_audit.add_merge("A1:B1")
+    s_audit.add_row([("s", "Property", ST_TH), ("s", "Value", ST_TH)], height=24.0)
     _audit_localized_keys = frozenset({"item_name", "asker_role", "location"})
     for k, v in build_audit_sheet_rows(result, generated_at_utc=generated_at_utc):
-        # Neutralize formula triggers on every audit value with 'us' (plus RTL cleanup on prose fields)
         val = _loc_txt(v) if k in _audit_localized_keys else v
-        s_audit.add_row([("s", k, ST_TXT), ("us", val, ST_TXT)], height=20.0)
+        s_audit.add_row([("s", k, ST_TXT), ("us", val, ST_TXT)], height=21.0)
 
     custom_props = [
         ("CostAnatomy_Tool", TOOL_NAME),
@@ -2619,5 +3114,6 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         doc_title=doc_title,
         created_iso=generated_at_utc,
         custom_props=custom_props,
+        chart_bundle=chart_bundle,
     )
     return out
