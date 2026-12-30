@@ -60,6 +60,7 @@ def _assert_valid_ooxml_zip(xlsx_path: Path) -> None:
                     "pageMargins",
                     "pageSetup",
                     "headerFooter",
+                    "drawing",
                 ]
                 filtered = [t for t in expected_order if t in sh_tags]
                 if sh_tags != filtered:
@@ -1254,6 +1255,120 @@ console.log(JSON.stringify({
             # Static provenance metadata must remain clean without spurious leading quotes
             self.assertEqual(audit_map["tool"], "CostAnatomy")
             self.assertEqual(audit_map["author"], "Kareem Safwat")
+
+    def test_xlsx_native_ooxml_barchart_and_print_titles(self) -> None:
+        cw_res = load_and_analyze(REPO_ROOT / "examples" / "curtain_wall_egypt.json", include_sensitivity=False)
+        nac_res = load_and_analyze(REPO_ROOT / "examples" / "plain_concrete_nac_egypt.json", include_sensitivity=False)
+
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            for tag, res in (("cw", cw_res), ("nac", nac_res)):
+                xp = export_to_xlsx(res, tmp / f"{tag}_chart.xlsx")
+                _assert_valid_ooxml_zip(xp)
+                with zipfile.ZipFile(xp, "r") as zf:
+                    names = set(zf.namelist())
+                    for part in (
+                        "xl/charts/chart1.xml",
+                        "xl/drawings/drawing1.xml",
+                        "xl/worksheets/_rels/sheet1.xml.rels",
+                        "xl/drawings/_rels/drawing1.xml.rels",
+                    ):
+                        self.assertIn(part, names, f"Missing {part} in {tag} workbook")
+                    chart_xml = zf.read("xl/charts/chart1.xml").decode("utf-8")
+                    self.assertIn('<c:barDir val="bar"/>', chart_xml)
+                    self.assertIn('val="C45C3A"', chart_xml)
+                    self.assertIn('val="D97757"', chart_xml)
+                    self.assertIn('val="181614"', chart_xml)
+                    self.assertIn('val="11100E"', chart_xml)
+                    self.assertIn("<c:strCache>", chart_xml)
+                    self.assertIn("<c:numCache>", chart_xml)
+                    self.assertNotIn("\u2014", chart_xml)
+
+                    styles_xml = zf.read("xl/styles.xml").decode("utf-8")
+                    self.assertIn("FF11100E", styles_xml)
+                    self.assertIn("FF181614", styles_xml)
+                    self.assertIn("FFFAF8F5", styles_xml)
+                    self.assertIn("FFC45C3A", styles_xml)
+
+                    wb_xml = zf.read("xl/workbook.xml").decode("utf-8")
+                    self.assertIn('name="_xlnm.Print_Titles"', wb_xml)
+
+    def test_html_stitch_v7_brand_mark_offline_tokens_and_controls(self) -> None:
+        cw_res = load_and_analyze(REPO_ROOT / "examples" / "curtain_wall_egypt.json", include_sensitivity=True)
+        nac_res = load_and_analyze(REPO_ROOT / "examples" / "plain_concrete_nac_egypt.json", include_sensitivity=True)
+
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            for tag, res in (("cw", cw_res), ("nac", nac_res)):
+                hp = export_to_html(res, tmp / f"{tag}.html")
+                html_txt = hp.read_text(encoding="utf-8")
+                # 100% offline: zero external script or stylesheet CDN links
+                self.assertIsNone(re.search(r"<script[^>]+src=", html_txt, flags=re.IGNORECASE))
+                self.assertIsNone(re.search(r'<link[^>]+href="https?://', html_txt, flags=re.IGNORECASE))
+                # Approved #02 Folded C-A Monogram inline SVG + embedded data-URI favicon
+                self.assertIn("M102.71 75.43", html_txt)
+                self.assertIn("M49.92 36.68", html_txt)
+                self.assertIn('rel="icon" type="image/svg+xml" href="data:image/svg+xml,', html_txt)
+                # Stitch v7 Warm Charcoal / Warm Paper / Burnt Copper palette & layout landmarks
+                for token in (
+                    "#11100E",
+                    "#181614",
+                    "#FAF8F5",
+                    "#D97757",
+                    "#C45C3A",
+                    'id="site-header"',
+                    'class="nav-util-btn"',
+                    'data-slot="segmented-control"',
+                    'id="btn-peel-margin"',
+                    'id="diagram-well"',
+                    'id="donut-well"',
+                    'id="pillar-cards"',
+                    "@media print",
+                ):
+                    self.assertIn(token, html_txt, f"Missing token {token!r} in {tag} HTML report")
+                self.assertNotIn("\u2014", html_txt)
+
+    def test_brand_kit_completeness_and_approved_02_assets(self) -> None:
+        brand_root = REPO_ROOT / "assets" / "brand"
+        expected_files = (
+            "brand_sheet.png",
+            "README.md",
+            "favicon/favicon.svg",
+            "favicon/favicon.ico",
+            "favicon/favicon-16.png",
+            "favicon/favicon-32.png",
+            "favicon/favicon-48.png",
+            "favicon/apple-touch-icon.png",
+            "png/app_icon_512.png",
+            "png/mark_color_512.png",
+            "png/mark_dark_512.png",
+            "png/logo_horizontal_color_1200.png",
+            "png/logo_horizontal_color_dark_1200.png",
+            "social/avatar_400.png",
+            "social/github_social_preview_1280x640.png",
+            "social/og-preview.png",
+            "social/readme_banner_dark_1600x400.png",
+            "social/readme_banner_light_1600x400.png",
+            "svg/app_icon.svg",
+            "svg/mark_color.svg",
+            "svg/mark_color_dark.svg",
+            "svg/mark_white.svg",
+            "svg/mark_black.svg",
+            "svg/logo_horizontal_color.svg",
+            "svg/logo_horizontal_color_dark.svg",
+            "svg/logo_horizontal_white.svg",
+            "svg/logo_horizontal_black.svg",
+            "svg/logo_stacked_color.svg",
+            "svg/logo_stacked_color_dark.svg",
+        )
+        for rel in expected_files:
+            p = brand_root / rel
+            self.assertTrue(p.is_file(), f"Missing Approved #02 brand asset: assets/brand/{rel}")
+            if p.suffix == ".svg":
+                ET.fromstring(p.read_bytes())
+                self.assertIn("M102.71 75.43", p.read_text(encoding="utf-8"), f"Old logo path in {rel}")
+        for root_svg in sorted((REPO_ROOT / "assets").glob("*.svg")):
+            self.assertIn("M102.71 75.43", root_svg.read_text(encoding="utf-8"), f"Old logo path in {root_svg.name}")
 
 
 if __name__ == "__main__":

@@ -48,7 +48,7 @@ This repository has three clear entry modes. Pick one before responding:
   - Commits whose author/committer name contains `Kareem Safwat` or equals `kareem-sf` must use an allowlisted email (`kareemsf1995@gmail.com`, `kareem@kareemsafwat.com`, `noreply@github.com`, or `<id>+kareem-sf@users.noreply.github.com`).
   - All 19 governance/skill files checked in `ci.yml` must remain present, use only allowlisted email domains (`kareemsafwat.com`, `gmail.com`, `users.noreply.github.com`, `github.com`, `example.com`), and keep `(https://kareemsafwat.com)` on copyright parentheticals.
   - Never alter verbatim PolyForm Noncommercial 1.0.0 terms in `LICENSE` or legal text in `COMMERCIAL-LICENSE.md`, `CLA.md`, `NOTICE`, or `TRADEMARKS.md`.
-- **Brand identity (`assets/brand/README.md`)**: Keep the warm editorial Sliced C-Section palette (`#141413` Charcoal, `#FAF9F5` Cream, `#F3F1EA`/`#E8E6DC` Sand, `#6E6A61`/`#B0AEA5`/`#262522` Taupe, `#C96442` Terracotta, `#D97757` Coral) consistent across `export_html.py`, `export_xlsx.py` (`STYLES_XML`), and the 4 root `assets/*.svg` files (`<title>`, lockup `viewBox` width `>= 276`).
+- **Brand identity (`assets/brand/README.md`)**: Keep the Approved #02 Folded C-A Monogram palette (`#11100E` Warm Charcoal, `#181614` Elevated Surface, `#FAF8F5` Warm Paper, `#D97757` Burnt Copper, `#C45C3A` Deep Terracotta, `#10B981` Self-Perform Emerald) consistent across `export_html.py`, `export_xlsx.py` (`STYLES_XML` and native OOXML BarChart), `assets/brand/`, and the 4 root `assets/*.svg` files (`<title>`, lockup `viewBox` width `>= 276`).
 
 ## Verification workflow
 
