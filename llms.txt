@@ -13,7 +13,7 @@ When a user pastes `"Set up CostAnatomy from https://github.com/kareem-sf/costan
   3. Reply concisely in the user's language confirming CostAnatomy is ready, and ask for the BOQ item, technical specs, quantity, role (default Main Contractor), and project city/country.
 - **Browser Chat Agents without sandbox internet egress (ChatGPT Web, Claude Web, Gemini Web):**
   1. Read [`SKILL.md`](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md) in full via web browsing.
-  2. Share the direct 1-click archive link [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`, 141 KB) and ask the user to drop it straight into the chat alongside their BOQ item so you can run `python3 scripts/costanatomy_run.py analyze <graph.json> ...` offline inside the chat code sandbox after their `Approve`.
+  2. Share the direct 1-click archive link [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`, 167 KB) and ask the user to drop it straight into the chat alongside their BOQ item so you can run `python3 scripts/costanatomy_run.py analyze <graph.json> ...` offline inside the chat code sandbox after their `Approve`.
 
 ## Installation and skill archive
 
