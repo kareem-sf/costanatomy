@@ -62,7 +62,7 @@
 ```
 
 1. **الوكلاء المحليون وتطبيقات سطح المكتب (Cursor وAntigravity وClaude Code وCodex وGemini CLI):** يقرأ الوكيل [`llms.txt`](llms.txt) و[`SKILL.md`](SKILL.md) ويثبّت المحرك تلقائياً دون أي مكتبات خارجية ويؤكد جاهزيته فوراً.
-2. **محادثات المتصفح (ChatGPT وClaude وGemini على الويب):** يقرأ الوكيل تعليمات المهارة ويعطيك رابط ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`، بحجم 141 كيلوبايت) لتسحبه مباشرة داخل نافذة المحادثة دون البحث في قوائم الإعدادات.
+2. **محادثات المتصفح (ChatGPT وClaude وGemini على الويب):** يقرأ الوكيل تعليمات المهارة ويعطيك رابط ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`، بحجم 167 كيلوبايت) لتسحبه مباشرة داخل نافذة المحادثة دون البحث في قوائم الإعدادات.
 3. **اكتب بند المقايسة المطلوب** بالعربية أو الإنجليزية:
    > حلل بند توريد وتركيب واجهة ستائرية نظام Stick عازل للحرارة (قطاع 55 مم ألومنيوم 6063-T6 بدهان PVDF + زجاج مزدوج مقسى 6+12+6 مم Low-E أرجون) بمساحة 1,500 م² في القاهرة الجديدة بصفتي مقاولاً عاماً. اعرض خطة التحليل أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
 
