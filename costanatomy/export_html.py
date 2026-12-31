@@ -2188,6 +2188,15 @@ function round2(val) {{
   return scaledToNum2(toScaled(val));
 }}
 
+function scaledToDecStr(sc) {{
+  if (sc === 0n) return '0';
+  const sign = sc < 0n ? '-' : '';
+  const abs = sc < 0n ? -sc : sc;
+  const intPart = abs / DEC_SCALE;
+  const fracPart = String(abs % DEC_SCALE).padStart(24, '0').replace(/0+$/, '');
+  return fracPart ? `${{sign}}${{intPart}}.${{fracPart}}` : `${{sign}}${{intPart}}`;
+}}
+
 const AR_CURRENCIES = {_AR_CURRENCIES_JS};
 const UNIT_MAP_AR = {_UNIT_MAP_AR_JS};
 const UNIT_MAP_EN = {_UNIT_MAP_EN_JS};
@@ -3148,27 +3157,36 @@ function computeGraphState(curState) {{
   }};
 }}
 
-function computeLiveBreakpoints(curState, baseRes) {{
+function computeLiveBreakpoints(curState, baseRes, anchorQty) {{
   const baseQty = Number(baseRes.liveQty || 1);
+  const refQty = (anchorQty != null && Number.isFinite(Number(anchorQty)) && Number(anchorQty) > 0)
+    ? Number(anchorQty)
+    : baseQty;
   const mults = [0.25, 1.0, 2.5];
   const origLiveQty = curState.project._live_qty;
   const out = [];
   try {{
+    let anchorRes = baseRes;
+    if (Math.abs(refQty - baseQty) > 1e-9) {{
+      curState.project._live_qty = refQty;
+      anchorRes = computeGraphState(curState);
+    }}
+    const anchorNet = anchorRes.runningNet;
     for (const m of mults) {{
       if (m === 1.0) {{
         out.push({{
           mult: 1.0,
-          qty: baseQty,
-          netBoq: baseRes.runningNet,
-          netWork: baseRes.netEngRate,
-          totalProj: baseRes.totalProjectNet,
+          qty: refQty,
+          netBoq: anchorRes.runningNet,
+          netWork: anchorRes.netEngRate,
+          totalProj: anchorRes.totalProjectNet,
           deltaPct: 0,
         }});
       }} else {{
-        const q = Math.max(0.01, Math.round(baseQty * m * 100) / 100);
+        const q = Math.max(0.01, Math.round(refQty * m * 100) / 100);
         curState.project._live_qty = q;
         const r = computeGraphState(curState);
-        const dp = baseRes.runningNet > 0 ? Math.round(((r.runningNet - baseRes.runningNet) / baseRes.runningNet) * 10000) / 100 : 0;
+        const dp = anchorNet > 0 ? Math.round(((r.runningNet - anchorNet) / anchorNet) * 10000) / 100 : 0;
         out.push({{
           mult: m,
           qty: q,
@@ -3216,6 +3234,7 @@ function buildVisualLayers(res) {{
   if (res.livePillars && res.livePillars.length > 0) {{
     return res.livePillars.map((p) => {{
       const topItems = (p.items || []).slice().sort((a, b) => b.amountBoq - a.amountBoq).slice(0, 4);
+      const isSub = p.pillar === 6;
       return {{
         idx: p.pillar,
         code: `P${{p.pillar}}`,
@@ -3223,7 +3242,9 @@ function buildVisualLayers(res) {{
         titleEn: stripPillarPrefix(p.titleEn),
         amountBoq: p.amountBoq,
         amountWork: p.amountWork,
-        isSubconLayer: p.pillar === 6,
+        peelAmountBoq: isSub ? round2(p.amountBoq) : 0,
+        peelAmountWork: isSub ? round2(p.amountWork) : 0,
+        isSubconLayer: isSub,
         topItems,
       }};
     }});
@@ -3235,6 +3256,8 @@ function buildVisualLayers(res) {{
       amountWork: c.costWork,
       amountBoq: c.cost,
     }}));
+    const marginBoq = round2(st.marginAmt || 0);
+    const marginWork = round2(st.marginAmtWork || 0);
     return {{
       idx: idx + 1,
       code: `S${{idx + 1}}`,
@@ -3242,8 +3265,56 @@ function buildVisualLayers(res) {{
       titleEn: st.name,
       amountBoq: st.stageNet,
       amountWork: st.stageWork,
-      isSubconLayer: idx === (res.computedStages.length - 1) && Number(st.marginAmt || 0) > 0,
+      peelAmountBoq: marginBoq,
+      peelAmountWork: marginWork,
+      isSubconLayer: marginBoq > 0,
       topItems,
+    }};
+  }});
+}}
+
+function getTotalPeelBoq(layers) {{
+  return round2((layers || []).reduce((acc, lay) => acc + Number(lay.peelAmountBoq || 0), 0));
+}}
+
+function computeDisplayNet(res, peelActive, layers) {{
+  const ls = layers || buildVisualLayers(res);
+  const peelBoq = getTotalPeelBoq(ls);
+  return (peelActive && peelBoq > 0) ? Math.max(0, round2(res.runningNet - peelBoq)) : res.runningNet;
+}}
+
+function computeMaterialSensitivity(curState, peelActive) {{
+  const stages = curState.stages || [];
+  const hasP1 = stages.some((st) =>
+    (st.components || []).some((c) => Number(c.pillar || st.pillar || 0) === 1)
+  );
+  const hasMat = stages.some((st) =>
+    (st.components || []).some((c) => String(c.category || '').toLowerCase() === 'material')
+  );
+  const matchesTarget = (c, st, sIdx) => {{
+    if (hasP1) return Number(c.pillar || st.pillar || 0) === 1;
+    if (hasMat) return String(c.category || '').toLowerCase() === 'material';
+    return sIdx === 0;
+  }};
+
+  return [
+    {{ sh: -0.10, multStr: '0.9' }},
+    {{ sh: 0.10, multStr: '1.1' }},
+    {{ sh: 0.20, multStr: '1.2' }},
+  ].map(({{ sh, multStr }}) => {{
+    const cloned = JSON.parse(JSON.stringify(curState));
+    (cloned.stages || []).forEach((st, sIdx) => {{
+      (st.components || []).forEach((c) => {{
+        if (matchesTarget(c, st, sIdx)) {{
+          c.unit_cost_native = scaledToDecStr(mulScaled(c.unit_cost_native || 0, multStr));
+        }}
+      }});
+    }});
+    const r = computeGraphState(cloned);
+    return {{
+      sh,
+      rate: computeDisplayNet(r, Boolean(peelActive)),
+      runningNet: r.runningNet,
     }};
   }});
 }}
@@ -3445,7 +3516,8 @@ function updateIndicators() {{
     const lr = list.getBoundingClientRect();
     const tr = el.getBoundingClientRect();
     if (lr.width === 0 || tr.width === 0) return;
-    ind.style.transform = `translateX(${{Math.round(tr.left - lr.left)}}px)`;
+    const offsetX = Math.round(tr.left - lr.left - (list.clientLeft || 0));
+    ind.style.transform = `translateX(${{offsetX}}px)`;
     ind.style.width = `${{Math.round(tr.width)}}px`;
   }};
   sync('diag-tablist', 'diag-tab-indicator', '.seg-btn.active');
@@ -3485,9 +3557,8 @@ function renderVisualStage(res) {{
     activeLayerIdx = layers[0].idx;
   }}
 
-  const subconLayer = layers.find((l) => l.isSubconLayer);
-  const p6Boq = subconLayer ? subconLayer.amountBoq : 0;
-  const displayNet = (peelMarginActive && p6Boq > 0) ? Math.max(0, round2(res.runningNet - p6Boq)) : res.runningNet;
+  const peelTotalBoq = getTotalPeelBoq(layers);
+  const displayNet = computeDisplayNet(res, peelMarginActive, layers);
   const activeLayer = layers.find((l) => l.idx === activeLayerIdx) || layers[0];
   const assemblyKind = detectAssemblyKind(proj, state.stages);
 
@@ -3500,7 +3571,7 @@ function renderVisualStage(res) {{
   const peelBtn = document.getElementById('btn-peel-margin');
   const peelLbl = document.getElementById('peel-label');
   if (peelBtn && peelLbl) {{
-    if (p6Boq > 0 || res.liveExecCmp) {{
+    if (peelTotalBoq > 0 || res.liveExecCmp) {{
       peelBtn.style.display = 'inline-flex';
       peelBtn.setAttribute('aria-pressed', peelMarginActive ? 'true' : 'false');
       peelLbl.textContent = peelMarginActive ? t.peelOn : t.peelOff;
@@ -3520,7 +3591,8 @@ function renderVisualStage(res) {{
   const c = 2 * Math.PI * r;
   let offset = 0;
   const segs = layers.map((lay, idx) => {{
-    const val = (peelMarginActive && lay.isSubconLayer) ? 0 : lay.amountBoq;
+    const layPeelBoq = peelMarginActive ? Number(lay.peelAmountBoq || 0) : 0;
+    const val = Math.max(0, round2(lay.amountBoq - layPeelBoq));
     const pct = displayNet > 0 ? val / displayNet : 0;
     const len = pct * c;
     const dash = `${{len.toFixed(2)}} ${{(c - len).toFixed(2)}}`;
@@ -3538,14 +3610,17 @@ function renderVisualStage(res) {{
   `;
   if (peelNote) {{
     peelNote.className = `peel-note mono${{peelMarginActive ? ' active' : ''}}`;
-    peelNote.textContent = peelMarginActive && p6Boq > 0
-      ? `${{t.peelNoteOn}} (-${{fmt(p6Boq)}} ${{boqRateDisp}})`
+    peelNote.textContent = peelMarginActive && peelTotalBoq > 0
+      ? `${{t.peelNoteOn}} (-${{fmt(peelTotalBoq)}} ${{boqRateDisp}})`
       : t.peelNoteOff;
   }}
 
   // 3. Active Pillar Inspector
-  const actValBoq = (peelMarginActive && activeLayer.isSubconLayer) ? 0 : activeLayer.amountBoq;
-  const actValWork = (peelMarginActive && activeLayer.isSubconLayer) ? 0 : activeLayer.amountWork;
+  const actPeelBoq = peelMarginActive ? Number(activeLayer.peelAmountBoq || 0) : 0;
+  const actPeelWork = peelMarginActive ? Number(activeLayer.peelAmountWork || 0) : 0;
+  const actValBoq = Math.max(0, round2(activeLayer.amountBoq - actPeelBoq));
+  const actValWork = Math.max(0, round2(activeLayer.amountWork - actPeelWork));
+  const actFullyPeeled = peelMarginActive && actPeelBoq > 0 && actValBoq === 0;
   if (inspTitle) {{
     inspTitle.textContent = `${{activeLayer.code}} · ${{isAr ? activeLayer.titleAr : activeLayer.titleEn}}`;
   }}
@@ -3556,7 +3631,7 @@ function renderVisualStage(res) {{
   }}
   if (inspItems) {{
     inspItems.innerHTML = (activeLayer.topItems || []).map((it) => {{
-      const v = (peelMarginActive && activeLayer.isSubconLayer) ? 0 : it.amountBoq;
+      const v = actFullyPeeled ? 0 : it.amountBoq;
       return `
         <div class="inspector-row">
           <span class="inspector-row-name" dir="auto">${{escHtml(isAr ? it.titleAr : it.titleEn)}}</span>
@@ -3570,11 +3645,13 @@ function renderVisualStage(res) {{
   if (pillarStrip) {{
     pillarStrip.style.display = 'grid';
     pillarStrip.innerHTML = layers.map((lay) => {{
-      const valBoq = (peelMarginActive && lay.isSubconLayer) ? 0 : lay.amountBoq;
-      const valWork = (peelMarginActive && lay.isSubconLayer) ? 0 : lay.amountWork;
+      const layPeelBoq = peelMarginActive ? Number(lay.peelAmountBoq || 0) : 0;
+      const layPeelWork = peelMarginActive ? Number(lay.peelAmountWork || 0) : 0;
+      const valBoq = Math.max(0, round2(lay.amountBoq - layPeelBoq));
+      const valWork = Math.max(0, round2(lay.amountWork - layPeelWork));
       const pct = displayNet > 0 ? (valBoq / displayNet) * 100 : 0;
       const isAct = lay.idx === activeLayer.idx;
-      const isPeeled = peelMarginActive && lay.isSubconLayer;
+      const isPeeled = peelMarginActive && layPeelBoq > 0 && valBoq === 0;
       return `
         <button type="button" class="pillar-cell${{isAct ? ' active' : ''}}${{isPeeled ? ' peeled' : ''}}" data-pillar-card="${{lay.idx}}">
           <div class="pillar-cell-top mono">
@@ -3678,15 +3755,14 @@ function renderAll() {{
   lastComputedRes = res;
 
   const layers = buildVisualLayers(res);
-  const subconLayer = layers.find((l) => l.isSubconLayer);
-  const p6Boq = subconLayer ? subconLayer.amountBoq : 0;
-  const displayNet = (peelMarginActive && p6Boq > 0) ? Math.max(0, round2(res.runningNet - p6Boq)) : res.runningNet;
+  const peelTotalBoq = getTotalPeelBoq(layers);
+  const displayNet = computeDisplayNet(res, peelMarginActive, layers);
   const displayEng = hasConv ? round2(displayNet / engFactor) : displayNet;
   const displayTotal = round2(displayNet * res.liveQty);
 
   const rawRecTax = res.totalRecTax > 0 ? res.totalRecTax : (res.grossRate > res.runningNet ? res.totalEmbRecTax : 0);
   const effVatRatio = res.runningNet > 0 ? (rawRecTax / res.runningNet) : 0;
-  const displayRecTax = (peelMarginActive && p6Boq > 0) ? round2(displayNet * effVatRatio) : rawRecTax;
+  const displayRecTax = (peelMarginActive && peelTotalBoq > 0) ? round2(displayNet * effVatRatio) : rawRecTax;
   const displayGross = round2(displayNet + displayRecTax);
 
   const vg = state.verification_gate || {{}};
@@ -3849,10 +3925,10 @@ function renderAll() {{
       `;
     }}
 
-    const liveBps = computeLiveBreakpoints(state, res);
+    const baseOriginQty = Number(proj.analysis_quantity_exact != null ? proj.analysis_quantity_exact : (proj.analysis_quantity || 1));
+    const liveBps = computeLiveBreakpoints(state, res, baseOriginQty);
     if (liveBps.length === 3) {{
       const bpLabels = [t.bpSmall, t.bpBase, t.bpLarge];
-      const baseOriginQty = Number(proj.analysis_quantity_exact != null ? proj.analysis_quantity_exact : (proj.analysis_quantity || 1));
       const bpCards = liveBps.map((bp, idx) => {{
         const isCurrent = Math.abs(bp.qty - res.liveQty) < 0.01 || (idx === 1 && Math.abs(res.liveQty - baseOriginQty) < 0.01);
         const deltaTxt = idx === 1 ? '0.00%' : `${{bp.deltaPct > 0 ? '+' : ''}}${{fmtFlex(bp.deltaPct)}}%`;
@@ -4460,17 +4536,13 @@ function renderAll() {{
     `;
 
     // 2. Material Price Sensitivity (-10% / +10% / +20%)
-    const p1Layer = layers.find((l) => l.idx === 1) || layers[0];
-    const matBaseBoq = p1Layer ? p1Layer.amountBoq : (displayNet * 0.5);
-    const sensCells = [-0.10, 0.10, 0.20].map((sh) => {{
-      const nextRate = round2(displayNet + matBaseBoq * sh);
-      return `
+    const sensItems = computeMaterialSensitivity(state, peelMarginActive);
+    const sensCells = sensItems.map(({{ sh, rate }}) => `
         <div class="sens-cell">
           <div class="sens-k mono" dir="ltr">${{sh > 0 ? '+' : ''}}${{Math.round(sh * 100)}}% ${{escHtml(t.sensMatLbl)}}</div>
-          <div class="sens-v mono" dir="ltr">${{fmt(nextRate)}}</div>
+          <div class="sens-v mono" dir="ltr">${{fmt(rate)}}</div>
         </div>
-      `;
-    }}).join('');
+      `).join('');
     const sensDrivers = state.sensitivity || [];
     const sensTableRows = sensDrivers.map((d) => `
       <tr>

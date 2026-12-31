@@ -1370,6 +1370,301 @@ console.log(JSON.stringify({
         for root_svg in sorted((REPO_ROOT / "assets").glob("*.svg")):
             self.assertIn("M102.71 75.43", root_svg.read_text(encoding="utf-8"), f"Old logo path in {root_svg.name}")
 
+    def test_html_breakpoints_stay_anchored_to_origin_qty(self) -> None:
+        cw_res = load_and_analyze(REPO_ROOT / "examples" / "curtain_wall_egypt.json", include_sensitivity=False)
+        with tempfile.TemporaryDirectory() as tmp_s:
+            hp = export_to_html(cw_res, Path(tmp_s) / "cw_bp.html")
+            html_txt = hp.read_text(encoding="utf-8")
+
+        self.assertIn("computeLiveBreakpoints(state, res, baseOriginQty)", html_txt)
+        if not HAS_NODEJS:
+            return
+        m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_txt, flags=re.DOTALL)
+        self.assertIsNotNone(m)
+        js = (
+            m.group(1)
+            + """
+const originQty = Number(state.project.analysis_quantity_exact != null ? state.project.analysis_quantity_exact : state.project.analysis_quantity);
+const baseRes = computeGraphState(state);
+const compatBp = computeLiveBreakpoints(state, baseRes);
+
+state.project._live_qty = compatBp[0].qty;
+const res25 = computeGraphState(state);
+const anchoredAfter25 = computeLiveBreakpoints(state, res25, originQty);
+const qtyAfterCall25 = state.project._live_qty;
+
+state.project._live_qty = anchoredAfter25[2].qty;
+const res250 = computeGraphState(state);
+const anchoredAfter250 = computeLiveBreakpoints(state, res250, originQty);
+
+console.log(JSON.stringify({
+  originQty,
+  baseNet: baseRes.runningNet,
+  res25Net: res25.runningNet,
+  res250Net: res250.runningNet,
+  compatBp,
+  anchoredAfter25,
+  anchoredAfter250,
+  qtyAfterCall25,
+}));
+"""
+        )
+        proc = subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True, timeout=15)
+        p = json.loads(proc.stdout)
+        self.assertEqual([bp["qty"] for bp in p["compatBp"]], [375, 1500, 3750])
+        self.assertEqual([bp["qty"] for bp in p["anchoredAfter25"]], [375, 1500, 3750])
+        self.assertEqual([bp["qty"] for bp in p["anchoredAfter250"]], [375, 1500, 3750])
+        self.assertEqual(p["qtyAfterCall25"], 375)
+        # Base card remains evaluated at anchored 1500 and deltaPct stays anchored to 1500 rate
+        for bp_list in (p["anchoredAfter25"], p["anchoredAfter250"]):
+            self.assertAlmostEqual(bp_list[1]["netBoq"], p["baseNet"], places=2)
+            self.assertEqual(bp_list[1]["deltaPct"], 0)
+            self.assertAlmostEqual(bp_list[0]["netBoq"], p["res25Net"], places=2)
+            self.assertAlmostEqual(bp_list[2]["netBoq"], p["res250Net"], places=2)
+            self.assertAlmostEqual(bp_list[0]["deltaPct"], p["compatBp"][0]["deltaPct"], places=2)
+            self.assertAlmostEqual(bp_list[2]["deltaPct"], p["compatBp"][2]["deltaPct"], places=2)
+
+    def test_html_peel_margin_on_non_six_pillar_graph(self) -> None:
+        one_stage = {
+            "project": {
+                "item_name": "Simple Plastering Rate",
+                "item_unit": "m2",
+                "target_currency": "EGP",
+                "analysis_quantity": 100.0,
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "Turnkey Plastering",
+                    "actor": "Subcontractor",
+                    "components": [
+                        {
+                            "id": "mat_cement",
+                            "name": "Cement & Sand Mortar",
+                            "category": "material",
+                            "quantity_per_unit": 1.0,
+                            "unit": "m2",
+                            "unit_cost": 100.0,
+                        }
+                    ],
+                    "margin": {"mode": "markup", "basis": "stage_direct", "pct": 0.15},
+                }
+            ],
+        }
+        two_stage = {
+            "project": {
+                "item_name": "Two Stage Non-Pillar Rate",
+                "item_unit": "m2",
+                "target_currency": "EGP",
+                "analysis_quantity": 100.0,
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "Material Supply",
+                    "actor": "Supplier",
+                    "components": [
+                        {
+                            "id": "mat_base",
+                            "name": "Base Material",
+                            "category": "material",
+                            "quantity_per_unit": 1.0,
+                            "unit": "m2",
+                            "unit_cost": 100.0,
+                        }
+                    ],
+                },
+                {
+                    "id": "s2",
+                    "name": "Site Installation",
+                    "actor": "Subcontractor",
+                    "components": [
+                        {
+                            "id": "lab_inst",
+                            "name": "Install Labor",
+                            "category": "labor",
+                            "quantity_per_unit": 1.0,
+                            "unit": "m2",
+                            "unit_cost": 50.0,
+                        }
+                    ],
+                    "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.10},
+                },
+            ],
+        }
+
+        if not HAS_NODEJS:
+            return
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            for tag, graph, exp_full, exp_peeled, exp_layer_peels, exp_rem in (
+                ("one_stage", one_stage, 115.0, 100.0, [15.0], [100.0]),
+                ("two_stage", two_stage, 165.0, 150.0, [0.0, 15.0], [100.0, 50.0]),
+            ):
+                res = analyze_cost_graph(graph, include_sensitivity=False)
+                hp = export_to_html(res, tmp / f"{tag}.html")
+                html_txt = hp.read_text(encoding="utf-8")
+                m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_txt, flags=re.DOTALL)
+                self.assertIsNotNone(m)
+                js = (
+                    m.group(1)
+                    + """
+const r = computeGraphState(state);
+const layers = buildVisualLayers(r);
+console.log(JSON.stringify({
+  runningNet: r.runningNet,
+  peelTotal: getTotalPeelBoq(layers),
+  unpeeled: computeDisplayNet(r, false, layers),
+  peeled: computeDisplayNet(r, true, layers),
+  layerPeels: layers.map((l) => l.peelAmountBoq),
+  layerRemaining: layers.map((l) => Math.max(0, round2(l.amountBoq - l.peelAmountBoq))),
+}));
+"""
+                )
+                proc = subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True, timeout=15)
+                p = json.loads(proc.stdout)
+                self.assertAlmostEqual(p["runningNet"], exp_full, places=2, msg=tag)
+                self.assertAlmostEqual(p["unpeeled"], exp_full, places=2, msg=tag)
+                self.assertAlmostEqual(p["peeled"], exp_peeled, places=2, msg=tag)
+                self.assertEqual(p["layerPeels"], exp_layer_peels, msg=tag)
+                self.assertEqual(p["layerRemaining"], exp_rem, msg=tag)
+
+    def test_html_material_sensitivity_strip_bigint_engine_parity(self) -> None:
+        if not HAS_NODEJS:
+            return
+
+        # 1. 6-pillar Curtain Wall: Pillar 1 shock must compound through statutory adders & 12% subcon margin
+        cw_res = load_and_analyze(REPO_ROOT / "examples" / "curtain_wall_egypt.json", include_sensitivity=True)
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            hp_cw = export_to_html(cw_res, tmp / "cw_sens.html")
+            html_cw = hp_cw.read_text(encoding="utf-8")
+            m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_cw, flags=re.DOTALL)
+            self.assertIsNotNone(m)
+            js_cw = (
+                m.group(1)
+                + """
+const beforeJson = JSON.stringify(state);
+const baseRes = computeGraphState(state);
+const sensFull = computeMaterialSensitivity(state, false);
+const sensPeeled = computeMaterialSensitivity(state, true);
+const afterJson = JSON.stringify(state);
+
+function refEngine(multStr, peel) {
+  const cl = JSON.parse(JSON.stringify(state));
+  cl.stages.forEach((st) => {
+    st.components.forEach((c) => {
+      if (Number(c.pillar || st.pillar || 0) === 1) {
+        c.unit_cost_native = scaledToDecStr(mulScaled(c.unit_cost_native || 0, multStr));
+      }
+    });
+  });
+  const r = computeGraphState(cl);
+  return computeDisplayNet(r, peel);
+}
+const p1Boq = baseRes.livePillars.find((p) => p.pillar === 1).amountBoq;
+console.log(JSON.stringify({
+  mutated: beforeJson !== afterJson,
+  linearPlus10: round2(baseRes.runningNet + p1Boq * 0.10),
+  sensFull: sensFull.map((x) => x.rate),
+  refFull: ['0.9', '1.1', '1.2'].map((ms) => refEngine(ms, false)),
+  sensPeeled: sensPeeled.map((x) => x.rate),
+  refPeeled: ['0.9', '1.1', '1.2'].map((ms) => refEngine(ms, true)),
+}));
+"""
+            )
+            proc = subprocess.run(["node", "-"], input=js_cw, check=True, capture_output=True, text=True, timeout=15)
+            p = json.loads(proc.stdout)
+            self.assertFalse(p["mutated"])
+            self.assertEqual(p["sensFull"], p["refFull"])
+            self.assertEqual(p["sensPeeled"], p["refPeeled"])
+            # Exact BigInt compounded +10% rate (14814.80) strictly exceeds linear shortcut (14661.63)
+            self.assertAlmostEqual(p["sensFull"][1], 14814.80, places=2)
+            self.assertGreater(p["sensFull"][1], p["linearPlus10"] + 100.0)
+
+            # 2. Non-6-pillar graph: category=material shock must match Python engine exact Decimal output
+            non_pillar = {
+                "project": {"item_name": "Mat Compounding Test", "item_unit": "m2", "target_currency": "EGP"},
+                "stages": [
+                    {
+                        "id": "s1",
+                        "name": "Supply & Install",
+                        "actor": "Subcontractor",
+                        "components": [
+                            {"id": "m1", "name": "Steel", "category": "material", "quantity_per_unit": 1.0, "unit": "m2", "unit_cost": 1000.0},
+                            {"id": "l1", "name": "Labor", "category": "labor", "quantity_per_unit": 1.0, "unit": "m2", "unit_cost": 200.0},
+                        ],
+                        "percentage_adders": [{"id": "ins", "name": "Insurance", "basis": "stage_direct", "pct": 0.05}],
+                        "margin": {"mode": "markup", "basis": "stage_total", "pct": 0.10},
+                    }
+                ],
+            }
+            np_res = analyze_cost_graph(non_pillar, include_sensitivity=False)
+            py_expected = []
+            for mult in (0.9, 1.1, 1.2):
+                g_copy = json.loads(json.dumps(non_pillar))
+                g_copy["stages"][0]["components"][0]["unit_cost"] = round(1000.0 * mult, 4)
+                py_expected.append(analyze_cost_graph(g_copy, include_sensitivity=False)["summary"]["net_unit_rate_ex_recoverable_tax"])
+
+            hp_np = export_to_html(np_res, tmp / "np_sens.html")
+            html_np = hp_np.read_text(encoding="utf-8")
+            m_np = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_np, flags=re.DOTALL)
+            self.assertIsNotNone(m_np)
+            js_np = (
+                m_np.group(1)
+                + """
+console.log(JSON.stringify({
+  full: computeMaterialSensitivity(state, false).map((x) => x.rate),
+  peeled: computeMaterialSensitivity(state, true).map((x) => x.rate),
+}));
+"""
+            )
+            proc_np = subprocess.run(["node", "-"], input=js_np, check=True, capture_output=True, text=True, timeout=15)
+            p_np = json.loads(proc_np.stdout)
+            for js_v, py_v in zip(p_np["full"], py_expected):
+                self.assertAlmostEqual(js_v, py_v, places=2)
+            # Peeled strips only the 10% markup, preserving the 5% adder compounding on material:
+            # -10% -> (900+200)*1.05 = 1155.00, +10% -> (1100+200)*1.05 = 1365.00, +20% -> (1200+200)*1.05 = 1470.00
+            self.assertEqual(p_np["peeled"], [1155.0, 1365.0, 1470.0])
+
+    def test_html_sliding_indicator_subtracts_client_left(self) -> None:
+        cw_res = load_and_analyze(REPO_ROOT / "examples" / "curtain_wall_egypt.json", include_sensitivity=False)
+        with tempfile.TemporaryDirectory() as tmp_s:
+            hp = export_to_html(cw_res, Path(tmp_s) / "cw_ind.html")
+            html_txt = hp.read_text(encoding="utf-8")
+
+        self.assertIn("list.clientLeft", html_txt)
+        if not HAS_NODEJS:
+            return
+        m = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', html_txt, flags=re.DOTALL)
+        self.assertIsNotNone(m)
+        js = (
+            m.group(1)
+            + """
+const ind = { style: {} };
+const activeBtn = { getBoundingClientRect: () => ({ left: 105, width: 84 }) };
+const listEl = {
+  style: {},
+  clientLeft: 1,
+  getBoundingClientRect: () => ({ left: 100, width: 220 }),
+  querySelector: () => activeBtn,
+};
+globalThis.document = {
+  getElementById: (id) => {
+    if (id === 'diag-tablist') return listEl;
+    if (id === 'diag-tab-indicator') return ind;
+    return null;
+  },
+};
+updateIndicators();
+console.log(JSON.stringify(ind.style));
+"""
+        )
+        proc = subprocess.run(["node", "-"], input=js, check=True, capture_output=True, text=True, timeout=15)
+        st = json.loads(proc.stdout)
+        self.assertEqual(st["transform"], "translateX(4px)")
+        self.assertEqual(st["width"], "84px")
+
 
 if __name__ == "__main__":
     unittest.main()
