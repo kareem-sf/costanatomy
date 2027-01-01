@@ -985,7 +985,9 @@ console.log(JSON.stringify({pe_net: r1.runningNet, lot_return_net: r2.runningNet
         print_no_section_break = "tr, section, .step-row { break-inside: avoid;" not in html_txt
         print_no_7ch_clip = "width: 7ch !important" not in html_txt
         rtl_no_arabic_slash = "fmt(valWork)} / ${escHtml(fmtUnit(" not in html_txt
-        ar_badge_localized = "auditPassBadge: 'AUDIT PASS'" not in html_txt
+        ar_block_m = re.search(r"\bar:\s*\{(.*?)\n  \},\n  en:\s*\{", html_txt, flags=re.DOTALL)
+        ar_block = ar_block_m.group(1) if ar_block_m else ""
+        ar_badge_localized = ("auditPassBadge: 'اجتاز التدقيق'" in ar_block) and ("AUDIT PASS" not in ar_block)
 
         # Verify mobile 390px layout & zero console errors in Headless Chromium if available
         chrome_ok = True
