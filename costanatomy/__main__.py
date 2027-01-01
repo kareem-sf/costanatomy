@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +27,22 @@ from .export_xlsx import export_to_xlsx
 
 
 _CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
+_LANG_RE = re.compile(r"^[a-z]{2}$")
+
+
+def _atomic_write_text(dest: Path, text: str) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".ca_out_", suffix=".tmp", dir=str(dest.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp_name, dest)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def _ensure_utf8_stdio() -> None:
@@ -177,6 +195,23 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "fx":
         base_norm = args.base.strip().upper()
+        if not _CURRENCY_RE.fullmatch(base_norm):
+            err_out = {
+                "status": "error",
+                "base": base_norm,
+                "error": f"Invalid base ISO-4217 currency code: {args.base!r}.",
+            }
+            print(json.dumps(err_out, indent=2, ensure_ascii=False), file=sys.stderr)
+            return 2
+        lang_norm = args.lang.strip().lower()
+        if not _LANG_RE.fullmatch(lang_norm):
+            err_out = {
+                "status": "error",
+                "lang": args.lang,
+                "error": f"Invalid 2-letter language code: {args.lang!r}.",
+            }
+            print(json.dumps(err_out, indent=2, ensure_ascii=False), file=sys.stderr)
+            return 2
         if args.target is not None:
             tgt = args.target.strip().upper()
             if not _CURRENCY_RE.fullmatch(tgt):
@@ -191,17 +226,17 @@ def main(argv: list[str] | None = None) -> int:
             if base_norm == "USD" and not args.no_qsmind:
                 qs_fx = fetch_qsmind_fx_rate(
                     tgt,
-                    lang=args.lang,
+                    lang=lang_norm,
                     use_cache=not getattr(args, "no_cache", False),
                 )
                 if qs_fx.get("status") == "ok":
                     print(json.dumps(qs_fx, indent=2, ensure_ascii=False))
                     return 0
 
-        res = fetch_fx_rates(args.base)
+        res = fetch_fx_rates(base_norm)
         if res.get("status") != "ok":
             print(json.dumps(res, indent=2, ensure_ascii=False), file=sys.stderr)
-            return 1
+            return 2 if res.get("status") == "error" else 1
 
         rates = res.get("rates")
         if not isinstance(rates, dict):
@@ -243,6 +278,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "analyze":
+        for flag_name, flag_val in (("--xlsx", args.xlsx), ("--html", args.html), ("--json-out", args.json_out)):
+            if flag_val is not None and not str(flag_val).strip():
+                print(f"ERROR: {flag_name} output path cannot be empty.", file=sys.stderr)
+                return 2
         try:
             in_path = Path(args.input_json)
             if in_path.is_dir():
@@ -259,7 +298,9 @@ def main(argv: list[str] | None = None) -> int:
             PermissionError,
             UnicodeDecodeError,
             json.JSONDecodeError,
+            RecursionError,
             OSError,
+            ValueError,
         ) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
@@ -267,20 +308,25 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if args.json_out:
                 out_p = Path(args.json_out)
-                out_p.parent.mkdir(parents=True, exist_ok=True)
-                out_p.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                _atomic_write_text(out_p, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
 
             if args.xlsx:
                 export_to_xlsx(result, args.xlsx)
 
             if args.html:
                 export_to_html(result, args.html)
-        except (ValidationError, IsADirectoryError, PermissionError, OSError) as exc:
+        except (ValidationError, IsADirectoryError, PermissionError, OSError, ValueError) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
 
         if args.chat or (not args.xlsx and not args.html and not args.json_out):
-            print(render_chat_markdown(result))
+            try:
+                print(render_chat_markdown(result))
+            except BrokenPipeError:
+                return 0
+            except (ValidationError, ValueError, OSError) as exc:
+                print(f"ERROR: {exc}", file=sys.stderr)
+                return 2
 
         return 0
 

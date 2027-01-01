@@ -14,17 +14,20 @@ import gzip
 import hashlib
 import http.client
 import io
+import ipaddress
 import json
 import math
 import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 import time
 import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from typing import Any
 
 from . import __version__
@@ -147,6 +150,23 @@ _UNIT_SYNONYMS: dict[str, str] = {
     "liters": "liter",
     "litres": "liter",
     "لتر": "liter",
+    "ml": "ml",
+    "milliliter": "ml",
+    "millilitre": "ml",
+    "مل": "ml",
+    "مللي": "ml",
+    "sqft": "sqft",
+    "sq.ft": "sqft",
+    "sq ft": "sqft",
+    "ft2": "sqft",
+    "ft²": "sqft",
+    "cy": "cy",
+    "cu.yd": "cy",
+    "cu yd": "cy",
+    "yd3": "cy",
+    "lf": "lf",
+    "lin.ft": "lf",
+    "lin ft": "lf",
     "day": "day",
     "days": "day",
     "d": "day",
@@ -267,13 +287,13 @@ _UNIT_SYNONYMS: dict[str, str] = {
 
 _PACK_CONTAINER_RE = re.compile(
     r"^(?:(?P<c1>bag|sack|pail|bucket|drum|roll|gallon|bottle|pack|can|box|carton|load|bundle|piece|"
-    r"شيكاره|بستله|جردل|برميل|لفه|رول|جالون|عبوه|علبه|كرتونه|نقله|ربطه|ماسوره)"
+    r"شيكاره|كيس|بستله|جردل|برميل|لفه|رول|جالون|عبوه|علبه|كرتونه|نقله|ربطه|ماسوره)"
     r"\s*(?:\(\s*)?(?P<n1>[0-9]+(?:\.[0-9]+)?)\s*(?P<u1>kg|kgs|g|gm|ml|l|lt|ltr|m3|m³|m2|m²|m|"
     r"كجم|كيلو|جم|مل|لتر|م3|م³|م2|م²|متر|م)\s*(?:\))?|"
     r"(?P<n2>[0-9]+(?:\.[0-9]+)?)\s*(?P<u2>kg|kgs|g|gm|ml|l|lt|ltr|m3|m³|m2|m²|m|"
     r"كجم|كيلو|جم|مل|لتر|م3|م³|م2|م²|متر|م)\s+"
     r"(?P<c2>bag|sack|pail|bucket|drum|roll|gallon|bottle|pack|can|box|carton|load|bundle|piece|"
-    r"شيكاره|بستله|جردل|برميل|لفه|رول|جالون|عبوه|علبه|كرتونه|نقله|ربطه|ماسوره))$",
+    r"شيكاره|كيس|بستله|جردل|برميل|لفه|رول|جالون|عبوه|علبه|كرتونه|نقله|ربطه|ماسوره))$",
     flags=re.IGNORECASE,
 )
 
@@ -288,6 +308,27 @@ _ARABIC_NORM_TABLE = str.maketrans(
         "ى": "ي",
         "ؤ": "و",
         "ئ": "ي",
+        "٠": "0",
+        "١": "1",
+        "٢": "2",
+        "٣": "3",
+        "٤": "4",
+        "٥": "5",
+        "٦": "6",
+        "٧": "7",
+        "٨": "8",
+        "٩": "9",
+        "۰": "0",
+        "۱": "1",
+        "۲": "2",
+        "۳": "3",
+        "۴": "4",
+        "۵": "5",
+        "۶": "6",
+        "۷": "7",
+        "۸": "8",
+        "۹": "9",
+        "٫": ".",
     }
 )
 
@@ -415,22 +456,61 @@ def _normalize_country_slug(country: Any) -> tuple[str | None, str | None]:
     return slug, None
 
 
+def _is_non_public_ip(host: str) -> bool:
+    """Return True if host is an IP literal in private/loopback/link-local/reserved/multicast space."""
+    candidate = host.strip().strip("[]")
+    if "%" in candidate:
+        candidate = candidate.split("%", 1)[0]
+    try:
+        ip = ipaddress.ip_address(candidate)
+    except ValueError:
+        return False
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if mapped is not None:
+        ip = mapped
+    return bool(
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+    )
+
+
+def _is_trusted_qsmind_auth_host(host: str) -> bool:
+    h = host.strip().lower()
+    return h == "qsmind.app" or h.endswith(".qsmind.app") or h in _LOOPBACK_HOSTS
+
+
 def _resolve_qsmind_base_url() -> tuple[str | None, str | None, str | None, str | None]:
-    """Validate QSMIND base URL (HTTPS anywhere; HTTP strictly restricted to loopback hosts)."""
+    """Validate QSMIND base URL (public HTTPS only; HTTP strictly restricted to loopback hosts)."""
     raw = (os.environ.get("COSTANATOMY_QSMIND_BASE_URL") or QSMIND_BASE_URL).strip()
     if not raw:
         raw = QSMIND_BASE_URL
+    if any(ord(ch) <= 32 or ord(ch) == 127 for ch in raw):
+        return None, None, None, "Blocked COSTANATOMY_QSMIND_BASE_URL containing whitespace or control characters."
     parsed = urllib.parse.urlparse(raw)
+    try:
+        _ = parsed.port
+    except ValueError:
+        return None, None, None, f"Invalid port in COSTANATOMY_QSMIND_BASE_URL: {raw!r}."
     scheme = (parsed.scheme or "").lower()
     host = (parsed.hostname or "").lower()
     if parsed.username is not None or parsed.password is not None:
         return None, None, None, "Blocked COSTANATOMY_QSMIND_BASE_URL containing embedded credentials."
-    if parsed.query or parsed.fragment:
-        return None, None, None, "COSTANATOMY_QSMIND_BASE_URL must not contain query or fragment parameters."
+    if parsed.params or parsed.query or parsed.fragment:
+        return None, None, None, "COSTANATOMY_QSMIND_BASE_URL must not contain params, query, or fragment."
     if not host:
         return None, None, None, f"Invalid COSTANATOMY_QSMIND_BASE_URL: {raw!r}."
     if scheme == "https":
-        pass
+        if _is_non_public_ip(host) or host in _LOOPBACK_HOSTS or host.endswith(".local") or host.endswith(".internal"):
+            return (
+                None,
+                None,
+                None,
+                f"Blocked non-public SSRF target in COSTANATOMY_QSMIND_BASE_URL: {raw!r}.",
+            )
     elif scheme == "http" and host in _LOOPBACK_HOSTS:
         pass
     else:
@@ -450,13 +530,20 @@ def _read_bounded_json_response(
     expected_host: str,
     max_bytes: int,
 ) -> tuple[dict[str, Any] | None, str | None]:
-    """Read an HTTP JSON response with origin verification, gzip support, and strict byte caps."""
+    """Read an HTTP JSON response with origin+port verification, gzip support, and strict byte caps."""
+    expected_parsed = urllib.parse.urlparse(expected_url)
+    expected_port = expected_parsed.port
     resp_url = getattr(resp, "geturl", lambda: expected_url)()
     if isinstance(resp_url, str) and resp_url:
         parsed_final = urllib.parse.urlparse(resp_url)
+        try:
+            final_port = parsed_final.port
+        except ValueError:
+            return None, f"Blocked unexpected response URL port: {resp_url!r}"
         if (
             parsed_final.scheme.lower() != expected_scheme
             or (parsed_final.hostname or "").lower() != expected_host
+            or final_port != expected_port
         ):
             return None, f"Blocked unexpected response URL: {resp_url!r}"
 
@@ -477,7 +564,7 @@ def _read_bounded_json_response(
         try:
             with gzip.GzipFile(fileobj=io.BytesIO(raw_bytes_obj)) as gz:
                 decoded_bytes = gz.read(max_bytes + 1)
-        except (OSError, EOFError, gzip.BadGzipFile) as exc:
+        except (OSError, EOFError, gzip.BadGzipFile, zlib.error) as exc:
             return None, f"Invalid gzip payload: {exc}"
         if len(decoded_bytes) > max_bytes:
             return None, f"Decompressed response exceeded {max_bytes // (1024 * 1024)} MiB safety limit."
@@ -486,7 +573,7 @@ def _read_bounded_json_response(
 
     try:
         payload = json.loads(decoded_bytes.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
         return None, f"Invalid JSON payload: {exc}"
 
     if not isinstance(payload, dict):
@@ -504,8 +591,10 @@ def _resolve_qsmind_api_key(api_key: str | None = None) -> tuple[str | None, str
         raw = (os.environ.get("COSTANATOMY_QSMIND_API_KEY") or "").strip()
     if not raw:
         return None, None
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
-        return None, "Invalid COSTANATOMY_QSMIND_API_KEY: control characters are not allowed."
+    if len(raw) > 512:
+        return None, "Invalid COSTANATOMY_QSMIND_API_KEY: exceeds maximum length (512 chars)."
+    if any(ord(ch) < 33 or ord(ch) > 126 for ch in raw):
+        return None, "Invalid COSTANATOMY_QSMIND_API_KEY: only printable non-whitespace ASCII characters are allowed."
     return raw, None
 
 
@@ -516,14 +605,21 @@ def _auth_scope_for_key(api_key: str | None) -> str:
 
 
 def _resolve_qsmind_state_dir() -> Path | None:
-    """Return local state/cache directory when enabled (avoids /tmp pollution in mocked unit tests)."""
+    """Return user-scoped local state/cache directory when enabled (avoids shared /tmp collisions)."""
     env_dir = (os.environ.get("COSTANATOMY_QSMIND_CACHE_DIR") or "").strip()
     is_mocked_urlopen = getattr(urllib.request.urlopen, "__module__", "") != "urllib.request"
     if env_dir:
         return Path(env_dir)
     if is_mocked_urlopen:
         return None
-    return Path(tempfile.gettempdir()) / "costanatomy_qsmind_cache"
+    xdg_cache = (os.environ.get("XDG_CACHE_HOME") or "").strip()
+    if xdg_cache:
+        return Path(xdg_cache) / "costanatomy" / "qsmind_cache"
+    local_app = (os.environ.get("LOCALAPPDATA") or "").strip()
+    if local_app:
+        return Path(local_app) / "costanatomy" / "qsmind_cache"
+    uid_suffix = str(os.getuid()) if hasattr(os, "getuid") else "user"
+    return Path(tempfile.gettempdir()) / f"costanatomy_qsmind_cache_{uid_suffix}"
 
 
 def _resolve_qsmind_cache_settings(use_cache: bool) -> tuple[Path | None, float]:
@@ -562,13 +658,20 @@ def _reset_qsmind_circuit_breaker() -> None:
     _QSMIND_CIRCUIT_OPENED_AT.clear()
 
 
-def _ensure_private_dir(directory: Path) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
-    if os.name == "posix":
-        try:
+def _ensure_private_dir(directory: Path) -> bool:
+    """Create directory with 0o700 permissions and verify ownership/non-symlink on POSIX."""
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        if os.name == "posix":
+            st = os.lstat(directory)
+            if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
+                return False
+            if hasattr(os, "getuid") and st.st_uid != os.getuid():
+                return False
             os.chmod(directory, 0o700)
-        except OSError:
-            pass
+        return True
+    except OSError:
+        return False
 
 
 def _qsmind_circuit_file(state_dir: Path, circuit_key: str) -> Path:
@@ -602,7 +705,8 @@ def _trip_qsmind_circuit(circuit_key: str, state_dir: Path | None, opened_at: fl
         return
     cpath = _qsmind_circuit_file(state_dir, circuit_key)
     try:
-        _ensure_private_dir(cpath.parent)
+        if not _ensure_private_dir(cpath.parent):
+            return
         raw = json.dumps(
             {"opened_at": opened_at, "reason": "public_preview_ended"},
             separators=(",", ":"),
@@ -655,14 +759,14 @@ def _extract_http_error_json(exc: urllib.error.HTTPError) -> dict[str, Any] | No
                 decoded = gz.read(MAX_QSMIND_ERROR_BYTES + 1)
             if len(decoded) > MAX_QSMIND_ERROR_BYTES:
                 return None
-        except (OSError, EOFError, gzip.BadGzipFile):
+        except (OSError, EOFError, gzip.BadGzipFile, zlib.error):
             return None
     else:
         decoded = raw_b
     try:
         parsed = json.loads(decoded.decode("utf-8"))
         return parsed if isinstance(parsed, dict) else None
-    except (UnicodeDecodeError, json.JSONDecodeError):
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError):
         return None
 
 
@@ -673,23 +777,50 @@ def _qsmind_cache_file(cache_dir: Path, url: str, auth_scope: str = "anon") -> P
 
 def _read_qsmind_cache(cache_path: Path, ttl_seconds: float) -> dict[str, Any] | None:
     try:
-        st = cache_path.stat()
-        if (time.time() - st.st_mtime) > ttl_seconds:
-            return None
-        with gzip.open(cache_path, "rb") as gz:
-            raw = gz.read(MAX_QSMIND_RESPONSE_BYTES + 1)
+        if os.name == "posix":
+            parent_st = os.lstat(cache_path.parent)
+            if stat.S_ISLNK(parent_st.st_mode) or not stat.S_ISDIR(parent_st.st_mode):
+                return None
+            if hasattr(os, "getuid") and parent_st.st_uid != os.getuid():
+                return None
+            open_flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(str(cache_path), open_flags)
+            try:
+                st = os.fstat(fd)
+                if not stat.S_ISREG(st.st_mode):
+                    return None
+                if hasattr(os, "getuid") and st.st_uid != os.getuid():
+                    return None
+                age = time.time() - st.st_mtime
+                if age < -5.0 or age > ttl_seconds:
+                    return None
+                with os.fdopen(fd, "rb") as raw_fh:
+                    fd = -1
+                    with gzip.GzipFile(fileobj=raw_fh, mode="rb") as gz:
+                        raw = gz.read(MAX_QSMIND_RESPONSE_BYTES + 1)
+            finally:
+                if fd >= 0:
+                    os.close(fd)
+        else:
+            st = cache_path.stat()
+            age = time.time() - st.st_mtime
+            if age < -5.0 or age > ttl_seconds:
+                return None
+            with gzip.open(cache_path, "rb") as gz:
+                raw = gz.read(MAX_QSMIND_RESPONSE_BYTES + 1)
         if len(raw) > MAX_QSMIND_RESPONSE_BYTES:
             return None
         payload = json.loads(raw.decode("utf-8"))
         return payload if isinstance(payload, dict) else None
-    except (OSError, EOFError, gzip.BadGzipFile, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+    except (OSError, EOFError, gzip.BadGzipFile, zlib.error, UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError):
         return None
 
 
 def _write_qsmind_cache(cache_path: Path, payload: dict[str, Any]) -> None:
     """Atomically write compressed cache payload; never fail the request if disk is read-only."""
     try:
-        _ensure_private_dir(cache_path.parent)
+        if not _ensure_private_dir(cache_path.parent):
+            return
         raw = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         gz_bytes = gzip.compress(raw, compresslevel=5)
         fd, tmp_name = tempfile.mkstemp(prefix=".qs_cache_", suffix=".tmp", dir=str(cache_path.parent))
@@ -764,6 +895,11 @@ def _fetch_qsmind_json(
         "User-Agent": USER_AGENT,
     }
     if resolved_key:
+        if not _is_trusted_qsmind_auth_host(host):
+            return None, {
+                "status": "error",
+                "error": f"Refusing to send X-API-Key to untrusted host '{host}'.",
+            }
         req_headers["X-API-Key"] = resolved_key
 
     req = urllib.request.Request(url, headers=req_headers)
@@ -833,19 +969,33 @@ def _fetch_qsmind_json(
         }
 
 
+def _is_safe_http_url(candidate: str) -> bool:
+    txt = candidate.strip()
+    if not txt or any(ord(ch) <= 32 or ord(ch) == 127 for ch in txt):
+        return False
+    parsed = urllib.parse.urlparse(txt)
+    scheme = (parsed.scheme or "").lower()
+    host = (parsed.hostname or "").lower()
+    if scheme == "https" and host:
+        return True
+    if scheme == "http" and host in _LOOPBACK_HOSTS:
+        return True
+    return False
+
+
 def _pick_localized_url(obj: Any, lang: str, fallback: str = "") -> str:
-    """Prefer obj['urls'][lang] so returned citations always match requested language."""
+    """Prefer obj['urls'][lang] so returned citations always match requested language and safe HTTP(S) schemes."""
     if isinstance(obj, dict):
         urls = obj.get("urls")
         if isinstance(urls, dict):
             localized = urls.get(lang)
-            if isinstance(localized, str) and localized.strip():
+            if isinstance(localized, str) and _is_safe_http_url(localized):
                 return localized.strip()
         for key in ("source_url", "url", "canonical_url"):
             val = obj.get(key)
-            if isinstance(val, str) and val.strip():
+            if isinstance(val, str) and _is_safe_http_url(val):
                 return val.strip()
-    return fallback
+    return fallback if (not fallback or _is_safe_http_url(fallback)) else ""
 
 
 def _resolve_ex_vat_and_tax_basis(item: dict[str, Any] | None, root_payload: dict[str, Any]) -> tuple[bool | None, str]:
@@ -1142,8 +1292,16 @@ def fetch_qsmind_prices(
     }
 
 
+def _decimal_median(sorted_vals: list[Decimal]) -> Decimal:
+    n = len(sorted_vals)
+    mid = n // 2
+    if n % 2 == 1:
+        return sorted_vals[mid]
+    return (sorted_vals[mid - 1] + sorted_vals[mid]) / Decimal("2")
+
+
 def _compute_unit_price_stats(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Compute IQR-outlier-filtered min, max, and arithmetic mean per normalized unit across matched items."""
+    """Compute outlier-filtered min, max, and arithmetic mean per normalized unit across matched items."""
     by_unit: dict[str, list[Decimal]] = {}
     q4 = Decimal("0.0001")
     for it in items:
@@ -1164,16 +1322,37 @@ def _compute_unit_price_stats(items: list[dict[str, Any]]) -> dict[str, dict[str
         ordered = sorted(vals)
         outliers_removed = 0
         if len(ordered) >= 4:
-            q1 = ordered[len(ordered) // 4]
-            q3 = ordered[(len(ordered) * 3) // 4]
+            # First apply Tukey hinges (proper quartile medians)
+            lo_half = ordered[: len(ordered) // 2]
+            hi_half = ordered[(len(ordered) + 1) // 2 :]
+            q1 = _decimal_median(lo_half)
+            q3 = _decimal_median(hi_half)
             iqr = q3 - q1
+            filtered = list(ordered)
             if iqr > 0:
                 lo_fence = q1 - Decimal("1.5") * iqr
                 hi_fence = q3 + Decimal("1.5") * iqr
-                filtered = [v for v in ordered if lo_fence <= v <= hi_fence]
-                if filtered:
-                    outliers_removed = len(ordered) - len(filtered)
-                    ordered = filtered
+                cand = [v for v in filtered if lo_fence <= v <= hi_fence]
+                if cand:
+                    filtered = cand
+            # Second, apply Iglewicz-Hoaglin Modified Z-Score (MAD) so n=4 extreme typos are caught reliably
+            if len(filtered) >= 4:
+                med = _decimal_median(filtered)
+                abs_devs = sorted(abs(v - med) for v in filtered)
+                mad = _decimal_median(abs_devs)
+                if mad > 0:
+                    cand_mad = [
+                        v for v in filtered
+                        if (Decimal("0.6745") * abs(v - med) / mad) <= Decimal("3.5")
+                    ]
+                    if len(cand_mad) >= 3:
+                        filtered = cand_mad
+                elif med > 0:
+                    cand_ratio = [v for v in filtered if (med / Decimal("3")) <= v <= (med * Decimal("3"))]
+                    if len(cand_ratio) >= 3:
+                        filtered = cand_ratio
+            outliers_removed = len(ordered) - len(filtered)
+            ordered = filtered
         mean_val = (sum(ordered, Decimal("0")) / Decimal(len(ordered))).quantize(q4, rounding=ROUND_HALF_UP)
         stats[u_key] = {
             "low": float(ordered[0].quantize(q4, rounding=ROUND_HALF_UP)),
@@ -1280,7 +1459,7 @@ def fetch_qsmind_dir(
     raw_hits = payload.get("hits")
     hits_out: list[dict[str, Any]] = []
     if isinstance(raw_hits, list):
-        for hit in raw_hits:
+        for hit in raw_hits[:limit]:
             if not isinstance(hit, dict):
                 continue
             h_copy = dict(hit)
@@ -1408,20 +1587,15 @@ def fetch_fx_rates(base_currency: str = "USD", timeout: int | float = 8) -> dict
             ctx = _STRICT_HTTPS_OPENER.open(req, timeout=timeout)
 
         with ctx as resp:
-            resp_url = getattr(resp, "geturl", lambda: url)()
-            if isinstance(resp_url, str) and resp_url:
-                parsed_final = urllib.parse.urlparse(resp_url)
-                if parsed_final.scheme.lower() != "https" or (parsed_final.hostname or "").lower() != "open.er-api.com":
-                    return {"status": "error", "error": f"Blocked unexpected response URL: {resp_url!r}"}
-            raw_bytes = resp.read(MAX_FX_RESPONSE_BYTES + 1)
-            if not isinstance(raw_bytes, (bytes, bytearray)):
-                return {"status": "error", "error": "Invalid response body stream."}
-            if len(raw_bytes) > MAX_FX_RESPONSE_BYTES:
-                return {"status": "error", "error": "FX response exceeded 1 MiB safety limit."}
-            payload = json.loads(raw_bytes.decode("utf-8"))
-
-        if not isinstance(payload, dict):
-            return {"status": "error", "error": "FX response must be a JSON object."}
+            payload, read_err = _read_bounded_json_response(
+                resp,
+                expected_url=url,
+                expected_scheme="https",
+                expected_host="open.er-api.com",
+                max_bytes=MAX_FX_RESPONSE_BYTES,
+            )
+            if read_err or payload is None:
+                return {"status": "error", "error": read_err or "Empty FX response."}
 
         if payload.get("result") == "success":
             raw_rates = payload.get("rates")

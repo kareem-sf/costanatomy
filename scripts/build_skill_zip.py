@@ -27,7 +27,9 @@ Archive structure:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -68,21 +70,35 @@ def build_skill_zip(out_zip: Path) -> Path:
         raise ValueError("SKILL.md and skills/costanatomy/SKILL.md must be byte-identical.")
 
     skill_text = root_bytes.decode("utf-8")
+    lines = skill_text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError("SKILL.md must start with YAML frontmatter '---'.")
+    fm_end = -1
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            fm_end = idx
+            break
+    if fm_end < 0:
+        raise ValueError("SKILL.md YAML frontmatter is missing closing '---'.")
+    fm_lines = lines[1:fm_end]
     desc_found = False
-    for line in skill_text.splitlines():
+    for line in fm_lines:
         if line.startswith("description:"):
             desc = line.split(":", 1)[1].strip().strip('"').strip("'")
             desc_found = True
-            if len(desc) > 200:
+            if not desc or len(desc) > 200:
                 raise ValueError(
-                    f"SKILL.md description is {len(desc)} chars (must be <= 200 chars for Claude/ChatGPT/Gemini compatibility)."
+                    f"SKILL.md description is {len(desc)} chars (must be 1..200 chars for Claude/ChatGPT/Gemini compatibility)."
                 )
             break
     if not desc_found:
         raise ValueError("SKILL.md frontmatter is missing 'description:'.")
 
     pkg_dir = REPO_ROOT / "costanatomy"
-    py_files = sorted(p for p in pkg_dir.glob("*.py") if p.is_file())
+    py_files = sorted(
+        p for p in pkg_dir.rglob("*.py")
+        if p.is_file() and "__pycache__" not in p.parts
+    )
     if not py_files:
         raise FileNotFoundError(f"No Python modules found under {pkg_dir}")
 
@@ -93,35 +109,51 @@ def build_skill_zip(out_zip: Path) -> Path:
         (REPO_ROOT / "NOTICE", "costanatomy/NOTICE"),
     ]
     for py_path in py_files:
-        entries.append((py_path, f"costanatomy/scripts/costanatomy/{py_path.name}"))
+        rel_py = py_path.relative_to(pkg_dir).as_posix()
+        entries.append((py_path, f"costanatomy/scripts/costanatomy/{rel_py}"))
+
+    # Validate all required source files exist before touching destination archive
+    prepared: list[tuple[str, bytes]] = []
+    for src_file, arcname in entries:
+        if not src_file.is_file():
+            raise FileNotFoundError(f"Missing required asset for skill archive: {src_file}")
+        prepared.append((arcname, src_file.read_bytes().replace(b"\r\n", b"\n")))
+
+    file_count = len(prepared) + 1
+    if file_count > 100:
+        raise RuntimeError(f"Skill ZIP has {file_count} files (exceeds 100-file Gemini limit).")
 
     out_zip.parent.mkdir(parents=True, exist_ok=True)
     fixed_dt = (2026, 12, 26, 0, 0, 0)
-    with zipfile.ZipFile(str(out_zip), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for src_file, arcname in entries:
-            if not src_file.is_file():
-                raise FileNotFoundError(f"Missing required asset for skill archive: {src_file}")
-            raw_bytes = src_file.read_bytes().replace(b"\r\n", b"\n")
-            zinfo = zipfile.ZipInfo(arcname, date_time=fixed_dt)
-            zinfo.compress_type = zipfile.ZIP_DEFLATED
-            zinfo.create_system = 3
-            zinfo.external_attr = 0o644 << 16
-            zf.writestr(zinfo, raw_bytes)
+    fd, tmp_name = tempfile.mkstemp(prefix=".skill_zip_", suffix=".tmp", dir=str(out_zip.parent))
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    try:
+        with zipfile.ZipFile(str(tmp_path), "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+            for arcname, raw_bytes in prepared:
+                zinfo = zipfile.ZipInfo(arcname, date_time=fixed_dt)
+                zinfo.compress_type = zipfile.ZIP_DEFLATED
+                zinfo.create_system = 3
+                zinfo.external_attr = 0o644 << 16
+                zf.writestr(zinfo, raw_bytes)
 
-        runner_info = zipfile.ZipInfo("costanatomy/scripts/costanatomy_run.py", date_time=fixed_dt)
-        runner_info.compress_type = zipfile.ZIP_DEFLATED
-        runner_info.create_system = 3
-        runner_info.external_attr = 0o755 << 16
-        zf.writestr(runner_info, RUNNER_SCRIPT.encode("utf-8"))
+            runner_info = zipfile.ZipInfo("costanatomy/scripts/costanatomy_run.py", date_time=fixed_dt)
+            runner_info.compress_type = zipfile.ZIP_DEFLATED
+            runner_info.create_system = 3
+            runner_info.external_attr = 0o755 << 16
+            zf.writestr(runner_info, RUNNER_SCRIPT.encode("utf-8"))
 
-    size_kb = out_zip.stat().st_size / 1024.0
-    size_mb = size_kb / 1024.0
-    with zipfile.ZipFile(str(out_zip), "r") as zf:
-        file_count = len(zf.namelist())
-    if file_count > 100:
-        raise RuntimeError(f"Skill ZIP has {file_count} files (exceeds 100-file Gemini limit).")
-    if size_mb > 25.0:
-        raise RuntimeError(f"Skill ZIP is {size_mb:.2f} MB (exceeds 25 MB ChatGPT limit).")
+        size_kb = tmp_path.stat().st_size / 1024.0
+        size_mb = size_kb / 1024.0
+        if size_mb > 25.0:
+            raise RuntimeError(f"Skill ZIP is {size_mb:.2f} MB (exceeds 25 MB ChatGPT limit).")
+        os.replace(str(tmp_path), str(out_zip))
+    except Exception:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
     print(f"Built {out_zip} ({size_kb:.1f} KB, {file_count} files)")
     return out_zip

@@ -339,24 +339,21 @@ def _normalize_role_head(role_text: str) -> tuple[str, str]:
 
 
 def _extract_role_tokens(role_text: str) -> set[str]:
-    """Split slash/comma-joined roles (e.g. 'Owner / Developer') into normalized tokens."""
-    full, head = _normalize_role_head(role_text)
+    """Split slash/comma-joined primary role names (ignoring parenthetical notes) into normalized tokens."""
+    full = " ".join(role_text.strip().lower().split())
+    # Strip parenthetical/bracketed qualifiers so notes like "(Turnkey Package to Owner / Developer)"
+    # never conflate the recipient with the stage actor.
+    primary = re.sub(r"[\(\[][^)\]]*[\)\]]", " ", full)
+    primary = " ".join(primary.split())
     toks: set[str] = set()
-    for part in re.split(r"[/|&،,]", full):
-        cleaned = " ".join(re.sub(r"[\(\[\)\]\u2014\u2013\-:]", " ", part).strip().split())
+    for part in re.split(r"[/|&،,]", primary):
+        cleaned = " ".join(re.sub(r"[\u2014\u2013\-:]", " ", part).strip().split())
         if cleaned:
             toks.add(cleaned)
             toks.add(_strip_ar_al(cleaned))
-        p_head = " ".join(re.split(r"[\(\[\u2014\u2013\-:]", part.strip(), maxsplit=1)[0].strip().split())
-        if p_head:
-            toks.add(p_head)
-            toks.add(_strip_ar_al(p_head))
-    if full:
-        toks.add(full)
-        toks.add(_strip_ar_al(full))
-    if head:
-        toks.add(head)
-        toks.add(_strip_ar_al(head))
+    if primary:
+        toks.add(primary)
+        toks.add(_strip_ar_al(primary))
     return {t for t in toks if t}
 
 
