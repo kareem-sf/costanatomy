@@ -3219,7 +3219,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         height=26.0,
     )
     s3.add_merge(f"A{r_sn_sec}:F{r_sn_sec}")
-    pct_m10 = f"{wrap_ltr_math('\u221210%')} ({cur_disp})" if is_rtl else f"\u221210% ({cur})"
+    m10_lbl = "\u221210%"
+    pct_m10 = f"{wrap_ltr_math(m10_lbl)} ({cur_disp})" if is_rtl else f"\u221210% ({cur})"
     pct_p10 = f"{wrap_ltr_math('Plus 10%')} ({cur_disp})" if is_rtl else f"Delta +10% ({cur})"
     pct_p20 = f"{wrap_ltr_math('Plus 20%')} ({cur_disp})" if is_rtl else f"Delta +20% ({cur})"
     s3.add_row(
