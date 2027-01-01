@@ -121,10 +121,11 @@ Set `"strict_primary_buildup": true` and `"enforce_six_pillars": true` on `proje
      - Weight-denominated structural steel (`kg` or `ton`): paint/coatings `~0.030-0.040 m2/kg * 0.12-0.15 kg/m2/coat = 0.004-0.016 kg_paint/kg_steel`; bundled corrugated cladding on `~22-28 kg/m2` steel canopy frames `~0.038-0.046 m2/kg`.
      - Stick-system 50-60 mm curtain wall aluminum framing: `11.0-13.5 kg/m2` net profile mass (match market envelope to single-glazed vs DGU Low-E spec).
      - Commercial shrunk clay bricks (e.g. `20x10x6 cm` vs nominal `25x12x6 cm`): use actual `0.068` thousand/m2 (`68 bricks/m2`, naming `20x10x6`) with full masonry, lintel, tie, and hoisting crew (`18%-28%` labor share).
-3. **Source Tier & Fiscal Symmetry:**
+3. **Source Tier, Multi-Currency Precision & Fiscal Symmetry:**
    - Verify `source_tier` (`"manufacturer_list"` `/pricelist` vs `"retail_b2c"` `/product/` webshops carrying `+15%-25%` retail cut markups) and verify `price_tax_basis` (`"ex_vat"` vs `"vat_inclusive"`) dynamically from each source.
-   - Keep credit-invoice VAT symmetric (`tax_recoverable: true` on formal tax-invoiced inputs, `recoverable: true` on final cumulative statutory output `tax`, or `pct: 0.0, recoverable: true` under B2B Domestic Reverse-Charge VAT; cite exact Law/Ministerial Decree numbers and exact composite decimals like `0.0504` on non-creditable transitional regimes).
-   - Keep domestic local-currency bulletins in local target currency and genuinely imported components in native `"USD"`/`"EUR"` with verified `fx_rates`.
+   - Multi-currency ISO-4217 precision is handled automatically across Python, Excel, HTML, and Chat (`0` decimals for `JPY`/`KRW`/`VND`/`IDR`/`CLP`, `3` decimals for `KWD`/`BHD`/`OMR`/`JOD`/`TND`/`IQD`/`LYD`, `2` decimals default, plus adaptive sub-cent precision for small unit conversions like `ton -> kg` `0.001`).
+   - Keep credit-invoice VAT symmetric (`tax_recoverable: true` on formal tax-invoiced inputs, `recoverable: true` on final cumulative statutory output `tax`, or `pct: 0.0, recoverable: true` under B2B Domestic Reverse-Charge VAT; cite exact Law/Ministerial Decree numbers and exact composite decimals like `0.0504` on non-creditable transitional regimes). Supports multi-tax stages (`taxes: [...]`) and dual-tax regimes (such as provincial non-recoverable sales tax + federal recoverable GST).
+   - Keep domestic local-currency bulletins in local target currency and genuinely imported components in native `"USD"`/`"EUR"` with verified `fx_rates`. Works across all 7 construction disciplines (Civil/Structural, Architectural/Finishes, Mechanical/HVAC, Electrical, Plumbing/Fire Fighting, Infrastructure/Roads, and Heavy/Marine works).
 
 ### Canonical Cost Graph JSON Schema (`schema_version: "1.0"`)
 

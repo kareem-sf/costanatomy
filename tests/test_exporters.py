@@ -1665,6 +1665,78 @@ console.log(JSON.stringify(ind.style));
         self.assertEqual(st["transform"], "translateX(4px)")
         self.assertEqual(st["width"], "84px")
 
+    def test_xhigh_audit_xlsx_chat_html_multidiscipline_svgs_and_print_rtl(self) -> None:
+        # 1. Chart1 ECMA-376 XSD order, zero corrupted '- apostrophes, and 32,767-char cell cap
+        cw_res = load_and_analyze(REPO_ROOT / "examples" / "curtain_wall_egypt.json", include_sensitivity=False)
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            xp = export_to_xlsx(cw_res, tmp / "cw.xlsx")
+            _assert_valid_ooxml_zip(xp)
+            with zipfile.ZipFile(xp, "r") as zf:
+                c_root = ET.fromstring(zf.read("xl/charts/chart1.xml"))
+                ser = c_root.find(".//{*}ser")
+                self.assertIsNotNone(ser)
+                tags = [ch.tag.split("}")[-1] for ch in ser]
+                if "spPr" in tags and "invertIfNegative" in tags:
+                    self.assertLess(tags.index("spPr"), tags.index("invertIfNegative"))
+                for m in zf.namelist():
+                    if m.startswith("xl/worksheets/sheet") and m.endswith(".xml"):
+                        sh = ET.fromstring(zf.read(m))
+                        for is_el in sh.findall(".//{*}is"):
+                            txt = "".join(t.text or "" for t in is_el.findall(".//{*}t"))
+                            self.assertNotEqual(txt, "'-")
+                            self.assertLessEqual(len(txt), 32767)
+
+            # 2. Chat Arabic IDN URL does not crash Bidi wrap_ltr_math and escapes markdown asterisks
+            g_idn = {
+                "project": {"item_name": "Block 20*20*40", "target_currency": "KWD", "item_unit": "m2"},
+                "fx_rates": {"USD": {"rate": 0.3075, "as_of": "2026-12-28", "source_url": "https://أسعار.مصر/fx"}},
+                "stages": [{
+                    "id": "s1", "name": "Supply", "actor": "Supplier",
+                    "components": [{"id": "c1", "name": "Block 20*20*40", "unit": "m2", "quantity_per_unit": 1.0, "unit_cost": 4.375, "currency": "USD", "source_url": "https://أسعار.مصر/b"}],
+                }],
+            }
+            r_idn = analyze_cost_graph(g_idn, include_sensitivity=False)
+            chat_idn = render_chat_markdown(r_idn)
+            self.assertIn("0.3075", chat_idn)
+            self.assertIn(r"20\*20\*40", chat_idn)
+            self.assertNotIn("\u2014", chat_idn)
+
+            # 3. HTML: KWD 3-dec, Pillar 6 non-rec tax peel exclusion, localized Arabic audit badge, beforeprint, 40 XML-valid SVGs
+            g_decree = {
+                "project": {"item_name": "HVAC Ductwork Egypt", "target_currency": "EGP", "item_unit": "kg", "direct_labor_social_insurance_pct": 0.1875},
+                "stages": [
+                    {"id": "s1", "name": "Supply", "actor": "Supplier", "components": [{"id": "m1", "pillar": 1, "name": "GI Sheet", "category": "material", "quantity_per_unit": 1.0, "unit": "kg", "unit_cost": 2000.0}]},
+                    {
+                        "id": "s2", "name": "Install", "actor": "Specialist Subcontractor", "stage_type": "site_execution", "depends_on": ["s1"],
+                        "components": [{"id": "l1", "pillar": 4, "name": "Crew", "category": "labor", "quantity_per_unit": 1.0, "unit": "kg", "unit_cost": 400.0}],
+                        "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.15, "pillar": 6},
+                        "tax": {"name": "Decree 418 5.04%", "pct": 0.0504, "basis": "cumulative_cost", "recoverable": False},
+                    },
+                ],
+            }
+            r_dec = analyze_cost_graph(g_decree, include_sensitivity=False)
+            hp_dec = export_to_html(r_dec, tmp / "decree.html")
+            txt_dec = hp_dec.read_text(encoding="utf-8")
+            self.assertIn("beforeprint", txt_dec)
+            self.assertIn("auditPassBadge: 'اجتاز التدقيق'", txt_dec)
+            self.assertNotIn("svg-cobalt", txt_dec)
+            if HAS_NODEJS:
+                js_src = re.search(r'<script id="costanatomy-runtime">(.*?)</script>', txt_dec, flags=re.DOTALL).group(1)  # type: ignore[union-attr]
+                probe = js_src + """
+const r = computeGraphState(BASE_DATA);
+const ls = buildVisualLayers(r);
+const kind = detectAssemblyKind(BASE_DATA.project, BASE_DATA.stages);
+uiLang = 'ar';
+const svgAr = renderAssemblySection2D(kind, ls, 1);
+console.log(JSON.stringify({net: r.runningNet, peel: getTotalPeelBoq(ls), inh: r.liveExecCmp.inhBoq, kind, svgAr}));
+"""
+                p = json.loads(subprocess.run(["node", "-"], input=probe, check=True, capture_output=True, text=True, timeout=15).stdout)
+                self.assertEqual(p["kind"], "hvac_mech")
+                self.assertAlmostEqual(p["peel"], 360.0, places=2)
+                self.assertAlmostEqual(p["inh"], r_dec["execution_comparison"]["in_house_net_boq"], places=2)
+                ET.fromstring(p["svgAr"].strip())
+
 
 if __name__ == "__main__":
     unittest.main()

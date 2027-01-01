@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import copy
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -1196,6 +1198,130 @@ class TestCostAnatomyEngine(unittest.TestCase):
             g_bad["project"]["direct_labor_social_insurance_pct"] = bad_pct
             with self.assertRaises(ValidationError):
                 analyze_cost_graph(g_bad, include_sensitivity=False)
+
+    def test_xhigh_audit_currency_precision_vat_regimes_roles_and_buildups(self) -> None:
+        # 1. 3-decimal KWD and 0-decimal JPY exact ISO-4217 currency precision
+        g_kwd = {
+            "project": {"item_name": "Kuwait Tile", "item_unit": "m2", "target_currency": "KWD", "analysis_quantity": 1000.0},
+            "stages": [{
+                "id": "s1", "name": "Supply", "actor": "Supplier",
+                "components": [
+                    {"id": "c1", "name": "Tile", "unit": "m2", "quantity_per_unit": 1.0, "unit_cost": 4.375, "currency": "KWD"},
+                    {"id": "c2", "name": "Clip", "unit": "m2", "quantity_per_unit": 1.0, "unit_cost": 0.004, "currency": "KWD"},
+                ],
+            }],
+        }
+        r_kwd = analyze_cost_graph(g_kwd, include_sensitivity=False)
+        self.assertEqual(r_kwd["project"]["currency_decimals"], 3)
+        self.assertAlmostEqual(r_kwd["summary"]["net_unit_rate_ex_recoverable_tax"], 4.379, places=3)
+        self.assertAlmostEqual(r_kwd["summary"]["total_project_net_cost"], 4379.0, places=3)
+
+        g_jpy = {
+            "project": {"item_name": "Tokyo Facade", "item_unit": "m2", "target_currency": "JPY", "analysis_quantity": 10.0},
+            "stages": [{
+                "id": "s1", "name": "Supply", "actor": "Supplier",
+                "components": [{"id": "c1", "name": "Panel", "unit": "m2", "quantity_per_unit": 1.0, "unit_cost": 185430.0, "losses_pct": [0.03], "currency": "JPY"}],
+            }],
+        }
+        r_jpy = analyze_cost_graph(g_jpy, include_sensitivity=False)
+        self.assertEqual(r_jpy["project"]["currency_decimals"], 0)
+        self.assertEqual(r_jpy["summary"]["net_unit_rate_ex_recoverable_tax"], float(round(r_jpy["summary"]["net_unit_rate_ex_recoverable_tax"])))
+
+        # 2. Sub-cent ton -> kg (0.001) adaptive calculation precision
+        g_steel = {
+            "project": {
+                "item_name": "Steel Truss", "item_unit": "kg", "engineering_unit": "ton",
+                "engineering_to_boq_factor": 0.001, "analysis_quantity": 50000.0, "target_currency": "USD",
+            },
+            "stages": [{
+                "id": "s1", "name": "Fab", "actor": "Fabricator",
+                "components": [
+                    {"id": "st", "name": "Steel", "basis_unit": "engineering", "quantity_per_unit": 1.0, "unit": "ton", "unit_cost": 1000.0},
+                    {"id": "pr", "name": "Primer", "basis_unit": "engineering", "quantity_per_unit": 4.5, "unit": "L", "unit_cost": 1.0},
+                ],
+            }],
+        }
+        r_steel = analyze_cost_graph(g_steel, include_sensitivity=False)
+        self.assertAlmostEqual(r_steel["summary"]["net_engineering_unit_rate"], 1004.50, places=2)
+        self.assertAlmostEqual(r_steel["summary"]["total_project_net_cost"], 50225.00, places=2)
+
+        # 3. Unbundled Direct Material (embedded rec VAT) + Labor Subcontract (stage_total rec VAT) cash outlay
+        g_unb = {
+            "project": {"item_name": "Unbundled", "item_unit": "m2", "target_currency": "EGP"},
+            "stages": [
+                {
+                    "id": "s1", "name": "Material", "actor": "Supplier",
+                    "components": [{"id": "m1", "name": "Mat", "quantity_per_unit": 1.0, "unit": "m2", "unit_cost": 1140.0, "price_tax_basis": "vat_inclusive", "includes_tax_pct": 0.14, "tax_recoverable": True}],
+                },
+                {
+                    "id": "s2", "name": "Labor", "actor": "Labor Subcontractor", "depends_on": ["s1"],
+                    "components": [{"id": "l1", "name": "Crew", "category": "labor", "quantity_per_unit": 1.0, "unit": "m2", "unit_cost": 500.0}],
+                    "tax": {"name": "14% Labor VAT", "pct": 0.14, "basis": "stage_total", "recoverable": True, "source_url": "https://example.com/vat"},
+                },
+            ],
+        }
+        r_unb = analyze_cost_graph(g_unb, include_sensitivity=False)
+        self.assertAlmostEqual(r_unb["summary"]["net_unit_rate_ex_recoverable_tax"], 1500.00, places=2)
+        self.assertAlmostEqual(r_unb["summary"]["recoverable_tax_per_unit"], 210.00, places=2)
+        self.assertAlmostEqual(r_unb["summary"]["gross_unit_rate_incl_tax"], 1710.00, places=2)
+        self.assertEqual(r_unb["stages"][1]["tax"]["source_url"], "https://example.com/vat")
+
+        # 4. Distinct subcontractor trade qualifiers allowed; slash/synonym self-margins blocked
+        g_sub_ok = {
+            "project": {"item_name": "MEP Commissioning", "asker_role": "Subcontractor (MEP)", "item_unit": "m2", "target_currency": "EGP"},
+            "stages": [{
+                "id": "s1", "name": "Testing", "actor": "Subcontractor (Testing)",
+                "components": [{"id": "c1", "name": "Test", "unit_cost": 100.0}],
+                "margin": {"mode": "markup", "basis": "cumulative_cost", "pct": 0.10, "source_url": "https://example.com/m"},
+            }],
+        }
+        r_sub_ok = analyze_cost_graph(g_sub_ok, include_sensitivity=False)
+        self.assertAlmostEqual(r_sub_ok["summary"]["net_unit_rate_ex_recoverable_tax"], 110.00, places=2)
+        self.assertEqual(r_sub_ok["stages"][0]["margin"]["source_url"], "https://example.com/m")
+
+        for role, actor in (("Owner / Developer", "Developer"), ("Subcontractor", "Specialist Subcontractor"), ("مقاول باطن", "مقاول الباطن")):
+            with self.assertRaises(ValidationError):
+                analyze_cost_graph({
+                    "project": {"item_name": "Block", "asker_role": role, "item_unit": "m2", "target_currency": "EGP"},
+                    "stages": [{"id": "s1", "name": "S1", "actor": actor, "components": [{"id": "c1", "name": "C1", "unit_cost": 100.0}], "margin": {"mode": "markup", "pct": 0.10}}],
+                }, include_sensitivity=False)
+
+        # 5. Buildup explicit unit_cost preserves unloading/overtime; negative OT wage & lowercase fx_rates handled
+        g_bu = {
+            "project": {"item_name": "Buildup Check", "item_unit": "m2", "target_currency": "EGP"},
+            "fx_rates": {"usd": {"rate": 50.0, "as_of": "2026-12-28", "source_url": "https://example.com/fx"}},
+            "stages": [{
+                "id": "s1", "name": "S1", "actor": "Supplier",
+                "components": [
+                    {
+                        "id": "fr1", "name": "Freight", "category": "logistics", "unit": "trip", "unit_cost": 3000.0,
+                        "buildup": {"type": "freight_trip", "material_qty_per_output": 1.0, "payload_capacity": 10.0, "unloading_cost_per_trip": 500.0, "output_unit": "m2"},
+                    },
+                    {
+                        "id": "ot1", "name": "OT", "category": "labor", "unit": "shift", "unit_cost": 1600.0,
+                        "buildup": {"type": "overtime_shift", "standard_shift_hours": 8.0, "overtime_hours": 2.0, "overtime_multiplier": 1.5, "occurrence_share": 1.0, "daily_output": 8.0, "output_unit": "m2"},
+                    },
+                    {"id": "fx1", "name": "Imported", "unit": "m2", "quantity_per_unit": 1.0, "unit_cost": 2.0, "currency": "USD"},
+                ],
+            }],
+        }
+        r_bu = analyze_cost_graph(g_bu, include_sensitivity=False)
+        self.assertAlmostEqual(r_bu["stages"][0]["components"][0]["cost_target"], 350.0, places=2)
+        self.assertAlmostEqual(r_bu["stages"][0]["components"][1]["cost_target"], 75.0, places=2)
+        self.assertAlmostEqual(r_bu["stages"][0]["components"][2]["cost_target"], 100.0, places=2)
+
+        with self.assertRaises(ValidationError):
+            analyze_cost_graph({
+                "project": {"item_name": "Neg OT", "item_unit": "m2", "target_currency": "EGP"},
+                "stages": [{"id": "s1", "name": "S1", "actor": "Sub", "components": [{"id": "ot", "name": "OT", "category": "labor", "buildup": {"type": "overtime_shift", "crew_daily_wage": -100, "overtime_hours": 2, "daily_output": 5}}]}],
+            }, include_sensitivity=False)
+
+        # 6. UTF-8 BOM JSON file loads cleanly
+        with tempfile.TemporaryDirectory() as td:
+            bom_p = Path(td) / "bom.json"
+            bom_p.write_bytes(b"\xef\xbb\xbf" + json.dumps(g_kwd).encode("utf-8"))
+            r_bom = load_and_analyze(bom_p, include_sensitivity=False)
+            self.assertAlmostEqual(r_bom["summary"]["net_unit_rate_ex_recoverable_tax"], 4.379, places=3)
 
 
 if __name__ == "__main__":
