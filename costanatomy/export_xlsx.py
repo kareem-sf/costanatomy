@@ -1660,8 +1660,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     member_rows.append(rm)
                     m_ref, m_cached = s2_net_ref_by_key[f"crew::{cid}::{m_idx}"]
                     cnt_v = float(m["count"])
-                    line_daily_v = (cnt_v * m_cached) if has_net_adj else round(cnt_v * m_cached, 4)
-                    g_mem_f = f"D{rm}*H{rm}" if has_net_adj else f"ROUND(D{rm}*H{rm},4)"
+                    line_daily_v = cnt_v * m_cached
+                    g_mem_f = f"D{rm}*H{rm}"
                     role_lbl = f"  \u2022 {_loc_txt(m['role'])}"
                     src_m = _display_ref_url(m.get("source_url") or comp.get("source_url"))
                     s1.add_row(
@@ -1727,19 +1727,20 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 if r_sh is not None and not sf_explicit:
                     e_cell: tuple[str, Any, int] = (
                         "f",
-                        (f"IF(E{r_sh}>0,ROUND(D{r_sh}/E{r_sh},12)*{repr(conv_loss_m)},0)", site_mult),
+                        (f"IF(E{r_sh}>0,ROUND(D{r_sh}/E{r_sh},12),0)", sf_exact),
                         ST_F_DEC4,
                     )
                 else:
-                    e_cell = ("n", site_mult, ST_IN_DEC4)
+                    e_cell = ("n", sf_exact, ST_IN_DEC4)
 
                 g_crew_f = f"SUM(G{rm_first}:G{rm_last})" if has_net_adj else f"ROUND(SUM(G{rm_first}:G{rm_last}),4)"
+                cl_expr = "" if abs(conv_loss_m - 1.0) < 1e-12 else f"*{repr(conv_loss_m)}"
                 if comp.get("cost_basis") == "lump_sum_amortized":
-                    h_formula = f"IF(AND($C$4>0,F{r}>0),(G{r}*ROUND(E{r}/F{r},12))/$C$4,0)"
-                    h_cached = (crew_daily_cached * round(site_mult / d_out, 12)) / base_qty
+                    h_formula = f"IF(AND($C$4>0,F{r}>0),(G{r}*ROUND(E{r}/F{r},12){cl_expr})/$C$4,0)"
+                    h_cached = (crew_daily_cached * round(sf_exact / d_out, 12) * conv_loss_m) / base_qty
                 else:
-                    h_formula = f"IF(F{r}>0,(G{r}*ROUND(E{r}/F{r},12)){scale_expr},0)"
-                    h_cached = (crew_daily_cached * round(site_mult / d_out, 12)) * scale_val
+                    h_formula = f"IF(F{r}>0,(G{r}*ROUND(E{r}/F{r},12){cl_expr}){scale_expr},0)"
+                    h_cached = (crew_daily_cached * round(sf_exact / d_out, 12) * conv_loss_m) * scale_val
 
                 j_cached = float(comp["cost_target"])
                 _track_embedded_input_vat_expr(comp, f"H{r}*I{r}", st["id"])
@@ -2058,14 +2059,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 rec_sc = inc_tc if comp.get("tax_recoverable", True) is not False else 0.0
                 net_mult_c = (1.0 - disc_c) / (1.0 + rec_sc)
                 sf_eq_exact = float(bu.get("site_factor_exact", bu["site_factor"]))
-                site_mult = sf_eq_exact * float(comp["conversion_multiplier"]) * float(comp["loss_multiplier"])
+                cl_mult = float(comp["conversion_multiplier"]) * float(comp["loss_multiplier"])
+                cl_expr = "" if abs(cl_mult - 1.0) < 1e-12 else f"*{repr(cl_mult)}"
                 cost_basis = comp.get("cost_basis") or "per_unit"
                 scale_expr = "*$G$4" if (comp.get("basis_unit") == "engineering") else ""
                 g_cached = float(comp["gross_qty_per_unit"])
                 if cost_basis == "lump_sum_amortized":
-                    g_formula = f"IF(AND($C$4>0,F{r}>0),ROUND({repr(site_mult)}/F{r},12)/$C$4,0)"
+                    g_formula = f"IF(AND($C$4>0,F{r}>0),(ROUND({repr(sf_eq_exact)}/F{r},12)/$C$4){cl_expr},0)"
                 else:
-                    g_formula = f"IF(F{r}>0,ROUND({repr(site_mult)}/F{r},12){scale_expr},0)"
+                    g_formula = f"IF(F{r}>0,ROUND({repr(sf_eq_exact)}/F{r},12){scale_expr}{cl_expr},0)"
                 if abs(net_mult_c - 1.0) < 1e-12:
                     daily_expr = f"ROUND(D{r}*(H{r}+E{r}),4)"
                 else:
@@ -2879,19 +2881,105 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         inh_boq_v = float(exec_cmp.get("in_house_net_boq", net_boq_val))
         inh_work_v = float(exec_cmp.get("in_house_net_work", net_eng_val))
         inh_tot_v = float(exec_cmp.get("in_house_total_project", float(summ["total_project_net_cost"])))
-        # Account for cascading non-recoverable stage taxes (e.g. Decree 418 5.04%) on swapped execution stages
-        cascade_nrt_rows = [
-            nr_r
-            for st_obj in result["stages"]
-            for nr_r, nr_basis in stage_non_rec_tax_map.get(st_obj["id"], [])
-            if (st_obj["id"] in sub_stage_ids and nr_basis in ("stage_total", "cumulative_cost"))
-            or (st_obj["id"] not in sub_stage_ids and nr_basis == "cumulative_cost")
-        ]
-        if cascade_nrt_rows:
-            nrt_mult_expr = "*".join(f"(1+F{nr_r})" for nr_r in cascade_nrt_rows)
-            inh_boq_f = f"ROUND(J{net_total_row}+((J{r_ins}-({removed_sum_expr}))*{nrt_mult_expr}),{calc_dec})"
-        else:
+        # Build exact in-house formula mirroring engine.py stage cascade (handles Decree 418 & downstream cumulative stages)
+        sub_id_set = set(sub_stage_ids)
+        wage_id_set = set(exec_cmp.get("direct_wage_component_ids") or [])
+        stage_sub_row_by_id = {st_o["id"]: sr_o for sr_o, st_o, _, _ in stage_sub_meta}
+        needs_stage_cascade = False
+        seen_swapped = False
+        for st_obj in result["stages"]:
+            sid_c = st_obj["id"]
+            if sid_c in sub_id_set:
+                seen_swapped = True
+                if any(b in ("stage_total", "cumulative_cost") for _, b in stage_non_rec_tax_map.get(sid_c, [])):
+                    needs_stage_cascade = True
+            elif seen_swapped:
+                if any(ad.get("basis") == "cumulative_cost" for ad in (st_obj.get("percentage_adders") or [])):
+                    needs_stage_cascade = True
+                if isinstance(st_obj.get("margin"), dict) and st_obj["margin"].get("basis") == "cumulative_cost":
+                    needs_stage_cascade = True
+                if any(b == "cumulative_cost" for _, b in stage_non_rec_tax_map.get(sid_c, [])):
+                    needs_stage_cascade = True
+
+        if not needs_stage_cascade:
             inh_boq_f = f"ROUND(J{net_total_row}-({removed_sum_expr})+J{r_ins},{calc_dec})"
+        else:
+            inh_run_expr = "0"
+            saw_swap = False
+            for st_obj in result["stages"]:
+                sid_c = st_obj["id"]
+                st_sub_r = stage_sub_row_by_id[sid_c]
+                st_dir_refs = [f"J{comp_cost_row_map[c['id']]}" for c in st_obj["components"] if c["id"] in comp_cost_row_map]
+                st_dir_expr = _chunked_sum(st_dir_refs)
+                if sid_c in sub_id_set:
+                    saw_swap = True
+                    st_w_refs = [
+                        f"J{comp_cost_row_map[c['id']]}"
+                        for c in st_obj["components"]
+                        if c["id"] in wage_id_set and c["id"] in comp_cost_row_map
+                    ]
+                    if st_w_refs:
+                        st_pre_m = f"({st_dir_expr}+ROUND(({_chunked_sum(st_w_refs)})*F{r_ins},{calc_dec}))"
+                    else:
+                        st_pre_m = st_dir_expr
+                    st_add_expr = st_pre_m
+                    for nr_r, nr_basis in stage_non_rec_tax_map.get(sid_c, []):
+                        if nr_basis == "stage_direct":
+                            tb = st_dir_expr
+                        elif nr_basis == "stage_total":
+                            tb = st_pre_m
+                        else:
+                            tb = f"({inh_run_expr}+{st_pre_m})"
+                        st_add_expr = f"({st_add_expr}+ROUND(({tb})*F{nr_r},{calc_dec}))"
+                    inh_run_expr = st_add_expr if inh_run_expr == "0" else f"({inh_run_expr}+{st_add_expr})"
+                elif not saw_swap:
+                    inh_run_expr = f"J{st_sub_r}" if inh_run_expr == "0" else f"({inh_run_expr}+J{st_sub_r})"
+                else:
+                    has_cum_dep = (
+                        any(ad.get("basis") == "cumulative_cost" for ad in (st_obj.get("percentage_adders") or []))
+                        or (isinstance(st_obj.get("margin"), dict) and st_obj["margin"].get("basis") == "cumulative_cost")
+                        or any(b == "cumulative_cost" for _, b in stage_non_rec_tax_map.get(sid_c, []))
+                    )
+                    if not has_cum_dep:
+                        inh_run_expr = f"({inh_run_expr}+J{st_sub_r})"
+                    else:
+                        st_acc = st_dir_expr
+                        ad_rows_c = stage_adder_row_map.get(sid_c) or []
+                        for ad_obj, ad_r in zip(st_obj.get("percentage_adders") or [], ad_rows_c):
+                            ab = ad_obj["basis"]
+                            if ab == "stage_direct":
+                                st_acc = f"({st_acc}+J{ad_r})"
+                            elif ab == "stage_total":
+                                st_acc = f"({st_acc}+ROUND(({st_acc})*F{ad_r},{calc_dec}))"
+                            else:
+                                st_acc = f"({st_acc}+ROUND(({inh_run_expr}+{st_acc})*F{ad_r},{calc_dec}))"
+                        st_pre_m = st_acc
+                        m_obj = st_obj.get("margin")
+                        if isinstance(m_obj, dict) and sid_c in stage_margin_row_map:
+                            mr_c = stage_margin_row_map[sid_c]
+                            mb = m_obj["basis"]
+                            if mb == "stage_direct":
+                                mbase_e = st_dir_expr
+                            elif mb == "stage_total":
+                                mbase_e = st_pre_m
+                            else:
+                                mbase_e = f"({inh_run_expr}+{st_pre_m})"
+                            if m_obj["mode"] == "markup":
+                                m_e = f"ROUND(({mbase_e})*F{mr_c},{calc_dec})"
+                            else:
+                                m_e = f"ROUND((({mbase_e})/(1-F{mr_c}))-({mbase_e}),{calc_dec})"
+                            st_acc = f"({st_acc}+{m_e})"
+                        st_post_m = st_acc
+                        for nr_r, nr_basis in stage_non_rec_tax_map.get(sid_c, []):
+                            if nr_basis == "stage_direct":
+                                tb = st_dir_expr
+                            elif nr_basis == "stage_total":
+                                tb = st_post_m
+                            else:
+                                tb = f"({inh_run_expr}+{st_post_m})"
+                            st_acc = f"({st_acc}+ROUND(({tb})*F{nr_r},{calc_dec}))"
+                        inh_run_expr = f"({inh_run_expr}+{st_acc})"
+            inh_boq_f = f"ROUND({inh_run_expr},{calc_dec})"
         r_inh = s1.next_row()
         s1.add_row(
             [

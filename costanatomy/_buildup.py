@@ -1390,6 +1390,7 @@ def build_primary_inputs_and_steps(
     """Generate flat primary inputs, sequential Bidi-safe equations, and optional 6-pillar summary."""
     cur = project["target_currency"]
     cur_dec = int(project.get("currency_decimals", get_currency_decimals(cur)))
+    calc_dec = int(project.get("calc_decimals", cur_dec))
     item_unit = project["item_unit"]
     eng_unit = project["engineering_unit"]
     eng_to_boq = Decimal(str(project.get("engineering_to_boq_factor_exact", project["engineering_to_boq_factor"])))
@@ -2306,7 +2307,7 @@ def build_primary_inputs_and_steps(
                     "title_ar": p_def["title_ar"],
                     "title_en": p_def["title_en"],
                     "amount_work": float(p_work_exact),
-                    "amount_boq": float(_q_dec(p_boq_sum, cur_dec)),
+                    "amount_boq": float(_q_dec(p_boq_sum, calc_dec)),
                 }
             )
         # Emit any uncategorized pillar==0 items if mixed

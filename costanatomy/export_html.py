@@ -216,7 +216,12 @@ _IC_CHEV = (
 
 
 def _clean_text(val: Any) -> str:
-    return html.escape(str("" if val is None else val).replace("\u2014", "-"))
+    return html.escape(
+        str("" if val is None else val)
+        .replace("\u2014", "-")
+        .replace("\u2028", " ")
+        .replace("\u2029", " ")
+    )
 
 
 def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
@@ -1692,6 +1697,10 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     }}
     .sens-cell {{
       padding: 8px 6px;
+    }}
+    .inspector-total {{
+      white-space: normal;
+      overflow-wrap: anywhere;
     }}
   }}
 
@@ -4299,8 +4308,14 @@ function renderAll() {{
   const curDec = getCurDec(proj);
   const peelTotalBoq = getTotalPeelBoq(layers);
   const displayNet = computeDisplayNet(res, peelMarginActive, layers);
-  const displayEng = hasConv ? round2(displayNet / engFactor, curDec) : round2(displayNet, curDec);
-  const displayTotal = round2(displayNet * res.liveQty, curDec);
+  const engFactorExact = proj.engineering_to_boq_factor_exact != null ? proj.engineering_to_boq_factor_exact : (proj.engineering_to_boq_factor || 1);
+  const isPeeled = peelMarginActive && peelTotalBoq > 0;
+  const displayEng = isPeeled
+    ? (hasConv ? scaledToNumDec(divScaled(displayNet, engFactorExact), curDec) : round2(displayNet, curDec))
+    : res.netEngRate;
+  const displayTotal = isPeeled
+    ? scaledToNumDec(mulScaled(displayNet, res.liveQty), curDec)
+    : res.totalProjectNet;
 
   const rawRecTax = res.totalRecTax;
   const effVatRatio = res.runningNet > 0 ? (rawRecTax / res.runningNet) : 0;
