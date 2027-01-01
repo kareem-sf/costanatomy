@@ -1754,16 +1754,72 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     main {{ padding: 0 !important; }}
     .stage-bezel {{ padding: 0 !important; background: transparent !important; box-shadow: none !important; }}
     .stage-card {{ border: 1px solid #E7E2DA !important; box-shadow: none !important; }}
+    .stage-body {{
+      display: block !important;
+      padding: 16px !important;
+    }}
+    .diagram-well {{
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      margin-bottom: 14px !important;
+    }}
+    .donut-col {{
+      position: static !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      margin: 10px 0 18px !important;
+      clear: both !important;
+    }}
+    .inspector-col {{
+      display: flex !important;
+      flex-direction: column !important;
+      margin-top: 8px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }}
+    .table-wrap {{
+      overflow: visible !important;
+      padding-bottom: 4px !important;
+    }}
+    table {{
+      width: 100% !important;
+      table-layout: auto !important;
+      font-size: 9.5px !important;
+    }}
+    th, td {{
+      padding: 5px 5px !important;
+    }}
+    th {{
+      white-space: normal !important;
+      font-size: 9.5px !important;
+      line-height: 1.25 !important;
+    }}
+    .range-pill {{
+      white-space: normal !important;
+      padding: 1px 5px !important;
+      font-size: 9px !important;
+    }}
     .eq-scroll {{ max-height: none !important; overflow: visible !important; }}
     input.num-in {{
       border: none !important;
       background: transparent !important;
       padding: 0 !important;
       height: auto !important;
+      field-sizing: content;
       width: auto !important;
-      min-width: 11ch !important;
-      text-align: start !important;
+      min-width: 3ch !important;
+      max-width: 100% !important;
+      font-size: 9.5px !important;
+      text-align: end !important;
       color: #1C1917 !important;
+    }}
+    input.num-in.xs {{
+      min-width: 2.5ch !important;
+      max-width: 6ch !important;
     }}
     tr, .step-row {{ break-inside: avoid; page-break-inside: avoid; }}
     footer {{ padding: 12px 0 0; border-top: 1px solid #E7E2DA; }}
@@ -3704,7 +3760,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plain Concrete Blinding Cross Section">
         <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خرسانة عادية للنظافة مع عزل رطوبة' : '2D SECTION · PLAIN CONCRETE BLINDING LIFT'}}</text>
         <rect x="24" y="170" width="234" height="36" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
-        <text x="34" y="192" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تربة إحلال مدموكة' : 'COMPACTED SUBGRADE'}}</text>
+        <text x="141" y="192" text-anchor="middle" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تربة إحلال مدموكة' : 'COMPACTED SUBGRADE'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([1, 2])}}">
           <line x1="48" y1="164" x2="256" y2="164" stroke="currentColor" class="svg-amber" stroke-width="3" stroke-linecap="round"/>
           <line x1="256" y1="164" x2="286" y2="164" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
@@ -3843,7 +3899,8 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
           <line x1="82" y1="54" x2="82" y2="174" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
           <line x1="208" y1="54" x2="208" y2="174" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
           <line x1="72" y1="174" x2="218" y2="174" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
-          <text x="226" y="177" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تعليقات وتحميل' : 'TRAPEZE HANGER'}}</text>
+          <line x1="218" y1="174" x2="246" y2="174" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="252" y="177" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تعليقات وتحميل' : 'TRAPEZE HANGER'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
           <rect x="90" y="92" width="110" height="74" rx="4" fill="currentColor" class="svg-accent" fill-opacity="0.20" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
@@ -4391,7 +4448,7 @@ function renderAll() {{
       <div class="kpi-cell">
         <span class="kpi-lbl">${{escHtml(t.marginsKpi)}}</span>
         <span class="kpi-mid"><bdi dir="ltr">${{fmt(res.totalMargins)}}</bdi> ${{escHtml(boqRateDisp)}}</span>
-        <span class="kpi-sub mono" dir="ltr">${{res.runningNet > 0 ? fmtFlex(Math.round((res.totalMargins / res.runningNet) * 1000) / 10) : '0'}}%</span>
+        <span class="kpi-sub"><bdi dir="ltr" class="mono">${{res.runningNet > 0 ? fmtFlex(Math.round((res.totalMargins / res.runningNet) * 1000) / 10) : '0'}}%</bdi></span>
       </div>
     `;
   }}
@@ -4455,8 +4512,7 @@ function renderAll() {{
             <h2 class="section-h2-sm">${{escHtml(t.execTitle)}}</h2>
             <label class="meta-pair" style="font-size:12px;color:var(--fg-muted);">
               <span>${{escHtml(t.execInsLbl)}}</span>
-              <input class="num-in xs" type="number" step="any" min="0" max="100" data-edit="inhouse-ins-pct" value="${{escHtml(String(insPctDisp))}}"/>
-              <span class="mono">%</span>
+              <span class="mono" dir="ltr" style="display:inline-flex;align-items:center;gap:2px;"><input class="num-in xs" type="number" step="any" min="0" max="100" data-edit="inhouse-ins-pct" value="${{escHtml(String(insPctDisp))}}"/><span>%</span></span>
             </label>
           </div>
           <div class="exec-bars">
