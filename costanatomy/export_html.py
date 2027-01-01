@@ -273,7 +273,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     --success-ink: #15803D;
     --success-soft: rgba(16, 185, 129, 0.10);
     --warning: #C45C3A;
-    --cobalt: #1248B8;
+    --warm-amber: #A94A10;
     --hairline: rgba(28, 25, 23, 0.09);
     --hairline-soft: rgba(28, 25, 23, 0.06);
     --hairline-input: rgba(28, 25, 23, 0.14);
@@ -323,7 +323,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     --success-ink: #22C55E;
     --success-soft: rgba(34, 197, 94, 0.12);
     --warning: #D97757;
-    --cobalt: #7CA6D4;
+    --warm-amber: #E59A5E;
     --hairline: rgba(255, 255, 255, 0.08);
     --hairline-soft: rgba(255, 255, 255, 0.06);
     --hairline-input: rgba(255, 255, 255, 0.11);
@@ -973,7 +973,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
   .svg-ink {{ color: var(--fg); }}
   .svg-muted {{ color: var(--fg-muted); }}
   .svg-accent {{ color: var(--accent); }}
-  .svg-cobalt {{ color: var(--cobalt); }}
+  .svg-amber {{ color: var(--warm-amber); }}
   .svg-success {{ color: var(--success-ink); }}
   .svg-hit {{
     cursor: pointer;
@@ -3424,22 +3424,83 @@ function computeLiveBreakpoints(curState, baseRes, anchorQty) {{
 }}
 
 function detectAssemblyKind(proj, stages) {{
-  const parts = [proj.item_name || '', proj.specification_summary || ''];
+  const titleTxt = String((proj && proj.item_name) || '').toLowerCase();
+  const specTxt = String((proj && proj.specification_summary) || '').toLowerCase();
+  const compParts = [];
   (stages || []).forEach((st) => {{
-    parts.push(st.name || '');
-    (st.components || []).slice(0, 6).forEach((c) => parts.push(c.name || ''));
+    compParts.push(String(st.name || ''));
+    (st.components || []).slice(0, 4).forEach((c) => compParts.push(String(c.name || '')));
   }});
-  const blob = parts.join(' ').toLowerCase();
-  if (/(curtain\\s*wall|facade|glazing|mullion|dgu|low-e|aluminum\\s*billet|واجهة|واجهات|زجاج|ألومنيوم|ستائرية)/.test(blob)) {{
-    return 'curtain_wall';
+  const bodyTxt = compParts.join(' ').toLowerCase();
+
+  const rules = [
+    {{
+      kind: 'curtain_wall',
+      strong: /(curtain\\s*wall|unitized\\s*facade|stick\\s*facade|structural\\s*glazing|low-e\\s*(?:argon\\s*)?dgu|mullion|واجهة\\s*ستائرية|واجهات\\s*زجاجية|ستائرية|كرتن\\s*وول)/,
+      weak: /(facade|glazing|transom|spider\\s*glass|واجهات|زجاج\\s*مزدوج)/,
+    }},
+    {{
+      kind: 'infrastructure',
+      strong: /(asphalt|wearing\\s*course|roadway|pavement|interlocking\\s*(?:concrete\\s*)?paver|kerbstone|curbstone|stormwater|culvert|highway|أسفلت|طبقة\\s*أسفلت|إنترلوك|انترلوك|بلاط\\s*إنترلوك|بردورة|بردورات|صرف\\s*أمطار|طرق|رصف)/,
+      weak: /(tack\\s*coat|prime\\s*coat|marshall|paver|subbase|فنشر|هراسات|مارشال)/,
+    }},
+    {{
+      kind: 'plumbing_ff',
+      strong: /(sprinkler|fire[\\s-]*fight|fire\\s*pump|ul\\s*\\/\\s*fm|jockey\\s*pump|ppr\\b|water\\s*supply\\s*pip|soil\\s*&?\\s*waste|drainage\\s*pip|sanitary\\s*ware|رشاشات\\s*إطفاء|إطفاء\\s*حريق|طلمبات\\s*إطفاء|تغذية\\s*مياه|صرف\\s*صحي|مواسير\\s*صرف\\s*صحي)/,
+      weak: /(hydrostatic|hydrotest|electrofusion|grooved\\s*coupling|isolation\\s*valve|ضغط\\s*هيدروستاتيكي|محابس|صحية)/,
+    }},
+    {{
+      kind: 'electrical',
+      strong: /(xlpe|armored\\s*(?:xlpe|power|mv|lv)?\\s*cable|power\\s*cable|switchgear|\\bmdb\\b|\\bsmdb\\b|busbar|\\bacb\\b|conduit\\s*&?\\s*.*wiring|wiring\\s*(?:power\\s*)?socket|led\\s*(?:troffer|lighting|fixture|luminaire)|\\bdali\\b|earthing|lightning\\s*protection|كابل\\s*كهرباء|لوحة\\s*توزيع|مخرج\\s*قوى|أسلاك\\s*نحاس|كشاف\\s*إضاءة|تمديدات\\s*كهربا)/,
+      weak: /(cable\\s*trench|megger|circuit\\s*breaker|luminaire|distribution\\s*board|ميجر|نهايات\\s*كابلات|علبة\\s*ماجيك|قاطع\\s*رئيسي)/,
+    }},
+    {{
+      kind: 'hvac_mech',
+      strong: /(hvac|ductwork|\\bgi\\b\\s*.*duct|rectangular\\s*.*duct|chilled[\\s-]*water|chiller|\\bahu\\b|\\bfcu\\b|\\bvrf\\b|air\\s*handling\\s*unit|tab\\s*commissioning|مجاري\\s*هواء|صاج\\s*مجلفن|مياه\\s*مثلجة|تشيلر|مناولة\\s*هواء|تكييف)/,
+      weak: /(flanges|spring\\s*isolator|elastomeric\\s*insulation|screw\\s*chiller|vfd|فلانشات|موانع\\s*الاهتزاز|طن\\s*تبريد)/,
+    }},
+    {{
+      kind: 'steel_civil',
+      strong: /(structural\\s*steel|steel\\s*(?:roof\\s*)?truss|portal\\s*frame|\\bs355\\b|\\bs275\\b|shot[\\s-]*blast|excavation|dewatering|sheet[\\s-]*pile|shoring|wellpoint|secant\\s*pile|جمالون|جمالونات|حديد\\s*إنشائي|حفر\\s*أساسات|سند\\s*جوانب|نزح\\s*المياه|خوازيق)/,
+      weak: /(i-beam|h-beam|truss|erection|trench\\s*excavation|حفر)/,
+    }},
+    {{
+      kind: 'arch_finishes',
+      strong: /(porcelain|ceramic\\s*tile|marble\\s*floor|granite\\s*floor|gypsum\\s*board|drywall|acoustic\\s*partition|clay\\s*(?:brick|block)|blockwork|masonry\\s*wall|plastering|waterproofing\\s*membrane|bituminous\\s*waterproof|torch[\\s-]*on|\\bsbs\\b.*waterproof|fire[\\s-]*rated\\s*door|بورسلين|سيراميك|رخام|جبسوم\\s*بورد|قواطيع|مباني\\s*طوب|طوب\\s*طفلي|محارة|عزل\\s*مائي|لفائف\\s*بيتومين)/,
+      weak: /(grout|wall\\s*ties|c-stud|primer\\s*&?\\s*protection\\s*board|سقية|كانات\\s*التثبيت|برايمر)/,
+    }},
+    {{
+      kind: 'concrete_blinding',
+      strong: /((?:plain|blinding|lean|mass)\\s+concrete|concrete\\s+blinding|خرسانة\\s*عادية|خرسانة\\s*نظافة|فرشة\\s*نظافة|لزوم\\s*النظافة)/,
+      weak: /(blinding|نظافة|فرشة\\s*خرسانة)/,
+    }},
+    {{
+      kind: 'concrete_rc',
+      strong: /(reinforced\\s*concrete|\\brc\\b\\s*(?:raft|slab|column|beam|wall|foundation)|raft\\s*foundation|hollow[\\s-]*core\\s*concrete|precast.*concrete\\s*slab|post[\\s-]*tension|bonded\\s*post[\\s-]*tension|pt\\s*tendon|concrete\\s*slab|خرسانة\\s*مسلحة|لبشة\\s*خرسانة|بلاطات\\s*خرسانة\\s*سابقة\\s*الصب|سابقة\\s*الإجهاد|كابلات\\s*سابقة\\s*الإجهاد)/,
+      weak: /(rebar|formwork|ready[\\s-]*mix|concrete|حديد\\s*تسليح|صب\\s*خرسانة|خرسانة)/,
+    }},
+  ];
+
+  let bestKind = 'universal';
+  let bestScore = 0;
+  for (const r of rules) {{
+    let sc = 0;
+    if (r.strong.test(titleTxt)) sc += 20;
+    else if (r.weak.test(titleTxt)) sc += 8;
+    if (r.strong.test(specTxt)) sc += 8;
+    else if (r.weak.test(specTxt)) sc += 3;
+    if (r.strong.test(bodyTxt)) sc += 3;
+    else if (r.weak.test(bodyTxt)) sc += 1;
+    // Prevent blinding concrete from being overridden by generic concrete_rc
+    if (r.kind === 'concrete_blinding' && /(reinforced|rebar|precast|post[\\s-]*tension|مسلحة|حديد\\s*تسليح|سابقة\\s*الصب)/.test(titleTxt)) {{
+      sc = 0;
+    }}
+    if (sc > bestScore) {{
+      bestScore = sc;
+      bestKind = r.kind;
+    }}
   }}
-  if (/(concrete|blinding|slab|foundation|screed|rebar|formwork|cement|خرسانة|نظافة|فرشة|بلاطة|صب|أسمنت|مسلح|أساسات)/.test(blob)) {{
-    return 'concrete';
-  }}
-  if (/(hvac|duct|chiller|pipe|piping|cable|switchgear|conduit|mep|sprinkler|pump|مواسير|تكييف|كابل|كهرباء|صرف|مضخة|حريق)/.test(blob)) {{
-    return 'mep';
-  }}
-  return 'universal';
+  return bestScore >= 3 ? bestKind : 'universal';
 }}
 
 function stripPillarPrefix(title) {{
@@ -3593,100 +3654,295 @@ function formatRangeBadge(low, high, cur, t) {{
 function renderAssemblySection2D(kind, layers, activeIdx) {{
   const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
   const op = (list) => (list.includes(activeIdx) ? '1' : '0.45');
+  const isAr = uiLang === 'ar';
+  const fnt = isAr ? 'Cairo, Tajawal, Inter, sans-serif' : 'JetBrains Mono, monospace';
+  const p6Txt = peelMarginActive
+    ? (isAr ? 'تم فصل هامش مقاول الباطن P6' : 'P6 SUBCON MARGIN PEELED')
+    : (isAr ? 'غلاف مقاول الباطن P6' : 'P6 SUBCON ENVELOPE');
+  const p6Cls = peelMarginActive ? 'svg-success' : 'svg-accent';
+  const p6Op = peelMarginActive ? '0.28' : (activeIdx === 6 ? '1' : '0.58');
 
   if (kind === 'curtain_wall') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Curtain Wall Cross Section">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · 55MM STICK + 6+12+6MM LOW-E</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · واجهة ستائرية ألومنيوم وزجاج مزدوج' : '2D SECTION · STICK CURTAIN WALL + LOW-E DGU'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([2, 3, 4])}}">
-          <rect x="20" y="96" width="100" height="48" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-ink" stroke-width="1.5"/>
-          <path d="M120 112 L162 112 L162 126 L120 126" fill="none" stroke="currentColor" class="svg-accent" stroke-width="2"/>
-          <text x="24" y="160" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-muted">SLAB + HDG BRACKET</text>
+          <rect x="20" y="96" width="98" height="48" fill="currentColor" fill-opacity="0.11" stroke="currentColor" class="svg-ink" stroke-width="1.5"/>
+          <path d="M118 112 L162 112 L162 126 L118 126" fill="none" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+          <text x="22" y="160" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'بلاطة + زاوية تثبيت' : 'SLAB + HDG BRACKET'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
-          <rect x="162" y="42" width="46" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
-          <rect x="208" y="88" width="14" height="84" fill="currentColor" class="svg-accent" fill-opacity="0.52"/>
-          <rect x="222" y="42" width="22" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <rect x="162" y="42" width="44" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <rect x="206" y="88" width="14" height="84" fill="currentColor" class="svg-accent" fill-opacity="0.52"/>
+          <rect x="220" y="42" width="20" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 5])}}">
-          <rect x="226" y="46" width="8" height="168" fill="currentColor" class="svg-cobalt" fill-opacity="0.55"/>
-          <rect x="242" y="46" width="8" height="168" fill="currentColor" class="svg-cobalt" fill-opacity="0.35"/>
-          <line x1="256" y1="130" x2="296" y2="130" stroke="currentColor" class="svg-cobalt" stroke-width="1.5"/>
-          <text x="302" y="134" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-cobalt">6+12+6 IGU</text>
+          <rect x="224" y="46" width="7" height="168" fill="currentColor" class="svg-amber" fill-opacity="0.55"/>
+          <rect x="239" y="46" width="7" height="168" fill="currentColor" class="svg-amber" fill-opacity="0.34"/>
+          <line x1="252" y1="130" x2="286" y2="130" stroke="currentColor" class="svg-amber" stroke-width="1.4"/>
+          <text x="292" y="134" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'زجاج مزدوج' : 'LOW-E IGU'}}</text>
         </g>
-        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
-          <rect x="154" y="34" width="102" height="192" rx="6" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.5" stroke-dasharray="5 3"/>
-          <text x="154" y="246" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="154" y="34" width="100" height="192" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="154" y="246" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
         </g>
       </svg>
     `;
   }}
 
-  if (kind === 'concrete') {{
+  if (kind === 'concrete_blinding') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plain Concrete Blinding Cross Section">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · 100MM PLAIN CONCRETE BLINDING</text>
-        <!-- Compacted Subgrade -->
-        <rect x="24" y="170" width="244" height="38" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
-        <text x="34" y="193" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-muted">COMPACTED SUBGRADE</text>
-        <!-- 200um PE Membrane (P2) -->
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خرسانة عادية للنظافة مع عزل رطوبة' : '2D SECTION · PLAIN CONCRETE BLINDING LIFT'}}</text>
+        <rect x="24" y="170" width="234" height="36" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <text x="34" y="192" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تربة إحلال مدموكة' : 'COMPACTED SUBGRADE'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([1, 2])}}">
-          <line x1="48" y1="164" x2="264" y2="164" stroke="currentColor" class="svg-cobalt" stroke-width="3" stroke-linecap="round"/>
-          <line x1="264" y1="164" x2="294" y2="164" stroke="currentColor" class="svg-cobalt" stroke-width="1.2"/>
-          <text x="298" y="167" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-cobalt">200µm PE</text>
+          <line x1="48" y1="164" x2="256" y2="164" stroke="currentColor" class="svg-amber" stroke-width="3" stroke-linecap="round"/>
+          <line x1="256" y1="164" x2="286" y2="164" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="290" y="167" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'مشمع 200 ميكرون' : '200um PE'}}</text>
         </g>
-        <!-- Concrete Slab Lift (P1) -->
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 4])}}">
-          <rect x="64" y="92" width="194" height="70" fill="currentColor" fill-opacity="0.14" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
-          <polygon points="94,114 104,106 108,120" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
-          <polygon points="154,140 166,130 169,144" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
-          <polygon points="212,116 222,108 225,122" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
-          <circle cx="130" cy="138" r="2.2" fill="currentColor" class="svg-muted"/>
-          <circle cx="188" cy="112" r="2.2" fill="currentColor" class="svg-muted"/>
-          <line x1="258" y1="126" x2="294" y2="126" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
-          <text x="298" y="129" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-ink">C20 MIX</text>
+          <rect x="64" y="94" width="186" height="68" fill="currentColor" fill-opacity="0.14" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <polygon points="94,116 104,108 108,122" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <polygon points="154,142 166,132 169,146" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <polygon points="208,118 218,110 221,124" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <circle cx="130" cy="140" r="2.2" fill="currentColor" class="svg-muted"/>
+          <circle cx="186" cy="114" r="2.2" fill="currentColor" class="svg-muted"/>
+          <line x1="250" y1="128" x2="286" y2="128" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="290" y="131" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-ink">${{isAr ? 'خرسانة عادية' : 'PLAIN MIX'}}</text>
         </g>
-        <!-- Timber Edge Formwork & Plant (P3) -->
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3])}}">
-          <rect x="46" y="88" width="18" height="76" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
-          <line x1="30" y1="170" x2="46" y2="120" stroke="currentColor" class="svg-accent" stroke-width="2"/>
-          <text x="24" y="70" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-accent">EDGE FORM</text>
+          <rect x="46" y="90" width="18" height="74" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="30" y1="170" x2="46" y2="122" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+          <text x="24" y="72" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'شدة الحواف' : 'EDGE FORM'}}</text>
         </g>
-        <!-- Curing & Screed Top Plane (P4/P5) -->
         <g class="svg-hit" data-select-layer="${{pick(4)}}" opacity="${{op([4, 5])}}">
-          <line x1="64" y1="84" x2="258" y2="84" stroke="currentColor" class="svg-cobalt" stroke-width="2" stroke-dasharray="6 3"/>
-          <line x1="258" y1="84" x2="294" y2="84" stroke="currentColor" class="svg-cobalt" stroke-width="1.2"/>
-          <text x="298" y="87" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-cobalt">7D CURING</text>
+          <line x1="64" y1="86" x2="250" y2="86" stroke="currentColor" class="svg-amber" stroke-width="2" stroke-dasharray="6 3"/>
+          <line x1="250" y1="86" x2="286" y2="86" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="290" y="89" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'معالجة 7 أيام' : '7D CURING'}}</text>
         </g>
-        <!-- Subcon Envelope (P6) -->
-        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
-          <rect x="38" y="78" width="234" height="136" rx="6" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.5" stroke-dasharray="5 3"/>
-          <text x="38" y="242" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="38" y="78" width="224" height="134" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="38" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
         </g>
       </svg>
     `;
   }}
 
-  if (kind === 'mep') {{
+  if (kind === 'concrete_rc') {{
     return `
-      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D MEP Insulated Riser Cross Section">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · INSULATED MEP CONDUIT ASSEMBLY</text>
-        <rect x="64" y="34" width="160" height="18" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
-        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3])}}">
-          <line x1="144" y1="52" x2="144" y2="86" stroke="currentColor" class="svg-ink" stroke-width="2"/>
-          <path d="M90 144 A54 54 0 0 0 198 144" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Reinforced Concrete Cross Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خرسانة مسلحة وحديد تسليح وشدات' : '2D SECTION · REINFORCED CONCRETE + REBAR CAGE'}}</text>
+        <rect x="26" y="182" width="228" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <text x="36" y="197" font-family="${{fnt}}" font-size="8.5" fill="currentColor" class="svg-muted">${{isAr ? 'فرشة نظافة + عزل' : 'BLINDING + DPM'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
+          <rect x="52" y="78" width="194" height="102" fill="currentColor" fill-opacity="0.14" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <line x1="66" y1="98" x2="232" y2="98" stroke="currentColor" class="svg-accent" stroke-width="2.2"/>
+          <line x1="66" y1="162" x2="232" y2="162" stroke="currentColor" class="svg-accent" stroke-width="2.2"/>
+          <circle cx="80" cy="105" r="3" fill="currentColor" class="svg-amber"/><circle cx="118" cy="105" r="3" fill="currentColor" class="svg-amber"/>
+          <circle cx="156" cy="105" r="3" fill="currentColor" class="svg-amber"/><circle cx="194" cy="105" r="3" fill="currentColor" class="svg-amber"/>
+          <circle cx="80" cy="155" r="3" fill="currentColor" class="svg-amber"/><circle cx="118" cy="155" r="3" fill="currentColor" class="svg-amber"/>
+          <circle cx="156" cy="155" r="3" fill="currentColor" class="svg-amber"/><circle cx="194" cy="155" r="3" fill="currentColor" class="svg-amber"/>
+          <line x1="246" y1="102" x2="282" y2="102" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="286" y="105" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'شبكة تسليح' : 'REBAR MESH'}}</text>
+          <line x1="246" y1="134" x2="282" y2="134" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="286" y="137" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-ink">${{isAr ? 'خرسانة مسلحة' : 'RC CORE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <rect x="34" y="74" width="16" height="108" fill="currentColor" class="svg-accent" fill-opacity="0.34" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="20" y1="182" x2="34" y2="112" stroke="currentColor" class="svg-accent" stroke-width="1.8"/>
+          <text x="22" y="64" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'شدة ومضخة' : 'FORM &amp; PUMP'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(5)}}" opacity="${{op([4, 5])}}">
+          <line x1="246" y1="162" x2="282" y2="162" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="286" y="165" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'اختبار ومعالجة' : 'QC &amp; CURING'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="28" y="68" width="228" height="142" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="28" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'steel_civil') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Structural Steel and Civil Cross Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · منشآت معدنية وحفر وسند جوانب' : '2D SECTION · STRUCTURAL STEEL &amp; CIVIL WORKS'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
+          <polygon points="36,158 178,66 320,158" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
+          <line x1="36" y1="158" x2="320" y2="158" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
+          <path d="M96,158 L120,104 L146,158 L178,66 L210,158 L236,104 L260,158" fill="none" stroke="currentColor" class="svg-amber" stroke-width="1.8"/>
+          <text x="140" y="54" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'جمالون حديد S355' : 'STEEL TRUSS / SHORING'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
-          <circle cx="144" cy="140" r="48" fill="currentColor" class="svg-accent" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <rect x="30" y="158" width="22" height="32" fill="currentColor" class="svg-accent" fill-opacity="0.38" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="304" y="158" width="22" height="32" fill="currentColor" class="svg-accent" fill-opacity="0.38" stroke="currentColor" stroke-width="1.4"/>
+          <text x="24" y="206" font-family="${{fnt}}" font-size="8.5" fill="currentColor" class="svg-accent">${{isAr ? 'جوايط ولحام' : 'BASEPLATE &amp; BOLTS'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4, 5])}}">
+          <line x1="178" y1="158" x2="178" y2="196" stroke="currentColor" class="svg-muted" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="186" y="192" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'معدات وونش تركيب' : 'CRANE / PLANT LIFT'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="22" y="42" width="320" height="174" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="26" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'arch_finishes') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Architectural Finishes Assembly">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · طبقات التشطيبات والمباني والعزل' : '2D SECTION · ARCHITECTURAL FINISHES &amp; ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <rect x="34" y="174" width="214" height="32" fill="currentColor" fill-opacity="0.10" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="44" y="194" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'خرسانة السطح / الأساس' : 'STRUCTURAL SUBSTRATE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <rect x="34" y="138" width="214" height="34" fill="currentColor" class="svg-accent" fill-opacity="0.18" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="248" y1="155" x2="282" y2="155" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="286" y="158" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'مونة / لاصق' : 'BEDDING / STUD'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
-          <circle cx="144" cy="140" r="32" fill="currentColor" class="svg-cobalt" fill-opacity="0.28" stroke="currentColor" stroke-width="2"/>
-          <circle cx="144" cy="140" r="21" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.4"/>
-          <line x1="176" y1="140" x2="256" y2="140" stroke="currentColor" class="svg-cobalt" stroke-width="1.4"/>
-          <text x="262" y="144" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-cobalt">CORE RISER</text>
+          <rect x="34" y="84" width="214" height="52" fill="currentColor" class="svg-amber" fill-opacity="0.24" stroke="var(--fg)" stroke-width="1.8"/>
+          <line x1="105" y1="84" x2="105" y2="136" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <line x1="177" y1="84" x2="177" y2="136" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <line x1="248" y1="110" x2="282" y2="110" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="286" y="113" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'طبقة التشطيب' : 'FINISH LAYER'}}</text>
         </g>
-        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
-          <text x="72" y="242" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(4)}}" opacity="${{op([4, 5])}}">
+          <line x1="34" y1="76" x2="248" y2="76" stroke="currentColor" class="svg-ink" stroke-width="1.8" stroke-dasharray="6 3"/>
+          <line x1="248" y1="76" x2="282" y2="76" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="286" y="79" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'سقية وفواصل' : 'GROUT / SEAL'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="26" y="66" width="232" height="148" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="28" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'hvac_mech') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Mechanical HVAC Ductwork and Piping Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · مجاري هواء ومواسير تكييف معزولة' : '2D SECTION · INSULATED HVAC DUCT &amp; CHW PLANT'}}</text>
+        <rect x="52" y="38" width="186" height="16" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <line x1="82" y1="54" x2="82" y2="174" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <line x1="208" y1="54" x2="208" y2="174" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <line x1="72" y1="174" x2="218" y2="174" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
+          <text x="226" y="177" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تعليقات وتحميل' : 'TRAPEZE HANGER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <rect x="90" y="92" width="110" height="74" rx="4" fill="currentColor" class="svg-accent" fill-opacity="0.20" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <line x1="200" y1="104" x2="246" y2="104" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="252" y="107" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'عزل حراري' : 'INSULATION'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <rect x="104" y="106" width="82" height="46" fill="currentColor" class="svg-amber" fill-opacity="0.24" stroke="var(--fg)" stroke-width="2"/>
+          <line x1="104" y1="106" x2="186" y2="152" stroke="currentColor" class="svg-amber" stroke-width="1.1"/>
+          <line x1="186" y1="106" x2="104" y2="152" stroke="currentColor" class="svg-amber" stroke-width="1.1"/>
+          <line x1="186" y1="132" x2="246" y2="132" stroke="currentColor" class="svg-amber" stroke-width="1.3"/>
+          <text x="252" y="135" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'صاج GI / تشيلر' : 'GI DUCT / CHW'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="44" y="62" width="198" height="142" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="44" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'electrical') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Electrical Cable Trench and Switchgear Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خندق كابلات XLPE ولوحات الكهرباء' : '2D SECTION · XLPE CABLE TRENCH &amp; SWITCHGEAR'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <path d="M44,58 L44,202 L242,202 L242,58" fill="currentColor" fill-opacity="0.06" stroke="currentColor" class="svg-muted" stroke-width="1.6"/>
+          <line x1="44" y1="86" x2="242" y2="86" stroke="currentColor" class="svg-accent" stroke-width="2" stroke-dasharray="7 3"/>
+          <line x1="242" y1="86" x2="276" y2="86" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="280" y="89" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'شريط تحذير' : 'WARN TAPE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <rect x="64" y="114" width="158" height="16" fill="currentColor" class="svg-ink" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="222" y1="122" x2="276" y2="122" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="280" y="125" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-ink">${{isAr ? 'بلاطات حماية' : 'CABLE TILE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <rect x="52" y="142" width="182" height="52" fill="currentColor" class="svg-amber" fill-opacity="0.12"/>
+          <circle cx="98" cy="168" r="14" fill="currentColor" class="svg-amber" fill-opacity="0.34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="98" cy="168" r="6" fill="currentColor" class="svg-accent"/>
+          <circle cx="143" cy="168" r="14" fill="currentColor" class="svg-amber" fill-opacity="0.34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="143" cy="168" r="6" fill="currentColor" class="svg-accent"/>
+          <circle cx="188" cy="168" r="14" fill="currentColor" class="svg-amber" fill-opacity="0.34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="188" cy="168" r="6" fill="currentColor" class="svg-accent"/>
+          <line x1="202" y1="168" x2="276" y2="168" stroke="currentColor" class="svg-amber" stroke-width="1.3"/>
+          <text x="280" y="171" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'كابل XLPE' : 'XLPE / BUS'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="34" y="52" width="218" height="160" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="34" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'plumbing_ff') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plumbing and Fire Fighting Riser Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · مواسير التغذية والصرف وإطفاء الحريق' : '2D SECTION · PLUMBING &amp; UL/FM FIRE PROTECTION'}}</text>
+        <rect x="58" y="38" width="174" height="16" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <line x1="145" y1="54" x2="145" y2="86" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <path d="M92,146 A53,53 0 0 0 198,146" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <text x="206" y="182" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'أفيز وتعليق' : 'CLEVIS HANGER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <circle cx="145" cy="140" r="46" fill="currentColor" class="svg-accent" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <line x1="186" y1="112" x2="246" y2="112" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="252" y="115" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'قطع ولحام' : 'FITTINGS / VALVES'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <circle cx="145" cy="140" r="30" fill="currentColor" class="svg-amber" fill-opacity="0.30" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="145" cy="140" r="19" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.4"/>
+          <line x1="175" y1="140" x2="246" y2="140" stroke="currentColor" class="svg-amber" stroke-width="1.4"/>
+          <text x="252" y="143" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'ماسورة رئيسية' : 'RISER / HEADER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="64" y="64" width="164" height="142" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="64" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'infrastructure') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Road Pavement and Infrastructure Cross Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · طبقات الرصف والطرق والبنية التحتية' : '2D SECTION · ROAD PAVEMENT &amp; INFRASTRUCTURE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <rect x="44" y="72" width="206" height="30" fill="currentColor" class="svg-ink" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="250" y1="87" x2="282" y2="87" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="286" y="90" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-ink">${{isAr ? 'أسفلت / إنترلوك' : 'WEARING LAYER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <line x1="44" y1="106" x2="250" y2="106" stroke="currentColor" class="svg-accent" stroke-width="3"/>
+          <rect x="44" y="110" width="206" height="40" fill="currentColor" class="svg-amber" fill-opacity="0.20" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="250" y1="130" x2="282" y2="130" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="286" y="133" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-amber">${{isAr ? 'طبقة أساس + MC' : 'BASE / BEDDING'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4, 5])}}">
+          <rect x="26" y="64" width="18" height="72" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="44" y="152" width="206" height="48" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <line x1="250" y1="176" x2="282" y2="176" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="286" y="179" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'فرشة مدموكة' : 'SUBGRADE / QC'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="20" y="56" width="238" height="154" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="24" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
         </g>
       </svg>
     `;
@@ -3707,7 +3963,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   }}).join('');
   return `
     <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Concentric Cost Anatomy">
-      <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · CONCENTRIC COST ANATOMY</text>
+      <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · تشريح دوائر التكلفة' : '2D SECTION · CONCENTRIC COST ANATOMY'}}</text>
       ${{rings}}
       <circle cx="146" cy="132" r="5" fill="currentColor" class="svg-accent"/>
       ${{labels}}
@@ -3717,13 +3973,20 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
 
 function render3DCutawaySvg(kind, layers, activeIdx) {{
   const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
+  const isAr = uiLang === 'ar';
+  const fnt = isAr ? 'Cairo, Tajawal, Inter, sans-serif' : 'JetBrains Mono, monospace';
+  const footerTxt = peelMarginActive
+    ? (isAr ? 'منظور التنفيذ الذاتي / فصل هامش الباطن' : 'IN-HOUSE / P6 PEELED VIEW')
+    : (isAr ? 'المنظور الكامل لطبقات التكلفة' : 'FULL BUILD-UP LAYERS');
+  const footerCls = peelMarginActive ? 'svg-success' : 'svg-accent';
+
   if (kind === 'curtain_wall') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="3D Isometric Curtain Wall Cutaway">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">3D ISOMETRIC CUTAWAY ASSEMBLY</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مجسم 3D · قطاع واجهة ستائرية أيزومتريك' : '3D ISOMETRIC CUTAWAY · CURTAIN WALL'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(1)}}">
-          <polygon points="85,185 215,232 215,72 85,35" fill="currentColor" class="svg-cobalt" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/>
-          <polygon points="215,232 325,182 325,38 215,72" fill="currentColor" class="svg-cobalt" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+          <polygon points="85,185 215,232 215,72 85,35" fill="currentColor" class="svg-amber" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/>
+          <polygon points="215,232 325,182 325,38 215,72" fill="currentColor" class="svg-amber" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(2)}}">
           <line x1="85" y1="110" x2="215" y2="152" stroke="currentColor" class="svg-ink" stroke-width="2"/>
@@ -3732,12 +3995,23 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
           <line x1="270" y1="55" x2="270" y2="207" stroke="currentColor" class="svg-accent" stroke-width="2"/>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(6)}}" style="${{peelMarginActive ? 'transform:translate(10px,-12px);opacity:0.42;' : ''}}">
-          <polygon points="85,35 215,72 325,38 195,12" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.4" stroke-dasharray="5 3"/>
+          <polygon points="85,35 215,72 325,38 195,12" fill="none" stroke="currentColor" class="${{footerCls}}" stroke-width="1.4" stroke-dasharray="5 3"/>
         </g>
-        <text x="88" y="248" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'IN-HOUSE / P6 PEELED VIEW' : 'FULL SUBCON BUILD-UP'}}</text>
+        <text x="64" y="248" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{footerCls}}">${{footerTxt}}</text>
       </svg>
     `;
   }}
+
+  const kindHdr = {{
+    concrete_blinding: isAr ? 'مجسم 3D · طبقات خرسانة النظافة' : '3D ISOMETRIC · BLINDING LAYERS',
+    concrete_rc: isAr ? 'مجسم 3D · طبقات الخرسانة المسلحة' : '3D ISOMETRIC · RC STRUCTURAL LAYERS',
+    steel_civil: isAr ? 'مجسم 3D · طبقات المنشآت المعدنية' : '3D ISOMETRIC · STEEL &amp; CIVIL LAYERS',
+    arch_finishes: isAr ? 'مجسم 3D · طبقات التشطيبات المعمارية' : '3D ISOMETRIC · ARCHITECTURAL FINISHES',
+    hvac_mech: isAr ? 'مجسم 3D · طبقات التكييف والميكانيكا' : '3D ISOMETRIC · HVAC &amp; MECHANICAL',
+    electrical: isAr ? 'مجسم 3D · طبقات الكهرباء والكابلات' : '3D ISOMETRIC · ELECTRICAL SYSTEMS',
+    plumbing_ff: isAr ? 'مجسم 3D · طبقات الصحي والحريق' : '3D ISOMETRIC · PLUMBING &amp; FIRE',
+    infrastructure: isAr ? 'مجسم 3D · طبقات الطرق والبنية التحتية' : '3D ISOMETRIC · ROAD &amp; INFRASTRUCTURE',
+  }}[kind] || (isAr ? 'مجسم 3D · طبقات بناء السعر' : '3D ISOMETRIC CUTAWAY LAYERS');
 
   const shown = layers.slice(0, 6);
   const stepY = shown.length <= 4 ? 38 : 30;
@@ -3747,7 +4021,7 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
     const on = lay.idx === activeIdx;
     const peeled = Boolean(lay.isSubconLayer && peelMarginActive);
     const lift = peeled ? -14 : (on ? -6 : 0);
-    const cls = peeled ? 'svg-success' : (on ? 'svg-accent' : (idx === 0 ? 'svg-cobalt' : 'svg-ink'));
+    const cls = peeled ? 'svg-success' : (on ? 'svg-accent' : (idx === 0 ? 'svg-amber' : 'svg-ink'));
     return `
       <g class="svg-hit" data-select-layer="${{lay.idx}}" style="transform:translateY(${{lift}}px);opacity:${{peeled ? 0.35 : (on ? 1 : 0.72)}};">
         <polygon points="150,${{y - 24}} 246,${{y}} 150,${{y + 24}} 54,${{y}}" fill="currentColor" class="${{cls}}" fill-opacity="${{on ? 0.24 : 0.12}}" stroke="currentColor" stroke-width="${{on ? 1.8 : 1.1}}" ${{peeled ? 'stroke-dasharray="4 3"' : ''}}/>
@@ -3758,9 +4032,9 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
   }}).join('');
   return `
     <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;overflow:visible;" role="img" aria-label="3D Isometric Layer Cutaway">
-      <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">3D ISOMETRIC CUTAWAY LAYERS</text>
+      <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{kindHdr}}</text>
       ${{slabs}}
-      <text x="54" y="250" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'IN-HOUSE / P6 PEELED VIEW' : 'FULL BUILD-UP LAYERS'}}</text>
+      <text x="54" y="250" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{footerCls}}">${{footerTxt}}</text>
     </svg>
   `;
 }}
