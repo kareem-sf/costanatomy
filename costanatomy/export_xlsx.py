@@ -54,6 +54,7 @@ from ._buildup import (
     format_currency_label,
     format_rate_unit_label,
     format_unit_label,
+    get_currency_decimals,
     sanitize_rtl_text,
     wrap_ltr_math,
 )
@@ -62,7 +63,8 @@ from ._buildup import (
 _ILLEGAL_XML_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 _ILLEGAL_SHEET_CHARS_RE = re.compile(r"[:\\/?*\[\]]")
 _WHITESPACE_CTRL_RE = re.compile(r"[\r\n\t]+")
-_FORMULA_TRIGGER_RE = re.compile(r"^(?:[\t\r\n ]*[=+\-@]|[\t\r])")
+_FORMULA_TRIGGER_RE = re.compile(r"^(?:[\t\r\n \u00a0\u200b\u200e\u200f\ufeff]*[=+\-@]|[\t\r])")
+_MAX_OOXML_CELL_CHARS = 32767
 
 # Style IDs in STYLES_XML (Approved #02 Executive Boardroom)
 ST_EMPTY = 0
@@ -111,15 +113,42 @@ ST_TOT_CENTER = 41
 
 def _clean_xml_text(value: Any) -> str:
     txt = _ILLEGAL_XML_RE.sub("", str(value)).replace("\u2014", "-")
+    if len(txt) > _MAX_OOXML_CELL_CHARS:
+        txt = txt[:_MAX_OOXML_CELL_CHARS]
     return escape(txt, {'"': "&quot;", "'": "&apos;"})
 
 
 def _clean_user_xml_text(value: Any) -> str:
-    """Clean XML 1.0 illegal chars, replace em-dashes, and neutralize leading spreadsheet formula triggers."""
+    """Clean XML 1.0 illegal chars, enforce 32,767-char OOXML cap, replace em-dashes, and neutralize spreadsheet formula triggers."""
     txt = _ILLEGAL_XML_RE.sub("", str(value)).replace("\u2014", "-")
     if _FORMULA_TRIGGER_RE.match(txt):
         txt = "'" + txt
+    if len(txt) > _MAX_OOXML_CELL_CHARS:
+        txt = txt[:_MAX_OOXML_CELL_CHARS]
     return escape(txt, {'"': "&quot;", "'": "&apos;"})
+
+
+def _user_or_dash(val: Any, style_id: int) -> tuple[str, Any, int]:
+    """Emit literal placeholder '-' as trusted 's' (never corrupted to "'-"), and untrusted text as 'us'."""
+    if val is None:
+        return ("s", "-", style_id)
+    s = str(val).strip()
+    if not s or s == "-":
+        return ("s", "-", style_id)
+    return ("us", val, style_id)
+
+
+def _money_numfmt_code(cur_dec: int) -> str:
+    d = max(0, min(6, int(cur_dec)))
+    if d == 0:
+        return "#,##0;(#,##0);&quot;-&quot;"
+    zeros = "0" * d
+    return f"#,##0.{zeros};(#,##0.{zeros});&quot;-&quot;"
+
+
+def _chart_numfmt_code(cur_dec: int) -> str:
+    d = max(0, min(6, int(cur_dec)))
+    return "#,##0" if d == 0 else f"#,##0.{'0' * d}"
 
 
 def _clean_sheet_name(name: str) -> str:
@@ -474,6 +503,21 @@ STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 """
 
 
+def _build_styles_xml(cur_dec: int = 2) -> str:
+    money_fmt = _money_numfmt_code(cur_dec)
+    return (
+        STYLES_XML.replace(
+            'formatCode="#,##0.00;(#,##0.00);&quot;-&quot;"',
+            f'formatCode="{money_fmt}"',
+            1,
+        ).replace(
+            '<alignment vertical="center" indent="1"/>',
+            '<alignment vertical="center" indent="1" wrapText="1"/>',
+            1,
+        )
+    )
+
+
 def _build_pillar_barchart_xml(
     chart_title: str,
     cat_formula: str,
@@ -481,8 +525,10 @@ def _build_pillar_barchart_xml(
     categories: list[str],
     values: list[float],
     series_name: str,
+    cur_dec: int = 2,
 ) -> str:
     """Build native OOXML horizontal BarChart XML in Approved #02 Burnt Copper & Warm Charcoal."""
+    chart_fmt = _chart_numfmt_code(cur_dec)
     bar_colors = ["C45C3A", "D97757", "181614", "57534E", "9E9890", "9E470A"]
     dpts_xml = "".join(
         f'<c:dPt><c:idx val="{i}"/><c:invertIfNegative val="0"/>'
@@ -527,11 +573,11 @@ def _build_pillar_barchart_xml(
         '<c:idx val="0"/>'
         '<c:order val="0"/>'
         f'<c:tx><c:v>{_clean_xml_text(series_name)}</c:v></c:tx>'
-        '<c:invertIfNegative val="0"/>'
         '<c:spPr><a:solidFill><a:srgbClr val="C45C3A"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>'
+        '<c:invertIfNegative val="0"/>'
         f'{dpts_xml}'
         '<c:dLbls>'
-        '<c:numFmt formatCode="#,##0.00" sourceLinked="0"/>'
+        f'<c:numFmt formatCode="{chart_fmt}" sourceLinked="0"/>'
         '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="850" b="1">'
         '<a:solidFill><a:srgbClr val="11100E"/></a:solidFill><a:latin typeface="Calibri"/></a:defRPr></a:pPr>'
         '<a:endParaRPr lang="en-US"/></a:p></c:txPr>'
@@ -545,7 +591,7 @@ def _build_pillar_barchart_xml(
         '</c:strRef></c:cat>'
         '<c:val><c:numRef>'
         f'<c:f>{_clean_xml_text(val_formula)}</c:f>'
-        f'<c:numCache><c:formatCode>#,##0.00</c:formatCode><c:ptCount val="{len(values)}"/>{num_pts}</c:numCache>'
+        f'<c:numCache><c:formatCode>{chart_fmt}</c:formatCode><c:ptCount val="{len(values)}"/>{num_pts}</c:numCache>'
         '</c:numRef></c:val>'
         '</c:ser>'
         '<c:gapWidth val="55"/>'
@@ -722,6 +768,7 @@ def _write_xlsx_package(
     created_iso: str = "",
     custom_props: list[tuple[str, str]] | None = None,
     chart_bundle: dict[str, Any] | None = None,
+    styles_xml: str = STYLES_XML,
 ) -> None:
     used_lower: set[str] = set()
     unique_names: list[str] = []
@@ -839,7 +886,7 @@ def _write_xlsx_package(
         zf.writestr("docProps/custom.xml", custom_xml)
         zf.writestr("xl/workbook.xml", workbook_xml)
         zf.writestr("xl/_rels/workbook.xml.rels", wb_rels)
-        zf.writestr("xl/styles.xml", STYLES_XML)
+        zf.writestr("xl/styles.xml", styles_xml)
         for i, sheet in enumerate(sheets, start=1):
             zf.writestr(f"xl/worksheets/sheet{i}.xml", sheet.to_xml())
         if chart_bundle is not None:
@@ -873,6 +920,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     is_rtl = bool(proj.get("is_rtl", False))
 
     cur = proj["target_currency"]
+    cur_dec = int(proj.get("currency_decimals", get_currency_decimals(cur)))
+    calc_dec = int(proj.get("calc_decimals", cur_dec))
     unit = proj["item_unit"]
     eng_unit = proj.get("engineering_unit") or unit
     eng_factor = float(proj.get("engineering_to_boq_factor", 1.0))
@@ -880,6 +929,16 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     loc_disp = proj.get("location") or ("غير محدد" if is_rtl else "N/A")
     date_disp = proj.get("analysis_date") or ("غير محدد" if is_rtl else "N/A")
     base_qty = float(proj.get("analysis_quantity_exact", proj["analysis_quantity"]))
+
+    # Dynamic minimum numeric column width so high-nominal currencies (VND, IDR, JPY, EGP billions) never clip to ###
+    max_num_mag = max(
+        abs(float(summ.get("total_project_gross_cost") or 0.0)),
+        abs(float(summ.get("gross_unit_rate_incl_tax") or 0.0)),
+        abs(float(summ.get("net_unit_rate_ex_recoverable_tax") or 0.0)),
+        1.0,
+    )
+    est_num_chars = len(f"{max_num_mag:,.{cur_dec}f}") + 4
+    dyn_num_w = float(min(30, max(18, est_num_chars)))
 
     cur_disp = format_currency_label(cur, is_rtl)
     unit_disp = format_unit_label(unit, is_rtl)
@@ -900,6 +959,24 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     s2_q = _quote_sheet(s2_title)
     sheet_footer = xlsx_print_footer(is_rtl)
 
+    # Pre-compute stage recoverable tax coverage so unbundled Material+Labor VAT matches engine.py
+    def _stage_taxes_list(st_obj: dict[str, Any]) -> list[dict[str, Any]]:
+        if isinstance(st_obj.get("taxes"), list):
+            return [tx for tx in st_obj["taxes"] if isinstance(tx, dict)]
+        if isinstance(st_obj.get("tax"), dict):
+            return [st_obj["tax"]]
+        return []
+
+    has_cum_rec_tax_any = any(
+        tx.get("recoverable", True) and tx.get("basis") == "cumulative_cost"
+        for st_obj in result["stages"]
+        for tx in _stage_taxes_list(st_obj)
+    )
+    stage_has_own_rec_tax_map: dict[str, bool] = {
+        st_obj["id"]: any(tx.get("recoverable", True) for tx in _stage_taxes_list(st_obj))
+        for st_obj in result["stages"]
+    }
+
     # -------------------------------------------------------------------------
     # STEP A: Collect all Market Price Survey entries & build Sheet 2 first
     # -------------------------------------------------------------------------
@@ -907,20 +984,28 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     fx_rates = result.get("fx_rates") or {}
     for fx_cur in sorted(fx_rates.keys()):
         norm_fx = fx_cur.strip().upper()
-        if norm_fx == cur:
+        fx_src = norm_fx
+        for sep in ("_", "/", "-"):
+            suffix = f"{sep}{cur}"
+            if norm_fx.endswith(suffix) and len(norm_fx) > len(suffix):
+                fx_src = norm_fx[: -len(suffix)]
+                break
+        if fx_src == cur:
             continue
         fx_entry = fx_rates[fx_cur]
         fx_val = float(fx_entry["rate"] if isinstance(fx_entry, dict) else fx_entry)
         fx_url = fx_entry.get("source_url", "") if isinstance(fx_entry, dict) else ""
         fx_dt = fx_entry.get("as_of", "") if isinstance(fx_entry, dict) else ""
-        fx_disp = format_currency_label(norm_fx, is_rtl)
+        fx_disp = format_currency_label(fx_src, is_rtl)
         survey_entries.append(
             {
                 "key": f"fx::{norm_fx}",
-                "label": f"سعر الصرف ({fx_disp} مقابل {cur_disp})" if is_rtl else f"FX Rate ({norm_fx} to {cur})",
-                "unit": f"{cur_disp} لكل {fx_disp}" if is_rtl else f"{cur}/{norm_fx}",
+                "alt_keys": [f"fx::{fx_src}"] if fx_src != norm_fx else [],
+                "label": f"سعر الصرف ({fx_disp} مقابل {cur_disp})" if is_rtl else f"FX Rate ({fx_src} to {cur})",
+                "unit": f"{cur_disp} لكل {fx_disp}" if is_rtl else f"{cur}/{fx_src}",
                 "currency": cur_disp,
                 "raw_quotes": [fx_val],
+                "override_raw_uc": None,
                 "disc_pct": 0.0,
                 "rec_vat_pct": 0.0,
                 "net_mean_cached": fx_val,
@@ -945,8 +1030,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             if isinstance(bu, dict) and bu.get("type") == "crew_productivity":
                 for m_idx, m in enumerate(bu["crew"]):
                     m_quotes = [float(x) for x in (m.get("quotes") or [m["daily_wage_mean"]])]
-                    m_mean = sum(m_quotes) / float(len(m_quotes))
-                    m_net = (m_mean * (1.0 - disc)) / (1.0 + rec_vat_strip)
+                    m_q_mean = sum(m_quotes) / float(len(m_quotes))
+                    m_used = float(m["daily_wage_mean"])
+                    m_override = m_used if abs(m_used - m_q_mean) > 1e-9 else None
+                    m_net = (m_used * (1.0 - disc)) / (1.0 + rec_vat_strip)
                     survey_entries.append(
                         {
                             "key": f"crew::{cid}::{m_idx}",
@@ -954,6 +1041,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                             "unit": "يوم" if is_rtl else "day",
                             "currency": ccur_disp,
                             "raw_quotes": m_quotes,
+                            "override_raw_uc": m_override,
                             "disc_pct": disc,
                             "rec_vat_pct": rec_vat_strip,
                             "net_mean_cached": m_net,
@@ -963,8 +1051,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     )
             elif isinstance(bu, dict) and bu.get("type") == "equipment_productivity":
                 r_quotes = [float(x) for x in (bu.get("rental_quotes") or [bu["daily_rental_mean"]])]
-                r_mean = sum(r_quotes) / float(len(r_quotes))
-                r_net = (r_mean * (1.0 - disc)) / (1.0 + rec_vat_strip)
+                r_q_mean = sum(r_quotes) / float(len(r_quotes))
+                r_used = float(bu["daily_rental_mean"])
+                r_override = r_used if abs(r_used - r_q_mean) > 1e-9 else None
+                r_net = (r_used * (1.0 - disc)) / (1.0 + rec_vat_strip)
                 survey_entries.append(
                     {
                         "key": f"equip::{cid}",
@@ -972,6 +1062,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         "unit": "يوم" if is_rtl else "day",
                         "currency": ccur_disp,
                         "raw_quotes": r_quotes,
+                        "override_raw_uc": r_override,
                         "disc_pct": disc,
                         "rec_vat_pct": rec_vat_strip,
                         "net_mean_cached": r_net,
@@ -981,8 +1072,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             elif isinstance(bu, dict) and bu.get("type") == "freight_trip":
                 t_quotes = [float(x) for x in (bu.get("trip_quotes") or [bu["trip_cost_mean"]])]
-                t_mean = sum(t_quotes) / float(len(t_quotes))
-                t_net = (t_mean * (1.0 - disc)) / (1.0 + rec_vat_strip)
+                t_q_mean = sum(t_quotes) / float(len(t_quotes))
+                t_used = float(bu["trip_cost_mean"])
+                t_override = t_used if abs(t_used - t_q_mean) > 1e-9 else None
+                t_net = (t_used * (1.0 - disc)) / (1.0 + rec_vat_strip)
                 survey_entries.append(
                     {
                         "key": f"freight::{cid}",
@@ -990,6 +1083,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         "unit": "نقلة" if is_rtl else "trip",
                         "currency": ccur_disp,
                         "raw_quotes": t_quotes,
+                        "override_raw_uc": t_override,
                         "disc_pct": disc,
                         "rec_vat_pct": rec_vat_strip,
                         "net_mean_cached": t_net,
@@ -999,8 +1093,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             elif isinstance(bu, dict) and bu.get("type") == "worker_allowance":
                 w_quotes = [float(x) for x in (bu.get("period_quotes") or [bu["period_cost_mean"]])]
-                w_mean = sum(w_quotes) / float(len(w_quotes))
-                w_net = (w_mean * (1.0 - disc)) / (1.0 + rec_vat_strip)
+                w_q_mean = sum(w_quotes) / float(len(w_quotes))
+                w_used = float(bu["period_cost_mean"])
+                w_override = w_used if abs(w_used - w_q_mean) > 1e-9 else None
+                w_net = (w_used * (1.0 - disc)) / (1.0 + rec_vat_strip)
                 survey_entries.append(
                     {
                         "key": f"allow::{cid}",
@@ -1008,6 +1104,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         "unit": format_unit_label(bu.get("period_unit") or comp["unit"], is_rtl),
                         "currency": ccur_disp,
                         "raw_quotes": w_quotes,
+                        "override_raw_uc": w_override,
                         "disc_pct": disc,
                         "rec_vat_pct": rec_vat_strip,
                         "net_mean_cached": w_net,
@@ -1017,8 +1114,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 )
             elif isinstance(bu, dict) and bu.get("type") == "overtime_shift":
                 ot_quotes = [float(x) for x in (bu.get("wage_quotes") or [bu["crew_daily_wage_mean"]])]
-                ot_mean = sum(ot_quotes) / float(len(ot_quotes))
-                ot_net = (ot_mean * (1.0 - disc)) / (1.0 + rec_vat_strip)
+                ot_q_mean = sum(ot_quotes) / float(len(ot_quotes))
+                ot_used = float(bu["crew_daily_wage_mean"])
+                ot_override = ot_used if abs(ot_used - ot_q_mean) > 1e-9 else None
+                ot_net = (ot_used * (1.0 - disc)) / (1.0 + rec_vat_strip)
                 survey_entries.append(
                     {
                         "key": f"ot::{cid}",
@@ -1026,6 +1125,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         "unit": "يوم" if is_rtl else "day",
                         "currency": ccur_disp,
                         "raw_quotes": ot_quotes,
+                        "override_raw_uc": ot_override,
                         "disc_pct": disc,
                         "rec_vat_pct": rec_vat_strip,
                         "net_mean_cached": ot_net,
@@ -1034,7 +1134,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     }
                 )
             else:
-                raw_q = [float(x) for x in (ps.get("raw_quotes") or [comp["raw_unit_cost_input"]])]
+                raw_uc_exact_f = float(comp.get("raw_unit_cost_exact", comp["raw_unit_cost_input"]))
+                raw_q_ps = [float(x) for x in (ps.get("raw_quotes") or [raw_uc_exact_f])]
+                if len(raw_q_ps) == 1:
+                    raw_q = [raw_uc_exact_f]
+                    c_override = None
+                else:
+                    raw_q = raw_q_ps
+                    q_avg = sum(raw_q) / float(len(raw_q))
+                    c_override = raw_uc_exact_f if abs(raw_uc_exact_f - q_avg) > 1e-9 else None
                 survey_entries.append(
                     {
                         "key": f"comp::{cid}",
@@ -1042,6 +1150,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         "unit": format_unit_label(comp["unit"], is_rtl),
                         "currency": ccur_disp,
                         "raw_quotes": raw_q,
+                        "override_raw_uc": c_override,
                         "disc_pct": disc,
                         "rec_vat_pct": rec_vat_strip,
                         "net_mean_cached": float(comp["unit_cost_native"]),
@@ -1053,7 +1162,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     max_q_len = max([3] + [len(e["raw_quotes"]) for e in survey_entries])
     n_qcols = max_q_len
 
-    s2_widths = [6.0, 38.0, 12.0, 10.0] + [14.0] * n_qcols + [14.0, 14.0, 15.0, 12.0, 14.0, 18.0, 13.0, 42.0]
+    s2_widths = [6.0, 38.0, 12.0, 10.0] + [max(14.0, dyn_num_w - 2.0)] * n_qcols + [max(14.0, dyn_num_w - 2.0), max(14.0, dyn_num_w - 2.0), max(15.0, dyn_num_w - 1.0), 12.0, 14.0, dyn_num_w, 13.0, 42.0]
     s2_last_col = _col_letter(len(s2_widths))
     s2 = _SheetBuilder(
         s2_title,
@@ -1147,13 +1256,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         q_min_v = min(q_list)
         q_max_v = max(q_list)
         q_mean_v = sum(q_list) / float(len(q_list))
-        net_f = f"({mean_col_ltr}{r}*(1-{disc_col_ltr}{r}))/(1+{vat_col_ltr}{r})"
+        override_uc = entry.get("override_raw_uc")
+        base_rate_expr = repr(float(override_uc)) if override_uc is not None else f"{mean_col_ltr}{r}"
+        net_f = f"({base_rate_expr}*(1-{disc_col_ltr}{r}))/(1+{vat_col_ltr}{r})"
 
         row_cells: list[tuple[str, Any, int]] = [
             ("n", idx, st_ctr),
             ("us", entry["label"], st_txt),
-            ("us", entry["unit"], st_ctr),
-            ("us", entry["currency"], st_ctr),
+            _user_or_dash(entry["unit"], st_ctr),
+            _user_or_dash(entry["currency"], st_ctr),
             *q_cells,
             ("f", (f"MIN({q_range})", q_min_v), st_f4),
             ("f", (f"MAX({q_range})", q_max_v), st_f4),
@@ -1161,19 +1272,21 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             ("n", entry["disc_pct"], st_in_pct),
             ("n", entry["rec_vat_pct"], st_in_pct),
             ("f", (net_f, entry["net_mean_cached"]), st_f4),
-            ("us", entry["as_of"], st_ctr),
-            ("us", _display_ref_url(entry["source_url"]), st_txt),
+            _user_or_dash(entry["as_of"], st_ctr),
+            _user_or_dash(_display_ref_url(entry["source_url"]), st_txt),
         ]
         ht = _calc_row_height([(entry["label"], 38.0), (_display_ref_url(entry["source_url"]), 42.0)], min_ht=22.5)
         s2.add_row(row_cells, row_idx=r, height=ht)
         s2_net_ref_by_key[entry["key"]] = (f"{s2_q}!{net_col_ltr}{r}", entry["net_mean_cached"])
+        for alt_k in entry.get("alt_keys") or []:
+            s2_net_ref_by_key[alt_k] = (f"{s2_q}!{net_col_ltr}{r}", entry["net_mean_cached"])
 
     _append_sheet_attribution_row(s2, is_rtl)
 
     # -------------------------------------------------------------------------
     # STEP B: Build Sheet 1 (Rate Build-Up / بطاقة بناء السعر)
     # -------------------------------------------------------------------------
-    s1_widths = [11.0, 38.0, 16.0, 15.0, 14.0, 14.0, 16.0, 17.0, 12.0, 18.0, 16.0, 36.0]
+    s1_widths = [11.0, 38.0, dyn_num_w, 15.0, 14.0, 14.0, 16.0, max(17.0, dyn_num_w - 1.0), 12.0, dyn_num_w, dyn_num_w, 36.0]
     s1 = _SheetBuilder(
         s1_title,
         col_widths=s1_widths,
@@ -1225,7 +1338,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     )
     conv_unit_cell = f"{eng_unit_disp} لكل {unit_disp}" if is_rtl else f"{eng_unit_disp}/{unit_disp}"
     vgate_top = result.get("verification_gate") or {}
-    gate_ok_top = bool(vgate_top.get("strict_all_passed", vgate_top.get("passed", True)))
+    gate_ok_top = bool(vgate_top.get("strict_all_passed", vgate_top.get("passed", False)))
     aace_badge = f"AACE: {summ['aace_class']}"
     gate_badge = (
         ("بوابة التدقيق: مطابق" if gate_ok_top else "بوابة التدقيق: مراجعة")
@@ -1352,14 +1465,20 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             return ("f", (ref_str, cached_fx), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT))
         return ("n", fx_val, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT))
 
-    def _track_embedded_input_vat(comp: dict[str, Any], g_ref: str, h_ref: str, i_ref: str) -> None:
+    def _track_embedded_input_vat_expr(comp: dict[str, Any], net_target_expr: str, stage_id: str) -> None:
         inc_t = float(comp.get("includes_tax_pct") or 0.0)
         if inc_t > 0.0:
             inc_repr = repr(inc_t)
             if comp.get("tax_recoverable", True) is not False:
-                emb_rec_comp_exprs.append(f"ROUND({g_ref}*{h_ref}*{inc_repr}*{i_ref},2)")
+                if (not has_cum_rec_tax_any) and (not stage_has_own_rec_tax_map.get(stage_id, False)):
+                    emb_rec_comp_exprs.append(f"ROUND(({net_target_expr})*{inc_repr},{calc_dec})")
             else:
-                emb_non_rec_comp_exprs.append(f"ROUND({g_ref}*({h_ref}-({h_ref}/(1+{inc_repr})))*{i_ref},2)")
+                emb_non_rec_comp_exprs.append(
+                    f"ROUND(({net_target_expr})*({inc_repr}/(1+{inc_repr})),{calc_dec})"
+                )
+
+    def _track_embedded_input_vat(comp: dict[str, Any], g_ref: str, h_ref: str, i_ref: str, stage_id: str = "") -> None:
+        _track_embedded_input_vat_expr(comp, f"{g_ref}*{h_ref}*{i_ref}", stage_id)
 
     def _comp_ref_note(comp: dict[str, Any]) -> str:
         lb = comp.get("loss_breakdown")
@@ -1447,7 +1566,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
 
             g_cached = float(comp["gross_qty_per_unit"])
             j_cached = float(comp["cost_target"])
-            _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+            _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}", st["id"])
             cname = _loc_txt(comp["name"])
             note_txt = _comp_ref_note(comp)
             ht = _calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5)
@@ -1456,16 +1575,16 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 [
                     ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                     ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
-                    ("us", format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                    _user_or_dash(format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                     ("n", d_val, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                     ("n", float(comp["conversion_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                     ("n", float(comp["loss_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                     ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
                     ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT)),
                     _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
-                    ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                    ("f", (f"ROUND(G{r}*H{r}*I{r},{calc_dec})", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                     ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                    ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
+                    _user_or_dash(note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                 ],
                 row_idx=r,
                 height=ht,
@@ -1530,6 +1649,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             cid = comp["id"]
             bu = comp.get("buildup")
             if isinstance(bu, dict) and bu.get("type") == "crew_productivity":
+                disc_c = float(comp.get("commercial_discount_pct") or 0.0)
+                inc_tc = float(comp.get("includes_tax_pct") or 0.0)
+                rec_sc = inc_tc if comp.get("tax_recoverable", True) is not False else 0.0
+                has_net_adj = (disc_c > 0.0) or (rec_sc > 0.0)
                 member_rows: list[int] = []
                 for m_idx, m in enumerate(bu["crew"]):
                     rm = s1.next_row()
@@ -1537,8 +1660,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     member_rows.append(rm)
                     m_ref, m_cached = s2_net_ref_by_key[f"crew::{cid}::{m_idx}"]
                     cnt_v = float(m["count"])
-                    line_daily_v = round(cnt_v * m_cached, 4)
-                    role_lbl = f"  - {_loc_txt(m['role'])}"
+                    line_daily_v = (cnt_v * m_cached) if has_net_adj else round(cnt_v * m_cached, 4)
+                    g_mem_f = f"D{rm}*H{rm}" if has_net_adj else f"ROUND(D{rm}*H{rm},4)"
+                    role_lbl = f"  \u2022 {_loc_txt(m['role'])}"
                     src_m = _display_ref_url(m.get("source_url") or comp.get("source_url"))
                     s1.add_row(
                         [
@@ -1548,12 +1672,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                             ("n", cnt_v, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                             ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                             ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                            ("f", (f"ROUND(D{rm}*H{rm},4)", line_daily_v), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                            ("f", (g_mem_f, line_daily_v), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                             ("f", (m_ref, m_cached), _z(alt, ST_LINK_DEC2, ST_LINK_DEC2_ALT)),
                             ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                             ("s", "", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                             ("s", "CREW_MEMBER", _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                            ("us", src_m, _z(alt, ST_TXT, ST_TXT_ALT)),
+                            _user_or_dash(src_m, _z(alt, ST_TXT, ST_TXT_ALT)),
                         ],
                         row_idx=rm,
                         height=_calc_row_height([(role_lbl, 38.0), (src_m, 36.0)], min_ht=22.0),
@@ -1563,15 +1687,16 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 r_sh: int | None = None
                 conv_loss_m = float(comp["conversion_multiplier"]) * float(comp["loss_multiplier"])
                 sf_exact = float(bu.get("site_factor_exact", bu["site_factor"]))
+                sf_explicit = bool(bu.get("site_factor_explicit", False))
                 site_mult = sf_exact * conv_loss_m
                 if isinstance(sh_meta, dict):
                     r_sh = s1.next_row()
                     paid_hv = float(sh_meta.get("paid_shift_hours", 8.0))
                     net_hv = float(sh_meta.get("net_productive_hours", 8.0))
                     sh_lbl = (
-                        "  - ساعات الوردية المدفوعة مقابل ساعات الإنتاج الصافية بالموقع"
+                        "  \u2022 ساعات الوردية المدفوعة مقابل ساعات الإنتاج الصافية بالموقع"
                         if is_rtl
-                        else "  - Paid Shift Hours vs. Net Productive Site Hours"
+                        else "  \u2022 Paid Shift Hours vs. Net Productive Site Hours"
                     )
                     sh_rsn = _loc_txt(sh_meta.get("loss_reason") or "-")
                     s1.add_row(
@@ -1587,7 +1712,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                             ("s", "", ST_TXT_CENTER),
                             ("s", "", ST_TXT_CENTER),
                             ("s", "SITE_HOURS", ST_TXT_CENTER),
-                            ("us", sh_rsn, ST_TXT),
+                            _user_or_dash(sh_rsn, ST_TXT),
                         ],
                         row_idx=r_sh,
                         height=_calc_row_height([(sh_lbl, 38.0), (sh_rsn, 36.0)], min_ht=22.5),
@@ -1599,7 +1724,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 crew_daily_cached = float(comp["unit_cost_native"])
                 scale_expr = "*$G$4" if (comp.get("basis_unit") == "engineering") else ""
                 scale_val = eng_factor if (comp.get("basis_unit") == "engineering") else 1.0
-                if r_sh is not None:
+                if r_sh is not None and not sf_explicit:
                     e_cell: tuple[str, Any, int] = (
                         "f",
                         (f"IF(E{r_sh}>0,ROUND(D{r_sh}/E{r_sh},12)*{repr(conv_loss_m)},0)", site_mult),
@@ -1608,6 +1733,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 else:
                     e_cell = ("n", site_mult, ST_IN_DEC4)
 
+                g_crew_f = f"SUM(G{rm_first}:G{rm_last})" if has_net_adj else f"ROUND(SUM(G{rm_first}:G{rm_last}),4)"
                 if comp.get("cost_basis") == "lump_sum_amortized":
                     h_formula = f"IF(AND($C$4>0,F{r}>0),(G{r}*ROUND(E{r}/F{r},12))/$C$4,0)"
                     h_cached = (crew_daily_cached * round(site_mult / d_out, 12)) / base_qty
@@ -1616,6 +1742,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     h_cached = (crew_daily_cached * round(site_mult / d_out, 12)) * scale_val
 
                 j_cached = float(comp["cost_target"])
+                _track_embedded_input_vat_expr(comp, f"H{r}*I{r}", st["id"])
                 prod_ref = _loc_txt(bu.get("productivity_source")) or _display_ref_url(bu.get("productivity_source_url") or comp.get("source_url"))
                 out_u_lbl = format_unit_label(bu["output_unit"], is_rtl)
                 prod_unit_cell = f"{out_u_lbl} لكل يوم" if is_rtl else f"{out_u_lbl}/day"
@@ -1628,12 +1755,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         ("f", (f"SUM(D{rm_first}:D{rm_last})", sum(float(x["count"]) for x in bu["crew"])), ST_F_DEC4),
                         e_cell,
                         ("n", d_out, ST_IN_DEC4),
-                        ("f", (f"ROUND(SUM(G{rm_first}:G{rm_last}),4)", crew_daily_cached), ST_SUB_DEC2),
+                        ("f", (g_crew_f, crew_daily_cached), ST_SUB_DEC2),
                         ("f", (h_formula, h_cached), ST_F_DEC4),
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (f"ROUND(H{r}*I{r},2)", j_cached), ST_SUB_DEC2),
+                        ("f", (f"ROUND(H{r}*I{r},{calc_dec})", j_cached), ST_SUB_DEC2),
                         ("us", comp["confidence"], ST_SUB_LBL),
-                        ("us", prod_ref, ST_SUB_LBL),
+                        _user_or_dash(prod_ref, ST_SUB_LBL),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (prod_ref, 36.0)], min_ht=24.0),
@@ -1657,23 +1784,23 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     g_formula = f"D{r}*E{r}*F{r}"
                 g_cached = float(comp["gross_qty_per_unit"])
                 j_cached = float(comp["cost_target"])
-                _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+                _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}", st["id"])
                 cname = _loc_txt(comp["name"])
                 note_txt = _comp_ref_note(comp)
                 s1.add_row(
                     [
                         ("n", st["order"], ST_TXT_CENTER),
                         ("us", cname, ST_TXT),
-                        ("us", format_unit_label(comp["unit"], is_rtl), ST_TXT_CENTER),
+                        _user_or_dash(format_unit_label(comp["unit"], is_rtl), ST_TXT_CENTER),
                         ("n", d_val, ST_IN_DEC4),
                         ("n", float(comp["conversion_multiplier"]), ST_IN_DEC4),
                         ("n", float(comp["loss_multiplier"]), ST_IN_DEC4),
                         ("f", (g_formula, g_cached), ST_F_DEC4),
                         ("f", (s2_ref, s2_cached), ST_LINK_DEC4),
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), ST_F_DEC2),
+                        ("f", (f"ROUND(G{r}*H{r}*I{r},{calc_dec})", j_cached), ST_F_DEC2),
                         ("us", comp["confidence"], ST_TXT_CENTER),
-                        ("us", note_txt, ST_TXT),
+                        _user_or_dash(note_txt, ST_TXT),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
@@ -1767,13 +1894,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     if abs(net_mult_c - 1.0) < 1e-12
                     else f"(H{r}+(D{r}*{repr(net_mult_c)}))"
                 )
-                j_formula = f"ROUND(({gross_expr})*{rate_expr}*I{r},2)"
+                net_unrounded_expr = f"({gross_expr})*{rate_expr}*I{r}"
+                j_formula = f"ROUND({net_unrounded_expr},{calc_dec})"
                 j_cached = float(comp["cost_target"])
+                _track_embedded_input_vat_expr(comp, net_unrounded_expr, st["id"])
                 s1.add_row(
                     [
                         ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                         ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
-                        ("us", format_unit_label(bu.get("period_unit") or comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        _user_or_dash(format_unit_label(bu.get("period_unit") or comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                         ("n", extra_v, _z(alt, ST_IN_DEC2, ST_IN_DEC2_ALT)),
                         ("n", ws_v, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                         ("n", dp_v, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
@@ -1782,7 +1911,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
                         ("f", (j_formula, j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                         ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                        ("us", src_c, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        _user_or_dash(src_c, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (src_c, 36.0)], min_ht=22.5),
@@ -1793,9 +1922,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             else:
                 r_ot1 = s1.next_row()
                 ot_param_lbl = (
-                    "  - محددات السهرة (ساعات الوردية / ساعات السهرة / المعامل / أفراد السهرة / وجبة الفرد)"
+                    "  \u2022 محددات السهرة (ساعات الوردية / ساعات السهرة / المعامل / أفراد السهرة / وجبة الفرد)"
                     if is_rtl
-                    else "  - Overtime Params (Std Hrs / OT Hrs / Mult / Headcount / Meal Cost)"
+                    else "  \u2022 Overtime Params (Std Hrs / OT Hrs / Mult / Headcount / Meal Cost)"
                 )
                 s1.add_row(
                     [
@@ -1810,7 +1939,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         ("s", "", ST_TXT_CENTER),
                         ("s", "", ST_TXT_CENTER),
                         ("s", "OT_PARAMS", ST_TXT_CENTER),
-                        ("us", src_c, ST_TXT),
+                        _user_or_dash(src_c, ST_TXT),
                     ],
                     row_idx=r_ot1,
                     height=_calc_row_height([(ot_param_lbl, 38.0), (src_c, 36.0)], min_ht=22.5),
@@ -1824,13 +1953,17 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 g_cached = float(comp["gross_qty_per_unit"])
                 j_cached = float(comp["cost_target"])
                 meal_mult_expr = "" if abs(net_mult_c - 1.0) < 1e-12 else f"*{repr(net_mult_c)}"
-                e_formula = f"IF(D{r_ot1}>0,ROUND(D{r}*(((H{r}/D{r_ot1})*E{r_ot1}*F{r_ot1})+(G{r_ot1}*H{r_ot1}{meal_mult_expr})),4),0)"
+                if abs(net_mult_c - 1.0) < 1e-12:
+                    e_formula = f"IF(D{r_ot1}>0,ROUND(D{r}*(((H{r}/D{r_ot1})*E{r_ot1}*F{r_ot1})+(G{r_ot1}*H{r_ot1})),4),0)"
+                else:
+                    e_formula = f"IF(D{r_ot1}>0,D{r}*(((H{r}/D{r_ot1})*E{r_ot1}*F{r_ot1})+(G{r_ot1}*H{r_ot1}{meal_mult_expr})),0)"
                 if cost_basis == "lump_sum_amortized":
                     g_formula = f"IF(AND($C$4>0,F{r}>0),(ROUND(1/F{r},12)/$C$4)*{repr(cl_mult)},0)"
                 elif basis_unit == "engineering":
                     g_formula = f"IF(F{r}>0,ROUND(1/F{r},12)*$G$4*{repr(cl_mult)},0)"
                 else:
                     g_formula = f"IF(F{r}>0,ROUND(1/F{r},12)*{repr(cl_mult)},0)"
+                _track_embedded_input_vat_expr(comp, f"G{r}*E{r}*I{r}", st["id"])
                 out_u_lbl = format_unit_label(bu["output_unit"], is_rtl)
                 prod_unit_cell = f"{out_u_lbl} لكل يوم" if is_rtl else f"{out_u_lbl}/day"
                 s1.add_row(
@@ -1844,9 +1977,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         ("f", (g_formula, g_cached), ST_F_DEC4),
                         ("f", (s2_ref, s2_cached), ST_LINK_DEC2),
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"])),
-                        ("f", (f"ROUND(G{r}*E{r}*I{r},2)", j_cached), ST_SUB_DEC2),
+                        ("f", (f"ROUND(G{r}*E{r}*I{r},{calc_dec})", j_cached), ST_SUB_DEC2),
                         ("us", comp["confidence"], ST_SUB_LBL),
-                        ("us", src_c, ST_SUB_LBL),
+                        _user_or_dash(src_c, ST_SUB_LBL),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (src_c, 36.0)], min_ht=24.0),
@@ -1920,12 +2053,27 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 eq_cnt = float(bu["equipment_count"])
                 fuel_op = float(bu["daily_fuel_cost"]) + float(bu["daily_operator_cost"])
                 d_out = float(bu["daily_output"])
-                site_mult = float(bu["site_factor"]) * float(comp["conversion_multiplier"]) * float(comp["loss_multiplier"])
+                disc_c = float(comp.get("commercial_discount_pct") or 0.0)
+                inc_tc = float(comp.get("includes_tax_pct") or 0.0)
+                rec_sc = inc_tc if comp.get("tax_recoverable", True) is not False else 0.0
+                net_mult_c = (1.0 - disc_c) / (1.0 + rec_sc)
+                sf_eq_exact = float(bu.get("site_factor_exact", bu["site_factor"]))
+                site_mult = sf_eq_exact * float(comp["conversion_multiplier"]) * float(comp["loss_multiplier"])
+                cost_basis = comp.get("cost_basis") or "per_unit"
                 scale_expr = "*$G$4" if (comp.get("basis_unit") == "engineering") else ""
                 g_cached = float(comp["gross_qty_per_unit"])
-                g_formula = f"IF(F{r}>0,ROUND({repr(site_mult)}/F{r},12){scale_expr},0)"
-                j_formula = f"ROUND(G{r}*ROUND(D{r}*(H{r}+E{r}),4)*I{r},2)"
+                if cost_basis == "lump_sum_amortized":
+                    g_formula = f"IF(AND($C$4>0,F{r}>0),ROUND({repr(site_mult)}/F{r},12)/$C$4,0)"
+                else:
+                    g_formula = f"IF(F{r}>0,ROUND({repr(site_mult)}/F{r},12){scale_expr},0)"
+                if abs(net_mult_c - 1.0) < 1e-12:
+                    daily_expr = f"ROUND(D{r}*(H{r}+E{r}),4)"
+                else:
+                    daily_expr = f"(D{r}*(H{r}+(E{r}*{repr(net_mult_c)})))"
+                net_unrounded_eq = f"G{r}*{daily_expr}*I{r}"
+                j_formula = f"ROUND({net_unrounded_eq},{calc_dec})"
                 j_cached = float(comp["cost_target"])
+                _track_embedded_input_vat_expr(comp, net_unrounded_eq, st["id"])
                 out_u_lbl = format_unit_label(bu["output_unit"], is_rtl)
                 prod_unit_cell = f"{out_u_lbl} لكل يوم" if is_rtl else f"{out_u_lbl}/day"
                 src_eq = _display_ref_url(comp.get("source_url"))
@@ -1942,7 +2090,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
                         ("f", (j_formula, j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                         ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                        ("us", src_eq, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        _user_or_dash(src_eq, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (src_eq, 36.0)], min_ht=22.5),
@@ -1971,8 +2119,10 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     if abs(net_mult_c - 1.0) < 1e-12
                     else f"(H{r}+(F{r}*{repr(net_mult_c)}))"
                 )
-                j_formula = f"ROUND(G{r}*{rate_expr}*I{r},2)"
+                net_unrounded_fr = f"G{r}*{rate_expr}*I{r}"
+                j_formula = f"ROUND({net_unrounded_fr},{calc_dec})"
                 j_cached = float(comp["cost_target"])
+                _track_embedded_input_vat_expr(comp, net_unrounded_fr, st["id"])
                 p_u_lbl = format_unit_label(bu.get("payload_unit") or comp["unit"], is_rtl)
                 trip_u_lbl = f"{p_u_lbl} لكل نقلة" if is_rtl else f"{p_u_lbl}/trip"
                 note_txt = _comp_ref_note(comp)
@@ -1989,7 +2139,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
                         ("f", (j_formula, j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                         ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                        ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        _user_or_dash(note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
@@ -2000,26 +2150,30 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 reuses_n = float(bu["reuses_count"])
                 conv_m = float(comp["conversion_multiplier"])
                 loss_m = float(comp["loss_multiplier"])
+                cost_basis = comp.get("cost_basis") or "per_unit"
                 scale_expr = "*$G$4" if (comp.get("basis_unit") == "engineering") else ""
-                g_formula = f"IF(E{r}>0,ROUND(D{r}/E{r},12)*{repr(conv_m)}*F{r}{scale_expr},0)"
+                if cost_basis == "lump_sum_amortized":
+                    g_formula = f"IF(AND($C$4>0,E{r}>0),(ROUND(D{r}/E{r},12)/$C$4)*{repr(conv_m)}*F{r},0)"
+                else:
+                    g_formula = f"IF(E{r}>0,ROUND(D{r}/E{r},12)*{repr(conv_m)}*F{r}{scale_expr},0)"
                 g_cached = float(comp["gross_qty_per_unit"])
                 j_cached = float(comp["cost_target"])
-                _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+                _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}", st["id"])
                 note_txt = _comp_ref_note(comp)
                 s1.add_row(
                     [
                         ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                         ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
-                        ("us", format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        _user_or_dash(format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                         ("n", mat_q, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                         ("n", reuses_n, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                         ("n", loss_m, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                         ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
                         ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT)),
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
-                        ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                        ("f", (f"ROUND(G{r}*H{r}*I{r},{calc_dec})", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                         ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                        ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        _user_or_dash(note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
@@ -2039,22 +2193,22 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     g_formula = f"D{r}*E{r}*F{r}"
                 g_cached = float(comp["gross_qty_per_unit"])
                 j_cached = float(comp["cost_target"])
-                _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}")
+                _track_embedded_input_vat(comp, f"G{r}", f"H{r}", f"I{r}", st["id"])
                 note_txt = _comp_ref_note(comp)
                 s1.add_row(
                     [
                         ("n", st["order"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                         ("us", cname, _z(alt, ST_TXT, ST_TXT_ALT)),
-                        ("us", format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
+                        _user_or_dash(format_unit_label(comp["unit"], is_rtl), _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
                         ("n", d_val, _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                         ("n", float(comp["conversion_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                         ("n", float(comp["loss_multiplier"]), _z(alt, ST_IN_DEC4, ST_IN_DEC4_ALT)),
                         ("f", (g_formula, g_cached), _z(alt, ST_F_DEC4, ST_F_DEC4_ALT)),
                         ("f", (s2_ref, s2_cached), _z(alt, ST_LINK_DEC4, ST_LINK_DEC4_ALT)),
                         _fx_cell_for(comp["currency"], float(comp["fx_rate"]), alt=alt),
-                        ("f", (f"ROUND(G{r}*H{r}*I{r},2)", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                        ("f", (f"ROUND(G{r}*H{r}*I{r},{calc_dec})", j_cached), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                         ("us", comp["confidence"], _z(alt, ST_TXT_CENTER, ST_TXT_CENTER_ALT)),
-                        ("us", note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
+                        _user_or_dash(note_txt, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ],
                     row_idx=r,
                     height=_calc_row_height([(cname, 38.0), (note_txt, 36.0)], min_ht=22.5),
@@ -2122,9 +2276,17 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     lump_sum_row_refs: list[str] = []
     for st in result["stages"]:
         for c in st["components"]:
-            if c.get("cost_basis") == "lump_sum_amortized" and float(c.get("cost_target", 0.0)) > 0.0 and c["id"] in comp_cost_row_map:
+            if (
+                c.get("cost_basis") == "lump_sum_amortized"
+                and c["id"] in comp_cost_row_map
+                and (
+                    float(c.get("cost_target", 0.0)) > 0.0
+                    or (float(c.get("raw_quantity_input", 0.0)) > 0.0 and float(c.get("unit_cost_native", 0.0)) > 0.0)
+                )
+            ):
                 lump_sum_row_refs.append(f"J{comp_cost_row_map[c['id']]}")
     stage_non_rec_tax_rows: list[int] = []
+    stage_non_rec_tax_map: dict[str, list[tuple[int, str]]] = {}
     stage_rec_tax_rows: list[int] = []
     running_sub_refs: list[str] = []
     stage_sub_meta: list[tuple[int, dict[str, Any], str, list[str]]] = []
@@ -2134,6 +2296,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         direct_expr = _chunked_sum(comp_refs)
         stage_line_refs: list[str] = list(comp_refs)
         stage_adder_row_map[st["id"]] = []
+        stage_non_rec_tax_map[st["id"]] = []
 
         for adder in st["percentage_adders"]:
             r = s1.next_row()
@@ -2158,9 +2321,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     ("s", "", ST_TXT),
                     ("s", "", ST_TXT),
                     ("s", "", ST_TXT),
-                    ("f", (f"ROUND(({b_expr})*F{r},2)", ad_cached), ST_F_DEC2),
+                    ("f", (f"ROUND(({b_expr})*F{r},{calc_dec})", ad_cached), ST_F_DEC2),
                     ("us", adder["confidence"], ST_TXT_CENTER),
-                    ("us", ad_src, ST_TXT),
+                    _user_or_dash(ad_src, ST_TXT),
                 ],
                 row_idx=r,
                 height=_calc_row_height([(ad_name, 38.0), (ad_src, 36.0)], min_ht=22.5),
@@ -2181,9 +2344,9 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             else:
                 b_expr = _chunked_sum(running_sub_refs + stage_line_refs)
             if m["mode"] == "markup":
-                m_f = f"ROUND(({b_expr})*F{r},2)"
+                m_f = f"ROUND(({b_expr})*F{r},{calc_dec})"
             else:
-                m_f = f"IF(F{r}>=1,NA(),ROUND((({b_expr})/(1-F{r}))-({b_expr}),2))"
+                m_f = f"IF(F{r}>=1,NA(),ROUND((({b_expr})/(1-F{r}))-({b_expr}),{calc_dec}))"
             m_cached = float(m["amount_target"])
             m_lbl = _loc_txt(m["label"])
             m_src = _display_ref_url(m.get("source_url"))
@@ -2200,7 +2363,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     ("s", "", ST_TXT_ALT),
                     ("f", (m_f, m_cached), ST_F_DEC2_ALT),
                     ("us", m["confidence"], ST_TXT_CENTER_ALT),
-                    ("us", m_src, ST_TXT_ALT),
+                    _user_or_dash(m_src, ST_TXT_ALT),
                 ],
                 row_idx=r,
                 height=_calc_row_height([(m_lbl, 38.0), (m_src, 36.0)], min_ht=22.5),
@@ -2209,14 +2372,14 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             conf_cost_rows.append(r)
             _register_pillar_cell(m.get("pillar") or st.get("margin_pillar") or st.get("pillar") or (6 if has_pillars else 0), st, r)
 
-        rec_tax_obj = None
-        if st.get("tax"):
-            t = st["tax"]
-            if t["recoverable"]:
-                rec_tax_obj = t
+        rec_tax_objs: list[dict[str, Any]] = []
+        for t in _stage_taxes_list(st):
+            if t.get("recoverable", True):
+                rec_tax_objs.append(t)
             else:
                 r = s1.next_row()
                 stage_non_rec_tax_rows.append(r)
+                stage_non_rec_tax_map[st["id"]].append((r, t["basis"]))
                 if t["basis"] == "stage_direct":
                     b_expr = direct_expr
                 elif t["basis"] == "stage_total":
@@ -2224,10 +2387,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 else:
                     b_expr = _chunked_sum(running_sub_refs + stage_line_refs)
                 t_cached = float(t["amount_target"])
+                t_name = _loc_txt(t["name"])
+                t_src = _display_ref_url(t.get("source_url"))
                 s1.add_row(
                     [
                         ("n", st["order"], ST_TXT_CENTER),
-                        ("us", _loc_txt(t["name"]), ST_TXT),
+                        ("us", t_name, ST_TXT),
                         ("s", "ضريبة غير مستردة" if is_rtl else "NON_REC_TAX", ST_TXT_CENTER),
                         ("us", _loc_txt(st["actor"]), ST_TXT),
                         ("us", t["basis"], ST_TXT_CENTER),
@@ -2235,11 +2400,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                         ("s", "", ST_TXT),
                         ("s", "", ST_TXT),
                         ("s", "", ST_TXT),
-                        ("f", (f"ROUND(({b_expr})*F{r},2)", t_cached), ST_F_DEC2),
+                        ("f", (f"ROUND(({b_expr})*F{r},{calc_dec})", t_cached), ST_F_DEC2),
                         ("us", t["confidence"], ST_TXT_CENTER),
-                        ("s", "-", ST_TXT),
+                        _user_or_dash(t_src, ST_TXT),
                     ],
                     row_idx=r,
+                    height=_calc_row_height([(t_name, 38.0), (t_src, 36.0)], min_ht=22.5),
                 )
                 stage_line_refs.append(f"J{r}")
                 conf_cost_rows.append(r)
@@ -2250,7 +2416,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         running_sub_refs.append(f"J{sub_r}")
         stage_sub_meta.append((sub_r, st, _chunked_sum(stage_line_refs), list(running_sub_refs)))
 
-        if rec_tax_obj is not None:
+        for rec_tax_obj in rec_tax_objs:
             rt_r = s1.next_row()
             stage_rec_tax_rows.append(rt_r)
             if rec_tax_obj["basis"] == "stage_direct":
@@ -2260,10 +2426,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             else:
                 rt_base = _chunked_sum(running_sub_refs)
             rt_cached = float(rec_tax_obj["amount_target"])
+            rt_name = _loc_txt(rec_tax_obj["name"])
+            rt_src = _display_ref_url(rec_tax_obj.get("source_url")) if rec_tax_obj.get("source_url") else ("خارج التكلفة المباشرة" if is_rtl else "Isolated outside Direct Cost")
             s1.add_row(
                 [
                     ("n", st["order"], ST_TXT_CENTER),
-                    ("us", _loc_txt(rec_tax_obj["name"]), ST_TXT),
+                    ("us", rt_name, ST_TXT),
                     ("s", "ض.ق.م مستردة معزولة" if is_rtl else "RECOVERABLE_VAT", ST_TXT_CENTER),
                     ("us", _loc_txt(st["actor"]), ST_TXT),
                     ("us", rec_tax_obj["basis"], ST_TXT_CENTER),
@@ -2271,11 +2439,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                     ("s", "", ST_TXT),
                     ("s", "", ST_TXT),
                     ("s", "", ST_TXT),
-                    ("f", (f"ROUND(({rt_base})*F{rt_r},2)", rt_cached), ST_F_DEC2),
+                    ("f", (f"ROUND(({rt_base})*F{rt_r},{calc_dec})", rt_cached), ST_F_DEC2),
                     ("s", "TRACKED_SEPARATELY", ST_TXT_CENTER),
-                    ("s", "خارج التكلفة المباشرة" if is_rtl else "Isolated outside Direct Cost", ST_TXT),
+                    _user_or_dash(rt_src, ST_TXT),
                 ],
                 row_idx=rt_r,
+                height=_calc_row_height([(rt_name, 38.0), (rt_src, 36.0)], min_ht=22.5),
             )
 
     net_total_row = s1.next_row()
@@ -2333,7 +2502,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         height=27.0,
     )
 
-    rec_refs = [f"J{r}" for r in stage_rec_tax_rows]
+    rec_refs = [f"J{r}" for r in stage_rec_tax_rows] + emb_rec_comp_exprs
     rec_val = float(summ["recoverable_tax_per_unit"])
     s1.add_row(
         [
@@ -2360,15 +2529,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         height=23.0,
     )
 
-    engine_counts_emb_rec_in_gross = (
-        not stage_rec_tax_rows
-        and float(summ.get("embedded_recoverable_input_tax_per_unit") or 0.0) > 0.0
-        and float(summ.get("gross_unit_rate_incl_tax") or 0.0) > net_boq_val
-    )
-    if engine_counts_emb_rec_in_gross and emb_rec_comp_exprs:
-        gross_f = f"J{net_total_row}+{_chunked_sum(emb_rec_comp_exprs)}"
-    else:
-        gross_f = f"J{net_total_row}+J{rec_total_row}"
+    gross_f = f"J{net_total_row}+J{rec_total_row}"
     gross_val = float(summ["gross_unit_rate_incl_tax"])
 
     s1.add_row(
@@ -2431,7 +2592,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         f"التكلفة المباشرة الصافية للوحدة الهندسية (1 {eng_unit_disp})"
         if is_rtl
         else f"Net Direct Cost per Engineering Unit (1 {eng_unit_disp})",
-        (f"IF($G$4>0,ROUND(C{r_sum_net}/$G$4,2),C{r_sum_net})", net_eng_val),
+        (f"IF($G$4>0,ROUND(C{r_sum_net}/$G$4,{cur_dec}),C{r_sum_net})", net_eng_val),
         eng_rate_disp,
         ST_TXT,
         ST_F_DEC2,
@@ -2454,7 +2615,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         "إجمالي التكلفة المباشرة لكامل كمية المقايسة"
         if is_rtl
         else "Total Direct Cost for Full BOQ Quantity",
-        (f"ROUND(C{r_sum_net}*$C$4,2)", float(summ["total_project_net_cost"])),
+        (f"ROUND(C{r_sum_net}*$C$4,{cur_dec})", float(summ["total_project_net_cost"])),
         cur_disp,
         ST_SUB_LBL,
         ST_SUB_DEC2,
@@ -2476,9 +2637,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         ST_TXT_CENTER_ALT,
     )
 
-    non_rec_refs = [f"J{r}" for r in stage_non_rec_tax_rows]
-    if emb_non_rec_comp_exprs:
-        non_rec_refs.append(repr(round(float(summ.get("embedded_non_recoverable_input_tax_per_unit") or 0.0), 2)))
+    non_rec_refs = [f"J{r}" for r in stage_non_rec_tax_rows] + emb_non_rec_comp_exprs
     non_rec_val = float(summ["non_recoverable_tax_per_unit"]) + float(
         summ.get("embedded_non_recoverable_input_tax_per_unit") or 0.0
     )
@@ -2524,7 +2683,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         "نطاق الثقة التقديري - الحد الأدنى"
         if is_rtl
         else "Estimate Confidence Band - Low Rate",
-        (f"ROUND(C{r_sum_net}*{low_mult},2)", float(summ["confidence_band_low_rate"])),
+        (f"ROUND(C{r_sum_net}*{low_mult},{cur_dec})", float(summ["confidence_band_low_rate"])),
         f"{boq_rate_disp} ({aace_disp})",
         ST_TXT,
         ST_F_DEC2,
@@ -2535,7 +2694,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         "نطاق الثقة التقديري - الحد الأعلى"
         if is_rtl
         else "Estimate Confidence Band - High Rate",
-        (f"ROUND(C{r_sum_net}*{high_mult},2)", float(summ["confidence_band_high_rate"])),
+        (f"ROUND(C{r_sum_net}*{high_mult},{cur_dec})", float(summ["confidence_band_high_rate"])),
         f"{boq_rate_disp} ({aace_disp})",
         ST_TXT_ALT,
         ST_F_DEC2_ALT,
@@ -2561,7 +2720,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 [
                     ("us", p_lbl, _z(alt, ST_TXT, ST_TXT_ALT)),
                     ("s", "", _z(alt, ST_TXT, ST_TXT_ALT)),
-                    ("f", (f"IF($G$4>0,ROUND(D{rp}/$G$4,2),D{rp})", p_work), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
+                    ("f", (f"IF($G$4>0,ROUND(D{rp}/$G$4,{cur_dec}),D{rp})", p_work), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                     ("f", (p_sum_expr, p_boq), _z(alt, ST_F_DEC2, ST_F_DEC2_ALT)),
                     ("f", (f"IF($C${r_sum_net}>0,D{rp}/$C${r_sum_net},0)", p_shr), _z(alt, ST_F_PCT, ST_F_PCT_ALT)),
                 ],
@@ -2585,6 +2744,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             categories=chart_cats,
             values=chart_vals,
             series_name=chart_series_name,
+            cur_dec=cur_dec,
         )
         # Anchor cleanly in Columns F..L (0-based col 5..12) alongside Executive Summary & 6-Pillar rows
         drawing_xml = _build_drawing_xml(
@@ -2682,12 +2842,12 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "الأجور الأساسية (بدون السهرات والبدلات)" if is_rtl else "Base Crew Wages (Excl. OT & Allowances)", ST_TXT),
                 ("s", "direct_wages", ST_TXT_CENTER),
                 ("n", ins_pct_v, ST_IN_PCT),
-                ("f", (f"IF($G$4>0,ROUND(J{r_ins}/$G$4,2),J{r_ins})", ins_work_v), ST_F_DEC2),
+                ("f", (f"IF($G$4>0,ROUND(J{r_ins}/$G$4,{cur_dec}),J{r_ins})", ins_work_v), ST_F_DEC2),
                 ("s", "", ST_TXT),
                 ("s", "", ST_TXT),
-                ("f", (f"ROUND(({wage_sum_expr})*F{r_ins},2)", ins_boq_v), ST_F_DEC2),
-                ("f", (f"ROUND(J{r_ins}*$C$4,2)", round(ins_boq_v * float(proj["analysis_quantity"]), 2)), ST_F_DEC2),
-                ("us", ins_lbl_note, ST_TXT),
+                ("f", (f"ROUND(({wage_sum_expr})*F{r_ins},{calc_dec})", ins_boq_v), ST_F_DEC2),
+                ("f", (f"ROUND(J{r_ins}*$C$4,{cur_dec})", round(ins_boq_v * float(proj["analysis_quantity"]), cur_dec)), ST_F_DEC2),
+                _user_or_dash(ins_lbl_note, ST_TXT),
             ],
             row_idx=r_ins,
             height=_calc_row_height([(ins_lbl, 38.0), (ins_lbl_note, 36.0)], min_ht=24.0),
@@ -2705,11 +2865,11 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "شامل التأمينات والتمويل والهامش" if is_rtl else "Incl. levies, financing & margin", ST_SUB_LBL),
                 ("s", "", ST_SUB_LBL),
                 ("s", "", ST_SUB_LBL),
-                ("f", (f"IF($G$4>0,ROUND(J{r_sub}/$G$4,2),J{r_sub})", sub_work_v), ST_SUB_DEC2),
+                ("f", (f"IF($G$4>0,ROUND(J{r_sub}/$G$4,{cur_dec}),J{r_sub})", sub_work_v), ST_SUB_DEC2),
                 ("s", "", ST_SUB_LBL),
                 ("n", 0.0, ST_SUB_PCT),
                 ("f", (f"J{net_total_row}", sub_boq_v), ST_SUB_DEC2),
-                ("f", (f"ROUND(J{r_sub}*$C$4,2)", sub_tot_v), ST_SUB_DEC2),
+                ("f", (f"ROUND(J{r_sub}*$C$4,{cur_dec})", sub_tot_v), ST_SUB_DEC2),
                 ("s", "", ST_SUB_LBL),
             ],
             row_idx=r_sub,
@@ -2719,6 +2879,19 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         inh_boq_v = float(exec_cmp.get("in_house_net_boq", net_boq_val))
         inh_work_v = float(exec_cmp.get("in_house_net_work", net_eng_val))
         inh_tot_v = float(exec_cmp.get("in_house_total_project", float(summ["total_project_net_cost"])))
+        # Account for cascading non-recoverable stage taxes (e.g. Decree 418 5.04%) on swapped execution stages
+        cascade_nrt_rows = [
+            nr_r
+            for st_obj in result["stages"]
+            for nr_r, nr_basis in stage_non_rec_tax_map.get(st_obj["id"], [])
+            if (st_obj["id"] in sub_stage_ids and nr_basis in ("stage_total", "cumulative_cost"))
+            or (st_obj["id"] not in sub_stage_ids and nr_basis == "cumulative_cost")
+        ]
+        if cascade_nrt_rows:
+            nrt_mult_expr = "*".join(f"(1+F{nr_r})" for nr_r in cascade_nrt_rows)
+            inh_boq_f = f"ROUND(J{net_total_row}+((J{r_ins}-({removed_sum_expr}))*{nrt_mult_expr}),{calc_dec})"
+        else:
+            inh_boq_f = f"ROUND(J{net_total_row}-({removed_sum_expr})+J{r_ins},{calc_dec})"
         r_inh = s1.next_row()
         s1.add_row(
             [
@@ -2728,11 +2901,11 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "بدون هامش وتمويل وتأمينات المقاولات" if is_rtl else "Excl. sub margin/financing/levies", ST_SUB_LBL),
                 ("s", "", ST_SUB_LBL),
                 ("s", "", ST_SUB_LBL),
-                ("f", (f"IF($G$4>0,ROUND(J{r_inh}/$G$4,2),J{r_inh})", inh_work_v), ST_SUB_DEC2),
+                ("f", (f"IF($G$4>0,ROUND(J{r_inh}/$G$4,{cur_dec}),J{r_inh})", inh_work_v), ST_SUB_DEC2),
                 ("s", "", ST_SUB_LBL),
                 ("f", (f"IF(J{r_sub}>0,(J{r_sub}-J{r_inh})/J{r_sub},0)", float(exec_cmp.get("savings_pct", 0.0)) / 100.0), ST_SUB_PCT),
-                ("f", (f"ROUND(J{net_total_row}-({removed_sum_expr})+J{r_ins},2)", inh_boq_v), ST_SUB_DEC2),
-                ("f", (f"ROUND(J{r_inh}*$C$4,2)", inh_tot_v), ST_SUB_DEC2),
+                ("f", (inh_boq_f, inh_boq_v), ST_SUB_DEC2),
+                ("f", (f"ROUND(J{r_inh}*$C$4,{cur_dec})", inh_tot_v), ST_SUB_DEC2),
                 ("s", "", ST_SUB_LBL),
             ],
             row_idx=r_inh,
@@ -2755,11 +2928,11 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 ("s", "", st_sv_lbl),
                 ("s", "", st_sv_lbl),
                 ("s", "", st_sv_lbl),
-                ("f", (f"ROUND(G{r_sub}-G{r_inh},2)", sav_work_v), st_sv_num),
+                ("f", (f"ROUND(G{r_sub}-G{r_inh},{cur_dec})", sav_work_v), st_sv_num),
                 ("s", "", st_sv_lbl),
                 ("f", (f"IF(J{r_sub}>0,(J{r_sub}-J{r_inh})/J{r_sub},0)", sav_pct_v), st_sv_pct),
-                ("f", (f"ROUND(J{r_sub}-J{r_inh},2)", sav_boq_v), st_sv_num),
-                ("f", (f"ROUND(K{r_sub}-K{r_inh},2)", sav_tot_v), st_sv_num),
+                ("f", (f"ROUND(J{r_sub}-J{r_inh},{calc_dec})", sav_boq_v), st_sv_num),
+                ("f", (f"ROUND(J{r_sav}*$C$4,{cur_dec})", sav_tot_v), st_sv_num),
                 ("s", "موجب = وفر بالتنفيذ الذاتي" if is_rtl else "Positive = In-House Saving", st_sv_lbl),
             ],
             row_idx=r_sav,
@@ -2773,7 +2946,7 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     # -------------------------------------------------------------------------
     # STEP C: Build Sheet 3 (Sensitivity, Verification Gate & Sources)
     # -------------------------------------------------------------------------
-    s3_widths = [42.0, 17.0, 17.0, 17.0, 17.0, 50.0]
+    s3_widths = [42.0, dyn_num_w, dyn_num_w, dyn_num_w, dyn_num_w, 50.0]
     s3 = _SheetBuilder(
         s3_title,
         col_widths=s3_widths,
@@ -2927,15 +3100,15 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
             st_lbl_p = ST_TOT_LBL if is_base_pt else ST_TXT
             st_num_p = ST_TOT_DEC2 if is_base_pt else ST_LINK_DEC2
             st_pct_p = ST_TOT_PCT if is_base_pt else ST_F_PCT
-            q_f = f"ROUND({qty_ref}*{mult_v},2)"
+            q_f = f"ROUND({qty_ref}*{mult_v},4)"
             if is_base_pt or not lump_sum_row_refs:
                 boq_f = base_net_ref
             else:
                 inv_delta = round((1.0 / mult_v) - 1.0, 6)
                 pt_cf = float(pt.get("cascade_factor", cascade_f))
-                boq_f = f"ROUND({base_net_ref}+({fixed_s1_expr})*{pt_cf}*{inv_delta},2)"
-            eng_f = f"IF({conv_ref}>0,ROUND(D{r_bp}/{conv_ref},2),D{r_bp})"
-            tot_f = f"ROUND(B{r_bp}*D{r_bp},2)"
+                boq_f = f"ROUND({base_net_ref}+({fixed_s1_expr})*{pt_cf}*{inv_delta},{calc_dec})"
+            eng_f = f"IF({conv_ref}>0,ROUND(D{r_bp}/{conv_ref},{cur_dec}),D{r_bp})"
+            tot_f = f"ROUND(B{r_bp}*D{r_bp},{cur_dec})"
             dpct_f = f"IF({base_net_ref}>0,(D{r_bp}-{base_net_ref})/{base_net_ref},0)"
             s3.add_row(
                 [
@@ -2958,16 +3131,16 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         height=26.0,
     )
     s3.add_merge(f"A{r_sn_sec}:F{r_sn_sec}")
-    pct_m10 = f"{wrap_ltr_math('-10%')} ({cur_disp})" if is_rtl else f"-10% ({cur})"
-    pct_p10 = f"{wrap_ltr_math('+10%')} ({cur_disp})" if is_rtl else f"+10% ({cur})"
-    pct_p20 = f"{wrap_ltr_math('+20%')} ({cur_disp})" if is_rtl else f"+20% ({cur})"
+    pct_m10 = f"{wrap_ltr_math('\u221210%')} ({cur_disp})" if is_rtl else f"\u221210% ({cur})"
+    pct_p10 = f"{wrap_ltr_math('Plus 10%')} ({cur_disp})" if is_rtl else f"Delta +10% ({cur})"
+    pct_p20 = f"{wrap_ltr_math('Plus 20%')} ({cur_disp})" if is_rtl else f"Delta +20% ({cur})"
     s3.add_row(
         [
             ("s", "المحرك السعري" if is_rtl else "Cost Driver", ST_TH),
             ("s", "النوع" if is_rtl else "Type", ST_TH),
-            ("s", pct_m10, ST_TH),
-            ("s", pct_p10, ST_TH),
-            ("s", pct_p20, ST_TH),
+            ("us", pct_m10, ST_TH),
+            ("us", pct_p10, ST_TH),
+            ("us", pct_p20, ST_TH),
             ("s", "الأثر الهندسي" if is_rtl else "Impact Note", ST_TH),
         ],
         height=27.0,
@@ -3115,5 +3288,6 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         created_iso=generated_at_utc,
         custom_props=custom_props,
         chart_bundle=chart_bundle,
+        styles_xml=_build_styles_xml(cur_dec=cur_dec),
     )
     return out
