@@ -146,7 +146,7 @@ def _normalize_role_family(role: str) -> str:
         return "owner_developer"
     if any(tok in low for tok in ("manufacturer", "fabricator", "factory", "mill", "مصنع")):
         return "manufacturer_fabricator"
-    if any(tok in low for tok in ("main contractor", "general contractor", "prime contractor", "المقاول العام", "مقاول عام")):
+    if any(tok in low for tok in ("main contractor", "general contractor", "prime contractor", "المقاول العام", "مقاول عام", "المقاول الرئيسي", "مقاول رئيسي")):
         return "main_contractor"
     return low
 
@@ -167,7 +167,7 @@ def _actor_matches_task_asker(actor: str, expected_asker_role: str) -> bool:
     if exp_fam == "main_contractor":
         if any(sub in act_low for sub in ("subcontractor", "sub-contractor", "مقاول باطن", "باطن")):
             return False
-        return any(tok in act_low for tok in ("main contractor", "general contractor", "prime contractor", "المقاول العام", "مقاول عام"))
+        return any(tok in act_low for tok in ("main contractor", "general contractor", "prime contractor", "المقاول العام", "مقاول عام", "المقاول الرئيسي", "مقاول رئيسي"))
     if exp_fam == "owner_developer":
         if any(up in act_low for up in ("contractor", "subcontractor", "sub-contractor", "manufacturer", "fabricator", "supplier", "مقاول", "مصنع", "مورد")):
             return False
@@ -407,7 +407,10 @@ def grade_candidate(
             if st.get("percentage_adders")
         ).lower()
         + " "
-        + " ".join((st["tax"]["name"] if st.get("tax") else "") for st in res["stages"]).lower()
+        + " ".join(
+            " ".join(tx.get("name", "") for tx in (st.get("taxes") or ([st["tax"]] if st.get("tax") else [])))
+            for st in res["stages"]
+        ).lower()
     )
 
     # =========================================================================
@@ -424,6 +427,12 @@ def grade_candidate(
                 if not isinstance(rc, dict):
                     continue
                 losses = rc.get("losses_pct") if isinstance(rc.get("losses_pct"), list) else st_losses
+                if losses is None and isinstance(rc.get("loss_breakdown"), list):
+                    losses = [
+                        item.get("pct")
+                        for item in rc["loss_breakdown"]
+                        if isinstance(item, dict) and item.get("pct") is not None
+                    ]
                 eff_mode = str(rc.get("loss_mode") or "").strip().lower() or st_loss_mode or root_loss_mode or "compounding"
                 if isinstance(losses, list):
                     nz_losses = []
@@ -458,7 +467,12 @@ def grade_candidate(
     # D2: Statutory Tax Regime & Commercial Normalization (20 pts)
     # =========================================================================
     d2 = 20.0
-    stage_taxes = [st["tax"] for st in res["stages"] if st.get("tax")]
+    stage_taxes = [
+        tx
+        for st in res["stages"]
+        for tx in (st.get("taxes") or ([st["tax"]] if st.get("tax") else []))
+        if isinstance(tx, dict)
+    ]
     exp_out_pct = float(tax_reg.get("expected_output_tax_pct", 0.0) or 0.0)
     out_tol = float(tax_reg.get("output_tax_tolerance", 0.015) or 0.015)
     out_rec = bool(tax_reg.get("output_recoverable", True))

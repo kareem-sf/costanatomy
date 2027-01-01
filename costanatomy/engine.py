@@ -20,10 +20,13 @@ from typing import Any
 
 from ._attribution import build_attribution_metadata
 from ._buildup import (
+    CURRENCY_DECIMALS,
     PILLAR_DEFS,
+    _q_dec as _bu_q_dec,
     build_primary_inputs_and_steps,
     build_verification_gate,
     detect_rtl_and_lang,
+    get_currency_decimals,
     resolve_component_buildup,
     resolve_loss_breakdown,
 )
@@ -100,6 +103,7 @@ _MAIN_CONTRACTOR_SYNONYMS = {
     "main contractor",
     "general contractor",
     "prime contractor",
+    "gc",
     "المقاول العام",
     "مقاول عام",
     "المقاول الرئيسي",
@@ -113,6 +117,55 @@ _SUBCONTRACTOR_MARKERS = (
     "مقاول الباطن",
     "مقاولين باطن",
 )
+_OWNER_DEVELOPER_SYNONYMS = {
+    "owner",
+    "developer",
+    "client",
+    "employer",
+    "investor",
+    "project owner",
+    "المالك",
+    "مالك",
+    "المطور",
+    "مطور",
+    "المطور العقاري",
+    "مطور عقاري",
+    "العميل",
+    "عميل",
+    "رب العمل",
+}
+_MANUFACTURER_SYNONYMS = {
+    "manufacturer",
+    "fabricator",
+    "factory",
+    "producer",
+    "mill",
+    "plant",
+    "المصنع",
+    "مصنع",
+    "الشركة المصنعة",
+    "مُصنّع",
+    "مصنّع",
+    "ورشة تصنيع",
+}
+_SUB_GENERIC_PREFIXES = (
+    "specialist ",
+    "specialized ",
+    "trade ",
+    "nominated ",
+    "domestic ",
+    "metered ",
+    "certified ",
+    "approved ",
+)
+_SUB_GENERIC_AR_TOKENS = {
+    "مقاول",
+    "باطن",
+    "متخصص",
+    "تخصصي",
+    "معتمد",
+    "فرعي",
+}
 _OHP_ADDER_KEYWORDS = (
     "oh&p",
     "ohp",
@@ -222,6 +275,10 @@ def _quantize_safe(value: Decimal, quantum: str) -> Decimal:
         raise ValidationError(f"Numeric overflow during Decimal quantization ({value!r}): {exc}") from exc
 
 
+def _q_dec(value: Decimal, decimals: int) -> Decimal:
+    return _bu_q_dec(value, decimals, error_cls=ValidationError)
+
+
 def _q2(value: Decimal) -> Decimal:
     return _quantize_safe(value, "0.01")
 
@@ -268,37 +325,117 @@ def _reconcile_shares_pct(amounts: list[Decimal], total: Decimal) -> list[float]
     return [float(Decimal(u) / Decimal("10000")) for u in floors]
 
 
+def _strip_ar_al(token: str) -> str:
+    return " ".join(
+        (w[2:] if len(w) > 3 and w.startswith("ال") else w)
+        for w in token.split()
+    )
+
+
 def _normalize_role_head(role_text: str) -> tuple[str, str]:
     full = " ".join(role_text.strip().lower().split())
     head = " ".join(re.split(r"[\(\[\u2014\u2013\-:/،,]", full, maxsplit=1)[0].strip().split())
     return full, head
 
 
+def _extract_role_tokens(role_text: str) -> set[str]:
+    """Split slash/comma-joined primary role names (ignoring parenthetical notes) into normalized tokens."""
+    full = " ".join(role_text.strip().lower().split())
+    # Strip parenthetical/bracketed qualifiers so notes like "(Turnkey Package to Owner / Developer)"
+    # never conflate the recipient with the stage actor.
+    primary = re.sub(r"[\(\[][^)\]]*[\)\]]", " ", full)
+    primary = " ".join(primary.split())
+    toks: set[str] = set()
+    for part in re.split(r"[/|&،,]", primary):
+        cleaned = " ".join(re.sub(r"[\u2014\u2013\-:]", " ", part).strip().split())
+        if cleaned:
+            toks.add(cleaned)
+            toks.add(_strip_ar_al(cleaned))
+    if primary:
+        toks.add(primary)
+        toks.add(_strip_ar_al(primary))
+    return {t for t in toks if t}
+
+
+def _extract_subcon_qualifier(role_text: str) -> str:
+    """Return normalized trade qualifier for a subcontractor role, or '' if generic."""
+    full = " ".join(role_text.strip().lower().split())
+    m_par = re.search(r"[\(\[]([^)\]]+)[\)\]]", full)
+    if m_par:
+        q = " ".join(m_par.group(1).strip().split())
+        q_norm = _strip_ar_al(q)
+        if q_norm and q_norm not in ("direct", "specialist", "specialized", "متخصص", "مباشر"):
+            return q_norm
+    stripped = full
+    for m in _SUBCONTRACTOR_MARKERS:
+        stripped = stripped.replace(m, " ")
+    stripped = re.sub(r"[\(\[\)\]\u2014\u2013\-:/،,]", " ", stripped)
+    words = [w for w in stripped.split() if w]
+    rem = []
+    for w in words:
+        w_al = _strip_ar_al(w)
+        if (w + " ") in _SUB_GENERIC_PREFIXES or w in {"direct", "specialist", "specialized", "sub", "contractor"} or w_al in _SUB_GENERIC_AR_TOKENS:
+            continue
+        rem.append(w_al)
+    return " ".join(rem)
+
+
 def _actor_matches_asker(actor: str, asker_role: str) -> bool:
-    """Match stage actor against project.asker_role across parenthetical qualifiers and EN/AR Main Contractor synonyms."""
+    """Match stage actor against project.asker_role across qualifiers, slash-roles, and EN/AR synonyms."""
     asker_full, asker_head = _normalize_role_head(asker_role)
     actor_full, actor_head = _normalize_role_head(actor)
     if not asker_full or not actor_full:
         return False
 
+    asker_tokens = _extract_role_tokens(asker_role)
+    actor_tokens = _extract_role_tokens(actor)
+    norm_mc_syns = {_strip_ar_al(s) for s in _MAIN_CONTRACTOR_SYNONYMS} | _MAIN_CONTRACTOR_SYNONYMS
+    norm_owner_syns = {_strip_ar_al(s) for s in _OWNER_DEVELOPER_SYNONYMS} | _OWNER_DEVELOPER_SYNONYMS
+    norm_mfr_syns = {_strip_ar_al(s) for s in _MANUFACTURER_SYNONYMS} | _MANUFACTURER_SYNONYMS
+
     actor_is_sub = any(m in actor_full for m in _SUBCONTRACTOR_MARKERS)
     asker_is_sub = any(m in asker_full for m in _SUBCONTRACTOR_MARKERS)
     if actor_is_sub and not asker_is_sub:
         return False
+    if asker_is_sub and not actor_is_sub:
+        return False
+    if asker_is_sub and actor_is_sub:
+        q_asker = _extract_subcon_qualifier(asker_role)
+        q_actor = _extract_subcon_qualifier(actor)
+        # Distinct specialist trades (e.g. Subcontractor (MEP) vs Subcontractor (Testing)) are DIFFERENT actors
+        if q_asker and q_actor and q_asker != q_actor:
+            return False
+        return True
 
-    asker_is_mc = asker_full in _MAIN_CONTRACTOR_SYNONYMS or asker_head in _MAIN_CONTRACTOR_SYNONYMS
+    asker_is_mc = bool(asker_tokens & norm_mc_syns)
     if asker_is_mc:
-        if actor_full in _MAIN_CONTRACTOR_SYNONYMS or actor_head in _MAIN_CONTRACTOR_SYNONYMS:
+        if bool(actor_tokens & norm_mc_syns):
             return True
-        for syn in ("main contractor", "general contractor", "prime contractor", "المقاول العام", "المقاول الرئيسي"):
+        if re.search(r"\bgc\b", actor_full):
+            return True
+        for syn in (
+            "main contractor",
+            "general contractor",
+            "prime contractor",
+            "المقاول العام",
+            "مقاول عام",
+            "المقاول الرئيسي",
+            "مقاول رئيسي",
+        ):
             if syn in actor_full:
                 return True
         return False
+
+    if bool(asker_tokens & norm_owner_syns) and bool(actor_tokens & norm_owner_syns):
+        return True
+    if bool(asker_tokens & norm_mfr_syns) and bool(actor_tokens & norm_mfr_syns):
+        return True
 
     return (
         actor_full == asker_full
         or actor_head == asker_full
         or (bool(asker_head) and actor_head == asker_head)
+        or bool(asker_tokens & actor_tokens)
     )
 
 
@@ -331,17 +468,19 @@ def _parse_iso_date(val: Any) -> datetime.date | None:
         return None
 
 
-def _get_fx_rate(currency: str, target_currency: str, fx_rates: dict[str, Any]) -> Decimal:
+def _get_fx_rate_and_key(currency: str, target_currency: str, fx_rates: dict[str, Any]) -> tuple[Decimal, str | None]:
     cur = (currency or target_currency).strip().upper()
     tgt = target_currency.strip().upper()
     if not cur:
         cur = tgt
     if cur == tgt:
-        return Decimal("1")
+        return Decimal("1"), None
     norm_fx = {str(k).strip().upper(): v for k, v in fx_rates.items() if isinstance(k, str)}
+    matched_key = None
     matched_entry = None
     for cand_key in (cur, f"{cur}_{tgt}", f"{cur}/{tgt}", f"{cur}-{tgt}"):
         if cand_key in norm_fx:
+            matched_key = cand_key
             matched_entry = norm_fx[cand_key]
             break
     if matched_entry is None:
@@ -354,7 +493,11 @@ def _get_fx_rate(currency: str, target_currency: str, fx_rates: dict[str, Any]) 
     rate = _d(rate_val, f"fx_rates.{cur}")
     if rate <= 0:
         raise ValidationError(f"FX rate for '{cur}' must be > 0, got {rate}.")
-    return rate
+    return rate, matched_key
+
+
+def _get_fx_rate(currency: str, target_currency: str, fx_rates: dict[str, Any]) -> Decimal:
+    return _get_fx_rate_and_key(currency, target_currency, fx_rates)[0]
 
 
 def _topological_sort_stages(stages: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -575,10 +718,10 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     enforce_six_pillars = _b(project.get("enforce_six_pillars"), False, "project.enforce_six_pillars")
 
     def _parse_pillar(raw_val: Any, field_lbl: str) -> int:
-        if raw_val is None or raw_val == "" or raw_val == 0:
-            return 0
         if isinstance(raw_val, bool):
             raise ValidationError(f"Field '{field_lbl}' must be an integer 1..6, got boolean.")
+        if raw_val is None or raw_val == "" or raw_val == 0:
+            return 0
         try:
             dec_v = _d(raw_val, field_lbl)
         except ValidationError as exc:
@@ -588,6 +731,20 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         return int(dec_v)
 
     target_currency = (_s(project.get("target_currency"), "project.target_currency", "USD").strip() or "USD").upper()
+    raw_cur_dec = project.get("currency_decimals")
+    if raw_cur_dec is not None:
+        if isinstance(raw_cur_dec, bool) or not isinstance(raw_cur_dec, int) or raw_cur_dec not in (0, 2, 3):
+            raise ValidationError(f"project.currency_decimals must be 0, 2, or 3, got {raw_cur_dec!r}.")
+        cur_dec = raw_cur_dec
+    else:
+        cur_dec = get_currency_decimals(target_currency)
+    # Preserve exact precision on high-ratio unit conversions (e.g. ton -> kg = 0.001)
+    # while preserving exact 2-decimal parity for eng_to_boq >= 0.1 (e.g. plain concrete 0.10 m3/m2).
+    if eng_to_boq < Decimal("0.1"):
+        extra_dec = max(0, -eng_to_boq.adjusted())
+        calc_dec = min(6, cur_dec + extra_dec)
+    else:
+        calc_dec = cur_dec
     if "analysis_quantity" in project and project.get("analysis_quantity") is None:
         raise ValidationError("project.analysis_quantity must be > 0.")
     analysis_qty = _d(project.get("analysis_quantity"), "project.analysis_quantity", default=Decimal("1"))
@@ -628,10 +785,14 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         fx_rates = raw_fx_rates
 
     validated_fx_meta: dict[str, tuple[str, str, datetime.date | None]] = {}
+    seen_fx_norm_keys: set[str] = set()
     for fx_key, fx_entry in fx_rates.items():
         if not isinstance(fx_key, str) or not fx_key.strip():
             raise ValidationError("Every currency key in 'fx_rates' must be a non-empty string.")
         norm_fx_key = fx_key.strip().upper()
+        if norm_fx_key in seen_fx_norm_keys:
+            raise ValidationError(f"Duplicate normalized FX rate key '{norm_fx_key}' in 'fx_rates'.")
+        seen_fx_norm_keys.add(norm_fx_key)
         if isinstance(fx_entry, dict):
             if "rate" not in fx_entry or fx_entry.get("rate") is None:
                 raise ValidationError(f"fx_rates.{fx_key} object is missing required numeric 'rate'.")
@@ -697,9 +858,11 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     non_mean_components: list[str] = []
     assumed_positive_components: list[str] = []
     taxed_input_records: list[tuple[Decimal, bool, str]] = []
-    recoverable_stage_taxes: list[tuple[str, str, Decimal]] = []
+    recoverable_stage_taxes: list[tuple[str, str, Decimal, str]] = []
     non_recoverable_cum_stage_taxes: list[tuple[str, Decimal]] = []
+    stage_emb_rec_records: list[tuple[Decimal, bool]] = []
     has_explicit_zero_stage_tax = False
+    has_explicit_zero_cum_rec_tax = False
     any_pillar_tagged = False
 
     def record_source(label: str, url: str | None, as_of: str | None, conf: str) -> None:
@@ -778,6 +941,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             comps_list = raw_comps
 
         stage_direct_cost = Decimal("0")
+        stage_emb_rec_input_tax = Decimal("0")
         comp_results: list[dict[str, Any]] = []
 
         for c_idx, comp in enumerate(comps_list, start=1):
@@ -905,7 +1069,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             raw_quotes_out = [float(_q4(qv)) for qv in resolved_bu["quotes"]]
 
             currency = (_s(comp.get("currency"), f"{cid}.currency", target_currency).strip() or target_currency).upper()
-            fx_rate = _get_fx_rate(currency, target_currency, fx_rates)
+            fx_rate, matched_fx_key = _get_fx_rate_and_key(currency, target_currency, fx_rates)
 
             loss_mode = _s(comp.get("loss_mode"), f"{cid}.loss_mode", stage_loss_mode).strip() or stage_loss_mode
             lb_pcts, lb_meta = resolve_loss_breakdown(comp, cid, _d, _s, ValidationError, fast_mode=False)
@@ -929,17 +1093,38 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 if not isinstance(raw_losses, list):
                     raise ValidationError(f"Component '{cid}' field 'losses_pct' must be a list.")
                 losses = [_d(x, f"{cid}.losses_pct") for x in raw_losses]
+                lb_meta = []
 
             loss_mult = _compute_loss_multiplier(losses, loss_mode)
             gross_qty = effective_qty * loss_mult
-            unrounded_cost_target = gross_qty * effective_unit_cost * fx_rate
-            cost_target = _q2(unrounded_cost_target)
+            if inc_tax_pct > 0 and comp_tax_rec:
+                unrounded_cost_target = (
+                    gross_qty * raw_unit_cost * (Decimal("1") - disc_pct) * fx_rate
+                ) / (Decimal("1") + inc_tax_pct)
+                emb_rec_target = _q_dec(
+                    (gross_qty * raw_unit_cost * (Decimal("1") - disc_pct) * inc_tax_pct * fx_rate)
+                    / (Decimal("1") + inc_tax_pct),
+                    calc_dec,
+                )
+                emb_non_rec_target = Decimal("0")
+            else:
+                unrounded_cost_target = gross_qty * effective_unit_cost * fx_rate
+                emb_rec_target = Decimal("0")
+                emb_non_rec_target = (
+                    _q_dec(
+                        (gross_qty * raw_unit_cost * (Decimal("1") - disc_pct) * inc_tax_pct * fx_rate)
+                        / (Decimal("1") + inc_tax_pct),
+                        calc_dec,
+                    )
+                    if inc_tax_pct > 0
+                    else Decimal("0")
+                )
+            cost_target = _q_dec(unrounded_cost_target, calc_dec)
             if unrounded_cost_target > 0 and cost_target == 0:
                 sub_cent_vanished_components.append(cid)
 
-            emb_rec_target = _q2(gross_qty * emb_rec_uc * fx_rate) if emb_rec_uc > 0 else Decimal("0")
-            emb_non_rec_target = _q2(gross_qty * emb_non_rec_uc * fx_rate) if emb_non_rec_uc > 0 else Decimal("0")
             total_embedded_rec_input_tax += emb_rec_target
+            stage_emb_rec_input_tax += emb_rec_target
             total_embedded_non_rec_input_tax += emb_non_rec_target
 
             if inc_tax_pct > 0 and unrounded_cost_target > 0:
@@ -985,6 +1170,8 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 total_fx_exposed_direct += cost_target
                 if unrounded_cost_target > 0:
                     used_fx_currencies.add(currency)
+                    if matched_fx_key:
+                        used_fx_currencies.add(matched_fx_key)
 
             check_staleness(cid, cname, as_of_str, comp_date, cost_target)
             record_source(f"{sname} / {cname}", comp_source_url, as_of_str, conf)
@@ -1040,9 +1227,11 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                     "eng_raw_quantity_input": float(_q12(eng_raw_qty)),
                     "conversion_multiplier": float(_q12(conv_mult)),
                     "net_qty_per_unit": float(effective_qty),
+                    "net_qty_per_unit_exact": str(effective_qty),
                     "net_qty_display": float(_q4(effective_qty)),
                     "loss_mode": loss_mode,
                     "loss_multiplier": float(loss_mult),
+                    "loss_multiplier_exact": str(loss_mult),
                     "loss_multiplier_display": float(_q4(loss_mult)),
                     "loss_breakdown": lb_meta,
                     "gross_qty_per_unit": float(gross_qty),
@@ -1052,11 +1241,13 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                     "includes_tax_pct": float(inc_tax_pct),
                     "tax_recoverable": comp_tax_rec,
                     "unit_cost_native": float(effective_unit_cost),
+                    "unit_cost_native_exact": str(effective_unit_cost),
                     "currency": currency,
                     "fx_rate": float(fx_rate),
+                    "fx_rate_exact": str(fx_rate),
                     "cost_target": float(cost_target),
                     "cost_target_exact": str(cost_target),
-                    "cost_per_engineering_unit": float(_q2(cost_target / eng_to_boq)) if eng_to_boq != Decimal("1") else float(cost_target),
+                    "cost_per_engineering_unit": float(_q_dec(cost_target / eng_to_boq, cur_dec)) if eng_to_boq != Decimal("1") else float(_q_dec(cost_target, cur_dec)),
                     "embedded_recoverable_tax_target": float(emb_rec_target),
                     "embedded_non_recoverable_tax_target": float(emb_non_rec_target),
                     "confidence": conf,
@@ -1120,7 +1311,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             else:
                 base_amt = running_net_cost + stage_direct_cost + stage_adders_total
 
-            amount = _q2(base_amt * pct)
+            amount = _q_dec(base_amt * pct, calc_dec)
             conf = _s(adder.get("confidence"), f"{sid}.{aname}.confidence", "assumed").strip() or "assumed"
             if conf not in VALID_CONFIDENCE:
                 raise ValidationError(f"Stage '{sid}' adder '{aname}' invalid confidence '{conf}'.")
@@ -1147,8 +1338,9 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                     "pillar": adder_pillar,
                     "pct": float(pct),
                     "basis": basis,
-                    "base_amount": float(_q2(base_amt)),
+                    "base_amount": float(_q_dec(base_amt, calc_dec)),
                     "amount_target": float(amount),
+                    "amount_target_exact": str(amount),
                     "confidence": conf,
                     "source_url": adder_url,
                     "as_of": adder_as_of,
@@ -1202,7 +1394,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 else:
                     mbase = running_net_cost + stage_pre_margin
 
-                margin_amount = _q2(_compute_margin(mbase, mpct, mmode))
+                margin_amount = _q_dec(_compute_margin(mbase, mpct, mmode), calc_dec)
                 confidence_totals[mconf] += margin_amount
                 total_margins += margin_amount
                 raw_mlbl = margin_cfg.get("label") if margin_cfg.get("label") is not None else margin_cfg.get("name")
@@ -1216,12 +1408,15 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                     "mode": mmode,
                     "basis": mbasis,
                     "pct": float(mpct),
-                    "base_amount": float(_q2(mbase)),
+                    "base_amount": float(_q_dec(mbase, calc_dec)),
                     "amount_target": float(margin_amount),
+                    "amount_target_exact": str(margin_amount),
                     "confidence": mconf,
+                    "source_url": m_url,
+                    "as_of": m_as_of,
                 }
 
-        # Stage-level Tax (supports singular `tax` object or single-item `taxes` list alias)
+        # Stage-level Taxes (supports singular `tax` object or multi-item `taxes` list)
         raw_tax = stage.get("tax")
         raw_taxes = stage.get("taxes")
         if raw_tax is not None and not isinstance(raw_tax, dict):
@@ -1231,35 +1426,68 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 raise ValidationError(f"Stage '{sid}' field 'taxes' must be a list.")
             if raw_tax is not None and raw_taxes:
                 raise ValidationError(f"Stage '{sid}' cannot specify both 'tax' and 'taxes'.")
-            if len(raw_taxes) > 1:
-                raise ValidationError(f"Stage '{sid}' supports at most one output tax object per stage.")
-            if raw_taxes and not isinstance(raw_taxes[0], dict):
-                raise ValidationError(f"Stage '{sid}' taxes[0] must be an object.")
-        tax_cfg = raw_tax if raw_tax is not None else (raw_taxes[0] if raw_taxes else None)
+            for ti, tx_item in enumerate(raw_taxes):
+                if not isinstance(tx_item, dict):
+                    raise ValidationError(f"Stage '{sid}' taxes[{ti}] must be an object.")
+        tax_cfgs: list[dict[str, Any]] = []
+        if raw_tax is not None:
+            if raw_tax:
+                tax_cfgs = [raw_tax]
+        elif raw_taxes:
+            tax_cfgs = [tx for tx in raw_taxes if tx]
 
-        tax_amount = Decimal("0")
-        tax_recoverable = True
-        tax_info: dict[str, Any] | None = None
-        if tax_cfg is not None:
-            if tax_cfg and ("pct" not in tax_cfg or tax_cfg.get("pct") is None):
+        stage_rec_tax_total = Decimal("0")
+        stage_non_rec_tax_total = Decimal("0")
+        stage_has_own_rec_tax = False
+        tax_infos: list[dict[str, Any]] = []
+        for t_idx, tax_cfg in enumerate(tax_cfgs):
+            if "pct" not in tax_cfg or tax_cfg.get("pct") is None:
                 raise ValidationError(f"Stage '{sid}' tax object is missing required numeric 'pct'.")
-            tpct = _d(tax_cfg.get("pct"), f"{sid}.tax.pct", default=Decimal("0"))
+            tpct = _d(tax_cfg.get("pct"), f"{sid}.tax[{t_idx}].pct", default=Decimal("0"))
             if tpct < 0 or tpct >= Decimal("1"):
                 raise ValidationError(
                     f"Stage '{sid}' tax pct must be in [0, 1) (use 0.14 for 14%), got {tpct}."
                 )
-            tbasis = _s(tax_cfg.get("basis"), f"{sid}.tax.basis", "cumulative_cost").strip() or "cumulative_cost"
+            tbasis = _s(tax_cfg.get("basis"), f"{sid}.tax[{t_idx}].basis", "cumulative_cost").strip() or "cumulative_cost"
             if tbasis not in VALID_BASIS:
                 raise ValidationError(f"Stage '{sid}' invalid tax basis '{tbasis}'.")
-            tax_recoverable = _b(tax_cfg.get("recoverable"), True, f"{sid}.tax.recoverable")
-            tconf = _s(tax_cfg.get("confidence"), f"{sid}.tax.confidence", "official_index").strip() or "official_index"
+            tax_recoverable = _b(tax_cfg.get("recoverable"), True, f"{sid}.tax[{t_idx}].recoverable")
+            tconf = _s(tax_cfg.get("confidence"), f"{sid}.tax[{t_idx}].confidence", "official_index").strip() or "official_index"
             if tconf not in VALID_CONFIDENCE:
                 raise ValidationError(f"Stage '{sid}' invalid tax confidence '{tconf}'.")
-            t_url = _validate_source_url(tax_cfg.get("source_url"), f"{sid}.tax.source_url")
-            t_as_of, _ = _validate_iso_date(tax_cfg.get("as_of"), f"{sid}.tax.as_of")
+            t_url = _validate_source_url(tax_cfg.get("source_url"), f"{sid}.tax[{t_idx}].source_url")
+            t_as_of, _ = _validate_iso_date(tax_cfg.get("as_of"), f"{sid}.tax[{t_idx}].as_of")
+            raw_tlbl = tax_cfg.get("name") if tax_cfg.get("name") is not None else tax_cfg.get("label")
+            tname = _s(raw_tlbl, f"{sid}.tax[{t_idx}].name", "Tax").strip() or "Tax"
+
+            if tbasis == "stage_direct":
+                tbase = stage_direct_cost
+            elif tbasis == "stage_total":
+                tbase = stage_pre_margin + margin_amount + stage_non_rec_tax_total
+            else:
+                tbase = running_net_cost + stage_pre_margin + margin_amount + stage_non_rec_tax_total
 
             if tpct == 0:
                 has_explicit_zero_stage_tax = True
+                if tax_recoverable:
+                    stage_has_own_rec_tax = True
+                    if tbasis == "cumulative_cost":
+                        has_explicit_zero_cum_rec_tax = True
+                record_source(f"{sname} / {tname}", t_url, t_as_of, tconf)
+                tax_infos.append(
+                    {
+                        "name": tname,
+                        "pct": 0.0,
+                        "basis": tbasis,
+                        "recoverable": tax_recoverable,
+                        "base_amount": float(_q_dec(tbase, calc_dec)),
+                        "amount_target": 0.0,
+                        "amount_target_exact": "0",
+                        "confidence": tconf,
+                        "source_url": t_url,
+                        "as_of": t_as_of,
+                    }
+                )
             else:
                 if tbasis == "cumulative_cost":
                     _assert_dag_dominator_for_cumulative(sid, "tax")
@@ -1269,43 +1497,44 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                         f"'{recoverable_stage_taxes[0][0]}' already charges recoverable tax, so downstream "
                         "basis='cumulative_cost' recoverable tax would cascade VAT twice."
                     )
-                if tax_recoverable and any(b == "cumulative_cost" for _, b, _ in recoverable_stage_taxes):
+                if tax_recoverable and any(b == "cumulative_cost" for _, b, _, _ in recoverable_stage_taxes):
                     raise ValidationError(
                         f"Multi-stage recoverable VAT double-counting in stage '{sid}' after an upstream "
                         "cumulative_cost recoverable tax stage."
                     )
 
-                if tbasis == "stage_direct":
-                    tbase = stage_direct_cost
-                elif tbasis == "stage_total":
-                    tbase = stage_pre_margin + margin_amount
-                else:
-                    tbase = running_net_cost + stage_pre_margin + margin_amount
-
-                tax_amount = _q2(tbase * tpct)
-                raw_tlbl = tax_cfg.get("name") if tax_cfg.get("name") is not None else tax_cfg.get("label")
-                tname = _s(raw_tlbl, f"{sid}.tax.name", "Tax").strip() or "Tax"
+                tax_amount = _q_dec(tbase * tpct, calc_dec)
                 if tax_recoverable:
+                    stage_rec_tax_total += tax_amount
                     total_recoverable_tax += tax_amount
-                    recoverable_stage_taxes.append((sid, tbasis, tpct))
+                    stage_has_own_rec_tax = True
+                    recoverable_stage_taxes.append((sid, tbasis, tpct, tname))
                 else:
+                    stage_non_rec_tax_total += tax_amount
                     total_non_recoverable_tax += tax_amount
                     confidence_totals[tconf] += tax_amount
                     if tbasis == "cumulative_cost":
                         non_recoverable_cum_stage_taxes.append((sid, tpct))
                 record_source(f"{sname} / {tname}", t_url, t_as_of, tconf)
 
-                tax_info = {
-                    "name": tname,
-                    "pct": float(tpct),
-                    "basis": tbasis,
-                    "recoverable": tax_recoverable,
-                    "base_amount": float(_q2(tbase)),
-                    "amount_target": float(tax_amount),
-                    "confidence": tconf,
-                }
+                tax_infos.append(
+                    {
+                        "name": tname,
+                        "pct": float(tpct),
+                        "basis": tbasis,
+                        "recoverable": tax_recoverable,
+                        "base_amount": float(_q_dec(tbase, calc_dec)),
+                        "amount_target": float(tax_amount),
+                        "amount_target_exact": str(tax_amount),
+                        "confidence": tconf,
+                        "source_url": t_url,
+                        "as_of": t_as_of,
+                    }
+                )
 
-        stage_net_addition = stage_pre_margin + margin_amount + (Decimal("0") if tax_recoverable else tax_amount)
+        tax_info: dict[str, Any] | None = tax_infos[0] if tax_infos else None
+        stage_emb_rec_records.append((stage_emb_rec_input_tax, stage_has_own_rec_tax))
+        stage_net_addition = stage_pre_margin + margin_amount + stage_non_rec_tax_total
         running_net_cost += stage_net_addition
         if running_net_cost < 0:
             raise ValidationError(f"Cumulative Direct Cost became negative ({running_net_cost}) at stage '{sid}'.")
@@ -1326,14 +1555,15 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 "percentage_adders": adder_results,
                 "margin": margin_info,
                 "tax": tax_info,
-                "stage_direct_cost": float(_q2(stage_direct_cost)),
-                "stage_adders_cost": float(_q2(stage_adders_total)),
-                "stage_margin_cost": float(_q2(margin_amount)),
-                "stage_non_recoverable_tax": float(_q2(Decimal("0") if tax_recoverable else tax_amount)),
-                "stage_recoverable_tax": float(_q2(tax_amount if tax_recoverable else Decimal("0"))),
-                "stage_net_addition": float(_q2(stage_net_addition)),
+                "taxes": tax_infos,
+                "stage_direct_cost": float(_q_dec(stage_direct_cost, calc_dec)),
+                "stage_adders_cost": float(_q_dec(stage_adders_total, calc_dec)),
+                "stage_margin_cost": float(_q_dec(margin_amount, calc_dec)),
+                "stage_non_recoverable_tax": float(_q_dec(stage_non_rec_tax_total, calc_dec)),
+                "stage_recoverable_tax": float(_q_dec(stage_rec_tax_total, calc_dec)),
+                "stage_net_addition": float(_q_dec(stage_net_addition, calc_dec)),
                 "stage_net_addition_exact": str(stage_net_addition),
-                "cumulative_net_cost": float(_q2(running_net_cost)),
+                "cumulative_net_cost": float(_q_dec(running_net_cost, calc_dec)),
             }
         )
 
@@ -1348,16 +1578,27 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     # (Evaluated strictly on components with includes_tax_pct > 0):
     if taxed_input_records:
         # 1. Forward asymmetry: ALL taxed inputs marked non-recoverable (retained inside Direct Cost),
-        # yet output tax claims recoverable=True (credit-invoice VAT regime: either illegal schedule credit or double-VAT).
+        # yet output tax claims recoverable=True. Permit legitimate dual-tax regimes (e.g. Canada BC 7%
+        # non-recoverable provincial PST on materials + 5% recoverable federal GST on contract).
         if all(not is_rec for _, is_rec, _ in taxed_input_records) and recoverable_stage_taxes:
             max_in_tax = max(rate for rate, _, _ in taxed_input_records)
             out_tax = recoverable_stage_taxes[0][2]
-            raise ValidationError(
-                f"Tax-regime creditability asymmetry: all formal taxed inputs have tax_recoverable=false "
-                f"(input rate {float(max_in_tax)*100:.2f}%), which is incompatible with recoverable=true output "
-                f"tax ({float(out_tax)*100:.2f}%). Under credit-invoice VAT set tax_recoverable=true on formal tax-invoiced "
-                "inputs; under non-creditable schedule/transitional tax set output tax recoverable=false."
+            out_tax_name = recoverable_stage_taxes[0][3].lower()
+            is_dual_tax_regime = (
+                abs(max_in_tax - out_tax) >= Decimal("0.005")
+                and (
+                    "gst" in out_tax_name
+                    or "federal" in out_tax_name
+                    or any(tok in location_str.lower() for tok in ("canada", "british columbia", "manitoba", "saskatchewan", "bc"))
+                )
             )
+            if not is_dual_tax_regime:
+                raise ValidationError(
+                    f"Tax-regime creditability asymmetry: all formal taxed inputs have tax_recoverable=false "
+                    f"(input rate {float(max_in_tax)*100:.2f}%), which is incompatible with recoverable=true output "
+                    f"tax ({float(out_tax)*100:.2f}%). Under credit-invoice VAT set tax_recoverable=true on formal tax-invoiced "
+                    "inputs; under non-creditable schedule/transitional tax set output tax recoverable=false."
+                )
         # 2. Reverse asymmetry: One or more taxed inputs (includes_tax_pct > 0) strip recoverable input VAT,
         # while the contract output tax is a non-creditable cumulative schedule/transitional regime (recoverable=False).
         if non_recoverable_cum_stage_taxes and not recoverable_stage_taxes:
@@ -1371,7 +1612,15 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 )
 
     final_net_unit_rate = running_net_cost
-    effective_recoverable_cash_tax = total_recoverable_tax if total_recoverable_tax > 0 else total_embedded_rec_input_tax
+    has_cum_rec_stage_tax = any(b == "cumulative_cost" for _, b, _, _ in recoverable_stage_taxes)
+    if has_cum_rec_stage_tax or has_explicit_zero_cum_rec_tax:
+        uncovered_embedded_rec_input_tax = Decimal("0")
+    else:
+        uncovered_embedded_rec_input_tax = sum(
+            (st_emb for st_emb, st_has_own in stage_emb_rec_records if not st_has_own),
+            Decimal("0"),
+        )
+    effective_recoverable_cash_tax = total_recoverable_tax + uncovered_embedded_rec_input_tax
     final_gross_unit_rate = running_net_cost + effective_recoverable_cash_tax
     combined_non_rec_tax = total_non_recoverable_tax + total_embedded_non_rec_input_tax
 
@@ -1549,11 +1798,13 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     all_eval_comps = [c for st in stage_results for c in st["components"]]
     cement_comps = [
         c for c in all_eval_comps
-        if c["category"] == "material" and ("cement" in f"{c['id']} {c['name']}".lower() or "أسمنت" in c["name"])
+        if c["category"] == "material"
+        and (bool(re.search(r"\bcement\b", f"{c['id']} {c['name']}", flags=re.IGNORECASE)) or "أسمنت" in c["name"])
     ]
     sand_comps = [
         c for c in all_eval_comps
-        if c["category"] == "material" and ("sand" in f"{c['id']} {c['name']}".lower() or "رمل" in c["name"])
+        if c["category"] == "material"
+        and (bool(re.search(r"\bsand\b", f"{c['id']} {c['name']}", flags=re.IGNORECASE)) or "رمل" in c["name"])
     ]
     is_concrete_mix = any(ck in item_name.lower() for ck in ("خرسانة", "concrete")) or any(
         c["category"] == "material"
@@ -1633,9 +1884,9 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 ):
                     continue
                 c_blob = f"{c['id']} {c['name']}".lower()
-                if not any(
-                    kw in c_blob
-                    for kw in ("rmc", "ready-mix", "خرسانة جاهزة", "rebar", "حديد تسليح", "حديد عز", "cement", "أسمنت")
+                if not (
+                    bool(re.search(r"\b(?:rmc|ready-mix|rebar|cement)\b", c_blob))
+                    or any(kw in c_blob for kw in ("خرسانة جاهزة", "حديد تسليح", "حديد عز", "أسمنت"))
                 ):
                     continue
                 if c.get("delivery_basis") == "quarry" or (
@@ -1781,7 +2032,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         and 0.0 < c["raw_quantity_input"] < 0.5
         and not (
             isinstance(c.get("buildup"), dict)
-            and c["buildup"].get("type") in ("freight_trip", "equipment_productivity")
+            and c["buildup"].get("type") in ("freight_trip", "equipment_productivity", "overtime_shift")
         )
     ]
     if pre_divided_callouts:
@@ -1827,7 +2078,11 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             )
 
     # Check 5b: Dimensional cladding sheet area-to-mass ratio on weight-denominated structural steel items
-    if item_unit.strip().lower() in ("kg", "ton", "t", "tonne"):
+    is_hvac_duct_item = any(
+        dk in item_name.lower()
+        for dk in ("duct", "hvac", "gi sheet", "galvanized sheet", "insulation", "صاج", "دكت", "تكييف", "مجاري هواء")
+    )
+    if item_unit.strip().lower() in ("kg", "ton", "t", "tonne") and not is_hvac_duct_item:
         unit_mass_kg = 1.0 if item_unit.strip().lower() == "kg" else 1000.0
         excess_cladding_area = [
             c["id"]
@@ -1835,6 +2090,10 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             if c["category"] in ("material", "consumable")
             and c["unit"].strip().lower() in ("m2", "sqm", "m²")
             and (c["net_qty_per_unit"] / unit_mass_kg) > 0.08
+            and not any(
+                ik in f"{c['id']} {c['name']}".lower()
+                for ik in ("insulation", "fiberglass", "rockwool", "duct", "عزل", "صوف", "صاج", "دكت")
+            )
         ]
         if excess_cladding_area:
             diagnostics.append(
@@ -2072,24 +2331,39 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
 
     # Check 6: Small-batch fractional quarry haulage below minimum single tipper dispatch
     has_quarry_mat = any(c.get("delivery_basis") == "quarry" and c["cost_target"] > 0 for c in all_eval_comps)
-    if has_quarry_mat and log_amt > 0 and lump_sum_count == 0 and (log_amt * analysis_qty) < Decimal("1200"):
-        diagnostics.append(
-            {
-                "code": "SMALL_BATCH_FRACTIONAL_HAULAGE_CHECK",
-                "severity": "warning",
-                "total_project_logistics": float(_q2(log_amt * analysis_qty)),
-                "message": (
-                    f"Total project quarry haulage across {float(analysis_qty):g} {item_unit} is only "
-                    f"{float(_q2(log_amt * analysis_qty)):,.2f} {target_currency} (with 0 lump_sum_amortized truck trips). "
-                    "Small batches cannot hire a tipper truck at fractional semi-trailer m3 rates; model discrete tipper trip(s) "
-                    "via cost_basis='lump_sum_amortized' plus site offloading/vertical hoisting."
-                ),
-            }
+    if has_quarry_mat and log_amt > 0 and lump_sum_count == 0 and final_net_unit_rate > 0:
+        min_tipper_threshold = Decimal("1200") if target_currency == "EGP" else Decimal("0")
+        is_tiny_project_haul = (
+            (min_tipper_threshold > 0 and (log_amt * analysis_qty) < min_tipper_threshold)
+            or (
+                min_tipper_threshold == 0
+                and analysis_qty <= Decimal("15")
+                and (log_amt / final_net_unit_rate) < Decimal("0.015")
+            )
         )
+        if is_tiny_project_haul:
+            diagnostics.append(
+                {
+                    "code": "SMALL_BATCH_FRACTIONAL_HAULAGE_CHECK",
+                    "severity": "warning",
+                    "total_project_logistics": float(_q_dec(log_amt * analysis_qty, cur_dec)),
+                    "message": (
+                        f"Total project quarry haulage across {float(analysis_qty):g} {item_unit} is only "
+                        f"{float(_q_dec(log_amt * analysis_qty, cur_dec)):,.{cur_dec}f} {target_currency} (with 0 lump_sum_amortized truck trips). "
+                        "Small batches cannot hire a tipper truck at fractional semi-trailer m3 rates; model discrete tipper trip(s) "
+                        "via cost_basis='lump_sum_amortized' plus site offloading/vertical hoisting."
+                    ),
+                }
+            )
 
     # Check 6b: Small concrete pour (<=25 m3) missing discrete lump_sum_amortized mobilization/callout lots
+    is_concrete_pour_item = any(
+        ck in item_name.lower()
+        for ck in ("خرسانة", "concrete", "footing", "slab", "raft", "column", "blinding", "grout", "screed", "صب", "أساسات", "قواعد", "بلاطة", "أعمدة")
+    )
     if (
-        item_unit.strip().lower() in ("m3", "m³", "م3")
+        is_concrete_pour_item
+        and item_unit.strip().lower() in ("m3", "m³", "م3")
         and Decimal("0") < analysis_qty <= Decimal("25")
         and (lump_sum_count == 0 or ratio_to_driver["fixed_amortized_share_pct"] < 4.0)
     ):
@@ -2522,8 +2796,8 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             }
         )
 
-    net_boq_rate = _q2(final_net_unit_rate)
-    net_eng_rate = _q2(final_net_unit_rate / eng_to_boq) if eng_to_boq != Decimal("1") else net_boq_rate
+    net_boq_rate = _q_dec(final_net_unit_rate, calc_dec)
+    net_eng_rate = _q_dec(final_net_unit_rate / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(final_net_unit_rate, cur_dec)
 
     project_out = {
         "item_name": item_name,
@@ -2531,9 +2805,12 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         "item_unit": item_unit,
         "engineering_unit": eng_unit,
         "engineering_to_boq_factor": float(eng_to_boq),
+        "engineering_to_boq_factor_exact": str(eng_to_boq),
         "analysis_quantity": float(analysis_qty),
-        "analysis_quantity_exact": float(analysis_qty),
+        "analysis_quantity_exact": str(analysis_qty),
         "target_currency": target_currency,
+        "currency_decimals": cur_dec,
+        "calc_decimals": calc_dec,
         "location": location_str,
         "depth_level": depth_level_str,
         "analysis_date": analysis_date_str,
@@ -2547,31 +2824,36 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
     }
     summary_out = {
         "net_unit_rate_ex_recoverable_tax": float(net_boq_rate),
+        "net_unit_rate_exact": str(net_boq_rate),
         "net_engineering_unit_rate": float(net_eng_rate),
-        "recoverable_tax_per_unit": float(_q2(total_recoverable_tax)),
-        "non_recoverable_tax_per_unit": float(_q2(total_non_recoverable_tax)),
-        "embedded_recoverable_input_tax_per_unit": float(_q2(total_embedded_rec_input_tax)),
-        "embedded_non_recoverable_input_tax_per_unit": float(_q2(total_embedded_non_rec_input_tax)),
-        "gross_unit_rate_incl_tax": float(_q2(final_gross_unit_rate)),
-        "total_actor_margins_per_unit": float(_q2(total_margins)),
+        "recoverable_tax_per_unit": float(_q_dec(effective_recoverable_cash_tax, calc_dec)),
+        "stage_recoverable_tax_per_unit": float(_q_dec(total_recoverable_tax, calc_dec)),
+        "uncovered_embedded_recoverable_tax_per_unit": float(_q_dec(uncovered_embedded_rec_input_tax, calc_dec)),
+        "non_recoverable_tax_per_unit": float(_q_dec(total_non_recoverable_tax, calc_dec)),
+        "embedded_recoverable_input_tax_per_unit": float(_q_dec(total_embedded_rec_input_tax, calc_dec)),
+        "embedded_non_recoverable_input_tax_per_unit": float(_q_dec(total_embedded_non_rec_input_tax, calc_dec)),
+        "gross_unit_rate_incl_tax": float(_q_dec(final_gross_unit_rate, calc_dec)),
+        "total_actor_margins_per_unit": float(_q_dec(total_margins, calc_dec)),
         "total_actor_margins_share_pct": ratio_to_driver["upstream_margins_share_pct"],
-        "total_project_net_cost": float(_q2(final_net_unit_rate * analysis_qty)),
-        "total_project_gross_cost": float(_q2(final_gross_unit_rate * analysis_qty)),
+        "total_project_net_cost": float(_q_dec(final_net_unit_rate * analysis_qty, cur_dec)),
+        "total_project_gross_cost": float(_q_dec(final_gross_unit_rate * analysis_qty, cur_dec)),
         "aace_class": aace_class,
         "aace_label": band["label"],
         "confidence_band_low_pct": float(band["low_pct"] * Decimal("100")),
         "confidence_band_high_pct": float(band["high_pct"] * Decimal("100")),
-        "confidence_band_low_rate": float(low_rate),
-        "confidence_band_high_rate": float(high_rate),
+        "confidence_band_low_rate": float(_q_dec(final_net_unit_rate * (Decimal("1") + band["low_pct"]), cur_dec)),
+        "confidence_band_high_rate": float(_q_dec(final_net_unit_rate * (Decimal("1") + band["high_pct"]), cur_dec)),
     }
 
     # Side-by-side Execution Method Comparison (Subcontractor vs In-House Direct Labor)
     execution_comparison: dict[str, Any] | None = None
-    if not _actor_matches_asker("Specialist Subcontractor", asker_role):
+    asker_is_sub_flag = any(m in asker_role.strip().lower() for m in _SUBCONTRACTOR_MARKERS)
+    if not asker_is_sub_flag:
         sub_exec_stages = [
             st
             for st in stage_results
             if st["stage_type"] == "site_execution"
+            and not _actor_matches_asker(st["actor"], asker_role)
             and (
                 (isinstance(st.get("margin"), dict) and float(st["margin"].get("amount_target", 0.0)) > 0.0)
                 or any(float(ad.get("amount_target", 0.0)) > 0.0 for ad in (st.get("percentage_adders") or []))
@@ -2579,12 +2861,13 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
         ]
         if sub_exec_stages:
             sub_stage_ids = [st["id"] for st in sub_exec_stages]
+            sub_stage_id_set = set(sub_stage_ids)
             sub_stage_direct_boq = sum(
                 (Decimal(str(st["stage_direct_cost"])) for st in sub_exec_stages), Decimal("0")
             )
             sub_adders_boq = sum(
                 (
-                    Decimal(str(ad["amount_target"]))
+                    Decimal(str(ad.get("amount_target_exact", ad["amount_target"])))
                     for st in sub_exec_stages
                     for ad in (st.get("percentage_adders") or [])
                 ),
@@ -2592,7 +2875,7 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             )
             sub_margin_boq = sum(
                 (
-                    Decimal(str(st["margin"]["amount_target"]))
+                    Decimal(str(st["margin"].get("amount_target_exact", st["margin"]["amount_target"])))
                     for st in sub_exec_stages
                     if isinstance(st.get("margin"), dict)
                 ),
@@ -2600,49 +2883,88 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
             )
             direct_wage_ids: list[str] = []
             direct_wages_boq = Decimal("0")
+            sub_stage_direct_wages: dict[str, Decimal] = {}
             for st in sub_exec_stages:
+                st_w = Decimal("0")
                 for c in st.get("components") or []:
                     bu = c.get("buildup")
                     bu_type = bu.get("type") if isinstance(bu, dict) else None
                     is_excluded_from_base_ins = bu_type in ("worker_allowance", "overtime_shift")
                     if c["category"] == "labor" and not is_excluded_from_base_ins and float(c["cost_target"]) > 0.0:
                         direct_wage_ids.append(c["id"])
-                        direct_wages_boq += Decimal(str(c["cost_target"]))
-            in_house_ins_boq = _q2(direct_wages_boq * direct_labor_ins_pct)
-            sub_stage_tot_boq = _q2(sub_stage_direct_boq + sub_adders_boq + sub_margin_boq)
-            in_house_stage_tot_boq = _q2(sub_stage_direct_boq + in_house_ins_boq)
-            in_house_net_boq = _q2(net_boq_rate - sub_adders_boq - sub_margin_boq + in_house_ins_boq)
-            in_house_net_work = _q2(in_house_net_boq / eng_to_boq) if eng_to_boq != Decimal("1") else in_house_net_boq
-            sub_stage_tot_work = _q2(sub_stage_tot_boq / eng_to_boq) if eng_to_boq != Decimal("1") else sub_stage_tot_boq
+                        c_val = Decimal(str(c["cost_target_exact"]))
+                        direct_wages_boq += c_val
+                        st_w += c_val
+                sub_stage_direct_wages[st["id"]] = st_w
+            in_house_ins_boq = _q_dec(direct_wages_boq * direct_labor_ins_pct, calc_dec)
+            sub_stage_tot_boq = _q_dec(sub_stage_direct_boq + sub_adders_boq + sub_margin_boq, calc_dec)
+            in_house_stage_tot_boq = _q_dec(sub_stage_direct_boq + in_house_ins_boq, calc_dec)
+
+            # Re-evaluate cumulative stage cascade (including non-recoverable taxes & downstream cumulative adders/margins)
+            in_house_running = Decimal("0")
+            for st in stage_results:
+                sid_ec = st["id"]
+                st_dir = Decimal(str(st["stage_direct_cost"]))
+                if sid_ec in sub_stage_id_set:
+                    st_ins = _q_dec(sub_stage_direct_wages.get(sid_ec, Decimal("0")) * direct_labor_ins_pct, calc_dec)
+                    st_pre_m = st_dir + st_ins
+                    st_m = Decimal("0")
+                else:
+                    st_ad_tot = Decimal("0")
+                    for ad in st.get("percentage_adders") or []:
+                        ap = Decimal(str(ad["pct"]))
+                        ab = ad["basis"]
+                        abase = st_dir if ab == "stage_direct" else (st_dir + st_ad_tot if ab == "stage_total" else in_house_running + st_dir + st_ad_tot)
+                        st_ad_tot += _q_dec(abase * ap, calc_dec)
+                    st_pre_m = st_dir + st_ad_tot
+                    st_m = Decimal("0")
+                    m_ec = st.get("margin")
+                    if isinstance(m_ec, dict) and float(m_ec.get("pct", 0.0)) > 0:
+                        mp = Decimal(str(m_ec["pct"]))
+                        mb = m_ec["basis"]
+                        mbase = st_dir if mb == "stage_direct" else (st_pre_m if mb == "stage_total" else in_house_running + st_pre_m)
+                        st_m = _q_dec(_compute_margin(mbase, mp, m_ec["mode"]), calc_dec)
+                st_nrt = Decimal("0")
+                for t_ec in st.get("taxes") or ([st["tax"]] if st.get("tax") else []):
+                    if isinstance(t_ec, dict) and (not t_ec.get("recoverable", True)) and float(t_ec.get("pct", 0.0)) > 0:
+                        tp = Decimal(str(t_ec["pct"]))
+                        tb = t_ec["basis"]
+                        tbase = st_dir if tb == "stage_direct" else (st_pre_m + st_m + st_nrt if tb == "stage_total" else in_house_running + st_pre_m + st_m + st_nrt)
+                        st_nrt += _q_dec(tbase * tp, calc_dec)
+                in_house_running += st_pre_m + st_m + st_nrt
+
+            in_house_net_boq = _q_dec(in_house_running, calc_dec)
+            in_house_net_work = _q_dec(in_house_net_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(in_house_net_boq, cur_dec)
+            sub_stage_tot_work = _q_dec(sub_stage_tot_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(sub_stage_tot_boq, cur_dec)
             in_house_stage_tot_work = (
-                _q2(in_house_stage_tot_boq / eng_to_boq) if eng_to_boq != Decimal("1") else in_house_stage_tot_boq
+                _q_dec(in_house_stage_tot_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(in_house_stage_tot_boq, cur_dec)
             )
-            delta_boq = _q2(net_boq_rate - in_house_net_boq)
-            delta_work = _q2(net_eng_rate - in_house_net_work)
+            delta_boq = _q_dec(net_boq_rate - in_house_net_boq, calc_dec)
+            delta_work = _q_dec(net_eng_rate - in_house_net_work, cur_dec)
             delta_pct = (
                 float(_q2((delta_boq / net_boq_rate) * Decimal("100"))) if net_boq_rate > 0 else 0.0
             )
             execution_comparison = {
                 "subcontractor_stage_ids": sub_stage_ids,
                 "direct_wage_component_ids": direct_wage_ids,
-                "direct_labor_wages_boq": float(_q2(direct_wages_boq)),
+                "direct_labor_wages_boq": float(_q_dec(direct_wages_boq, calc_dec)),
                 "direct_labor_wages_work": float(
-                    _q2(direct_wages_boq / eng_to_boq) if eng_to_boq != Decimal("1") else _q2(direct_wages_boq)
+                    _q_dec(direct_wages_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(direct_wages_boq, cur_dec)
                 ),
                 "direct_labor_social_insurance_pct": float(direct_labor_ins_pct),
                 "direct_labor_social_insurance_label": direct_labor_ins_label,
                 "direct_labor_social_insurance_source_url": direct_labor_ins_url,
-                "subcontractor_adders_removed_boq": float(_q2(sub_adders_boq)),
+                "subcontractor_adders_removed_boq": float(_q_dec(sub_adders_boq, calc_dec)),
                 "subcontractor_adders_removed_work": float(
-                    _q2(sub_adders_boq / eng_to_boq) if eng_to_boq != Decimal("1") else _q2(sub_adders_boq)
+                    _q_dec(sub_adders_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(sub_adders_boq, cur_dec)
                 ),
-                "subcontractor_margin_removed_boq": float(_q2(sub_margin_boq)),
+                "subcontractor_margin_removed_boq": float(_q_dec(sub_margin_boq, calc_dec)),
                 "subcontractor_margin_removed_work": float(
-                    _q2(sub_margin_boq / eng_to_boq) if eng_to_boq != Decimal("1") else _q2(sub_margin_boq)
+                    _q_dec(sub_margin_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(sub_margin_boq, cur_dec)
                 ),
                 "in_house_social_insurance_boq": float(in_house_ins_boq),
                 "in_house_social_insurance_work": float(
-                    _q2(in_house_ins_boq / eng_to_boq) if eng_to_boq != Decimal("1") else in_house_ins_boq
+                    _q_dec(in_house_ins_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(in_house_ins_boq, cur_dec)
                 ),
                 "subcontractor_stage_total_boq": float(sub_stage_tot_boq),
                 "subcontractor_stage_total_work": float(sub_stage_tot_work),
@@ -2650,13 +2972,13 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
                 "in_house_stage_total_work": float(in_house_stage_tot_work),
                 "subcontractor_net_boq": float(net_boq_rate),
                 "subcontractor_net_work": float(net_eng_rate),
-                "subcontractor_total_project": float(_q2(net_boq_rate * analysis_qty)),
+                "subcontractor_total_project": float(_q_dec(net_boq_rate * analysis_qty, cur_dec)),
                 "in_house_net_boq": float(in_house_net_boq),
                 "in_house_net_work": float(in_house_net_work),
-                "in_house_total_project": float(_q2(in_house_net_boq * analysis_qty)),
+                "in_house_total_project": float(_q_dec(in_house_net_boq * analysis_qty, cur_dec)),
                 "savings_boq": float(delta_boq),
                 "savings_work": float(delta_work),
-                "savings_total_project": float(_q2(delta_boq * analysis_qty)),
+                "savings_total_project": float(_q_dec(delta_boq * analysis_qty, cur_dec)),
                 "savings_pct": delta_pct,
             }
 
@@ -2703,6 +3025,7 @@ def _fast_net_cost(
     item_unit: str = "unit",
     eng_unit: str = "unit",
     eng_to_boq: Decimal = Decimal("1"),
+    calc_dec: int = 2,
 ) -> Decimal:
     """Zero-allocation Decimal pass returning exact Direct Cost (100% math parity with _evaluate_core)."""
     fx_cache: dict[str, Decimal] = {target_currency: Decimal("1")}
@@ -2720,6 +3043,7 @@ def _fast_net_cost(
                 or comp.get("market_quotes") is not None
                 or comp.get("price_range") is not None
                 or comp.get("basis_unit") is not None
+                or comp.get("_sensitivity_raw_unit_cost") is not None
             ):
                 rbu = resolve_component_buildup(
                     comp=comp,
@@ -2795,7 +3119,15 @@ def _fast_net_cost(
                 losses = [_d(x) for x in raw_losses]
 
             loss_mult = _compute_loss_multiplier(losses, loss_mode)
-            stage_direct_cost += _q2(effective_qty * loss_mult * unit_cost * fx_rate)
+            gross_qty = effective_qty * loss_mult
+            if inc_tax_pct > 0 and comp_tax_rec:
+                c_cost = _q_dec(
+                    (gross_qty * raw_uc * (Decimal("1") - disc_pct) * fx_rate) / (Decimal("1") + inc_tax_pct),
+                    calc_dec,
+                )
+            else:
+                c_cost = _q_dec(gross_qty * unit_cost * fx_rate, calc_dec)
+            stage_direct_cost += c_cost
 
         stage_adders_total = Decimal("0")
         for adder in stage.get("percentage_adders") or []:
@@ -2807,7 +3139,7 @@ def _fast_net_cost(
                 base_amt = stage_direct_cost + stage_adders_total
             else:
                 base_amt = running_net_cost + stage_direct_cost + stage_adders_total
-            stage_adders_total += _q2(base_amt * pct)
+            stage_adders_total += _q_dec(base_amt * pct, calc_dec)
 
         stage_pre_margin = stage_direct_cost + stage_adders_total
 
@@ -2824,83 +3156,94 @@ def _fast_net_cost(
                     mbase = stage_pre_margin
                 else:
                     mbase = running_net_cost + stage_pre_margin
-                margin_amount = _q2(_compute_margin(mbase, mpct, mmode))
+                margin_amount = _q_dec(_compute_margin(mbase, mpct, mmode), calc_dec)
 
         raw_tax = stage.get("tax")
         raw_taxes = stage.get("taxes")
-        tax_cfg = raw_tax if isinstance(raw_tax, dict) else (
-            raw_taxes[0] if isinstance(raw_taxes, list) and raw_taxes and isinstance(raw_taxes[0], dict) else None
-        )
+        tax_cfgs: list[dict[str, Any]] = []
+        if isinstance(raw_tax, dict) and raw_tax:
+            tax_cfgs = [raw_tax]
+        elif isinstance(raw_taxes, list):
+            tax_cfgs = [tx for tx in raw_taxes if isinstance(tx, dict) and tx]
         non_rec_tax = Decimal("0")
-        if tax_cfg is not None and not _b(tax_cfg.get("recoverable"), True, "tax.recoverable"):
-            tpct = _d(tax_cfg.get("pct"), default=Decimal("0"))
-            if tpct > 0:
-                tbasis = str(tax_cfg.get("basis") or "cumulative_cost").strip() or "cumulative_cost"
-                if tbasis == "stage_direct":
-                    tbase = stage_direct_cost
-                elif tbasis == "stage_total":
-                    tbase = stage_pre_margin + margin_amount
-                else:
-                    tbase = running_net_cost + stage_pre_margin + margin_amount
-                non_rec_tax = _q2(tbase * tpct)
+        for tax_cfg in tax_cfgs:
+            if not _b(tax_cfg.get("recoverable"), True, "tax.recoverable"):
+                tpct = _d(tax_cfg.get("pct"), default=Decimal("0"))
+                if tpct > 0:
+                    tbasis = str(tax_cfg.get("basis") or "cumulative_cost").strip() or "cumulative_cost"
+                    if tbasis == "stage_direct":
+                        tbase = stage_direct_cost
+                    elif tbasis == "stage_total":
+                        tbase = stage_pre_margin + margin_amount + non_rec_tax
+                    else:
+                        tbase = running_net_cost + stage_pre_margin + margin_amount + non_rec_tax
+                    non_rec_tax += _q_dec(tbase * tpct, calc_dec)
 
         running_net_cost += stage_pre_margin + margin_amount + non_rec_tax
 
-    return _q2(running_net_cost)
+    return _q_dec(running_net_cost, calc_dec)
 
 
 def _compute_stage_cascade_weights(stage_results: list[dict[str, Any]]) -> list[float]:
     """Compute exact post-cascade marginal sensitivity amplification factor for each stage."""
     n = len(stage_results)
     weights = [1.0] * n
-    downstream_cum_mult = 1.0
+    downstream_cum_mult = Decimal("1")
 
     for i in range(n - 1, -1, -1):
         st = stage_results[i]
         # Marginal sensitivity d(stage_net_addition[i]) / d(stage_direct_cost[i])
-        d_pre_margin = 1.0
-        cum_factor = 1.0
+        d_pre_margin = Decimal("1")
+        cum_factor = Decimal("1")
         for ad in st.get("percentage_adders") or []:
-            apct = float(ad.get("pct", 0.0))
+            apct = Decimal(str(ad.get("pct", 0.0)))
             abasis = ad.get("basis", "stage_direct")
             if abasis == "stage_direct":
                 d_pre_margin += apct
             elif abasis == "stage_total":
-                d_pre_margin *= 1.0 + apct
+                d_pre_margin *= Decimal("1") + apct
             else:
-                d_pre_margin *= 1.0 + apct
-                cum_factor *= 1.0 + apct
+                d_pre_margin *= Decimal("1") + apct
+                cum_factor *= Decimal("1") + apct
 
         m = st.get("margin")
         d_post_margin = d_pre_margin
-        if isinstance(m, dict) and float(m.get("pct", 0.0)) > 0:
-            mpct = float(m["pct"])
+        if isinstance(m, dict) and Decimal(str(m.get("pct", 0.0))) > 0:
+            mpct = Decimal(str(m["pct"]))
             mmode = m.get("mode", "markup")
-            m_gain = mpct if mmode == "markup" else (1.0 / (1.0 - mpct) - 1.0)
+            denom = Decimal("1") - mpct
+            if mmode == "markup":
+                m_gain = mpct
+            elif denom > Decimal("1e-12"):
+                m_gain = (Decimal("1") / denom) - Decimal("1")
+            else:
+                m_gain = Decimal("1e12")
             mbasis = m.get("basis", "cumulative_cost")
             if mbasis == "stage_direct":
                 d_post_margin = d_pre_margin + m_gain
             elif mbasis == "stage_total":
-                d_post_margin = d_pre_margin * (1.0 + m_gain)
+                d_post_margin = d_pre_margin * (Decimal("1") + m_gain)
             else:
-                d_post_margin = d_pre_margin * (1.0 + m_gain)
-                cum_factor *= 1.0 + m_gain
+                d_post_margin = d_pre_margin * (Decimal("1") + m_gain)
+                cum_factor *= Decimal("1") + m_gain
 
-        t = st.get("tax")
         d_stage_net = d_post_margin
-        if isinstance(t, dict) and (not t.get("recoverable", True)) and float(t.get("pct", 0.0)) > 0:
-            tpct = float(t["pct"])
-            tbasis = t.get("basis", "cumulative_cost")
-            if tbasis == "stage_direct":
-                d_stage_net = d_post_margin + tpct
-            elif tbasis == "stage_total":
-                d_stage_net = d_post_margin * (1.0 + tpct)
-            else:
-                d_stage_net = d_post_margin * (1.0 + tpct)
-                cum_factor *= 1.0 + tpct
+        st_taxes = st.get("taxes") if isinstance(st.get("taxes"), list) else ([st["tax"]] if st.get("tax") else [])
+        for t in st_taxes:
+            if isinstance(t, dict) and (not t.get("recoverable", True)) and Decimal(str(t.get("pct", 0.0))) > 0:
+                tpct = Decimal(str(t["pct"]))
+                tbasis = t.get("basis", "cumulative_cost")
+                if tbasis == "stage_direct":
+                    d_stage_net = d_stage_net + tpct
+                elif tbasis == "stage_total":
+                    d_stage_net = d_stage_net * (Decimal("1") + tpct)
+                else:
+                    d_stage_net = d_stage_net * (Decimal("1") + tpct)
+                    cum_factor *= Decimal("1") + tpct
 
-        weights[i] = d_stage_net * downstream_cum_mult
-        downstream_cum_mult *= cum_factor
+        w_dec = d_stage_net * downstream_cum_mult
+        weights[i] = float(min(w_dec, MAX_DECIMAL_MAGNITUDE))
+        downstream_cum_mult = min(downstream_cum_mult * cum_factor, MAX_DECIMAL_MAGNITUDE)
 
     return weights
 
@@ -2918,12 +3261,15 @@ def _run_sensitivity(
 
     drivers: list[dict[str, Any]] = []
     fx_rates = data.get("fx_rates") or {}
-    target_cur = (str(data["project"].get("target_currency") or "USD").strip() or "USD").upper()
-    analysis_qty = _d(data["project"].get("analysis_quantity"), default=Decimal("1"))
+    proj = base_result["project"]
+    target_cur = (str(proj.get("target_currency") or "USD").strip() or "USD").upper()
+    cur_dec = int(proj.get("currency_decimals", get_currency_decimals(target_cur)))
+    calc_dec = int(proj.get("calc_decimals", cur_dec))
+    analysis_qty = _d(proj.get("analysis_quantity_exact", proj.get("analysis_quantity")), default=Decimal("1"))
     default_loss_mode = str(data.get("loss_mode") or "compounding").strip() or "compounding"
-    item_unit = str(base_result["project"].get("item_unit") or "unit")
-    eng_unit = str(base_result["project"].get("engineering_unit") or item_unit)
-    eng_to_boq = _d(base_result["project"].get("engineering_to_boq_factor"), default=Decimal("1"))
+    item_unit = str(proj.get("item_unit") or "unit")
+    eng_unit = str(proj.get("engineering_unit") or item_unit)
+    eng_to_boq = _d(proj.get("engineering_to_boq_factor_exact", proj.get("engineering_to_boq_factor")), default=Decimal("1"))
 
     for cur in sorted(fx_rates.keys()):
         if cur.strip().upper() == target_cur:
@@ -2935,22 +3281,28 @@ def _run_sensitivity(
         impacts: dict[str, float] = {}
         try:
             for label, mult in (("minus_10", Decimal("0.90")), ("plus_10", Decimal("1.10")), ("plus_20", Decimal("1.20"))):
-                new_str = str(base_dec * mult)
+                scaled_fx = base_dec * mult
+                if abs(scaled_fx) > MAX_DECIMAL_MAGNITUDE:
+                    impacts = {}
+                    break
+                new_str = str(scaled_fx)
                 if is_dict:
                     orig_entry["rate"] = new_str
                 else:
                     fx_rates[cur] = new_str
                 new_rate = _fast_net_cost(
-                    ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq
+                    ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq, calc_dec
                 )
-                impacts[label] = float(_q2(new_rate - base_net_rate))
+                impacts[label] = float(_q_dec(new_rate - base_net_rate, calc_dec))
+        except ValidationError:
+            impacts = {}
         finally:
             if is_dict:
                 orig_entry["rate"] = orig_val
             else:
                 fx_rates[cur] = orig_val
 
-        if impacts["plus_10"] != 0 or impacts["minus_10"] != 0:
+        if impacts and (impacts.get("plus_10", 0) != 0 or impacts.get("minus_10", 0) != 0):
             drivers.append(
                 {
                     "driver": f"FX Rate ({cur.strip().upper()} -> {target_cur})",
@@ -2976,7 +3328,10 @@ def _run_sensitivity(
 
     ranked_comps.sort(key=lambda item: item[0], reverse=True)
     for _, comp_dict, comp_res, label in ranked_comps[:max_component_candidates]:
-        if comp_dict.get("unit_cost") is not None:
+        has_buildup = isinstance(comp_dict.get("buildup"), dict)
+        if has_buildup:
+            uc_key = "_sensitivity_raw_unit_cost"
+        elif comp_dict.get("unit_cost") is not None:
             uc_key = "unit_cost"
         elif "unit_price" in comp_dict:
             uc_key = "unit_price"
@@ -2988,18 +3343,24 @@ def _run_sensitivity(
         impacts = {}
         try:
             for key, mult in (("minus_10", Decimal("0.90")), ("plus_10", Decimal("1.10")), ("plus_20", Decimal("1.20"))):
-                comp_dict[uc_key] = str(base_uc * mult)
+                scaled_uc = base_uc * mult
+                if abs(scaled_uc) > MAX_DECIMAL_MAGNITUDE:
+                    impacts = {}
+                    break
+                comp_dict[uc_key] = str(scaled_uc)
                 new_rate = _fast_net_cost(
-                    ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq
+                    ordered_stages, analysis_qty, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq, calc_dec
                 )
-                impacts[key] = float(_q2(new_rate - base_net_rate))
+                impacts[key] = float(_q_dec(new_rate - base_net_rate, calc_dec))
+        except ValidationError:
+            impacts = {}
         finally:
             if has_uc:
                 comp_dict[uc_key] = orig_uc
             else:
                 comp_dict.pop(uc_key, None)
 
-        if impacts["plus_10"] != 0 or impacts["minus_10"] != 0:
+        if impacts and (impacts.get("plus_10", 0) != 0 or impacts.get("minus_10", 0) != 0):
             drivers.append(
                 {
                     "driver": label,
@@ -3025,20 +3386,29 @@ def _compute_quantity_breakpoints(
     proj = base_result["project"]
     analysis_qty = _d(proj.get("analysis_quantity_exact", proj.get("analysis_quantity")), default=Decimal("1"))
     target_cur = str(proj.get("target_currency") or "USD").strip().upper() or "USD"
+    cur_dec = int(proj.get("currency_decimals", get_currency_decimals(target_cur)))
+    calc_dec = int(proj.get("calc_decimals", cur_dec))
     item_unit = str(proj.get("item_unit") or "unit")
     eng_unit = str(proj.get("engineering_unit") or item_unit)
-    eng_to_boq = _d(proj.get("engineering_to_boq_factor"), default=Decimal("1"))
+    eng_to_boq = _d(proj.get("engineering_to_boq_factor_exact", proj.get("engineering_to_boq_factor")), default=Decimal("1"))
     default_loss_mode = str(data.get("loss_mode") or "compounding").strip() or "compounding"
     fx_rates = data.get("fx_rates") or {}
 
     base_lump_sum_boq = Decimal("0")
+    has_any_positive_lump_sum = False
     for st in base_result.get("stages") or []:
         for c in st.get("components") or []:
-            if c.get("cost_basis") == "lump_sum_amortized" and float(c.get("cost_target", 0.0)) > 0.0:
-                base_lump_sum_boq += Decimal(str(c["cost_target"]))
+            if c.get("cost_basis") == "lump_sum_amortized":
+                c_exact = Decimal(str(c.get("cost_target_exact", c.get("cost_target", 0.0))))
+                if c_exact > 0:
+                    base_lump_sum_boq += c_exact
+                    has_any_positive_lump_sum = True
+                elif float(c.get("raw_quantity_input", 0.0)) > 0 and float(c.get("unit_cost_native", 0.0)) > 0:
+                    has_any_positive_lump_sum = True
 
     points: list[dict[str, Any]] = []
     rate_25: Decimal | None = None
+    base_work_rate = _q_dec(base_net_rate / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(base_net_rate, cur_dec)
     for mult_str, label_ar, label_en in (
         ("0.25", "كمية صغيرة (25%)", "Small Batch (25%)"),
         ("1.00", "الكمية المعتمدة (100%)", "Baseline Quantity (100%)"),
@@ -3052,30 +3422,30 @@ def _compute_quantity_breakpoints(
             net_boq = base_net_rate
         else:
             net_boq = _fast_net_cost(
-                ordered_stages, q_val, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq
+                ordered_stages, q_val, target_cur, fx_rates, default_loss_mode, item_unit, eng_unit, eng_to_boq, calc_dec
             )
         if mult_d == Decimal("0.25"):
             rate_25 = net_boq
-        net_work = _q2(net_boq / eng_to_boq) if eng_to_boq != Decimal("1") else net_boq
-        delta_boq = _q2(net_boq - base_net_rate)
-        delta_work = _q2(net_work - (_q2(base_net_rate / eng_to_boq) if eng_to_boq != Decimal("1") else base_net_rate))
+        net_work = _q_dec(net_boq / eng_to_boq, cur_dec) if eng_to_boq != Decimal("1") else _q_dec(net_boq, cur_dec)
+        delta_boq = _q_dec(net_boq - base_net_rate, calc_dec)
+        delta_work = _q_dec(net_work - base_work_rate, cur_dec)
         delta_pct = float(_q2((delta_boq / base_net_rate) * Decimal("100"))) if base_net_rate > 0 else 0.0
         inv_delta_d = (Decimal("1") / mult_d) - Decimal("1")
         pt_cascade = 1.0
         if base_lump_sum_boq > 0 and inv_delta_d != 0:
             raw_cf = (net_boq - base_net_rate) / (base_lump_sum_boq * inv_delta_d)
-            if raw_cf > 0:
+            if raw_cf >= 0:
                 pt_cascade = float(raw_cf.quantize(Decimal("0.00000001"), rounding=ROUND_HALF_UP))
         points.append(
             {
                 "multiplier": float(mult_d),
                 "label_ar": label_ar,
                 "label_en": label_en,
-                "quantity_boq": float(_q2(q_val)),
-                "quantity_work": float(_q2(q_val * eng_to_boq)),
-                "net_boq": float(_q2(net_boq)),
+                "quantity_boq": float(_q4(q_val)),
+                "quantity_work": float(_q4(q_val * eng_to_boq)),
+                "net_boq": float(_q_dec(net_boq, calc_dec)),
                 "net_work": float(net_work),
-                "total_project_cost": float(_q2(_q2(net_boq) * _q2(q_val))),
+                "total_project_cost": float(_q_dec(net_boq * q_val, cur_dec)),
                 "delta_boq": float(delta_boq),
                 "delta_work": float(delta_work),
                 "delta_pct": delta_pct,
@@ -3090,8 +3460,8 @@ def _compute_quantity_breakpoints(
             fixed_cascade_factor = float((eff_fixed_boq / base_lump_sum_boq).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP))
 
     return {
-        "has_fixed_costs": bool(base_lump_sum_boq > 0),
-        "base_fixed_boq": float(_q2(base_lump_sum_boq)),
+        "has_fixed_costs": bool(has_any_positive_lump_sum),
+        "base_fixed_boq": float(_q_dec(base_lump_sum_boq, calc_dec)),
         "fixed_cascade_factor": fixed_cascade_factor,
         "points": points,
     }
@@ -3105,7 +3475,7 @@ def analyze_cost_graph(data: dict[str, Any], include_sensitivity: bool = True) -
     ordered_stages = _topological_sort_stages(raw_stages)  # type: ignore[arg-type]
 
     result = _evaluate_core(data, _pre_sorted_stages=ordered_stages)
-    base_net = Decimal(str(result["summary"]["net_unit_rate_ex_recoverable_tax"]))
+    base_net = Decimal(str(result["summary"].get("net_unit_rate_exact", result["summary"]["net_unit_rate_ex_recoverable_tax"])))
     result["quantity_breakpoints"] = _compute_quantity_breakpoints(data, ordered_stages, result, base_net)
     result["sensitivity"] = (
         _run_sensitivity(data, ordered_stages, result, base_net) if include_sensitivity else []
@@ -3116,6 +3486,6 @@ def analyze_cost_graph(data: dict[str, Any], include_sensitivity: bool = True) -
 def load_and_analyze(json_path: str | Path, include_sensitivity: bool = True) -> dict[str, Any]:
     """Load a Cost Graph JSON file from disk and evaluate it."""
     path = Path(json_path)
-    with path.open("r", encoding="utf-8") as fh:
+    with path.open("r", encoding="utf-8-sig") as fh:
         data = json.load(fh)
     return analyze_cost_graph(data, include_sensitivity=include_sensitivity)

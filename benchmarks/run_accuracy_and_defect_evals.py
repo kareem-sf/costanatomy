@@ -193,6 +193,11 @@ class _ExcelFormulaEvaluator:
                             else ((lv >= rv) if op == ">=" else ((lv < rv) if op == "<" else (lv > rv)))
                         )
                 return str(c_norm).lower() == crit.lower()
+            if isinstance(crit, (int, float)) and not isinstance(crit, bool):
+                try:
+                    return abs(float(c_norm) - float(crit)) <= 1e-12
+                except (TypeError, ValueError):
+                    return False
             return c_norm == crit
 
         def parse_arg_or_range(preserve_any: bool = False) -> Any:

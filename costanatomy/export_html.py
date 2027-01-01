@@ -38,13 +38,13 @@ from ._attribution import (
     WEBSITE_HOST,
     WEBSITE_URL,
 )
-from ._buildup import AR_CURRENCY_LABELS, PILLAR_DEFS, _UNIT_MAP_AR, _UNIT_MAP_EN
+from ._buildup import AR_CURRENCY_LABELS, CURRENCY_DECIMALS, PILLAR_DEFS, _UNIT_MAP_AR, _UNIT_MAP_EN
 from .engine import AACE_BANDS
 
 
 def _safe_embed_json(obj: Any) -> str:
     return (
-        json.dumps(obj, ensure_ascii=False)
+        json.dumps(obj, ensure_ascii=False, allow_nan=False)
         .replace("\u2014", "-")
         .replace("<", "\\u003c")
         .replace(">", "\\u003e")
@@ -71,6 +71,7 @@ _AACE_BANDS_JS = _safe_embed_json(
     }
 )
 _AR_CURRENCIES_JS = _safe_embed_json(AR_CURRENCY_LABELS)
+_CURRENCY_DECIMALS_JS = _safe_embed_json(CURRENCY_DECIMALS)
 _UNIT_MAP_AR_JS = _safe_embed_json(_UNIT_MAP_AR)
 _UNIT_MAP_EN_JS = _safe_embed_json(_UNIT_MAP_EN)
 
@@ -215,7 +216,12 @@ _IC_CHEV = (
 
 
 def _clean_text(val: Any) -> str:
-    return html.escape(str("" if val is None else val).replace("\u2014", "-"))
+    return html.escape(
+        str("" if val is None else val)
+        .replace("\u2014", "-")
+        .replace("\u2028", " ")
+        .replace("\u2029", " ")
+    )
 
 
 def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
@@ -243,6 +249,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;"/>
 <meta name="color-scheme" content="dark light"/>
 <meta name="author" content="{author_clean}"/>
 <meta name="generator" content="{generator_clean}"/>
@@ -271,7 +278,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     --success-ink: #15803D;
     --success-soft: rgba(16, 185, 129, 0.10);
     --warning: #C45C3A;
-    --cobalt: #1248B8;
+    --warm-amber: #A94A10;
     --hairline: rgba(28, 25, 23, 0.09);
     --hairline-soft: rgba(28, 25, 23, 0.06);
     --hairline-input: rgba(28, 25, 23, 0.14);
@@ -321,7 +328,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     --success-ink: #22C55E;
     --success-soft: rgba(34, 197, 94, 0.12);
     --warning: #D97757;
-    --cobalt: #7CA6D4;
+    --warm-amber: #E59A5E;
     --hairline: rgba(255, 255, 255, 0.08);
     --hairline-soft: rgba(255, 255, 255, 0.06);
     --hairline-input: rgba(255, 255, 255, 0.11);
@@ -640,6 +647,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     font-size: 13px;
     line-height: 1.6;
     color: var(--fg-muted);
+    text-align: start;
   }}
 
   /* Open Hairline 4-KPI Strip */
@@ -970,7 +978,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
   .svg-ink {{ color: var(--fg); }}
   .svg-muted {{ color: var(--fg-muted); }}
   .svg-accent {{ color: var(--accent); }}
-  .svg-cobalt {{ color: var(--cobalt); }}
+  .svg-amber {{ color: var(--warm-amber); }}
   .svg-success {{ color: var(--success-ink); }}
   .svg-hit {{
     cursor: pointer;
@@ -1666,6 +1674,34 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     .scale-grid {{
       grid-template-columns: 1fr;
     }}
+    .stage-toolbar {{
+      padding: 10px 12px;
+      gap: 8px;
+    }}
+    .stage-body {{
+      padding: 14px 12px;
+      gap: 16px;
+    }}
+    [data-slot="segmented-control"] {{
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }}
+    .seg-btn {{
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }}
+    .seg-btn.sm {{
+      padding: 4px 9px;
+      font-size: 11px;
+    }}
+    .sens-cell {{
+      padding: 8px 6px;
+    }}
+    .inspector-total {{
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }}
   }}
 
   /* Spotless Light Paper Print Stylesheet */
@@ -1707,20 +1743,85 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
       font-size: 11px;
     }}
     #site-header, .no-print {{ display: none !important; }}
+    .peel-note:not(.active) {{ display: none !important; }}
+    .pillar-cell-name {{
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+    }}
+    details.ca-accordion > summary .acc-chev,
+    details.sub-drawer > summary .acc-chev {{ display: none !important; }}
     main {{ padding: 0 !important; }}
     .stage-bezel {{ padding: 0 !important; background: transparent !important; box-shadow: none !important; }}
     .stage-card {{ border: 1px solid #E7E2DA !important; box-shadow: none !important; }}
+    .stage-body {{
+      display: block !important;
+      padding: 16px !important;
+    }}
+    .diagram-well {{
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      margin-bottom: 14px !important;
+    }}
+    .donut-col {{
+      position: static !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      margin: 10px 0 18px !important;
+      clear: both !important;
+    }}
+    .inspector-col {{
+      display: flex !important;
+      flex-direction: column !important;
+      margin-top: 8px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }}
+    .table-wrap {{
+      overflow: visible !important;
+      padding-bottom: 4px !important;
+    }}
+    table {{
+      width: 100% !important;
+      table-layout: auto !important;
+      font-size: 9.5px !important;
+    }}
+    th, td {{
+      padding: 5px 5px !important;
+    }}
+    th {{
+      white-space: normal !important;
+      font-size: 9.5px !important;
+      line-height: 1.25 !important;
+    }}
+    .range-pill {{
+      white-space: normal !important;
+      padding: 1px 5px !important;
+      font-size: 9px !important;
+    }}
     .eq-scroll {{ max-height: none !important; overflow: visible !important; }}
     input.num-in {{
       border: none !important;
       background: transparent !important;
       padding: 0 !important;
       height: auto !important;
-      width: 7ch !important;
-      text-align: start !important;
+      field-sizing: content;
+      width: auto !important;
+      min-width: 3ch !important;
+      max-width: 100% !important;
+      font-size: 9.5px !important;
+      text-align: end !important;
       color: #1C1917 !important;
     }}
-    tr, section, .step-row {{ break-inside: avoid; page-break-inside: avoid; }}
+    input.num-in.xs {{
+      min-width: 2.5ch !important;
+      max-width: 6ch !important;
+    }}
+    tr, .step-row {{ break-inside: avoid; page-break-inside: avoid; }}
     footer {{ padding: 12px 0 0; border-top: 1px solid #E7E2DA; }}
   }}
 
@@ -1973,8 +2074,8 @@ const I18N = {{
     lotLbl: 'مقطوعية موزعة على الكمية',
     sec2Title: 'معادلات الحساب المتسلسلة (فرق 0.00)',
     gaugeTitle: 'النطاق السوقي وبوابة التدقيق',
-    auditPassBadge: 'AUDIT PASS',
-    auditReviewBadge: 'AUDIT REVIEW',
+    auditPassBadge: 'اجتاز التدقيق',
+    auditReviewBadge: 'يتطلب مراجعة',
     auditChecksToggle: 'فحوصات التدقيق الهندسي',
     sensTitle: 'حساسية أسعار الخامات (-10% / +10% / +20%)',
     sensAllToggle: 'عرض جميع محركات الحساسية',
@@ -2095,11 +2196,29 @@ const I18N = {{
 }};
 
 const DEC_SCALE = 10n ** 24n;
-const CENTS_DIV = 10n ** 22n;
-const HALF_CENT = CENTS_DIV / 2n;
-const MAX_ULP_NUDGE = CENTS_DIV / 1000n;
-
+const CURRENCY_DECIMALS = {_CURRENCY_DECIMALS_JS};
 const AACE_BANDS = {_AACE_BANDS_JS};
+
+function getCurDec(proj) {{
+  if (proj && proj.currency_decimals != null && Number.isFinite(Number(proj.currency_decimals))) {{
+    return Math.max(0, Math.min(4, Math.trunc(Number(proj.currency_decimals))));
+  }}
+  const code = String((proj && proj.target_currency) || '').trim().toUpperCase();
+  return CURRENCY_DECIMALS[code] != null ? CURRENCY_DECIMALS[code] : 2;
+}}
+
+function getCalcDec(proj) {{
+  if (proj && proj.calc_decimals != null && Number.isFinite(Number(proj.calc_decimals))) {{
+    return Math.max(0, Math.min(6, Math.trunc(Number(proj.calc_decimals))));
+  }}
+  return getCurDec(proj);
+}}
+
+function safeHttpUrl(raw) {{
+  const s = String(raw == null ? '' : raw).trim();
+  if (!/^https:\\/\\/[^\\s"'<>`\\x00-\\x1f\\x7f]+$/i.test(s)) return '';
+  return s;
+}}
 
 function escHtml(str) {{
   return String(str == null ? '' : str)
@@ -2167,25 +2286,39 @@ function divScaled(numVal, denVal) {{
   return sign * ((absN * DEC_SCALE + absD / 2n) / absD);
 }}
 
-function round2Scaled(sc) {{
+function roundDecScaled(sc, dec) {{
   if (sc === 0n) return 0n;
+  const d = Math.max(0, Math.min(12, Math.trunc(Number(dec != null ? dec : 2))));
+  const div = 10n ** BigInt(24 - d);
+  const half = div / 2n;
   const sign = sc < 0n ? -1n : 1n;
   const abs = sc < 0n ? -sc : sc;
-  let nudge = abs >> 50n;
-  if (nudge > MAX_ULP_NUDGE) nudge = MAX_ULP_NUDGE;
-  const cents = (abs + nudge + HALF_CENT) / CENTS_DIV;
-  return sign * cents * CENTS_DIV;
+  const units = (abs + half) / div;
+  return sign * units * div;
 }}
 
-function scaledToNum2(sc) {{
-  const cents = round2Scaled(sc) / CENTS_DIV;
-  return Number(cents) / 100;
+function scaledToNumDec(sc, dec) {{
+  const d = Math.max(0, Math.min(12, Math.trunc(Number(dec != null ? dec : 2))));
+  const div = 10n ** BigInt(24 - d);
+  const units = roundDecScaled(sc, d) / div;
+  return Number(units) / (10 ** d);
 }}
 
-function round2(val) {{
-  if (typeof val === 'bigint') return scaledToNum2(val);
+function round2Scaled(sc, dec) {{
+  const d = dec != null ? dec : getCalcDec(typeof state !== 'undefined' ? state.project : null);
+  return roundDecScaled(sc, d);
+}}
+
+function scaledToNum2(sc, dec) {{
+  const d = dec != null ? dec : getCalcDec(typeof state !== 'undefined' ? state.project : null);
+  return scaledToNumDec(sc, d);
+}}
+
+function round2(val, dec) {{
+  const d = dec != null ? dec : getCalcDec(typeof state !== 'undefined' ? state.project : null);
+  if (typeof val === 'bigint') return scaledToNumDec(val, d);
   if (typeof val === 'number' && (!Number.isFinite(val) || val === 0)) return 0;
-  return scaledToNum2(toScaled(val));
+  return scaledToNumDec(toScaled(val), d);
 }}
 
 function scaledToDecStr(sc) {{
@@ -2266,14 +2399,22 @@ function fmtRateUnit(cur, u, lang) {{
 
 function fmtInputRate(n) {{
   const v = Number(n || 0);
-  if (!Number.isFinite(v)) return '0';
-  const r2 = Math.round(v * 100) / 100;
-  if (Math.abs(v - r2) < 5e-3) return String(Number(r2.toFixed(2)));
-  return String(Number(v.toFixed(4)));
+  if (!Number.isFinite(v) || v === 0) return '0';
+  const curDec = getCurDec(typeof state !== 'undefined' ? state.project : null);
+  const factor = 10 ** curDec;
+  const rCur = Math.round(v * factor) / factor;
+  if (Math.abs(v - rCur) < 5e-5) {{
+    return curDec === 0 ? String(Math.round(rCur)) : rCur.toFixed(curDec).replace(/\\.?0+$/, '');
+  }}
+  const digs = Math.abs(v) < 0.01 ? 6 : 4;
+  return v.toFixed(digs).replace(/\\.?0+$/, '');
 }}
 
-function fmt(n) {{
-  return Number(n || 0).toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+function fmt(n, decOverride) {{
+  const d = decOverride != null ? decOverride : getCurDec(typeof state !== 'undefined' ? state.project : null);
+  const v = Number(n || 0);
+  const safe = Number.isFinite(v) ? v : 0;
+  return safe.toLocaleString('en-US', {{ minimumFractionDigits: d, maximumFractionDigits: d }});
 }}
 
 function fmtFlex(n) {{
@@ -2318,14 +2459,23 @@ function classifyAaceScaled(confTotalsSc, totalNetSc) {{
 }}
 
 function syncComponentFromBuildup(c, proj) {{
-  const engFactor = Number(proj.engineering_to_boq_factor || 1);
-  const baseQty = proj.analysis_quantity_exact != null ? proj.analysis_quantity_exact : (proj.analysis_quantity || 1);
-  const liveQty = proj._live_qty != null ? proj._live_qty : baseQty;
+  const engFactor = Number(proj.engineering_to_boq_factor_exact != null ? proj.engineering_to_boq_factor_exact : (proj.engineering_to_boq_factor || 1));
+  const baseQty = Number(proj.analysis_quantity_exact != null ? proj.analysis_quantity_exact : (proj.analysis_quantity || 1));
   const conv = Number(c.conversion_multiplier != null ? c.conversion_multiplier : 1);
-  const disc = Number(c.commercial_discount_pct || 0);
-  const incTax = Number(c.includes_tax_pct || 0);
-  const recStrip = (c.tax_recoverable !== false) ? incTax : 0;
+  const discSc = toScaled(c.commercial_discount_pct || 0);
+  const incTaxSc = toScaled(c.includes_tax_pct || 0);
+  const recStripSc = (c.tax_recoverable !== false) ? incTaxSc : 0n;
   const bu = c.buildup;
+  const _effUcFromRaw = (rawVal) => {{
+    const numSc = mulScaled(rawVal, DEC_SCALE - discSc);
+    return Number(scaledToDecStr(divScaled(numSc, DEC_SCALE + recStripSc)));
+  }};
+  const _clearExact = () => {{
+    c._edited = true;
+    c.net_qty_per_unit_exact = null;
+    c.unit_cost_native_exact = null;
+    c.raw_unit_cost_exact = null;
+  }};
 
   if (bu && bu.type === 'crew_productivity') {{
     let dailySum = 0;
@@ -2335,8 +2485,8 @@ function syncComponentFromBuildup(c, proj) {{
       dailySum += m.line_daily_cost;
     }});
     bu.crew_daily_mean = Math.round(dailySum * 10000) / 10000;
-    c.unit_cost_native = (bu.crew_daily_mean * (1 - disc)) / (1 + recStrip);
-    if (bu.site_hours) {{
+    c.unit_cost_native = _effUcFromRaw(bu.crew_daily_mean);
+    if (bu.site_hours && !bu.site_factor_explicit) {{
       const pH = Number(bu.site_hours.paid_shift_hours || 8);
       const nH = Number(bu.site_hours.net_productive_hours || 8);
       bu.site_factor_exact = nH > 0 ? q12Div(pH, nH) : 1;
@@ -2348,7 +2498,8 @@ function syncComponentFromBuildup(c, proj) {{
     const boqRaw = (c.cost_basis === 'per_unit' && c.basis_unit === 'engineering') ? (qPerOut * engFactor) : qPerOut;
     c.raw_quantity_input = boqRaw;
     c.eng_raw_quantity_input = c.basis_unit === 'engineering' ? qPerOut : (qPerOut / engFactor);
-    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / liveQty)) * conv;
+    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / baseQty)) * conv;
+    _clearExact();
   }} else if (bu && bu.type === 'equipment_productivity') {{
     const eqCnt = Number(bu.equipment_count || 1);
     const rental = Number(bu.daily_rental_mean || 0);
@@ -2357,26 +2508,28 @@ function syncComponentFromBuildup(c, proj) {{
     }}
     const fuelOp = Number(bu.daily_fuel_cost || 0) + Number(bu.daily_operator_cost || 0);
     bu.plant_daily_cost = Math.round(eqCnt * (rental + fuelOp) * 10000) / 10000;
-    c.unit_cost_native = (bu.plant_daily_cost * (1 - disc)) / (1 + recStrip);
-    const sf = Number(bu.site_factor || 1);
+    c.unit_cost_native = _effUcFromRaw(bu.plant_daily_cost);
+    const sf = bu.site_factor_exact != null ? Number(bu.site_factor_exact) : Number(bu.site_factor || 1);
     const dOut = Number(bu.daily_output || 1);
     const qPerOut = dOut > 0 ? q12Div(sf, dOut) : 0;
     const boqRaw = (c.cost_basis === 'per_unit' && c.basis_unit === 'engineering') ? (qPerOut * engFactor) : qPerOut;
     c.raw_quantity_input = boqRaw;
     c.eng_raw_quantity_input = c.basis_unit === 'engineering' ? qPerOut : (qPerOut / engFactor);
-    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / liveQty)) * conv;
+    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / baseQty)) * conv;
+    _clearExact();
   }} else if (bu && bu.type === 'freight_trip') {{
     const matQf = Number(bu.material_qty_per_output || 0);
     const capF = Number(bu.payload_capacity || 1);
     const tripC = Number(bu.trip_cost_mean || 0);
     const unloadC = Number(bu.unloading_cost_per_trip || 0);
     bu.total_trip_cost = Math.round((tripC + unloadC) * 10000) / 10000;
-    c.unit_cost_native = (bu.total_trip_cost * (1 - disc)) / (1 + recStrip);
+    c.unit_cost_native = _effUcFromRaw(bu.total_trip_cost);
     const qPerOut = capF > 0 ? q12Div(matQf, capF) : 0;
     const boqRaw = (c.cost_basis === 'per_unit' && c.basis_unit === 'engineering') ? (qPerOut * engFactor) : qPerOut;
     c.raw_quantity_input = boqRaw;
     c.eng_raw_quantity_input = c.basis_unit === 'engineering' ? qPerOut : (qPerOut / engFactor);
-    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / liveQty)) * conv;
+    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / baseQty)) * conv;
+    _clearExact();
   }} else if (bu && bu.type === 'worker_allowance') {{
     const pCost = Number(bu.period_cost_mean || 0);
     const exCost = Number(bu.extra_period_cost || 0);
@@ -2384,13 +2537,14 @@ function syncComponentFromBuildup(c, proj) {{
     const dp = Number(bu.days_per_period || 1);
     bu.total_period_cost = Math.round((pCost + exCost) * 10000) / 10000;
     bu.worker_day_cost = (ws * dp) > 0 ? Math.round((bu.total_period_cost / (ws * dp)) * 10000) / 10000 : 0;
-    c.unit_cost_native = (bu.total_period_cost * (1 - disc)) / (1 + recStrip);
+    c.unit_cost_native = _effUcFromRaw(bu.total_period_cost);
     const pmd = Number(bu.paid_man_days_exact != null ? bu.paid_man_days_exact : (bu.paid_man_days || 0));
     const qPerOut = (ws * dp) > 0 ? q12Div(pmd, ws * dp) : 0;
     const boqRaw = (c.cost_basis === 'per_unit' && c.basis_unit === 'engineering') ? (qPerOut * engFactor) : qPerOut;
     c.raw_quantity_input = boqRaw;
     c.eng_raw_quantity_input = c.basis_unit === 'engineering' ? qPerOut : (qPerOut / engFactor);
-    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / liveQty)) * conv;
+    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / baseQty)) * conv;
+    _clearExact();
   }} else if (bu && bu.type === 'overtime_shift') {{
     const wage = Number(bu.crew_daily_wage_mean || 0);
     const stdH = Number(bu.standard_shift_hours || 8);
@@ -2402,12 +2556,13 @@ function syncComponentFromBuildup(c, proj) {{
     const dOut = Number(bu.daily_output || 1);
     const rawShift = stdH > 0 ? (occ * (((wage / stdH) * otH * otM) + (hc * meal))) : 0;
     bu.per_shift_ot_cost = Math.round(rawShift * 10000) / 10000;
-    c.unit_cost_native = (bu.per_shift_ot_cost * (1 - disc)) / (1 + recStrip);
+    c.unit_cost_native = _effUcFromRaw(bu.per_shift_ot_cost);
     const qPerOut = dOut > 0 ? q12Div(1, dOut) : 0;
     const boqRaw = (c.cost_basis === 'per_unit' && c.basis_unit === 'engineering') ? (qPerOut * engFactor) : qPerOut;
     c.raw_quantity_input = boqRaw;
     c.eng_raw_quantity_input = c.basis_unit === 'engineering' ? qPerOut : (qPerOut / engFactor);
-    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / liveQty)) * conv;
+    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / baseQty)) * conv;
+    _clearExact();
   }} else if (bu && bu.type === 'reuses') {{
     const matQ = Number(bu.material_qty_per_use || 0);
     const reusesN = Number(bu.reuses_count || 1);
@@ -2415,13 +2570,18 @@ function syncComponentFromBuildup(c, proj) {{
     const boqRaw = (c.cost_basis === 'per_unit' && c.basis_unit === 'engineering') ? (qPerOut * engFactor) : qPerOut;
     c.raw_quantity_input = boqRaw;
     c.eng_raw_quantity_input = c.basis_unit === 'engineering' ? qPerOut : (qPerOut / engFactor);
-    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / liveQty)) * conv;
+    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / baseQty)) * conv;
+    c._edited = true;
+    c.net_qty_per_unit_exact = null;
   }} else if (c._qty_edited) {{
     const workQ = Number(c._work_qty || 0);
-    const boqRaw = (c.cost_basis === 'per_unit' && c.basis_unit === 'engineering') ? (workQ * engFactor) : workQ;
+    const hasConvLocal = Math.abs(engFactor - 1) > 1e-9;
+    const boqRaw = (c.cost_basis === 'per_unit' && hasConvLocal) ? (workQ * engFactor) : workQ;
     c.raw_quantity_input = boqRaw;
     c.eng_raw_quantity_input = workQ;
-    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / liveQty)) * conv;
+    c.net_qty_per_unit = (c.cost_basis === 'per_unit' ? boqRaw : (boqRaw / baseQty)) * conv;
+    c._edited = true;
+    c.net_qty_per_unit_exact = null;
   }}
 }}
 
@@ -2456,6 +2616,9 @@ function applyRangeScenario(mode) {{
         c.unit_cost_native = mode === 'low'
           ? ps.low_native_effective
           : (mode === 'high' ? ps.high_native_effective : baseComp.unit_cost_native);
+        c.unit_cost_native_exact = mode === 'mean' ? baseComp.unit_cost_native_exact : null;
+        c.raw_unit_cost_exact = mode === 'mean' ? baseComp.raw_unit_cost_exact : null;
+        c._edited = mode !== 'mean';
       }}
     }});
   }});
@@ -2481,8 +2644,9 @@ function applySitePreset(preset) {{
       const bu = c.buildup;
       const baseBu = baseComp.buildup;
       if (bu && bu.type === 'worker_allowance' && baseBu) {{
-        const isHousing = _matchesSiteCategory(c, housingKws);
-        const isShuttle = _matchesSiteCategory(c, shuttleKws);
+        const ak = String(bu.allowance_kind || '').trim().toLowerCase();
+        const isHousing = ak === 'housing' || _matchesSiteCategory(c, housingKws);
+        const isShuttle = ak === 'transport' || _matchesSiteCategory(c, shuttleKws);
         const zeroIt = (preset === 'incity' && isHousing) || (preset === 'urban' && (isHousing || isShuttle));
         if (zeroIt) {{
           bu.period_cost_mean = 0;
@@ -2508,11 +2672,15 @@ function applySitePreset(preset) {{
         if (preset === 'urban') {{
           bu.daily_rental_mean = 0;
           bu.daily_fuel_liters = 0;
+          bu.daily_fuel_cost = 0;
+          bu.daily_operator_cost = 0;
         }} else {{
           bu.daily_rental_mean = rangeMode === 'low'
             ? baseBu.daily_rental_low
             : (rangeMode === 'high' ? baseBu.daily_rental_high : baseBu.daily_rental_mean);
           bu.daily_fuel_liters = baseBu.daily_fuel_liters || 0;
+          bu.daily_fuel_cost = baseBu.daily_fuel_cost || 0;
+          bu.daily_operator_cost = baseBu.daily_operator_cost || 0;
         }}
         syncComponentFromBuildup(c, proj);
       }}
@@ -2536,15 +2704,21 @@ function computeGraphState(curState) {{
   }};
 
   const proj = curState.project || {{}};
+  const curDec = getCurDec(proj);
+  const calcDec = getCalcDec(proj);
+  const rCalc = (sc) => roundDecScaled(sc, calcDec);
+  const nCalc = (sc) => scaledToNumDec(sc, calcDec);
+  const nCur = (sc) => scaledToNumDec(sc, curDec);
   const baseQty = proj.analysis_quantity_exact != null ? proj.analysis_quantity_exact : (proj.analysis_quantity || 1);
   const liveQty = proj._live_qty != null ? proj._live_qty : baseQty;
   const qtyScaledActive = Number(liveQty) > 0 && Number(liveQty) !== Number(baseQty);
-  const engFactor = Number(proj.engineering_to_boq_factor || 1);
+  const engFactorExact = proj.engineering_to_boq_factor_exact != null ? proj.engineering_to_boq_factor_exact : (proj.engineering_to_boq_factor || 1);
+  const engFactor = Number(engFactorExact);
   const hasConv = Math.abs(engFactor - 1) > 1e-9;
   const itemUnit = String(proj.item_unit || 'unit');
   const engUnit = String(proj.engineering_unit || itemUnit);
   const workUnit = hasConv ? engUnit : itemUnit;
-  const scaleToWorkSc = hasConv ? divScaled(1, engFactor) : DEC_SCALE;
+  const scaleToWorkSc = hasConv ? divScaled(1, engFactorExact) : DEC_SCALE;
   const cur = String(proj.target_currency || '');
 
   const workRateAr = fmtRateUnit(cur, workUnit, 'ar');
@@ -2563,43 +2737,80 @@ function computeGraphState(curState) {{
   );
   const rawEntries = [];
   const totalStageCount = (curState.stages || []).length;
+  const stageEmbRecRecords = [];
+  const stageExecMeta = [];
+  let hasCumRecStageTax = false;
+  let hasExplicitZeroCumRecTax = false;
 
   const computedStages = (curState.stages || []).map((st) => {{
     let stageDirectSc = 0n;
+    let stageEmbRecSc = 0n;
+    const compCostScMap = Object.create(null);
     const stDefaultPillar = Number(st.pillar || (hasPillars ? 6 : 0));
 
     const comps = (st.components || []).map((c) => {{
+      const qtyExactValid = !c._edited && c.net_qty_per_unit_exact != null && Number(c.net_qty_per_unit_exact) === Number(c.net_qty_per_unit);
       let netQtySc;
-      if (qtyScaledActive && c.cost_basis === 'lump_sum_amortized') {{
-        if (c.raw_quantity_input != null) {{
+      if (c.cost_basis === 'lump_sum_amortized') {{
+        if (!qtyScaledActive && qtyExactValid) {{
+          netQtySc = toScaled(c.net_qty_per_unit_exact);
+        }} else if (c.raw_quantity_input != null) {{
           const conv = c.conversion_multiplier != null ? c.conversion_multiplier : 1;
           netQtySc = mulScaled(divScaled(c.raw_quantity_input, liveQty), conv);
         }} else {{
-          netQtySc = divScaled(mulScaled(c.net_qty_per_unit, baseQty), liveQty);
+          netQtySc = divScaled(mulScaled(qtyExactValid ? c.net_qty_per_unit_exact : c.net_qty_per_unit, baseQty), liveQty);
         }}
       }} else {{
-        netQtySc = toScaled(c.net_qty_per_unit);
+        netQtySc = toScaled(qtyExactValid ? c.net_qty_per_unit_exact : c.net_qty_per_unit);
       }}
       const netQtyNum = Number(netQtySc) / 1e24;
-      const grossQtySc = mulScaled(netQtySc, c.loss_multiplier);
-      const costSc = round2Scaled(mulScaled(grossQtySc, c.unit_cost_native, c.fx_rate));
+      const lossExactValid = c.loss_multiplier_exact != null && Number(c.loss_multiplier_exact) === Number(c.loss_multiplier);
+      const lossMultVal = lossExactValid ? c.loss_multiplier_exact : c.loss_multiplier;
+      const fxExactValid = c.fx_rate_exact != null && Number(c.fx_rate_exact) === Number(c.fx_rate);
+      const fxVal = fxExactValid ? c.fx_rate_exact : c.fx_rate;
+      const ucExactValid = !c._edited && c.unit_cost_native_exact != null && Number(c.unit_cost_native_exact) === Number(c.unit_cost_native);
+      const ucVal = ucExactValid ? c.unit_cost_native_exact : c.unit_cost_native;
+      const grossQtySc = mulScaled(netQtySc, lossMultVal);
+
+      const incTaxNum = Number(c.includes_tax_pct || 0);
+      const useRawSingleDiv = incTaxNum > 0 && c.tax_recoverable !== false && ucExactValid && c.raw_unit_cost_exact != null;
+      let costSc;
+      if (useRawSingleDiv) {{
+        const discSc = toScaled(c.commercial_discount_pct || 0);
+        const incSc = toScaled(c.includes_tax_pct);
+        const numSc = mulScaled(grossQtySc, c.raw_unit_cost_exact, DEC_SCALE - discSc, fxVal);
+        costSc = rCalc(divScaled(numSc, DEC_SCALE + incSc));
+        const embRec = rCalc(divScaled(mulScaled(numSc, incSc), DEC_SCALE + incSc));
+        totalEmbRecSc += embRec;
+        stageEmbRecSc += embRec;
+      }} else {{
+        costSc = rCalc(mulScaled(grossQtySc, ucVal, fxVal));
+        if (incTaxNum > 0) {{
+          const incSc = toScaled(c.includes_tax_pct);
+          const ucSc = toScaled(ucVal);
+          if (c.tax_recoverable !== false) {{
+            const embRec = rCalc(mulScaled(grossQtySc, ucSc, incSc, fxVal));
+            totalEmbRecSc += embRec;
+            stageEmbRecSc += embRec;
+          }} else {{
+            const discSc = toScaled(c.commercial_discount_pct || 0);
+            if (ucExactValid && c.raw_unit_cost_exact != null) {{
+              const rawNumSc = mulScaled(grossQtySc, c.raw_unit_cost_exact, DEC_SCALE - discSc, incSc, fxVal);
+              totalEmbNonRecSc += rCalc(divScaled(rawNumSc, DEC_SCALE + incSc));
+            }} else {{
+              const exUcSc = divScaled(ucSc, DEC_SCALE + incSc);
+              totalEmbNonRecSc += rCalc(mulScaled(grossQtySc, ucSc - exUcSc, fxVal));
+            }}
+          }}
+        }}
+      }}
       stageDirectSc += costSc;
 
       const cConf = c.confidence || 'assumed';
       confTotalsSc[cConf] = (confTotalsSc[cConf] || 0n) + costSc;
 
-      if (c.includes_tax_pct && Number(c.includes_tax_pct) > 0) {{
-        const incSc = toScaled(c.includes_tax_pct);
-        const ucSc = toScaled(c.unit_cost_native);
-        if (c.tax_recoverable !== false) {{
-          totalEmbRecSc += round2Scaled(mulScaled(grossQtySc, ucSc, incSc, c.fx_rate));
-        }} else {{
-          const exUcSc = divScaled(ucSc, DEC_SCALE + incSc);
-          totalEmbNonRecSc += round2Scaled(mulScaled(grossQtySc, ucSc - exUcSc, c.fx_rate));
-        }}
-      }}
-
-      const costWork = scaledToNum2(mulScaled(costSc, scaleToWorkSc));
+      const costWorkSc = roundDecScaled(mulScaled(costSc, scaleToWorkSc), curDec);
+      const costWork = scaledToNumDec(costWorkSc, curDec);
       const bu = c.buildup;
       const cPillar = Number(c.pillar || stDefaultPillar || 0);
 
@@ -2607,6 +2818,9 @@ function computeGraphState(curState) {{
       const fxOp = hasFx ? ` × ${{fmtFlex(c.fx_rate)}}` : '';
       const fxLblAr = hasFx ? ' × سعر الصرف' : '';
       const fxLblEn = hasFx ? ' × FX' : '';
+      const boqConvOp = (hasConv && c.basis_unit === 'boq') ? ` ÷ ${{fmtFlex(engFactor)}}` : '';
+      const boqConvAr = (hasConv && c.basis_unit === 'boq') ? ' ÷ معامل التحويل' : '';
+      const boqConvEn = (hasConv && c.basis_unit === 'boq') ? ' ÷ BOQ Factor' : '';
       const cUnitAr = fmtUnit(c.unit, 'ar');
       const cUnitEn = fmtUnit(c.unit, 'en');
       const cCurAr = fmtCurrency(c.currency, 'ar');
@@ -2620,7 +2834,7 @@ function computeGraphState(curState) {{
       if (bu && bu.type === 'crew_productivity') {{
         const terms = (bu.crew || []).map((m) => `(${{fmtFlex(m.count)}} × ${{fmt(m.daily_wage_mean)}})`);
         const sh = bu.site_hours;
-        const hasSh = sh && Math.abs(Number(sh.paid_shift_hours || 8) - Number(sh.net_productive_hours || 8)) > 1e-9;
+        const hasSh = sh && !bu.site_factor_explicit && Math.abs(Number(sh.paid_shift_hours || 8) - Number(sh.net_productive_hours || 8)) > 1e-9;
         const hasSf = Math.abs(Number(bu.site_factor || 1) - 1) > 1e-9;
         let tailOps = '';
         let sfLblAr = '';
@@ -2638,7 +2852,7 @@ function computeGraphState(curState) {{
           sfLblAr = ' × معامل الموقع';
           sfLblEn = ' × Site Factor';
         }}
-        tailOps += fxOp;
+        tailOps += fxOp + boqConvOp;
         const prodTxt = fmtFlex(bu.daily_output);
         const crewSumTxt = fmt(c.unit_cost_native);
         const outUAr = fmtUnit(bu.output_unit, 'ar');
@@ -2652,8 +2866,8 @@ function computeGraphState(curState) {{
         }} else {{
           formula = `([${{terms.join(' + ')}}] ÷ ${{prodTxt}})${{tailOps}} = ${{fmt(costWork)}}`;
         }}
-        basisAr = `إجمالي يومية الطاقم (${{crewSumTxt}} ${{cCurAr}}) ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)${{sfLblAr}}${{fxLblAr}}`;
-        basisEn = `Daily Crew Cost (${{crewSumTxt}} ${{cCurEn}}) ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)${{sfLblEn}}${{fxLblEn}}`;
+        basisAr = `إجمالي يومية الطاقم (${{crewSumTxt}} ${{cCurAr}}) ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)${{sfLblAr}}${{fxLblAr}}${{boqConvAr}}`;
+        basisEn = `Daily Crew Cost (${{crewSumTxt}} ${{cCurEn}}) ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)${{sfLblEn}}${{fxLblEn}}${{boqConvEn}}`;
       }} else if (bu && bu.type === 'equipment_productivity') {{
         const rentTxt = fmt(bu.daily_rental_mean);
         const plantTxt = fmt(c.unit_cost_native);
@@ -2661,6 +2875,11 @@ function computeGraphState(curState) {{
         const hasFuel = Number(bu.daily_fuel_cost || 0) > 0;
         const hasOp = Number(bu.daily_operator_cost || 0) > 0;
         const hasCnt = Math.abs(Number(bu.equipment_count || 1) - 1) > 1e-9;
+        const hasEqSf = Math.abs(Number(bu.site_factor || 1) - 1) > 1e-9;
+        const eqSfOp = hasEqSf ? ` × ${{fmtFlex(bu.site_factor)}}` : '';
+        const eqSfAr = hasEqSf ? ' × معامل الموقع' : '';
+        const eqSfEn = hasEqSf ? ' × Site Factor' : '';
+        const eqTail = eqSfOp + fxOp + boqConvOp;
         const outUAr = fmtUnit(bu.output_unit, 'ar');
         const outUEn = fmtUnit(bu.output_unit, 'en');
         const inner = [rentTxt];
@@ -2678,22 +2897,22 @@ function computeGraphState(curState) {{
           bAr.push('التشغيل');
           bEn.push('Operator');
         }}
-        if (inner.length === 1 && !hasCnt && !hasFx) {{
+        if (inner.length === 1 && !hasCnt && !eqTail) {{
           formula = `${{rentTxt}} ÷ ${{prodTxt}} = ${{fmt(costWork)}}`;
           basisAr = `الإيجار اليومي ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)`;
           basisEn = `Daily Rental ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)`;
         }} else {{
           const sumExpr = inner.join(' + ');
           const dailyExpr = hasCnt ? `${{fmtFlex(bu.equipment_count)}} × [${{sumExpr}}]` : (inner.length > 1 ? `[${{sumExpr}}]` : sumExpr);
-          formula = hasFx
-            ? `(${{dailyExpr}} ÷ ${{prodTxt}})${{fxOp}} = ${{fmt(costWork)}}`
+          formula = eqTail
+            ? `(${{dailyExpr}} ÷ ${{prodTxt}})${{eqTail}} = ${{fmt(costWork)}}`
             : `${{dailyExpr}} ÷ ${{prodTxt}} = ${{fmt(costWork)}}`;
           basisAr = hasCnt
-            ? `إجمالي يومية المعدات (${{plantTxt}} ${{cCurAr}}) ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)${{fxLblAr}}`
-            : `[${{bAr.join(' + ')}} = ${{plantTxt}} ${{cCurAr}}] ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)${{fxLblAr}}`;
+            ? `إجمالي يومية المعدات (${{plantTxt}} ${{cCurAr}}) ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)${{eqSfAr}}${{fxLblAr}}${{boqConvAr}}`
+            : `[${{bAr.join(' + ')}} = ${{plantTxt}} ${{cCurAr}}] ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)${{eqSfAr}}${{fxLblAr}}${{boqConvAr}}`;
           basisEn = hasCnt
-            ? `Daily Plant Cost (${{plantTxt}} ${{cCurEn}}) ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)${{fxLblEn}}`
-            : `[${{bEn.join(' + ')}} = ${{plantTxt}} ${{cCurEn}}] ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)${{fxLblEn}}`;
+            ? `Daily Plant Cost (${{plantTxt}} ${{cCurEn}}) ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)${{eqSfEn}}${{fxLblEn}}${{boqConvEn}}`
+            : `[${{bEn.join(' + ')}} = ${{plantTxt}} ${{cCurEn}}] ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)${{eqSfEn}}${{fxLblEn}}${{boqConvEn}}`;
         }}
       }} else if (bu && bu.type === 'freight_trip') {{
         const hasConvM = Math.abs(Number(c.conversion_multiplier || 1) - 1) > 1e-9;
@@ -2710,9 +2929,9 @@ function computeGraphState(curState) {{
           : fmt(c.unit_cost_native);
         const rateLblAr = hasUnload ? '(نولون النقلة + تعتيق وتشوين النقلة)' : 'تكلفة النقلة الصافية';
         const rateLblEn = hasUnload ? '(Trip Freight + Unloading)' : 'Net Trip Cost';
-        formula = `(${{matQTxt}} ÷ ${{capTxt}})${{convOp}}${{lossOp}} × ${{rateExpr}}${{fxOp}} = ${{fmt(costWork)}}`;
-        basisAr = `(كمية الخامة (${{pUAr}}) ÷ حمولة النقلة (${{capTxt}} ${{pUAr}}))${{hasConvM ? ' × معامل التحويل' : ''}}${{lossLbls.ar}} × ${{rateLblAr}}${{fxLblAr}}`;
-        basisEn = `(Material Qty (${{pUEn}}) ÷ Payload (${{capTxt}} ${{pUEn}}))${{hasConvM ? ' × Conv Mult' : ''}}${{lossLbls.en}} × ${{rateLblEn}}${{fxLblEn}}`;
+        formula = `(${{matQTxt}} ÷ ${{capTxt}})${{convOp}}${{lossOp}} × ${{rateExpr}}${{fxOp}}${{boqConvOp}} = ${{fmt(costWork)}}`;
+        basisAr = `(كمية الخامة (${{pUAr}}) ÷ حمولة النقلة (${{capTxt}} ${{pUAr}}))${{hasConvM ? ' × معامل التحويل' : ''}}${{lossLbls.ar}} × ${{rateLblAr}}${{fxLblAr}}${{boqConvAr}}`;
+        basisEn = `(Material Qty (${{pUEn}}) ÷ Payload (${{capTxt}} ${{pUEn}}))${{hasConvM ? ' × Conv Mult' : ''}}${{lossLbls.en}} × ${{rateLblEn}}${{fxLblEn}}${{boqConvEn}}`;
       }} else if (bu && bu.type === 'worker_allowance') {{
         const hasExtra = Number(bu.extra_period_cost || 0) > 0 && Number(c.commercial_discount_pct || 0) === 0 && Number(c.includes_tax_pct || 0) === 0;
         const numExpr = hasExtra
@@ -2726,9 +2945,9 @@ function computeGraphState(curState) {{
         else if (Math.abs(dp - 1) > 1e-9) dailyExpr = `(${{numExpr}} ÷ ${{fmtFlex(dp)}})`;
         const mdTxt = fmtFlex(bu.paid_man_days);
         const wdTxt = fmt(bu.worker_day_cost);
-        formula = `${{dailyExpr}} × ${{mdTxt}}${{fxOp}} = ${{fmt(costWork)}}`;
-        basisAr = `نصيب العامل اليومي (${{wdTxt}} ${{cCurAr}}) × إجمالي عمالة البند شاملة معامل ساعات الموقع (${{mdTxt}} فرد لكل يوم)${{fxLblAr}}`;
-        basisEn = `Daily Cost per Worker (${{wdTxt}} ${{cCurEn}}) × Site-Adjusted Man-Days (${{mdTxt}} person-day)${{fxLblEn}}`;
+        formula = `${{dailyExpr}} × ${{mdTxt}}${{fxOp}}${{boqConvOp}} = ${{fmt(costWork)}}`;
+        basisAr = `نصيب العامل اليومي (${{wdTxt}} ${{cCurAr}}) × إجمالي عمالة البند شاملة معامل ساعات الموقع (${{mdTxt}} فرد لكل يوم)${{fxLblAr}}${{boqConvAr}}`;
+        basisEn = `Daily Cost per Worker (${{wdTxt}} ${{cCurEn}}) × Site-Adjusted Man-Days (${{mdTxt}} person-day)${{fxLblEn}}${{boqConvEn}}`;
       }} else if (bu && bu.type === 'overtime_shift') {{
         const wTxt = fmt(bu.crew_daily_wage_mean);
         const stdTxt = fmtFlex(bu.standard_shift_hours);
@@ -2744,17 +2963,17 @@ function computeGraphState(curState) {{
         if (Math.abs(Number(bu.occurrence_share != null ? bu.occurrence_share : 1) - 1) > 1e-9) {{
           coreOt = `(${{fmtFlex(bu.occurrence_share)}} × ${{coreOt}})`;
         }}
-        formula = `${{coreOt}} ÷ ${{prodTxt}}${{fxOp}} = ${{fmt(costWork)}}`;
-        basisAr = `(نسبة السهرة × [علاوة ساعات السهرة + وجبة السهرة]) ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)`;
-        basisEn = `(Night Share × [Overtime Wage + Evening Meal]) ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)`;
+        formula = `${{coreOt}} ÷ ${{prodTxt}}${{fxOp}}${{boqConvOp}} = ${{fmt(costWork)}}`;
+        basisAr = `(نسبة السهرة × [علاوة ساعات السهرة + وجبة السهرة]) ÷ الإنتاجية (${{prodTxt}} ${{outUAr}} لكل يوم)${{boqConvAr}}`;
+        basisEn = `(Night Share × [Overtime Wage + Evening Meal]) ÷ Daily Output (${{prodTxt}} ${{outUEn}}/day)${{boqConvEn}}`;
       }} else if (bu && bu.type === 'reuses') {{
         const hasConvM = Math.abs(Number(c.conversion_multiplier || 1) - 1) > 1e-9;
         const hasLoss = Math.abs(Number(c.loss_multiplier || 1) - 1) > 1e-9;
         const convOp = hasConvM ? ` × ${{fmtFlex(c.conversion_multiplier)}}` : '';
         const lossOp = hasLoss ? ` × ${{fmtFlex(c.loss_multiplier)}}` : '';
-        formula = `(${{fmtFlex(bu.material_qty_per_use)}} ÷ ${{fmtFlex(bu.reuses_count)}})${{convOp}}${{lossOp}} × ${{fmt(c.unit_cost_native)}}${{fxOp}} = ${{fmt(costWork)}}`;
-        basisAr = `(كمية الاستخدام (${{cUnitAr}}) ÷ مرات الاستخدام)${{hasConvM ? ' × معامل التحويل' : ''}}${{lossLbls.ar}} × السعر الصافي${{fxLblAr}}`;
-        basisEn = `(Qty per Use (${{cUnitEn}}) ÷ Reuses)${{hasConvM ? ' × Conv Mult' : ''}}${{lossLbls.en}} × Net Rate${{fxLblEn}}`;
+        formula = `(${{fmtFlex(bu.material_qty_per_use)}} ÷ ${{fmtFlex(bu.reuses_count)}})${{convOp}}${{lossOp}} × ${{fmt(c.unit_cost_native)}}${{fxOp}}${{boqConvOp}} = ${{fmt(costWork)}}`;
+        basisAr = `(كمية الاستخدام (${{cUnitAr}}) ÷ مرات الاستخدام)${{hasConvM ? ' × معامل التحويل' : ''}}${{lossLbls.ar}} × السعر الصافي${{fxLblAr}}${{boqConvAr}}`;
+        basisEn = `(Qty per Use (${{cUnitEn}}) ÷ Reuses)${{hasConvM ? ' × Conv Mult' : ''}}${{lossLbls.en}} × Net Rate${{fxLblEn}}${{boqConvEn}}`;
       }} else if (c.cost_basis === 'lump_sum_amortized') {{
         const denomQ = hasConv ? (Number(liveQty) * engFactor) : Number(liveQty);
         const hasConvM = Math.abs(Number(c.conversion_multiplier || 1) - 1) > 1e-9;
@@ -2776,6 +2995,7 @@ function computeGraphState(curState) {{
       }}
 
       rawEntries.push({{
+        kind: 'component',
         pillar: cPillar,
         stageOrder: st.order,
         stageName: st.name,
@@ -2790,11 +3010,12 @@ function computeGraphState(curState) {{
         amountBoqSc: costSc,
       }});
 
+      compCostScMap[c.id] = (compCostScMap[c.id] || 0n) + costSc;
       return {{
         ...c,
         effNetQty: netQtyNum,
         grossQty: Number(grossQtySc) / 1e24,
-        cost: scaledToNum2(costSc),
+        cost: nCalc(costSc),
         costWork,
       }};
     }});
@@ -2804,16 +3025,17 @@ function computeGraphState(curState) {{
       let baseSc = stageDirectSc;
       if (a.basis === 'stage_total') baseSc = stageDirectSc + addersTotalSc;
       else if (a.basis === 'cumulative_cost') baseSc = runningNetSc + stageDirectSc + addersTotalSc;
-      const amtSc = round2Scaled(mulScaled(baseSc, a.pct));
+      const amtSc = rCalc(mulScaled(baseSc, a.pct));
       addersTotalSc += amtSc;
       const aConf = a.confidence || 'assumed';
       confTotalsSc[aConf] = (confTotalsSc[aConf] || 0n) + amtSc;
 
-      const baseWork = scaledToNum2(mulScaled(baseSc, scaleToWorkSc));
-      const amtWork = scaledToNum2(mulScaled(amtSc, scaleToWorkSc));
+      const baseWork = nCur(mulScaled(baseSc, scaleToWorkSc));
+      const amtWork = nCur(mulScaled(amtSc, scaleToWorkSc));
       const pctTxt = fmtFlex(Number(a.pct) * 100);
       const aPillar = Number(a.pillar || (hasPillars ? 6 : 0));
       rawEntries.push({{
+        kind: 'adder',
         pillar: aPillar,
         stageOrder: st.order,
         stageName: st.name,
@@ -2827,7 +3049,7 @@ function computeGraphState(curState) {{
         amountWork: amtWork,
         amountBoqSc: amtSc,
       }});
-      return {{ ...a, amt: scaledToNum2(amtSc), amtWork }};
+      return {{ ...a, amt: nCalc(amtSc), amtWork }};
     }});
 
     const preMarginSc = stageDirectSc + addersTotalSc;
@@ -2840,16 +3062,17 @@ function computeGraphState(curState) {{
       const rawMSc = st.margin.mode === 'markup'
         ? mulScaled(mbaseSc, mpctSc)
         : divScaled(mbaseSc, DEC_SCALE - mpctSc) - mbaseSc;
-      marginAmtSc = round2Scaled(rawMSc);
+      marginAmtSc = rCalc(rawMSc);
       totalMarginsSc += marginAmtSc;
       const mConf = st.margin.confidence || 'benchmark';
       confTotalsSc[mConf] = (confTotalsSc[mConf] || 0n) + marginAmtSc;
 
-      const baseWork = scaledToNum2(mulScaled(mbaseSc, scaleToWorkSc));
-      const mWork = scaledToNum2(mulScaled(marginAmtSc, scaleToWorkSc));
+      const baseWork = nCur(mulScaled(mbaseSc, scaleToWorkSc));
+      const mWork = nCur(mulScaled(marginAmtSc, scaleToWorkSc));
       const pctTxt = fmtFlex(Number(st.margin.pct) * 100);
       const mPillar = Number(st.margin.pillar || st.margin_pillar || (stDefaultPillar || (hasPillars ? 6 : 0)));
       rawEntries.push({{
+        kind: 'margin',
         pillar: mPillar,
         stageOrder: st.order,
         stageName: st.name,
@@ -2869,28 +3092,43 @@ function computeGraphState(curState) {{
 
     let nonRecTaxSc = 0n;
     let recTaxSc = 0n;
-    if (st.tax && Number(st.tax.pct) > 0) {{
+    let stageHasOwnRecTax = false;
+    const stTaxes = (Array.isArray(st.taxes) && st.taxes.length > 0) ? st.taxes : (st.tax ? [st.tax] : []);
+    const computedTaxes = [];
+    stTaxes.forEach((tx) => {{
+      if (!tx) return;
+      const tpctNum = Number(tx.pct || 0);
+      const isRec = tx.recoverable !== false;
+      if (isRec && tpctNum === 0 && tx.basis === 'cumulative_cost') {{
+        hasExplicitZeroCumRecTax = true;
+      }}
       let tbaseSc = runningNetSc + preMarginSc + marginAmtSc;
-      if (st.tax.basis === 'stage_direct') tbaseSc = stageDirectSc;
-      else if (st.tax.basis === 'stage_total') tbaseSc = preMarginSc + marginAmtSc;
-      const tamtSc = round2Scaled(mulScaled(tbaseSc, st.tax.pct));
-      if (st.tax.recoverable) {{
-        recTaxSc = tamtSc;
-        totalRecTaxSc += tamtSc;
-      }} else {{
-        nonRecTaxSc = tamtSc;
+      if (tx.basis === 'stage_direct') tbaseSc = stageDirectSc;
+      else if (tx.basis === 'stage_total') tbaseSc = preMarginSc + marginAmtSc;
+      const tamtSc = tpctNum > 0 ? rCalc(mulScaled(tbaseSc, tx.pct)) : 0n;
+      if (isRec) {{
+        if (tpctNum > 0) {{
+          recTaxSc += tamtSc;
+          totalRecTaxSc += tamtSc;
+          stageHasOwnRecTax = true;
+          if (tx.basis === 'cumulative_cost') hasCumRecStageTax = true;
+        }}
+        computedTaxes.push({{ ...tx, amt: nCalc(tamtSc), amtWork: nCur(mulScaled(tamtSc, scaleToWorkSc)) }});
+      }} else if (tpctNum > 0) {{
+        nonRecTaxSc += tamtSc;
         totalNonRecTaxSc += tamtSc;
-        const tConf = st.tax.confidence || 'official_index';
+        const tConf = tx.confidence || 'official_index';
         confTotalsSc[tConf] = (confTotalsSc[tConf] || 0n) + tamtSc;
-        const baseWork = scaledToNum2(mulScaled(tbaseSc, scaleToWorkSc));
-        const tWork = scaledToNum2(mulScaled(tamtSc, scaleToWorkSc));
-        const pctTxt = fmtFlex(Number(st.tax.pct) * 100);
+        const baseWork = nCur(mulScaled(tbaseSc, scaleToWorkSc));
+        const tWork = nCur(mulScaled(tamtSc, scaleToWorkSc));
+        const pctTxt = fmtFlex(tpctNum * 100);
         rawEntries.push({{
+          kind: 'non_rec_tax',
           pillar: hasPillars ? 6 : 0,
           stageOrder: st.order,
           stageName: st.name,
-          titleAr: sanitizeRtlText(st.tax.name),
-          titleEn: st.tax.name,
+          titleAr: sanitizeRtlText(tx.name),
+          titleEn: tx.name,
           basisAr: 'الوعاء الخاضع × نسبة الضريبة غير المستردة',
           basisEn: 'Taxable Base × Non-Recoverable Tax %',
           formula: `${{fmt(baseWork)}} × ${{pctTxt}}% = ${{fmt(tWork)}}`,
@@ -2899,41 +3137,43 @@ function computeGraphState(curState) {{
           amountWork: tWork,
           amountBoqSc: tamtSc,
         }});
+        computedTaxes.push({{ ...tx, amt: nCalc(tamtSc), amtWork: tWork }});
       }}
-    }}
+    }});
 
+    stageEmbRecRecords.push({{ embRecSc: stageEmbRecSc, hasOwnRecTax: stageHasOwnRecTax }});
     const stageNetSc = preMarginSc + marginAmtSc + nonRecTaxSc;
     runningNetSc += stageNetSc;
+    stageExecMeta.push({{ stageDirectSc, compCostScMap }});
 
     return {{
       ...st,
       comps,
       adders,
-      marginAmt: scaledToNum2(marginAmtSc),
-      marginAmtWork: scaledToNum2(mulScaled(marginAmtSc, scaleToWorkSc)),
-      recTax: scaledToNum2(recTaxSc),
-      nonRecTax: scaledToNum2(nonRecTaxSc),
-      stageNet: scaledToNum2(stageNetSc),
-      stageWork: scaledToNum2(mulScaled(stageNetSc, scaleToWorkSc)),
-      cumNet: scaledToNum2(runningNetSc),
+      computedTaxes,
+      marginAmt: nCalc(marginAmtSc),
+      marginAmtWork: nCur(mulScaled(marginAmtSc, scaleToWorkSc)),
+      recTax: nCalc(recTaxSc),
+      nonRecTax: nCalc(nonRecTaxSc),
+      stageNet: nCalc(stageNetSc),
+      stageWork: nCur(mulScaled(stageNetSc, scaleToWorkSc)),
+      cumNet: nCalc(runningNetSc),
     }};
   }});
 
   const liveSteps = [];
   const livePillars = [];
   let stepNo = 0;
-  let runningWorkCost = 0;
+  let runningWorkCostSc = 0n;
 
   if (hasPillars) {{
     [1, 2, 3, 4, 5, 6].forEach((pIdx) => {{
       const pEnts = rawEntries.filter((e) => e.pillar === pIdx);
       if (pEnts.length === 0) return;
-      let pWorkSum = 0;
       let pBoqSc = 0n;
       const pTerms = [];
       pEnts.forEach((ent) => {{
         stepNo += 1;
-        pWorkSum = Math.round((pWorkSum + ent.amountWork) * 100) / 100;
         pBoqSc += ent.amountBoqSc;
         pTerms.push(fmt(ent.amountWork));
         liveSteps.push({{
@@ -2950,7 +3190,10 @@ function computeGraphState(curState) {{
           isTotal: false,
         }});
       }});
-      runningWorkCost = Math.round((runningWorkCost + pWorkSum) * 100) / 100;
+      const pWorkSc = hasConv ? roundDecScaled(mulScaled(pBoqSc, scaleToWorkSc), curDec) : roundDecScaled(pBoqSc, curDec);
+      const pWorkSum = scaledToNumDec(pWorkSc, curDec);
+      runningWorkCostSc += pWorkSc;
+      const runningWorkCost = scaledToNumDec(runningWorkCostSc, curDec);
       const pDef = PILLAR_DEFS[pIdx];
       stepNo += 1;
       const subFormula = pTerms.length > 1 ? `${{pTerms.join(' + ')}} = ${{fmt(pWorkSum)}}` : fmt(pWorkSum);
@@ -2972,13 +3215,13 @@ function computeGraphState(curState) {{
         titleAr: pDef.ar,
         titleEn: pDef.en,
         amountWork: pWorkSum,
-        amountBoq: scaledToNum2(pBoqSc),
-        items: pEnts.map((e) => ({{ titleAr: e.titleAr, titleEn: e.titleEn, amountWork: e.amountWork, amountBoq: scaledToNum2(e.amountBoqSc) }})),
+        amountBoq: nCalc(pBoqSc),
+        items: pEnts.map((e) => ({{ kind: e.kind, titleAr: e.titleAr, titleEn: e.titleEn, amountWork: e.amountWork, amountBoq: nCalc(e.amountBoqSc) }})),
       }});
     }});
     rawEntries.filter((e) => !PILLAR_DEFS[e.pillar]).forEach((ent) => {{
       stepNo += 1;
-      runningWorkCost = Math.round((runningWorkCost + ent.amountWork) * 100) / 100;
+      runningWorkCostSc += roundDecScaled(toScaled(ent.amountWork), curDec);
       liveSteps.push({{
         step: stepNo,
         pillar: 0,
@@ -3013,7 +3256,8 @@ function computeGraphState(curState) {{
         }});
       }});
       const stageWork = st.stageWork;
-      runningWorkCost = Math.round((runningWorkCost + stageWork) * 100) / 100;
+      runningWorkCostSc += roundDecScaled(toScaled(stageWork), curDec);
+      const runningWorkCost = scaledToNumDec(runningWorkCostSc, curDec);
       if (totalStageCount > 1) {{
         stepNo += 1;
         const stTerms = stEnts.map((e) => fmt(e.amountWork));
@@ -3035,9 +3279,10 @@ function computeGraphState(curState) {{
     }});
   }}
 
-  const runningNet = scaledToNum2(runningNetSc);
-  const netEngRate = hasConv ? scaledToNum2(mulScaled(runningNetSc, scaleToWorkSc)) : runningNet;
-  const totalProjectNet = scaledToNum2(mulScaled(runningNetSc, liveQty));
+  const runningNet = nCalc(runningNetSc);
+  const netEngRate = hasConv ? nCur(mulScaled(runningNetSc, scaleToWorkSc)) : nCur(runningNetSc);
+  const totalProjectNetSc = roundDecScaled(mulScaled(runningNetSc, liveQty), curDec);
+  const totalProjectNet = scaledToNumDec(totalProjectNetSc, curDec);
 
   if (hasConv) {{
     stepNo += 1;
@@ -3062,11 +3307,11 @@ function computeGraphState(curState) {{
       step: stepNo,
       pillar: 0,
       isFinalConv: true,
-      titleAr: `إجمالي التكلفة المباشرة لكامل الكمية (${{fmt(liveQty)}} ${{itemUAr}})`,
-      titleEn: `Total Direct Cost for Full Quantity (${{fmt(liveQty)}} ${{itemUEn}})`,
+      titleAr: `إجمالي التكلفة المباشرة لكامل الكمية (${{fmtFlex(liveQty)}} ${{itemUAr}})`,
+      titleEn: `Total Direct Cost for Full Quantity (${{fmtFlex(liveQty)}} ${{itemUEn}})`,
       basisAr: `تكلفة وحدة المقايسة (${{itemUAr}}) × إجمالي كمية المقايسة`,
       basisEn: `Net Unit Cost (${{itemUEn}}) × Full BOQ Quantity`,
-      formula: `${{fmt(runningNet)}} × ${{fmt(liveQty)}} = ${{fmt(totalProjectNet)}}`,
+      formula: `${{fmt(runningNet)}} × ${{fmtFlex(liveQty)}} = ${{fmt(totalProjectNet)}}`,
       unitAr: curAr,
       unitEn: curEn,
       isSubtotal: false,
@@ -3078,17 +3323,14 @@ function computeGraphState(curState) {{
   const bandCfg = AACE_BANDS[aaceClass] || AACE_BANDS['Class 5'];
   const lowMultSc = toScaled(1 + bandCfg.lowPct / 100);
   const highMultSc = toScaled(1 + bandCfg.highPct / 100);
-  const lowRateSc = round2Scaled(mulScaled(runningNetSc, lowMultSc));
-  const highRateSc = round2Scaled(mulScaled(runningNetSc, highMultSc));
+  const lowRateSc = roundDecScaled(mulScaled(runningNetSc, lowMultSc), curDec);
+  const highRateSc = roundDecScaled(mulScaled(runningNetSc, highMultSc), curDec);
 
-  const summ = curState.summary || {{}};
-  const engineCountsEmbRecInGross = (
-    Number(summ.recoverable_tax_per_unit || 0) === 0 &&
-    Number(summ.embedded_recoverable_input_tax_per_unit || 0) > 0 &&
-    Number(summ.gross_unit_rate_incl_tax || 0) > Number(summ.net_unit_rate_ex_recoverable_tax || 0)
-  );
-  const grossTaxAddSc = (totalRecTaxSc === 0n && engineCountsEmbRecInGross) ? totalEmbRecSc : totalRecTaxSc;
-  const grossRateSc = runningNetSc + grossTaxAddSc;
+  const uncoveredEmbRecSc = (hasCumRecStageTax || hasExplicitZeroCumRecTax)
+    ? 0n
+    : stageEmbRecRecords.reduce((acc, rec) => acc + (rec.hasOwnRecTax ? 0n : rec.embRecSc), 0n);
+  const effectiveRecTaxSc = totalRecTaxSc + uncoveredEmbRecSc;
+  const grossRateSc = runningNetSc + effectiveRecTaxSc;
   const combinedNonRecSc = totalNonRecTaxSc + totalEmbNonRecSc;
 
   let liveExecCmp = null;
@@ -3099,30 +3341,68 @@ function computeGraphState(curState) {{
     const insPct = Number((curState.project && curState.project.direct_labor_social_insurance_pct != null)
       ? curState.project.direct_labor_social_insurance_pct
       : (ecMeta.direct_labor_social_insurance_pct || 0));
-    let removedSc = 0n;
-    let wageSc = 0n;
-    computedStages.forEach((st) => {{
-      if (!subIds.has(st.id)) return;
-      (st.adders || []).forEach((ad) => {{ removedSc += toScaled(ad.amt != null ? ad.amt : (ad.amount_target || 0)); }});
-      removedSc += toScaled(st.marginAmt || 0);
-      (st.comps || []).forEach((c) => {{
-        if (wageIds.has(c.id)) wageSc += toScaled(c.cost != null ? c.cost : (c.cost_target || 0));
+    let totalWageSc = 0n;
+    let inhRunningSc = 0n;
+    computedStages.forEach((st, stIdx) => {{
+      const meta = stageExecMeta[stIdx];
+      const stDirSc = meta.stageDirectSc;
+      let stPreMSc;
+      let stMarginSc = 0n;
+      if (subIds.has(st.id)) {{
+        let stWageSc = 0n;
+        (st.comps || []).forEach((c) => {{
+          if (wageIds.has(c.id)) stWageSc += (meta.compCostScMap[c.id] || 0n);
+        }});
+        totalWageSc += stWageSc;
+        const stInsSc = rCalc(mulScaled(stWageSc, insPct));
+        stPreMSc = stDirSc + stInsSc;
+      }} else {{
+        let stAdTotSc = 0n;
+        (st.adders || []).forEach((ad) => {{
+          let abSc = stDirSc;
+          if (ad.basis === 'stage_total') abSc = stDirSc + stAdTotSc;
+          else if (ad.basis === 'cumulative_cost') abSc = inhRunningSc + stDirSc + stAdTotSc;
+          stAdTotSc += rCalc(mulScaled(abSc, ad.pct));
+        }});
+        stPreMSc = stDirSc + stAdTotSc;
+        if (st.margin && Number(st.margin.pct) > 0) {{
+          let mbSc = inhRunningSc + stPreMSc;
+          if (st.margin.basis === 'stage_direct') mbSc = stDirSc;
+          else if (st.margin.basis === 'stage_total') mbSc = stPreMSc;
+          const mpSc = toScaled(st.margin.pct);
+          stMarginSc = rCalc(
+            st.margin.mode === 'markup'
+              ? mulScaled(mbSc, mpSc)
+              : (divScaled(mbSc, DEC_SCALE - mpSc) - mbSc)
+          );
+        }}
+      }}
+      let stNonRecSc = 0n;
+      const stTaxesEc = (Array.isArray(st.taxes) && st.taxes.length > 0) ? st.taxes : (st.tax ? [st.tax] : []);
+      stTaxesEc.forEach((tx) => {{
+        if (!tx || tx.recoverable !== false || !(Number(tx.pct || 0) > 0)) return;
+        let tbSc = inhRunningSc + stPreMSc + stMarginSc;
+        if (tx.basis === 'stage_direct') tbSc = stDirSc;
+        else if (tx.basis === 'stage_total') tbSc = stPreMSc + stMarginSc;
+        stNonRecSc += rCalc(mulScaled(tbSc, tx.pct));
       }});
+      inhRunningSc += stPreMSc + stMarginSc + stNonRecSc;
     }});
-    const inhInsSc = round2Scaled(mulScaled(wageSc, insPct));
-    const inhNetSc = runningNetSc - removedSc + inhInsSc;
-    const inhNetBoq = scaledToNum2(inhNetSc);
-    const inhNetWork = hasConv ? scaledToNum2(mulScaled(inhNetSc, scaleToWorkSc)) : inhNetBoq;
-    const inhTot = scaledToNum2(mulScaled(inhNetSc, liveQty));
+    const inhInsSc = rCalc(mulScaled(totalWageSc, insPct));
+    const inhNetSc = inhRunningSc;
+    const inhNetBoq = nCalc(inhNetSc);
+    const inhNetWork = hasConv ? nCur(mulScaled(inhNetSc, scaleToWorkSc)) : nCur(inhNetSc);
+    const inhTotSc = roundDecScaled(mulScaled(inhNetSc, liveQty), curDec);
+    const inhTot = scaledToNumDec(inhTotSc, curDec);
     const savBoqSc = runningNetSc - inhNetSc;
-    const savBoq = scaledToNum2(savBoqSc);
-    const savWork = hasConv ? scaledToNum2(mulScaled(savBoqSc, scaleToWorkSc)) : savBoq;
-    const savTot = scaledToNum2(mulScaled(savBoqSc, liveQty));
+    const savBoq = nCalc(savBoqSc);
+    const savWork = round2(netEngRate - inhNetWork, curDec);
+    const savTot = scaledToNumDec(totalProjectNetSc - inhTotSc, curDec);
     const savPct = runningNet > 0 ? Math.round((savBoq / runningNet) * 10000) / 100 : 0;
     liveExecCmp = {{
       insPct,
-      insBoq: scaledToNum2(inhInsSc),
-      insWork: hasConv ? scaledToNum2(mulScaled(inhInsSc, scaleToWorkSc)) : scaledToNum2(inhInsSc),
+      insBoq: nCalc(inhInsSc),
+      insWork: hasConv ? nCur(mulScaled(inhInsSc, scaleToWorkSc)) : nCur(inhInsSc),
       subBoq: runningNet,
       subWork: netEngRate,
       subTot: totalProjectNet,
@@ -3140,15 +3420,16 @@ function computeGraphState(curState) {{
     runningNet,
     netEngRate,
     totalProjectNet,
-    totalRecTax: scaledToNum2(totalRecTaxSc),
-    totalEmbRecTax: scaledToNum2(totalEmbRecSc),
-    totalNonRecTax: scaledToNum2(combinedNonRecSc),
-    grossRate: scaledToNum2(grossRateSc),
-    totalMargins: scaledToNum2(totalMarginsSc),
+    totalRecTax: nCalc(effectiveRecTaxSc),
+    stageRecTax: nCalc(totalRecTaxSc),
+    totalEmbRecTax: nCalc(totalEmbRecSc),
+    totalNonRecTax: nCalc(combinedNonRecSc),
+    grossRate: nCalc(grossRateSc),
+    totalMargins: nCalc(totalMarginsSc),
     aaceClass,
     aaceLabel: bandCfg.label,
-    lowRate: scaledToNum2(lowRateSc),
-    highRate: scaledToNum2(highRateSc),
+    lowRate: scaledToNumDec(lowRateSc, curDec),
+    highRate: scaledToNumDec(highRateSc, curDec),
     liveQty: Number(liveQty),
     computedStages,
     liveSteps,
@@ -3183,8 +3464,11 @@ function computeLiveBreakpoints(curState, baseRes, anchorQty) {{
           deltaPct: 0,
         }});
       }} else {{
-        const q = Math.max(0.01, Math.round(refQty * m * 100) / 100);
-        curState.project._live_qty = q;
+        const qSc = mulScaled(refQty, m);
+        const qStr = scaledToDecStr(qSc);
+        const qNum = Number(qStr);
+        const q = qNum > 1e-6 ? qNum : 1e-6;
+        curState.project._live_qty = qNum > 1e-6 ? qStr : 1e-6;
         const r = computeGraphState(curState);
         const dp = anchorNet > 0 ? Math.round(((r.runningNet - anchorNet) / anchorNet) * 10000) / 100 : 0;
         out.push({{
@@ -3205,22 +3489,83 @@ function computeLiveBreakpoints(curState, baseRes, anchorQty) {{
 }}
 
 function detectAssemblyKind(proj, stages) {{
-  const parts = [proj.item_name || '', proj.specification_summary || ''];
+  const titleTxt = String((proj && proj.item_name) || '').toLowerCase();
+  const specTxt = String((proj && proj.specification_summary) || '').toLowerCase();
+  const compParts = [];
   (stages || []).forEach((st) => {{
-    parts.push(st.name || '');
-    (st.components || []).slice(0, 6).forEach((c) => parts.push(c.name || ''));
+    compParts.push(String(st.name || ''));
+    (st.components || []).slice(0, 4).forEach((c) => compParts.push(String(c.name || '')));
   }});
-  const blob = parts.join(' ').toLowerCase();
-  if (/(curtain\\s*wall|facade|glazing|mullion|dgu|low-e|aluminum\\s*billet|واجهة|واجهات|زجاج|ألومنيوم|ستائرية)/.test(blob)) {{
-    return 'curtain_wall';
+  const bodyTxt = compParts.join(' ').toLowerCase();
+
+  const rules = [
+    {{
+      kind: 'curtain_wall',
+      strong: /(curtain\\s*wall|unitized\\s*facade|stick\\s*facade|structural\\s*glazing|low-e\\s*(?:argon\\s*)?dgu|mullion|واجهة\\s*ستائرية|واجهات\\s*زجاجية|ستائرية|كرتن\\s*وول)/,
+      weak: /(facade|glazing|transom|spider\\s*glass|واجهات|زجاج\\s*مزدوج)/,
+    }},
+    {{
+      kind: 'infrastructure',
+      strong: /(asphalt|wearing\\s*course|roadway|pavement|interlocking\\s*(?:concrete\\s*)?paver|kerbstone|curbstone|stormwater|culvert|highway|أسفلت|طبقة\\s*أسفلت|إنترلوك|انترلوك|بلاط\\s*إنترلوك|بردورة|بردورات|صرف\\s*أمطار|طرق|رصف)/,
+      weak: /(tack\\s*coat|prime\\s*coat|marshall|paver|subbase|فنشر|هراسات|مارشال)/,
+    }},
+    {{
+      kind: 'plumbing_ff',
+      strong: /(sprinkler|fire[\\s-]*fight|fire\\s*pump|ul\\s*\\/\\s*fm|jockey\\s*pump|ppr\\b|water\\s*supply\\s*pip|soil\\s*&?\\s*waste|drainage\\s*pip|sanitary\\s*ware|رشاشات\\s*إطفاء|إطفاء\\s*حريق|طلمبات\\s*إطفاء|تغذية\\s*مياه|صرف\\s*صحي|مواسير\\s*صرف\\s*صحي)/,
+      weak: /(hydrostatic|hydrotest|electrofusion|grooved\\s*coupling|isolation\\s*valve|ضغط\\s*هيدروستاتيكي|محابس|صحية)/,
+    }},
+    {{
+      kind: 'electrical',
+      strong: /(xlpe|armored\\s*(?:xlpe|power|mv|lv)?\\s*cable|power\\s*cable|switchgear|\\bmdb\\b|\\bsmdb\\b|busbar|\\bacb\\b|conduit\\s*&?\\s*.*wiring|wiring\\s*(?:power\\s*)?socket|led\\s*(?:troffer|lighting|fixture|luminaire)|\\bdali\\b|earthing|lightning\\s*protection|كابل\\s*كهرباء|لوحة\\s*توزيع|مخرج\\s*قوى|أسلاك\\s*نحاس|كشاف\\s*إضاءة|تمديدات\\s*كهربا)/,
+      weak: /(cable\\s*trench|megger|circuit\\s*breaker|luminaire|distribution\\s*board|ميجر|نهايات\\s*كابلات|علبة\\s*ماجيك|قاطع\\s*رئيسي)/,
+    }},
+    {{
+      kind: 'hvac_mech',
+      strong: /(hvac|ductwork|\\bgi\\b\\s*.*duct|rectangular\\s*.*duct|chilled[\\s-]*water|chiller|\\bahu\\b|\\bfcu\\b|\\bvrf\\b|air\\s*handling\\s*unit|tab\\s*commissioning|مجاري\\s*هواء|صاج\\s*مجلفن|مياه\\s*مثلجة|تشيلر|مناولة\\s*هواء|تكييف)/,
+      weak: /(flanges|spring\\s*isolator|elastomeric\\s*insulation|screw\\s*chiller|vfd|فلانشات|موانع\\s*الاهتزاز|طن\\s*تبريد)/,
+    }},
+    {{
+      kind: 'steel_civil',
+      strong: /(structural\\s*steel|steel\\s*(?:roof\\s*)?truss|portal\\s*frame|\\bs355\\b|\\bs275\\b|shot[\\s-]*blast|excavation|dewatering|sheet[\\s-]*pile|shoring|wellpoint|secant\\s*pile|جمالون|جمالونات|حديد\\s*إنشائي|حفر\\s*أساسات|سند\\s*جوانب|نزح\\s*المياه|خوازيق)/,
+      weak: /(i-beam|h-beam|truss|erection|trench\\s*excavation|حفر)/,
+    }},
+    {{
+      kind: 'arch_finishes',
+      strong: /(porcelain|ceramic\\s*tile|marble\\s*floor|granite\\s*floor|gypsum\\s*board|drywall|acoustic\\s*partition|clay\\s*(?:brick|block)|blockwork|masonry\\s*wall|plastering|waterproofing\\s*membrane|bituminous\\s*waterproof|torch[\\s-]*on|\\bsbs\\b.*waterproof|fire[\\s-]*rated\\s*door|بورسلين|سيراميك|رخام|جبسوم\\s*بورد|قواطيع|مباني\\s*طوب|طوب\\s*طفلي|محارة|عزل\\s*مائي|لفائف\\s*بيتومين)/,
+      weak: /(grout|wall\\s*ties|c-stud|primer\\s*&?\\s*protection\\s*board|سقية|كانات\\s*التثبيت|برايمر)/,
+    }},
+    {{
+      kind: 'concrete_blinding',
+      strong: /((?:plain|blinding|lean|mass)\\s+concrete|concrete\\s+blinding|خرسانة\\s*عادية|خرسانة\\s*نظافة|فرشة\\s*نظافة|لزوم\\s*النظافة)/,
+      weak: /(blinding|نظافة|فرشة\\s*خرسانة)/,
+    }},
+    {{
+      kind: 'concrete_rc',
+      strong: /(reinforced\\s*concrete|\\brc\\b\\s*(?:raft|slab|column|beam|wall|foundation)|raft\\s*foundation|hollow[\\s-]*core\\s*concrete|precast.*concrete\\s*slab|post[\\s-]*tension|bonded\\s*post[\\s-]*tension|pt\\s*tendon|concrete\\s*slab|خرسانة\\s*مسلحة|لبشة\\s*خرسانة|بلاطات\\s*خرسانة\\s*سابقة\\s*الصب|سابقة\\s*الإجهاد|كابلات\\s*سابقة\\s*الإجهاد)/,
+      weak: /(rebar|formwork|ready[\\s-]*mix|concrete|حديد\\s*تسليح|صب\\s*خرسانة|خرسانة)/,
+    }},
+  ];
+
+  let bestKind = 'universal';
+  let bestScore = 0;
+  for (const r of rules) {{
+    let sc = 0;
+    if (r.strong.test(titleTxt)) sc += 20;
+    else if (r.weak.test(titleTxt)) sc += 8;
+    if (r.strong.test(specTxt)) sc += 8;
+    else if (r.weak.test(specTxt)) sc += 3;
+    if (r.strong.test(bodyTxt)) sc += 3;
+    else if (r.weak.test(bodyTxt)) sc += 1;
+    // Prevent blinding concrete from being overridden by generic concrete_rc
+    if (r.kind === 'concrete_blinding' && /(reinforced|rebar|precast|post[\\s-]*tension|مسلحة|حديد\\s*تسليح|سابقة\\s*الصب)/.test(titleTxt)) {{
+      sc = 0;
+    }}
+    if (sc > bestScore) {{
+      bestScore = sc;
+      bestKind = r.kind;
+    }}
   }}
-  if (/(concrete|blinding|slab|foundation|screed|rebar|formwork|cement|خرسانة|نظافة|فرشة|بلاطة|صب|أسمنت|مسلح|أساسات)/.test(blob)) {{
-    return 'concrete';
-  }}
-  if (/(hvac|duct|chiller|pipe|piping|cable|switchgear|conduit|mep|sprinkler|pump|مواسير|تكييف|كابل|كهرباء|صرف|مضخة|حريق)/.test(blob)) {{
-    return 'mep';
-  }}
-  return 'universal';
+  return bestScore >= 3 ? bestKind : 'universal';
 }}
 
 function stripPillarPrefix(title) {{
@@ -3233,8 +3578,12 @@ function stripPillarPrefix(title) {{
 function buildVisualLayers(res) {{
   if (res.livePillars && res.livePillars.length > 0) {{
     return res.livePillars.map((p) => {{
-      const topItems = (p.items || []).slice().sort((a, b) => b.amountBoq - a.amountBoq).slice(0, 4);
+      const itemsAll = p.items || [];
+      const topItems = itemsAll.slice().sort((a, b) => b.amountBoq - a.amountBoq).slice(0, 4);
       const isSub = p.pillar === 6;
+      const peelItems = isSub ? itemsAll.filter((it) => it.kind !== 'non_rec_tax') : [];
+      const peelBoq = isSub ? round2(peelItems.reduce((acc, it) => acc + Number(it.amountBoq || 0), 0)) : 0;
+      const peelWork = isSub ? round2(peelItems.reduce((acc, it) => acc + Number(it.amountWork || 0), 0)) : 0;
       return {{
         idx: p.pillar,
         code: `P${{p.pillar}}`,
@@ -3242,15 +3591,17 @@ function buildVisualLayers(res) {{
         titleEn: stripPillarPrefix(p.titleEn),
         amountBoq: p.amountBoq,
         amountWork: p.amountWork,
-        peelAmountBoq: isSub ? round2(p.amountBoq) : 0,
-        peelAmountWork: isSub ? round2(p.amountWork) : 0,
-        isSubconLayer: isSub,
+        peelAmountBoq: peelBoq,
+        peelAmountWork: peelWork,
+        isSubconLayer: isSub && peelBoq > 0,
         topItems,
       }};
     }});
   }}
-  return (res.computedStages || []).slice(0, 6).map((st, idx) => {{
+  const allStages = res.computedStages || [];
+  const stageToLayer = (st, idx) => {{
     const topItems = (st.comps || []).slice().sort((a, b) => b.cost - a.cost).slice(0, 4).map((c) => ({{
+      kind: 'component',
       titleAr: sanitizeRtlText(c.name),
       titleEn: c.name,
       amountWork: c.costWork,
@@ -3270,7 +3621,36 @@ function buildVisualLayers(res) {{
       isSubconLayer: marginBoq > 0,
       topItems,
     }};
+  }};
+  if (allStages.length <= 6) {{
+    return allStages.map(stageToLayer);
+  }}
+  const head = allStages.slice(0, 5).map(stageToLayer);
+  const tail = allStages.slice(5);
+  const tailBoq = round2(tail.reduce((acc, st) => acc + Number(st.stageNet || 0), 0));
+  const tailWork = round2(tail.reduce((acc, st) => acc + Number(st.stageWork || 0), 0));
+  const tailMarginBoq = round2(tail.reduce((acc, st) => acc + Number(st.marginAmt || 0), 0));
+  const tailMarginWork = round2(tail.reduce((acc, st) => acc + Number(st.marginAmtWork || 0), 0));
+  const tailItems = tail.flatMap((st) => (st.comps || []).map((c) => ({{
+    kind: 'component',
+    titleAr: sanitizeRtlText(c.name),
+    titleEn: c.name,
+    amountWork: c.costWork,
+    amountBoq: c.cost,
+  }}))).sort((a, b) => b.amountBoq - a.amountBoq).slice(0, 4);
+  head.push({{
+    idx: 6,
+    code: 'S6+',
+    titleAr: `مراحل أخرى (${{tail.length}})`,
+    titleEn: `Other Stages (${{tail.length}})`,
+    amountBoq: tailBoq,
+    amountWork: tailWork,
+    peelAmountBoq: tailMarginBoq,
+    peelAmountWork: tailMarginWork,
+    isSubconLayer: tailMarginBoq > 0,
+    topItems: tailItems,
   }});
+  return head;
 }}
 
 function getTotalPeelBoq(layers) {{
@@ -3306,7 +3686,13 @@ function computeMaterialSensitivity(curState, peelActive) {{
     (cloned.stages || []).forEach((st, sIdx) => {{
       (st.components || []).forEach((c) => {{
         if (matchesTarget(c, st, sIdx)) {{
-          c.unit_cost_native = scaledToDecStr(mulScaled(c.unit_cost_native || 0, multStr));
+          const baseUc = (!c._edited && c.unit_cost_native_exact != null && Number(c.unit_cost_native_exact) === Number(c.unit_cost_native))
+            ? c.unit_cost_native_exact
+            : (c.unit_cost_native || 0);
+          c.unit_cost_native = scaledToDecStr(mulScaled(baseUc, multStr));
+          c.unit_cost_native_exact = null;
+          c.raw_unit_cost_exact = null;
+          c._edited = true;
         }}
       }});
     }});
@@ -3333,100 +3719,296 @@ function formatRangeBadge(low, high, cur, t) {{
 function renderAssemblySection2D(kind, layers, activeIdx) {{
   const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
   const op = (list) => (list.includes(activeIdx) ? '1' : '0.45');
+  const isAr = uiLang === 'ar';
+  const fnt = isAr ? 'Cairo, Tajawal, Inter, sans-serif' : 'JetBrains Mono, monospace';
+  const p6Txt = peelMarginActive
+    ? (isAr ? 'تم فصل هامش مقاول الباطن P6' : 'P6 SUBCON MARGIN PEELED')
+    : (isAr ? 'غلاف مقاول الباطن P6' : 'P6 SUBCON ENVELOPE');
+  const p6Cls = peelMarginActive ? 'svg-success' : 'svg-accent';
+  const p6Op = peelMarginActive ? '0.28' : (activeIdx === 6 ? '1' : '0.58');
 
   if (kind === 'curtain_wall') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Curtain Wall Cross Section">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · 55MM STICK + 6+12+6MM LOW-E</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · واجهة ستائرية ألومنيوم وزجاج مزدوج' : '2D SECTION · STICK CURTAIN WALL + LOW-E DGU'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([2, 3, 4])}}">
-          <rect x="20" y="96" width="100" height="48" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-ink" stroke-width="1.5"/>
-          <path d="M120 112 L162 112 L162 126 L120 126" fill="none" stroke="currentColor" class="svg-accent" stroke-width="2"/>
-          <text x="24" y="160" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-muted">SLAB + HDG BRACKET</text>
+          <rect x="20" y="96" width="98" height="48" fill="currentColor" fill-opacity="0.11" stroke="currentColor" class="svg-ink" stroke-width="1.5"/>
+          <path d="M118 112 L162 112 L162 126 L118 126" fill="none" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+          <text x="22" y="160" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'بلاطة + زاوية تثبيت' : 'SLAB + HDG BRACKET'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
-          <rect x="162" y="42" width="46" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
-          <rect x="208" y="88" width="14" height="84" fill="currentColor" class="svg-accent" fill-opacity="0.52"/>
-          <rect x="222" y="42" width="22" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <rect x="162" y="42" width="44" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <rect x="206" y="88" width="14" height="84" fill="currentColor" class="svg-accent" fill-opacity="0.52"/>
+          <rect x="220" y="42" width="20" height="176" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 5])}}">
-          <rect x="226" y="46" width="8" height="168" fill="currentColor" class="svg-cobalt" fill-opacity="0.55"/>
-          <rect x="242" y="46" width="8" height="168" fill="currentColor" class="svg-cobalt" fill-opacity="0.35"/>
-          <line x1="256" y1="130" x2="296" y2="130" stroke="currentColor" class="svg-cobalt" stroke-width="1.5"/>
-          <text x="302" y="134" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-cobalt">6+12+6 IGU</text>
+          <rect x="224" y="46" width="7" height="168" fill="currentColor" class="svg-amber" fill-opacity="0.55"/>
+          <rect x="239" y="46" width="7" height="168" fill="currentColor" class="svg-amber" fill-opacity="0.34"/>
+          <line x1="252" y1="130" x2="286" y2="130" stroke="currentColor" class="svg-amber" stroke-width="1.4"/>
+          <text x="292" y="134" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'زجاج مزدوج' : 'LOW-E IGU'}}</text>
         </g>
-        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
-          <rect x="154" y="34" width="102" height="192" rx="6" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.5" stroke-dasharray="5 3"/>
-          <text x="154" y="246" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="154" y="34" width="100" height="192" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="154" y="246" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
         </g>
       </svg>
     `;
   }}
 
-  if (kind === 'concrete') {{
+  if (kind === 'concrete_blinding') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plain Concrete Blinding Cross Section">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · 100MM PLAIN CONCRETE BLINDING</text>
-        <!-- Compacted Subgrade -->
-        <rect x="24" y="170" width="244" height="38" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
-        <text x="34" y="193" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-muted">COMPACTED SUBGRADE</text>
-        <!-- 200um PE Membrane (P2) -->
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خرسانة عادية للنظافة مع عزل رطوبة' : '2D SECTION · PLAIN CONCRETE BLINDING LIFT'}}</text>
+        <rect x="24" y="170" width="234" height="36" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <text x="141" y="192" text-anchor="middle" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تربة إحلال مدموكة' : 'COMPACTED SUBGRADE'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([1, 2])}}">
-          <line x1="48" y1="164" x2="264" y2="164" stroke="currentColor" class="svg-cobalt" stroke-width="3" stroke-linecap="round"/>
-          <line x1="264" y1="164" x2="294" y2="164" stroke="currentColor" class="svg-cobalt" stroke-width="1.2"/>
-          <text x="298" y="167" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-cobalt">200µm PE</text>
+          <line x1="48" y1="164" x2="256" y2="164" stroke="currentColor" class="svg-amber" stroke-width="3" stroke-linecap="round"/>
+          <line x1="256" y1="164" x2="286" y2="164" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="290" y="167" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'مشمع 200 ميكرون' : '200um PE'}}</text>
         </g>
-        <!-- Concrete Slab Lift (P1) -->
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 4])}}">
-          <rect x="64" y="92" width="194" height="70" fill="currentColor" fill-opacity="0.14" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
-          <polygon points="94,114 104,106 108,120" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
-          <polygon points="154,140 166,130 169,144" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
-          <polygon points="212,116 222,108 225,122" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
-          <circle cx="130" cy="138" r="2.2" fill="currentColor" class="svg-muted"/>
-          <circle cx="188" cy="112" r="2.2" fill="currentColor" class="svg-muted"/>
-          <line x1="258" y1="126" x2="294" y2="126" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
-          <text x="298" y="129" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-ink">C20 MIX</text>
+          <rect x="64" y="94" width="186" height="68" fill="currentColor" fill-opacity="0.14" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <polygon points="94,116 104,108 108,122" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <polygon points="154,142 166,132 169,146" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <polygon points="208,118 218,110 221,124" fill="none" stroke="currentColor" class="svg-muted" stroke-width="1.1"/>
+          <circle cx="130" cy="140" r="2.2" fill="currentColor" class="svg-muted"/>
+          <circle cx="186" cy="114" r="2.2" fill="currentColor" class="svg-muted"/>
+          <line x1="250" y1="128" x2="286" y2="128" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="290" y="131" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-ink">${{isAr ? 'خرسانة عادية' : 'PLAIN MIX'}}</text>
         </g>
-        <!-- Timber Edge Formwork & Plant (P3) -->
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3])}}">
-          <rect x="46" y="88" width="18" height="76" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
-          <line x1="30" y1="170" x2="46" y2="120" stroke="currentColor" class="svg-accent" stroke-width="2"/>
-          <text x="24" y="70" font-family="JetBrains Mono, monospace" font-size="9" fill="currentColor" class="svg-accent">EDGE FORM</text>
+          <rect x="46" y="90" width="18" height="74" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="30" y1="170" x2="46" y2="122" stroke="currentColor" class="svg-accent" stroke-width="2"/>
+          <text x="24" y="72" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'شدة الحواف' : 'EDGE FORM'}}</text>
         </g>
-        <!-- Curing & Screed Top Plane (P4/P5) -->
         <g class="svg-hit" data-select-layer="${{pick(4)}}" opacity="${{op([4, 5])}}">
-          <line x1="64" y1="84" x2="258" y2="84" stroke="currentColor" class="svg-cobalt" stroke-width="2" stroke-dasharray="6 3"/>
-          <line x1="258" y1="84" x2="294" y2="84" stroke="currentColor" class="svg-cobalt" stroke-width="1.2"/>
-          <text x="298" y="87" font-family="JetBrains Mono, monospace" font-size="9.5" fill="currentColor" class="svg-cobalt">7D CURING</text>
+          <line x1="64" y1="86" x2="250" y2="86" stroke="currentColor" class="svg-amber" stroke-width="2" stroke-dasharray="6 3"/>
+          <line x1="250" y1="86" x2="286" y2="86" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="290" y="89" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'معالجة 7 أيام' : '7D CURING'}}</text>
         </g>
-        <!-- Subcon Envelope (P6) -->
-        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
-          <rect x="38" y="78" width="234" height="136" rx="6" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.5" stroke-dasharray="5 3"/>
-          <text x="38" y="242" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="38" y="78" width="224" height="134" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="38" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
         </g>
       </svg>
     `;
   }}
 
-  if (kind === 'mep') {{
+  if (kind === 'concrete_rc') {{
     return `
-      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D MEP Insulated Riser Cross Section">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · INSULATED MEP CONDUIT ASSEMBLY</text>
-        <rect x="64" y="34" width="160" height="18" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
-        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3])}}">
-          <line x1="144" y1="52" x2="144" y2="86" stroke="currentColor" class="svg-ink" stroke-width="2"/>
-          <path d="M90 144 A54 54 0 0 0 198 144" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Reinforced Concrete Cross Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خرسانة مسلحة وحديد تسليح وشدات' : '2D SECTION · REINFORCED CONCRETE + REBAR CAGE'}}</text>
+        <rect x="26" y="182" width="228" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <text x="36" y="197" font-family="${{fnt}}" font-size="8.5" fill="currentColor" class="svg-muted">${{isAr ? 'فرشة نظافة + عزل' : 'BLINDING + DPM'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
+          <rect x="52" y="78" width="194" height="102" fill="currentColor" fill-opacity="0.14" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <line x1="66" y1="98" x2="232" y2="98" stroke="currentColor" class="svg-accent" stroke-width="2.2"/>
+          <line x1="66" y1="162" x2="232" y2="162" stroke="currentColor" class="svg-accent" stroke-width="2.2"/>
+          <circle cx="80" cy="105" r="3" fill="currentColor" class="svg-amber"/><circle cx="118" cy="105" r="3" fill="currentColor" class="svg-amber"/>
+          <circle cx="156" cy="105" r="3" fill="currentColor" class="svg-amber"/><circle cx="194" cy="105" r="3" fill="currentColor" class="svg-amber"/>
+          <circle cx="80" cy="155" r="3" fill="currentColor" class="svg-amber"/><circle cx="118" cy="155" r="3" fill="currentColor" class="svg-amber"/>
+          <circle cx="156" cy="155" r="3" fill="currentColor" class="svg-amber"/><circle cx="194" cy="155" r="3" fill="currentColor" class="svg-amber"/>
+          <line x1="246" y1="102" x2="282" y2="102" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="286" y="105" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'شبكة تسليح' : 'REBAR MESH'}}</text>
+          <line x1="246" y1="134" x2="282" y2="134" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="286" y="137" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-ink">${{isAr ? 'خرسانة مسلحة' : 'RC CORE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <rect x="34" y="74" width="16" height="108" fill="currentColor" class="svg-accent" fill-opacity="0.34" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="20" y1="182" x2="34" y2="112" stroke="currentColor" class="svg-accent" stroke-width="1.8"/>
+          <text x="22" y="64" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'شدة ومضخة' : 'FORM &amp; PUMP'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(5)}}" opacity="${{op([4, 5])}}">
+          <line x1="246" y1="162" x2="282" y2="162" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="286" y="165" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'اختبار ومعالجة' : 'QC &amp; CURING'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="28" y="68" width="228" height="142" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="28" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'steel_civil') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Structural Steel and Civil Cross Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · منشآت معدنية وحفر وسند جوانب' : '2D SECTION · STRUCTURAL STEEL &amp; CIVIL WORKS'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
+          <polygon points="36,158 178,66 320,158" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
+          <line x1="36" y1="158" x2="320" y2="158" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
+          <path d="M96,158 L120,104 L146,158 L178,66 L210,158 L236,104 L260,158" fill="none" stroke="currentColor" class="svg-amber" stroke-width="1.8"/>
+          <text x="140" y="54" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'جمالون حديد S355' : 'STEEL TRUSS / SHORING'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
-          <circle cx="144" cy="140" r="48" fill="currentColor" class="svg-accent" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <rect x="30" y="158" width="22" height="32" fill="currentColor" class="svg-accent" fill-opacity="0.38" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="304" y="158" width="22" height="32" fill="currentColor" class="svg-accent" fill-opacity="0.38" stroke="currentColor" stroke-width="1.4"/>
+          <text x="24" y="206" font-family="${{fnt}}" font-size="8.5" fill="currentColor" class="svg-accent">${{isAr ? 'جوايط ولحام' : 'BASEPLATE &amp; BOLTS'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4, 5])}}">
+          <line x1="178" y1="158" x2="178" y2="196" stroke="currentColor" class="svg-muted" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="186" y="192" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'معدات وونش تركيب' : 'CRANE / PLANT LIFT'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="22" y="42" width="320" height="174" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="26" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'arch_finishes') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Architectural Finishes Assembly">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · طبقات التشطيبات والمباني والعزل' : '2D SECTION · ARCHITECTURAL FINISHES &amp; ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <rect x="34" y="174" width="214" height="32" fill="currentColor" fill-opacity="0.10" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="44" y="194" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'خرسانة السطح / الأساس' : 'STRUCTURAL SUBSTRATE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <rect x="34" y="138" width="214" height="34" fill="currentColor" class="svg-accent" fill-opacity="0.18" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="248" y1="155" x2="282" y2="155" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="286" y="158" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'مونة / لاصق' : 'BEDDING / STUD'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
-          <circle cx="144" cy="140" r="32" fill="currentColor" class="svg-cobalt" fill-opacity="0.28" stroke="currentColor" stroke-width="2"/>
-          <circle cx="144" cy="140" r="21" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.4"/>
-          <line x1="176" y1="140" x2="256" y2="140" stroke="currentColor" class="svg-cobalt" stroke-width="1.4"/>
-          <text x="262" y="144" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-cobalt">CORE RISER</text>
+          <rect x="34" y="84" width="214" height="52" fill="currentColor" class="svg-amber" fill-opacity="0.24" stroke="var(--fg)" stroke-width="1.8"/>
+          <line x1="105" y1="84" x2="105" y2="136" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <line x1="177" y1="84" x2="177" y2="136" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <line x1="248" y1="110" x2="282" y2="110" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="286" y="113" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'طبقة التشطيب' : 'FINISH LAYER'}}</text>
         </g>
-        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{peelMarginActive ? '0.24' : (activeIdx === 6 ? '1' : '0.55')}}">
-          <text x="72" y="242" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'P6 SUBCON MARGIN PEELED' : 'P6 SUBCON ENVELOPE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(4)}}" opacity="${{op([4, 5])}}">
+          <line x1="34" y1="76" x2="248" y2="76" stroke="currentColor" class="svg-ink" stroke-width="1.8" stroke-dasharray="6 3"/>
+          <line x1="248" y1="76" x2="282" y2="76" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="286" y="79" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'سقية وفواصل' : 'GROUT / SEAL'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="26" y="66" width="232" height="148" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="28" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'hvac_mech') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Mechanical HVAC Ductwork and Piping Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · مجاري هواء ومواسير تكييف معزولة' : '2D SECTION · INSULATED HVAC DUCT &amp; CHW PLANT'}}</text>
+        <rect x="52" y="38" width="186" height="16" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <line x1="82" y1="54" x2="82" y2="174" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <line x1="208" y1="54" x2="208" y2="174" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
+          <line x1="72" y1="174" x2="218" y2="174" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
+          <line x1="218" y1="174" x2="246" y2="174" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="252" y="177" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تعليقات وتحميل' : 'TRAPEZE HANGER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <rect x="90" y="92" width="110" height="74" rx="4" fill="currentColor" class="svg-accent" fill-opacity="0.20" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <line x1="200" y1="104" x2="246" y2="104" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="252" y="107" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'عزل حراري' : 'INSULATION'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <rect x="104" y="106" width="82" height="46" fill="currentColor" class="svg-amber" fill-opacity="0.24" stroke="var(--fg)" stroke-width="2"/>
+          <line x1="104" y1="106" x2="186" y2="152" stroke="currentColor" class="svg-amber" stroke-width="1.1"/>
+          <line x1="186" y1="106" x2="104" y2="152" stroke="currentColor" class="svg-amber" stroke-width="1.1"/>
+          <line x1="186" y1="132" x2="246" y2="132" stroke="currentColor" class="svg-amber" stroke-width="1.3"/>
+          <text x="252" y="135" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'صاج GI / تشيلر' : 'GI DUCT / CHW'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="44" y="62" width="198" height="142" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="44" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'electrical') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Electrical Cable Trench and Switchgear Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خندق كابلات XLPE ولوحات الكهرباء' : '2D SECTION · XLPE CABLE TRENCH &amp; SWITCHGEAR'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <path d="M44,58 L44,202 L242,202 L242,58" fill="currentColor" fill-opacity="0.06" stroke="currentColor" class="svg-muted" stroke-width="1.6"/>
+          <line x1="44" y1="86" x2="242" y2="86" stroke="currentColor" class="svg-accent" stroke-width="2" stroke-dasharray="7 3"/>
+          <line x1="242" y1="86" x2="276" y2="86" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="280" y="89" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'شريط تحذير' : 'WARN TAPE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <rect x="64" y="114" width="158" height="16" fill="currentColor" class="svg-ink" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="222" y1="122" x2="276" y2="122" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="280" y="125" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-ink">${{isAr ? 'بلاطات حماية' : 'CABLE TILE'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <rect x="52" y="142" width="182" height="52" fill="currentColor" class="svg-amber" fill-opacity="0.12"/>
+          <circle cx="98" cy="168" r="14" fill="currentColor" class="svg-amber" fill-opacity="0.34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="98" cy="168" r="6" fill="currentColor" class="svg-accent"/>
+          <circle cx="143" cy="168" r="14" fill="currentColor" class="svg-amber" fill-opacity="0.34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="143" cy="168" r="6" fill="currentColor" class="svg-accent"/>
+          <circle cx="188" cy="168" r="14" fill="currentColor" class="svg-amber" fill-opacity="0.34" stroke="currentColor" stroke-width="2"/>
+          <circle cx="188" cy="168" r="6" fill="currentColor" class="svg-accent"/>
+          <line x1="202" y1="168" x2="276" y2="168" stroke="currentColor" class="svg-amber" stroke-width="1.3"/>
+          <text x="280" y="171" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'كابل XLPE' : 'XLPE / BUS'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="34" y="52" width="218" height="160" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="34" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'plumbing_ff') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plumbing and Fire Fighting Riser Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · مواسير التغذية والصرف وإطفاء الحريق' : '2D SECTION · PLUMBING &amp; UL/FM FIRE PROTECTION'}}</text>
+        <rect x="58" y="38" width="174" height="16" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
+          <line x1="145" y1="54" x2="145" y2="86" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <path d="M92,146 A53,53 0 0 0 198,146" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2"/>
+          <text x="206" y="182" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'أفيز وتعليق' : 'CLEVIS HANGER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <circle cx="145" cy="140" r="46" fill="currentColor" class="svg-accent" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <line x1="186" y1="112" x2="246" y2="112" stroke="currentColor" class="svg-accent" stroke-width="1.2"/>
+          <text x="252" y="115" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-accent">${{isAr ? 'قطع ولحام' : 'FITTINGS / VALVES'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <circle cx="145" cy="140" r="30" fill="currentColor" class="svg-amber" fill-opacity="0.30" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="145" cy="140" r="19" fill="none" stroke="currentColor" class="svg-ink" stroke-width="1.4"/>
+          <line x1="175" y1="140" x2="246" y2="140" stroke="currentColor" class="svg-amber" stroke-width="1.4"/>
+          <text x="252" y="143" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'ماسورة رئيسية' : 'RISER / HEADER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="64" y="64" width="164" height="142" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="64" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
+        </g>
+      </svg>
+    `;
+  }}
+
+  if (kind === 'infrastructure') {{
+    return `
+      <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Road Pavement and Infrastructure Cross Section">
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · طبقات الرصف والطرق والبنية التحتية' : '2D SECTION · ROAD PAVEMENT &amp; INFRASTRUCTURE'}}</text>
+        <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
+          <rect x="44" y="72" width="206" height="30" fill="currentColor" class="svg-ink" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8"/>
+          <line x1="250" y1="87" x2="282" y2="87" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
+          <text x="286" y="90" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-ink">${{isAr ? 'أسفلت / إنترلوك' : 'WEARING LAYER'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
+          <line x1="44" y1="106" x2="250" y2="106" stroke="currentColor" class="svg-accent" stroke-width="3"/>
+          <rect x="44" y="110" width="206" height="40" fill="currentColor" class="svg-amber" fill-opacity="0.20" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="250" y1="130" x2="282" y2="130" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
+          <text x="286" y="133" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-amber">${{isAr ? 'طبقة أساس + MC' : 'BASE / BEDDING'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4, 5])}}">
+          <rect x="26" y="64" width="18" height="72" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="44" y="152" width="206" height="48" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <line x1="250" y1="176" x2="282" y2="176" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
+          <text x="286" y="179" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'فرشة مدموكة' : 'SUBGRADE / QC'}}</text>
+        </g>
+        <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
+          <rect x="20" y="56" width="238" height="154" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="24" y="242" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{p6Cls}}">${{p6Txt}}</text>
         </g>
       </svg>
     `;
@@ -3447,7 +4029,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   }}).join('');
   return `
     <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Concentric Cost Anatomy">
-      <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">2D SECTION · CONCENTRIC COST ANATOMY</text>
+      <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · تشريح دوائر التكلفة' : '2D SECTION · CONCENTRIC COST ANATOMY'}}</text>
       ${{rings}}
       <circle cx="146" cy="132" r="5" fill="currentColor" class="svg-accent"/>
       ${{labels}}
@@ -3457,13 +4039,20 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
 
 function render3DCutawaySvg(kind, layers, activeIdx) {{
   const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
+  const isAr = uiLang === 'ar';
+  const fnt = isAr ? 'Cairo, Tajawal, Inter, sans-serif' : 'JetBrains Mono, monospace';
+  const footerTxt = peelMarginActive
+    ? (isAr ? 'منظور التنفيذ الذاتي / فصل هامش الباطن' : 'IN-HOUSE / P6 PEELED VIEW')
+    : (isAr ? 'المنظور الكامل لطبقات التكلفة' : 'FULL BUILD-UP LAYERS');
+  const footerCls = peelMarginActive ? 'svg-success' : 'svg-accent';
+
   if (kind === 'curtain_wall') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="3D Isometric Curtain Wall Cutaway">
-        <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">3D ISOMETRIC CUTAWAY ASSEMBLY</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مجسم 3D · قطاع واجهة ستائرية أيزومتريك' : '3D ISOMETRIC CUTAWAY · CURTAIN WALL'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(1)}}">
-          <polygon points="85,185 215,232 215,72 85,35" fill="currentColor" class="svg-cobalt" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/>
-          <polygon points="215,232 325,182 325,38 215,72" fill="currentColor" class="svg-cobalt" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
+          <polygon points="85,185 215,232 215,72 85,35" fill="currentColor" class="svg-amber" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/>
+          <polygon points="215,232 325,182 325,38 215,72" fill="currentColor" class="svg-amber" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(2)}}">
           <line x1="85" y1="110" x2="215" y2="152" stroke="currentColor" class="svg-ink" stroke-width="2"/>
@@ -3472,12 +4061,23 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
           <line x1="270" y1="55" x2="270" y2="207" stroke="currentColor" class="svg-accent" stroke-width="2"/>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(6)}}" style="${{peelMarginActive ? 'transform:translate(10px,-12px);opacity:0.42;' : ''}}">
-          <polygon points="85,35 215,72 325,38 195,12" fill="none" stroke="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}" stroke-width="1.4" stroke-dasharray="5 3"/>
+          <polygon points="85,35 215,72 325,38 195,12" fill="none" stroke="currentColor" class="${{footerCls}}" stroke-width="1.4" stroke-dasharray="5 3"/>
         </g>
-        <text x="88" y="248" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'IN-HOUSE / P6 PEELED VIEW' : 'FULL SUBCON BUILD-UP'}}</text>
+        <text x="64" y="248" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{footerCls}}">${{footerTxt}}</text>
       </svg>
     `;
   }}
+
+  const kindHdr = {{
+    concrete_blinding: isAr ? 'مجسم 3D · طبقات خرسانة النظافة' : '3D ISOMETRIC · BLINDING LAYERS',
+    concrete_rc: isAr ? 'مجسم 3D · طبقات الخرسانة المسلحة' : '3D ISOMETRIC · RC STRUCTURAL LAYERS',
+    steel_civil: isAr ? 'مجسم 3D · طبقات المنشآت المعدنية' : '3D ISOMETRIC · STEEL &amp; CIVIL LAYERS',
+    arch_finishes: isAr ? 'مجسم 3D · طبقات التشطيبات المعمارية' : '3D ISOMETRIC · ARCHITECTURAL FINISHES',
+    hvac_mech: isAr ? 'مجسم 3D · طبقات التكييف والميكانيكا' : '3D ISOMETRIC · HVAC &amp; MECHANICAL',
+    electrical: isAr ? 'مجسم 3D · طبقات الكهرباء والكابلات' : '3D ISOMETRIC · ELECTRICAL SYSTEMS',
+    plumbing_ff: isAr ? 'مجسم 3D · طبقات الصحي والحريق' : '3D ISOMETRIC · PLUMBING &amp; FIRE',
+    infrastructure: isAr ? 'مجسم 3D · طبقات الطرق والبنية التحتية' : '3D ISOMETRIC · ROAD &amp; INFRASTRUCTURE',
+  }}[kind] || (isAr ? 'مجسم 3D · طبقات بناء السعر' : '3D ISOMETRIC CUTAWAY LAYERS');
 
   const shown = layers.slice(0, 6);
   const stepY = shown.length <= 4 ? 38 : 30;
@@ -3487,7 +4087,7 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
     const on = lay.idx === activeIdx;
     const peeled = Boolean(lay.isSubconLayer && peelMarginActive);
     const lift = peeled ? -14 : (on ? -6 : 0);
-    const cls = peeled ? 'svg-success' : (on ? 'svg-accent' : (idx === 0 ? 'svg-cobalt' : 'svg-ink'));
+    const cls = peeled ? 'svg-success' : (on ? 'svg-accent' : (idx === 0 ? 'svg-amber' : 'svg-ink'));
     return `
       <g class="svg-hit" data-select-layer="${{lay.idx}}" style="transform:translateY(${{lift}}px);opacity:${{peeled ? 0.35 : (on ? 1 : 0.72)}};">
         <polygon points="150,${{y - 24}} 246,${{y}} 150,${{y + 24}} 54,${{y}}" fill="currentColor" class="${{cls}}" fill-opacity="${{on ? 0.24 : 0.12}}" stroke="currentColor" stroke-width="${{on ? 1.8 : 1.1}}" ${{peeled ? 'stroke-dasharray="4 3"' : ''}}/>
@@ -3498,9 +4098,9 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
   }}).join('');
   return `
     <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;overflow:visible;" role="img" aria-label="3D Isometric Layer Cutaway">
-      <text x="12" y="20" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="svg-muted">3D ISOMETRIC CUTAWAY LAYERS</text>
+      <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{kindHdr}}</text>
       ${{slabs}}
-      <text x="54" y="250" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peelMarginActive ? 'svg-success' : 'svg-accent'}}">${{peelMarginActive ? 'IN-HOUSE / P6 PEELED VIEW' : 'FULL BUILD-UP LAYERS'}}</text>
+      <text x="54" y="250" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{footerCls}}">${{footerTxt}}</text>
     </svg>
   `;
 }}
@@ -3585,8 +4185,8 @@ function renderVisualStage(res) {{
     ? renderAssemblySection2D(assemblyKind, layers, activeLayer.idx)
     : render3DCutawaySvg(assemblyKind, layers, activeLayer.idx);
 
-  // 2. Concentric Cost Ring Donut
-  const colors = ['#D97757', '#C45C3A', '#9E9890', '#78716C', '#7CA6D4', '#E59A5E'];
+  // 2. Concentric Cost Ring Donut (Approved #02 Warm Terracotta & Stone Palette)
+  const colors = ['#D97757', '#C45C3A', '#9E9890', '#78716C', '#B57A50', '#E59A5E'];
   const r = 64;
   const c = 2 * Math.PI * r;
   let offset = 0;
@@ -3631,7 +4231,8 @@ function renderVisualStage(res) {{
   }}
   if (inspItems) {{
     inspItems.innerHTML = (activeLayer.topItems || []).map((it) => {{
-      const v = actFullyPeeled ? 0 : it.amountBoq;
+      const peelThisItem = peelMarginActive && activeLayer.isSubconLayer && it.kind !== 'non_rec_tax' && (actFullyPeeled || activeLayer.code === 'P6');
+      const v = peelThisItem ? 0 : it.amountBoq;
       return `
         <div class="inspector-row">
           <span class="inspector-row-name" dir="auto">${{escHtml(isAr ? it.titleAr : it.titleEn)}}</span>
@@ -3652,6 +4253,12 @@ function renderVisualStage(res) {{
       const pct = displayNet > 0 ? (valBoq / displayNet) * 100 : 0;
       const isAct = lay.idx === activeLayer.idx;
       const isPeeled = peelMarginActive && layPeelBoq > 0 && valBoq === 0;
+      const engULbl = escHtml(fmtUnit(engUnit, uiLang));
+      const subUnitHtml = hasConv
+        ? (isAr
+            ? `<div class="pillar-cell-sub mono"><bdi dir="ltr">${{fmt(valWork)}}</bdi> لكل ${{engULbl}}</div>`
+            : `<div class="pillar-cell-sub mono"><bdi dir="ltr">${{fmt(valWork)}} / ${{engULbl}}</bdi></div>`)
+        : '';
       return `
         <button type="button" class="pillar-cell${{isAct ? ' active' : ''}}${{isPeeled ? ' peeled' : ''}}" data-pillar-card="${{lay.idx}}">
           <div class="pillar-cell-top mono">
@@ -3659,7 +4266,7 @@ function renderVisualStage(res) {{
             <span>${{pct.toFixed(2)}}%</span>
           </div>
           <div class="pillar-cell-val mono" dir="ltr">${{fmt(valBoq)}}</div>
-          ${{hasConv ? `<div class="pillar-cell-sub mono" dir="ltr">${{fmt(valWork)}} / ${{escHtml(fmtUnit(engUnit, uiLang))}}</div>` : ''}}
+          ${{subUnitHtml}}
           <div class="pillar-cell-name">${{escHtml(isAr ? lay.titleAr : lay.titleEn)}}</div>
         </button>
       `;
@@ -3755,12 +4362,19 @@ function renderAll() {{
   lastComputedRes = res;
 
   const layers = buildVisualLayers(res);
+  const curDec = getCurDec(proj);
   const peelTotalBoq = getTotalPeelBoq(layers);
   const displayNet = computeDisplayNet(res, peelMarginActive, layers);
-  const displayEng = hasConv ? round2(displayNet / engFactor) : displayNet;
-  const displayTotal = round2(displayNet * res.liveQty);
+  const engFactorExact = proj.engineering_to_boq_factor_exact != null ? proj.engineering_to_boq_factor_exact : (proj.engineering_to_boq_factor || 1);
+  const isPeeled = peelMarginActive && peelTotalBoq > 0;
+  const displayEng = isPeeled
+    ? (hasConv ? scaledToNumDec(divScaled(displayNet, engFactorExact), curDec) : round2(displayNet, curDec))
+    : res.netEngRate;
+  const displayTotal = isPeeled
+    ? scaledToNumDec(mulScaled(displayNet, res.liveQty), curDec)
+    : res.totalProjectNet;
 
-  const rawRecTax = res.totalRecTax > 0 ? res.totalRecTax : (res.grossRate > res.runningNet ? res.totalEmbRecTax : 0);
+  const rawRecTax = res.totalRecTax;
   const effVatRatio = res.runningNet > 0 ? (rawRecTax / res.runningNet) : 0;
   const displayRecTax = (peelMarginActive && peelTotalBoq > 0) ? round2(displayNet * effVatRatio) : rawRecTax;
   const displayGross = round2(displayNet + displayRecTax);
@@ -3792,6 +4406,7 @@ function renderAll() {{
   if (proj.specification_summary) {{
     specEl.style.display = 'block';
     const specTxt = isAr ? sanitizeRtlText(proj.specification_summary) : String(proj.specification_summary);
+    specEl.setAttribute('dir', /[\\u0600-\\u06FF]/.test(specTxt) ? 'rtl' : 'ltr');
     specEl.textContent = specTxt;
   }} else {{
     specEl.style.display = 'none';
@@ -3833,7 +4448,7 @@ function renderAll() {{
       <div class="kpi-cell">
         <span class="kpi-lbl">${{escHtml(t.marginsKpi)}}</span>
         <span class="kpi-mid"><bdi dir="ltr">${{fmt(res.totalMargins)}}</bdi> ${{escHtml(boqRateDisp)}}</span>
-        <span class="kpi-sub mono" dir="ltr">${{res.runningNet > 0 ? fmtFlex(Math.round((res.totalMargins / res.runningNet) * 1000) / 10) : '0'}}%</span>
+        <span class="kpi-sub"><bdi dir="ltr" class="mono">${{res.runningNet > 0 ? fmtFlex(Math.round((res.totalMargins / res.runningNet) * 1000) / 10) : '0'}}%</bdi></span>
       </div>
     `;
   }}
@@ -3897,8 +4512,7 @@ function renderAll() {{
             <h2 class="section-h2-sm">${{escHtml(t.execTitle)}}</h2>
             <label class="meta-pair" style="font-size:12px;color:var(--fg-muted);">
               <span>${{escHtml(t.execInsLbl)}}</span>
-              <input class="num-in xs" type="number" step="any" min="0" max="100" data-edit="inhouse-ins-pct" value="${{escHtml(String(insPctDisp))}}"/>
-              <span class="mono">%</span>
+              <span class="mono" dir="ltr" style="display:inline-flex;align-items:center;gap:2px;"><input class="num-in xs" type="number" step="any" min="0" max="100" data-edit="inhouse-ins-pct" value="${{escHtml(String(insPctDisp))}}"/><span>%</span></span>
             </label>
           </div>
           <div class="exec-bars">
@@ -3996,6 +4610,11 @@ function renderAll() {{
     if (st.margin) {{
       levyRows.push({{ kind: 'margin', st, sIdx, m: st.margin }});
     }}
+    (st.computedTaxes || []).forEach((tx, tIdx) => {{
+      if (tx && tx.recoverable === false && Number(tx.pct || 0) > 0) {{
+        levyRows.push({{ kind: 'non_rec_tax', st, sIdx, tx, tIdx }});
+      }}
+    }});
   }});
 
   let tablesHtml = '';
@@ -4073,6 +4692,7 @@ function renderAll() {{
       const dispCost = hasConv ? c.costWork : c.cost;
       crewSub += dispCost;
       const dispName = isAr ? sanitizeRtlText(c.name) : c.name;
+      const isForeignCur = String(c.currency || '').trim().toUpperCase() !== cur.toUpperCase();
       if (bu && bu.type === 'crew_productivity') {{
         const memberHtml = (bu.crew || []).map((m, mIdx) => `
           <tr>
@@ -4082,7 +4702,10 @@ function renderAll() {{
               <input class="num-in xs" type="number" step="any" min="0.01" data-edit="crew-cnt" data-s="${{sIdx}}" data-c="${{cIdx}}" data-m="${{mIdx}}" value="${{escHtml(String(m.count))}}"/>
             </td>
             <td class="num">
-              <input class="num-in" type="number" step="any" min="0" data-edit="crew-wage" data-s="${{sIdx}}" data-c="${{cIdx}}" data-m="${{mIdx}}" value="${{escHtml(fmtInputRate(m.daily_wage_mean))}}"/>
+              <div class="in-stack">
+                <input class="num-in" type="number" step="any" min="0" data-edit="crew-wage" data-s="${{sIdx}}" data-c="${{cIdx}}" data-m="${{mIdx}}" value="${{escHtml(fmtInputRate(m.daily_wage_mean))}}"/>
+                ${{isForeignCur ? `<span class="sub-note">${{escHtml(fmtCurrency(c.currency, uiLang))}}</span>` : ''}}
+              </div>
             </td>
             <td class="num"><span class="ltr-num mono">${{fmt(Number(m.count) * Number(m.daily_wage_mean))}}</span></td>
             <td class="num">-</td>
@@ -4167,6 +4790,8 @@ function renderAll() {{
       const dispCost = hasConv ? c.costWork : c.cost;
       burdenSub += dispCost;
       const dispName = isAr ? sanitizeRtlText(c.name) : c.name;
+      const isForeignCur = String(c.currency || '').trim().toUpperCase() !== cur.toUpperCase();
+      const fxSub = isForeignCur ? `<span class="sub-note">${{escHtml(fmtCurrency(c.currency, uiLang))}}</span>` : '';
       if (bu && bu.type === 'worker_allowance') {{
         const pUnitLbl = fmtUnit(bu.period_unit || c.unit, uiLang);
         return `
@@ -4191,11 +4816,14 @@ function renderAll() {{
             <td class="num">
               <div class="in-stack">
                 <input class="num-in sm" type="number" step="any" min="0" data-edit="allow-extra" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.extra_period_cost || 0))}}"/>
-                <span class="sub-note">${{escHtml(curDisp)}}</span>
+                <span class="sub-note">${{escHtml(fmtCurrency(c.currency, uiLang))}}</span>
               </div>
             </td>
             <td class="num">
-              <input class="num-in" type="number" step="any" min="0" data-edit="allow-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.period_cost_mean))}}"/>
+              <div class="in-stack">
+                <input class="num-in" type="number" step="any" min="0" data-edit="allow-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.period_cost_mean))}}"/>
+                ${{fxSub}}
+              </div>
             </td>
             <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
@@ -4230,7 +4858,10 @@ function renderAll() {{
             </div>
           </td>
           <td class="num">
-            <input class="num-in" type="number" step="any" min="0" data-edit="ot-wage" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.crew_daily_wage_mean))}}"/>
+            <div class="in-stack">
+              <input class="num-in" type="number" step="any" min="0" data-edit="ot-wage" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.crew_daily_wage_mean))}}"/>
+              ${{fxSub}}
+            </div>
           </td>
           <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
         </tr>
@@ -4268,6 +4899,8 @@ function renderAll() {{
       const dispCost = hasConv ? c.costWork : c.cost;
       equipSub += dispCost;
       const dispName = isAr ? sanitizeRtlText(c.name) : c.name;
+      const isForeignCur = String(c.currency || '').trim().toUpperCase() !== cur.toUpperCase();
+      const fxSub = isForeignCur ? `<span class="sub-note">${{escHtml(fmtCurrency(c.currency, uiLang))}}</span>` : '';
       if (bu && bu.type === 'freight_trip') {{
         const pUnitLbl = fmtUnit(bu.payload_unit || c.unit, uiLang);
         return `
@@ -4279,7 +4912,7 @@ function renderAll() {{
             <td>
               <div class="in-stack" style="align-items:flex-start;">
                 <input class="num-in sm" type="number" step="any" min="0" data-edit="freight-unload" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.unloading_cost_per_trip || 0))}}"/>
-                <span class="sub-note">${{escHtml(t.unloadLbl)}} (${{escHtml(curDisp)}})</span>
+                <span class="sub-note">${{escHtml(t.unloadLbl)}} (${{escHtml(fmtCurrency(c.currency, uiLang))}})</span>
               </div>
             </td>
             <td class="num">${{formatRangeBadge(bu.trip_cost_low, bu.trip_cost_high, c.currency, t)}}</td>
@@ -4290,7 +4923,10 @@ function renderAll() {{
               </div>
             </td>
             <td class="num">
-              <input class="num-in" type="number" step="any" min="0" data-edit="freight-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.trip_cost_mean))}}"/>
+              <div class="in-stack">
+                <input class="num-in" type="number" step="any" min="0" data-edit="freight-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.trip_cost_mean))}}"/>
+                ${{fxSub}}
+              </div>
             </td>
             <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
@@ -4309,7 +4945,10 @@ function renderAll() {{
               </div>
             </td>
             <td class="num">
-              <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
+              <div class="in-stack">
+                <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
+                ${{fxSub}}
+              </div>
             </td>
             <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
@@ -4331,7 +4970,10 @@ function renderAll() {{
               </div>
             </td>
             <td class="num">
-              <input class="num-in" type="number" step="any" min="0" data-edit="equip-rent" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.daily_rental_mean))}}"/>
+              <div class="in-stack">
+                <input class="num-in" type="number" step="any" min="0" data-edit="equip-rent" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(bu.daily_rental_mean))}}"/>
+                ${{fxSub}}
+              </div>
             </td>
             <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
           </tr>
@@ -4350,7 +4992,10 @@ function renderAll() {{
           <td class="num">${{formatRangeBadge(ps.low_native_effective, ps.high_native_effective, c.currency, t)}}</td>
           <td class="num"><span class="ltr-num mono">${{fmtFlex(c.loss_multiplier)}}x</span></td>
           <td class="num">
-            <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
+            <div class="in-stack">
+              <input class="num-in" type="number" step="any" min="0" data-edit="unit-cost" data-s="${{sIdx}}" data-c="${{cIdx}}" value="${{escHtml(fmtInputRate(c.unit_cost_native))}}"/>
+              ${{fxSub}}
+            </div>
           </td>
           <td class="num"><strong class="ltr-num mono">${{fmt(dispCost)}}</strong></td>
         </tr>
@@ -4398,6 +5043,21 @@ function renderAll() {{
             <td class="num">
               <input class="num-in xs" type="number" step="any" min="0" max="100" data-edit="adder-pct" data-s="${{item.sIdx}}" data-a="${{item.aIdx}}" value="${{escHtml(String(pctVal))}}"/>
             </td>
+            <td class="num"><strong class="ltr-num mono">${{fmt(dispAmt)}}</strong></td>
+          </tr>
+        `;
+      }}
+      if (item.kind === 'non_rec_tax') {{
+        const tx = item.tx;
+        const dispName = isAr ? sanitizeRtlText(tx.name) : tx.name;
+        const dispAmt = hasConv ? tx.amtWork : tx.amt;
+        levySub += dispAmt;
+        const pctVal = Number((Number(tx.pct || 0) * 100).toFixed(4));
+        return `
+          <tr>
+            <td><span style="font-weight:500;">${{escHtml(dispName)}}</span></td>
+            <td>${{escHtml(isAr ? sanitizeRtlText(item.st.name) : item.st.name)}}</td>
+            <td class="num"><span class="ltr-num mono">${{escHtml(String(pctVal))}}%</span></td>
             <td class="num"><strong class="ltr-num mono">${{fmt(dispAmt)}}</strong></td>
           </tr>
         `;
@@ -4539,7 +5199,7 @@ function renderAll() {{
     const sensItems = computeMaterialSensitivity(state, peelMarginActive);
     const sensCells = sensItems.map(({{ sh, rate }}) => `
         <div class="sens-cell">
-          <div class="sens-k mono" dir="ltr">${{sh > 0 ? '+' : ''}}${{Math.round(sh * 100)}}% ${{escHtml(t.sensMatLbl)}}</div>
+          <div class="sens-k mono"><bdi dir="ltr">${{sh > 0 ? '+' : ''}}${{Math.round(sh * 100)}}%</bdi> ${{escHtml(t.sensMatLbl)}}</div>
           <div class="sens-v mono" dir="ltr">${{fmt(rate)}}</div>
         </div>
       `).join('');
@@ -4594,8 +5254,9 @@ function renderAll() {{
       }}
       const srcRows = srcs.map((s) => {{
         const rawU = String(s.source_url || '');
-        const urlCell = rawU.startsWith('https://')
-          ? `<a class="src-link" dir="ltr" href="${{escHtml(rawU)}}" target="_blank" rel="noopener noreferrer">${{escHtml(rawU)}}</a>`
+        const cleanU = safeHttpUrl(rawU);
+        const urlCell = cleanU
+          ? `<a class="src-link" dir="ltr" href="${{escHtml(cleanU)}}" target="_blank" rel="noopener noreferrer">${{escHtml(cleanU)}}</a>`
           : escHtml(rawU || '-');
         return `
           <tr>
@@ -4686,6 +5347,9 @@ function renderAll() {{
       const comp = state.stages[sIdx].components[cIdx];
       if (kind === 'unit-cost') {{
         comp.unit_cost_native = val;
+        comp.unit_cost_native_exact = null;
+        comp.raw_unit_cost_exact = null;
+        comp._edited = true;
       }} else if (kind === 'mat-qty') {{
         comp._qty_edited = true;
         comp._work_qty = val;
@@ -4701,6 +5365,7 @@ function renderAll() {{
         syncComponentFromBuildup(comp, state.project);
       }} else if (kind === 'crew-net-hrs' && comp.buildup && comp.buildup.site_hours && val > 0) {{
         comp.buildup.site_hours.net_productive_hours = val;
+        comp.buildup.site_factor_explicit = false;
         syncComponentFromBuildup(comp, state.project);
       }} else if (kind === 'allow-cost' && comp.buildup) {{
         comp.buildup.period_cost_mean = val;
@@ -4841,6 +5506,31 @@ if (typeof document !== 'undefined') {{
 
   if (typeof window !== 'undefined') {{
     window.addEventListener('resize', updateIndicators);
+    let _printSavedOpen = null;
+    let _printSavedEqOpen = null;
+    window.addEventListener('beforeprint', () => {{
+      _printSavedOpen = [];
+      document.querySelectorAll('details.ca-accordion, details.sub-drawer').forEach((d) => {{
+        _printSavedOpen.push([d, d.open]);
+        d.open = true;
+      }});
+      const stEl = document.getElementById('steps-container');
+      if (stEl) {{
+        _printSavedEqOpen = stEl.hidden;
+        stEl.hidden = false;
+      }}
+    }});
+    window.addEventListener('afterprint', () => {{
+      if (Array.isArray(_printSavedOpen)) {{
+        _printSavedOpen.forEach(([d, wasOpen]) => {{ d.open = wasOpen; }});
+        _printSavedOpen = null;
+      }}
+      const stEl = document.getElementById('steps-container');
+      if (stEl && _printSavedEqOpen !== null) {{
+        stEl.hidden = _printSavedEqOpen;
+        _printSavedEqOpen = null;
+      }}
+    }});
   }}
   if (document.fonts && document.fonts.ready) {{
     document.fonts.ready.then(updateIndicators);

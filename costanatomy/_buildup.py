@@ -6,7 +6,7 @@ Zero external dependencies (100% Python 3 Standard Library).
 
 from __future__ import annotations
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import re
 from typing import Any, Callable
 
@@ -20,6 +20,42 @@ VALID_BUILDUP_TYPES = {
     "overtime_shift",
 }
 VALID_BASIS_UNITS = {"boq", "engineering"}
+VALID_ALLOWANCE_KINDS = {"housing", "transport", "subsistence", "ppe_tools"}
+
+# ISO-4217 minor-unit decimal places (single source of truth shared across engine & all exporters)
+CURRENCY_DECIMALS: dict[str, int] = {
+    # 0-decimal currencies
+    "JPY": 0,
+    "KRW": 0,
+    "VND": 0,
+    "IDR": 0,
+    "CLP": 0,
+    "PYG": 0,
+    "UGX": 0,
+    "RWF": 0,
+    "HUF": 0,
+    "ISK": 0,
+    "TWD": 0,
+    "LBP": 0,
+    "SYP": 0,
+    # 3-decimal currencies (fils / baisa / millime / dinar)
+    "KWD": 3,
+    "BHD": 3,
+    "OMR": 3,
+    "JOD": 3,
+    "TND": 3,
+    "LYD": 3,
+    "IQD": 3,
+}
+
+
+def get_currency_decimals(currency_code: Any) -> int:
+    """Return ISO-4217 minor-unit decimal places (0, 2, or 3) for a currency code."""
+    code = str(currency_code or "USD").strip().upper()
+    return CURRENCY_DECIMALS.get(code, 2)
+
+
+_MIN_DIVISOR = Decimal("1e-9")
 
 PILLAR_DEFS: dict[int, dict[str, str]] = {
     1: {
@@ -152,6 +188,17 @@ AR_CURRENCY_LABELS: dict[str, str] = {
     "USD": "دولار",
     "EUR": "يورو",
     "GBP": "جنيه إسترليني",
+    "JPY": "ين ياباني",
+    "KRW": "وون كوري",
+    "CNY": "يوان صيني",
+    "INR": "روبية هندية",
+    "TRY": "ليرة تركية",
+    "CHF": "فرنك سويسري",
+    "AUD": "دولار أسترالي",
+    "CAD": "دولار كندي",
+    "SGD": "دولار سنغافوري",
+    "VND": "دونج فيتنامي",
+    "IDR": "روبية إندونيسية",
 }
 
 _UNIT_MAP_AR: dict[str, str] = {
@@ -445,22 +492,79 @@ def wrap_rtl_math(formula: str) -> str:
     return f"{RLM}{guarded}{RLM}"
 
 
-def _q2(val: Decimal) -> Decimal:
-    return val.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+def _q_safe(val: Decimal, quantum: str, error_cls: type[Exception] = ValueError) -> Decimal:
+    try:
+        return val.quantize(Decimal(quantum), rounding=ROUND_HALF_UP)
+    except (InvalidOperation, ArithmeticError) as exc:
+        raise error_cls(f"Numeric overflow during Decimal quantization ({val!r}): {exc}") from exc
 
 
-def _q4(val: Decimal) -> Decimal:
-    return val.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+def _q_dec(val: Decimal, decimals: int, error_cls: type[Exception] = ValueError) -> Decimal:
+    d = max(0, min(12, int(decimals)))
+    quantum = "1" if d == 0 else ("0." + ("0" * (d - 1)) + "1")
+    return _q_safe(val, quantum, error_cls=error_cls)
 
 
-def _q12(val: Decimal) -> Decimal:
-    return val.quantize(Decimal("0.000000000001"), rounding=ROUND_HALF_UP)
+def _q2(val: Decimal, error_cls: type[Exception] = ValueError) -> Decimal:
+    return _q_safe(val, "0.01", error_cls=error_cls)
 
 
-def _fmt_num(val: float | Decimal, max_dec: int = 4) -> str:
+def _q4(val: Decimal, error_cls: type[Exception] = ValueError) -> Decimal:
+    return _q_safe(val, "0.0001", error_cls=error_cls)
+
+
+def _q8(val: Decimal, error_cls: type[Exception] = ValueError) -> Decimal:
+    return _q_safe(val, "0.00000001", error_cls=error_cls)
+
+
+def _q12(val: Decimal, error_cls: type[Exception] = ValueError) -> Decimal:
+    return _q_safe(val, "0.000000000001", error_cls=error_cls)
+
+
+def _canonical_unit_key(unit_text: Any) -> str:
+    """Normalize equivalent English/Arabic unit glyphs (e.g. 'm3' == 'm³' == 'cbm' == 'م3')."""
+    raw = " ".join(str(unit_text or "").strip().lower().split())
+    if not raw:
+        return ""
+    mapped = _UNIT_MAP_EN.get(raw, raw)
+    return mapped.strip().lower()
+
+
+def _is_non_mean_override(val: Decimal, mean_d: Decimal) -> bool:
+    """Scale-aware non-mean quote deviation detector (works for 0.004 KWD through 1e8 VND)."""
+    tol = max(Decimal("1e-4"), abs(mean_d) * Decimal("0.001"))
+    return abs(val - mean_d) > tol
+
+
+def _fmt_num(val: float | Decimal, max_dec: int = 4, money_dec: int | None = None) -> str:
     d = Decimal(str(val))
+    if money_dec is not None:
+        md = max(0, min(6, int(money_dec)))
+        if d != 0 and abs(d) < Decimal("1").scaleb(-md):
+            # Never display small positive unit prices like 0.004 or 0.00005 as 0.00
+            if abs(d) < Decimal("0.0001"):
+                q8 = _q8(d)
+                txt8 = f"{float(q8):,.8f}"
+                return txt8.rstrip("0").rstrip(".") if "." in txt8 else txt8
+            q = _q4(d)
+            txt = f"{float(q):,.4f}"
+            return txt.rstrip("0").rstrip(".") if "." in txt else txt
+        qd = _q_dec(d, md)
+        return f"{float(qd):,.{md}f}"
     if max_dec == 2:
+        if d != 0 and abs(d) < Decimal("0.01"):
+            if abs(d) < Decimal("0.0001"):
+                q8 = _q8(d)
+                txt8 = f"{float(q8):,.8f}"
+                return txt8.rstrip("0").rstrip(".") if "." in txt8 else txt8
+            q = _q4(d)
+            txt = f"{float(q):,.4f}"
+            return txt.rstrip("0").rstrip(".") if "." in txt else txt
         return f"{float(_q2(d)):,.2f}"
+    if d != 0 and abs(d) < Decimal("0.0001"):
+        q8 = _q8(d)
+        txt8 = f"{float(q8):,.8f}"
+        return txt8.rstrip("0").rstrip(".") if "." in txt8 else txt8
     q = _q4(d)
     txt = f"{float(q):,.4f}"
     if "." in txt:
@@ -479,6 +583,15 @@ def parse_quote_survey(
     is_regulated_flag: bool = False,
 ) -> tuple[list[Decimal], Decimal, Decimal, Decimal, bool]:
     """Parse market_quotes or price_range into (quotes, low, high, mean, is_fixed)."""
+    if fallback_cost < 0:
+        raise error_cls(f"{field_prefix} cost cannot be negative, got {fallback_cost}.")
+
+    def _norm_quote(v: Decimal) -> Decimal:
+        # Preserve sub-0.0001 precision for tiny unit rates while avoiding overflow on large magnitudes
+        if v != 0 and abs(v) < Decimal("0.001"):
+            return _q8(v, error_cls=error_cls)
+        return _q4(v, error_cls=error_cls)
+
     quotes: list[Decimal] = []
     if quotes_raw is not None:
         if not isinstance(quotes_raw, list) or len(quotes_raw) == 0:
@@ -487,7 +600,7 @@ def parse_quote_survey(
             v = parse_dec(item, f"{field_prefix}.market_quotes[{idx}]")
             if v < 0:
                 raise error_cls(f"{field_prefix}.market_quotes[{idx}] cannot be negative.")
-            quotes.append(_q4(v))
+            quotes.append(_norm_quote(v))
     elif range_raw is not None:
         if not isinstance(range_raw, dict):
             raise error_cls(f"{field_prefix}.price_range must be an object.")
@@ -499,12 +612,12 @@ def parse_quote_survey(
                 v = parse_dec(item, f"{field_prefix}.price_range.quotes[{idx}]")
                 if v < 0:
                     raise error_cls(f"{field_prefix}.price_range.quotes[{idx}] cannot be negative.")
-                quotes.append(_q4(v))
+                quotes.append(_norm_quote(v))
         else:
             if range_raw.get("low") is None or range_raw.get("high") is None:
                 raise error_cls(f"{field_prefix}.price_range requires 'low' and 'high' (or 'quotes').")
-            lo = _q4(parse_dec(range_raw["low"], f"{field_prefix}.price_range.low"))
-            hi = _q4(parse_dec(range_raw["high"], f"{field_prefix}.price_range.high"))
+            lo = _norm_quote(parse_dec(range_raw["low"], f"{field_prefix}.price_range.low"))
+            hi = _norm_quote(parse_dec(range_raw["high"], f"{field_prefix}.price_range.high"))
             if lo < 0 or hi < 0 or hi < lo:
                 raise error_cls(f"{field_prefix}.price_range must satisfy 0 <= low <= high.")
             quotes = [lo] if lo == hi else [lo, hi]
@@ -512,12 +625,20 @@ def parse_quote_survey(
     if quotes:
         low_d = min(quotes)
         high_d = max(quotes)
-        mean_d = _q12(sum(quotes, Decimal("0")) / Decimal(len(quotes)))
+        mean_d = _q12(sum(quotes, Decimal("0")) / Decimal(len(quotes)), error_cls=error_cls)
         is_fixed = bool(is_regulated_flag or (len(quotes) == 1 and low_d == high_d))
         return quotes, low_d, high_d, mean_d, is_fixed
 
-    fb = _q4(fallback_cost)
+    fb = _norm_quote(fallback_cost)
     return [fb], fb, fb, fb, True
+
+
+def _parse_strict_bool(value: Any, default: bool, field: str, error_cls: type[Exception]) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    raise error_cls(f"Field '{field}' must be a boolean (true/false), got {value!r}.")
 
 
 def resolve_component_buildup(
@@ -543,13 +664,14 @@ def resolve_component_buildup(
         if basis_unit not in VALID_BASIS_UNITS:
             raise error_cls(f"Component '{cid}' invalid basis_unit '{raw_basis_unit}'. Expected {sorted(VALID_BASIS_UNITS)}.")
 
+    sens_uc_override = comp.get("_sensitivity_raw_unit_cost")
     explicit_uc_present = comp.get("unit_cost") is not None or comp.get("unit_price") is not None
     raw_uc_val = comp.get("unit_cost") if comp.get("unit_cost") is not None else comp.get("unit_price", 0)
     explicit_uc = parse_dec(raw_uc_val, f"{cid}.unit_cost", default=Decimal("0")) if explicit_uc_present else Decimal("0")
     if explicit_uc < 0:
         raise error_cls(f"Component '{cid}' unit_cost cannot be negative.")
 
-    is_reg = bool(comp.get("is_regulated_tariff", False))
+    is_reg = _parse_strict_bool(comp.get("is_regulated_tariff"), False, f"{cid}.is_regulated_tariff", error_cls)
     buildup_cfg = comp.get("buildup")
     non_mean_override = False
 
@@ -569,9 +691,11 @@ def resolve_component_buildup(
             is_regulated_flag=is_reg,
         )
         has_survey = comp.get("market_quotes") is not None or comp.get("price_range") is not None
-        if explicit_uc_present:
+        if sens_uc_override is not None:
+            raw_unit_cost = parse_dec(sens_uc_override, f"{cid}.unit_cost")
+        elif explicit_uc_present:
             raw_unit_cost = explicit_uc
-            if not fast_mode and has_survey and len(quotes) > 1 and abs(raw_unit_cost - mean_d) > Decimal("0.02"):
+            if not fast_mode and has_survey and _is_non_mean_override(raw_unit_cost, mean_d):
                 non_mean_override = True
         else:
             raw_unit_cost = mean_d if has_survey else Decimal("0")
@@ -606,9 +730,20 @@ def resolve_component_buildup(
     if b_type not in VALID_BUILDUP_TYPES:
         raise error_cls(f"Component '{cid}' invalid buildup.type '{b_type}'. Expected {sorted(VALID_BUILDUP_TYPES)}.")
 
+    if cost_basis == "lump_sum_amortized":
+        raise error_cls(
+            f"Component '{cid}' cannot combine cost_basis='lump_sum_amortized' with per-unit buildup '{b_type}' "
+            "(that would double-divide by both daily_output/payload/reuses and analysis_quantity). "
+            "Use cost_basis='per_unit' for productivity/reuse buildups, or omit 'buildup' for discrete lump-sum lots."
+        )
+
     out_unit_default = eng_unit if basis_unit == "engineering" else item_unit
     out_unit = parse_str(buildup_cfg.get("output_unit"), f"{cid}.buildup.output_unit", out_unit_default).strip() or out_unit_default
-    if raw_basis_unit is None and out_unit == eng_unit and eng_unit != item_unit:
+    if (
+        raw_basis_unit is None
+        and _canonical_unit_key(out_unit) == _canonical_unit_key(eng_unit)
+        and _canonical_unit_key(eng_unit) != _canonical_unit_key(item_unit)
+    ):
         basis_unit = "engineering"
 
     if b_type == "crew_productivity":
@@ -633,6 +768,7 @@ def resolve_component_buildup(
             m_wage_in = parse_dec(member.get("daily_wage"), f"{cid}.buildup.crew[{m_idx}].daily_wage", default=Decimal("0")) if m_explicit else Decimal("0")
             if m_wage_in < 0:
                 raise error_cls(f"Component '{cid}' buildup.crew[{m_idx}].daily_wage cannot be negative.")
+            m_reg = _parse_strict_bool(member.get("is_regulated_tariff"), False, f"{cid}.buildup.crew[{m_idx}].is_regulated_tariff", error_cls)
             m_quotes, m_lo, m_hi, m_mn, m_fix = parse_quote_survey(
                 member.get("market_quotes"),
                 member.get("price_range"),
@@ -640,31 +776,31 @@ def resolve_component_buildup(
                 f"{cid}.buildup.crew[{m_idx}]",
                 parse_dec,
                 error_cls,
-                is_regulated_flag=bool(member.get("is_regulated_tariff", False)),
+                is_regulated_flag=m_reg,
             )
             has_m_survey = member.get("market_quotes") is not None or member.get("price_range") is not None
             wage_used = m_mn if has_m_survey and not m_explicit else (m_wage_in if m_explicit else m_mn)
-            if not fast_mode and has_m_survey and m_explicit and len(m_quotes) > 1 and abs(m_wage_in - m_mn) > Decimal("0.02"):
+            if not fast_mode and has_m_survey and m_explicit and _is_non_mean_override(m_wage_in, m_mn):
                 non_mean_override = True
             if not m_fix:
                 all_fixed = False
 
-            m_url = validate_url(member.get("source_url"), f"{cid}.buildup.crew[{m_idx}].source_url") if not fast_mode and member.get("source_url") else str(member.get("source_url") or "")
-            m_as_of = validate_date(member.get("as_of"), f"{cid}.buildup.crew[{m_idx}].as_of")[0] if not fast_mode and member.get("as_of") else str(member.get("as_of") or "")
+            m_url = validate_url(member.get("source_url"), f"{cid}.buildup.crew[{m_idx}].source_url") if (not fast_mode and member.get("source_url") is not None) else str(member.get("source_url") or "")
+            m_as_of = validate_date(member.get("as_of"), f"{cid}.buildup.crew[{m_idx}].as_of")[0] if (not fast_mode and member.get("as_of") is not None) else str(member.get("as_of") or "")
 
-            crew_low += _q4(cnt * m_lo)
-            crew_high += _q4(cnt * m_hi)
-            crew_mean += _q4(cnt * wage_used)
+            crew_low += _q4(cnt * m_lo, error_cls=error_cls)
+            crew_high += _q4(cnt * m_hi, error_cls=error_cls)
+            crew_mean += _q4(cnt * wage_used, error_cls=error_cls)
             crew_out.append(
                 {
                     "role": role,
-                    "count": float(_q4(cnt)),
+                    "count": float(_q4(cnt, error_cls=error_cls)),
                     "daily_wage_low": float(m_lo),
                     "daily_wage_high": float(m_hi),
-                    "daily_wage_mean": float(_q4(wage_used)),
+                    "daily_wage_mean": float(_q4(wage_used, error_cls=error_cls)),
                     "quotes": [float(q) for q in m_quotes],
                     "is_fixed": m_fix,
-                    "line_daily_cost": float(_q4(cnt * wage_used)),
+                    "line_daily_cost": float(_q4(cnt * wage_used, error_cls=error_cls)),
                     "source_url": m_url,
                     "as_of": m_as_of,
                 }
@@ -683,9 +819,14 @@ def resolve_component_buildup(
             error_cls,
         )
         has_p_survey = p_quotes_raw is not None or p_range_raw is not None
+        if has_p_survey and min(p_quotes) <= 0:
+            raise error_cls(f"Component '{cid}' buildup productivity quotes must all be > 0.")
         daily_output = p_mn if has_p_survey and not d_out_explicit else d_out_in
-        if daily_output <= 0:
-            raise error_cls(f"Component '{cid}' buildup.daily_output must be > 0.")
+        if daily_output < _MIN_DIVISOR:
+            raise error_cls(f"Component '{cid}' buildup.daily_output must be >= {_MIN_DIVISOR}.")
+        if not fast_mode and has_p_survey and d_out_explicit and _is_non_mean_override(d_out_in, p_mn):
+            non_mean_override = True
+
         site_hours_cfg = buildup_cfg.get("site_hours")
         site_hours_meta: dict[str, Any] | None = None
         if site_hours_cfg is not None:
@@ -693,18 +834,18 @@ def resolve_component_buildup(
                 raise error_cls(f"Component '{cid}' buildup.site_hours must be an object.")
             paid_h = parse_dec(site_hours_cfg.get("paid_shift_hours"), f"{cid}.buildup.site_hours.paid_shift_hours", default=Decimal("8"))
             net_h = parse_dec(site_hours_cfg.get("net_productive_hours"), f"{cid}.buildup.site_hours.net_productive_hours", default=Decimal("8"))
-            if paid_h <= 0 or net_h <= 0 or net_h > paid_h:
+            if paid_h <= 0 or net_h < _MIN_DIVISOR or net_h > paid_h:
                 raise error_cls(
                     f"Component '{cid}' buildup.site_hours requires 0 < net_productive_hours <= paid_shift_hours."
                 )
             sh_reason = "" if fast_mode else parse_str(site_hours_cfg.get("loss_reason"), f"{cid}.buildup.site_hours.loss_reason", "").strip()
             site_hours_meta = {
-                "paid_shift_hours": float(_q4(paid_h)),
-                "net_productive_hours": float(_q4(net_h)),
+                "paid_shift_hours": float(_q4(paid_h, error_cls=error_cls)),
+                "net_productive_hours": float(_q4(net_h, error_cls=error_cls)),
                 "loss_reason": sh_reason,
             }
             if buildup_cfg.get("site_factor") is None:
-                site_factor = _q12(paid_h / net_h)
+                site_factor = _q12(paid_h / net_h, error_cls=error_cls)
             else:
                 site_factor = parse_dec(buildup_cfg.get("site_factor"), f"{cid}.buildup.site_factor", default=Decimal("1"))
         else:
@@ -712,17 +853,24 @@ def resolve_component_buildup(
         if site_factor <= 0:
             raise error_cls(f"Component '{cid}' buildup.site_factor must be > 0.")
 
-        qty_per_out = _q12(site_factor / daily_output)
+        qty_per_out = _q12(site_factor / daily_output, error_cls=error_cls)
         boq_raw_qty = qty_per_out * eng_to_boq if (cost_basis == "per_unit" and basis_unit == "engineering") else qty_per_out
         eng_raw_qty = qty_per_out if basis_unit == "engineering" else (qty_per_out / eng_to_boq)
 
-        crew_mean_q4 = _q4(crew_mean)
-        crew_low_q4 = _q4(crew_low)
-        crew_high_q4 = _q4(crew_high)
-        raw_unit_cost = explicit_uc if explicit_uc_present else crew_mean_q4
+        crew_mean_q4 = _q4(crew_mean, error_cls=error_cls)
+        crew_low_q4 = _q4(crew_low, error_cls=error_cls)
+        crew_high_q4 = _q4(crew_high, error_cls=error_cls)
+        if sens_uc_override is not None:
+            raw_unit_cost = parse_dec(sens_uc_override, f"{cid}.unit_cost")
+        elif explicit_uc_present:
+            raw_unit_cost = explicit_uc
+            if not fast_mode and _is_non_mean_override(explicit_uc, crew_mean_q4):
+                non_mean_override = True
+        else:
+            raw_unit_cost = crew_mean_q4
         unit_str = parse_str(comp.get("unit"), f"{cid}.unit", "crew-day").strip() or "crew-day"
 
-        p_src_url = validate_url(buildup_cfg.get("productivity_source_url"), f"{cid}.buildup.productivity_source_url") if not fast_mode and buildup_cfg.get("productivity_source_url") else str(buildup_cfg.get("productivity_source_url") or "")
+        p_src_url = validate_url(buildup_cfg.get("productivity_source_url"), f"{cid}.buildup.productivity_source_url") if (not fast_mode and buildup_cfg.get("productivity_source_url") is not None) else str(buildup_cfg.get("productivity_source_url") or "")
         p_note = parse_str(buildup_cfg.get("productivity_source"), f"{cid}.buildup.productivity_source", "").strip()
 
         return {
@@ -743,13 +891,14 @@ def resolve_component_buildup(
                 "crew_daily_low": float(crew_low_q4),
                 "crew_daily_high": float(crew_high_q4),
                 "crew_daily_mean": float(crew_mean_q4),
-                "daily_output": float(_q4(daily_output)),
+                "daily_output": float(_q4(daily_output, error_cls=error_cls)),
                 "productivity_low": float(p_lo),
                 "productivity_high": float(p_hi),
                 "productivity_quotes": [float(q) for q in p_quotes],
                 "productivity_is_fixed": p_fix,
-                "site_factor": float(_q4(site_factor)),
-                "site_factor_exact": float(_q12(site_factor)),
+                "site_factor": float(_q4(site_factor, error_cls=error_cls)),
+                "site_factor_exact": float(_q12(site_factor, error_cls=error_cls)),
+                "site_factor_explicit": buildup_cfg.get("site_factor") is not None,
                 "site_hours": site_hours_meta,
                 "output_unit": out_unit,
                 "productivity_source": p_note,
@@ -778,7 +927,7 @@ def resolve_component_buildup(
         )
         has_r_survey = r_quotes_src is not None or r_range_src is not None
         rental_used = r_mn if has_r_survey and not r_explicit else (r_in if r_explicit else r_mn)
-        if not fast_mode and has_r_survey and r_explicit and len(r_quotes) > 1 and abs(r_in - r_mn) > Decimal("0.02"):
+        if not fast_mode and has_r_survey and r_explicit and _is_non_mean_override(r_in, r_mn):
             non_mean_override = True
 
         fuel_l = parse_dec(buildup_cfg.get("daily_fuel_liters"), f"{cid}.buildup.daily_fuel_liters", default=Decimal("0"))
@@ -788,22 +937,29 @@ def resolve_component_buildup(
             raise error_cls(f"Component '{cid}' buildup fuel/operator costs cannot be negative.")
 
         daily_output = parse_dec(buildup_cfg.get("daily_output"), f"{cid}.buildup.daily_output")
-        if daily_output <= 0:
-            raise error_cls(f"Component '{cid}' buildup.daily_output must be > 0.")
+        if daily_output < _MIN_DIVISOR:
+            raise error_cls(f"Component '{cid}' buildup.daily_output must be >= {_MIN_DIVISOR}.")
         site_factor = parse_dec(buildup_cfg.get("site_factor"), f"{cid}.buildup.site_factor", default=Decimal("1"))
         if site_factor <= 0:
             raise error_cls(f"Component '{cid}' buildup.site_factor must be > 0.")
 
-        fuel_daily = _q4(fuel_l * fuel_p)
-        plant_mean = _q4(eq_count * (rental_used + fuel_daily + op_cost))
-        plant_low = _q4(eq_count * (r_lo + fuel_daily + op_cost))
-        plant_high = _q4(eq_count * (r_hi + fuel_daily + op_cost))
+        fuel_daily = _q4(fuel_l * fuel_p, error_cls=error_cls)
+        plant_mean = _q4(eq_count * (rental_used + fuel_daily + op_cost), error_cls=error_cls)
+        plant_low = _q4(eq_count * (r_lo + fuel_daily + op_cost), error_cls=error_cls)
+        plant_high = _q4(eq_count * (r_hi + fuel_daily + op_cost), error_cls=error_cls)
 
-        qty_per_out = _q12(site_factor / daily_output)
+        qty_per_out = _q12(site_factor / daily_output, error_cls=error_cls)
         boq_raw_qty = qty_per_out * eng_to_boq if (cost_basis == "per_unit" and basis_unit == "engineering") else qty_per_out
         eng_raw_qty = qty_per_out if basis_unit == "engineering" else (qty_per_out / eng_to_boq)
 
-        raw_unit_cost = explicit_uc if explicit_uc_present else plant_mean
+        if sens_uc_override is not None:
+            raw_unit_cost = parse_dec(sens_uc_override, f"{cid}.unit_cost")
+        elif explicit_uc_present:
+            raw_unit_cost = explicit_uc
+            if not fast_mode and _is_non_mean_override(explicit_uc, plant_mean):
+                non_mean_override = True
+        else:
+            raw_unit_cost = plant_mean
         unit_str = parse_str(comp.get("unit"), f"{cid}.unit", "equip-day").strip() or "equip-day"
 
         return {
@@ -820,18 +976,19 @@ def resolve_component_buildup(
             "unit": unit_str,
             "buildup_meta": {
                 "type": "equipment_productivity",
-                "equipment_count": float(_q4(eq_count)),
+                "equipment_count": float(_q4(eq_count, error_cls=error_cls)),
                 "daily_rental_low": float(r_lo),
                 "daily_rental_high": float(r_hi),
-                "daily_rental_mean": float(_q4(rental_used)),
+                "daily_rental_mean": float(_q4(rental_used, error_cls=error_cls)),
                 "rental_quotes": [float(q) for q in r_quotes],
-                "daily_fuel_liters": float(_q4(fuel_l)),
-                "fuel_price_per_liter": float(_q4(fuel_p)),
+                "daily_fuel_liters": float(_q4(fuel_l, error_cls=error_cls)),
+                "fuel_price_per_liter": float(_q4(fuel_p, error_cls=error_cls)),
                 "daily_fuel_cost": float(fuel_daily),
-                "daily_operator_cost": float(_q4(op_cost)),
+                "daily_operator_cost": float(_q4(op_cost, error_cls=error_cls)),
                 "plant_daily_cost": float(plant_mean),
-                "daily_output": float(_q4(daily_output)),
-                "site_factor": float(_q4(site_factor)),
+                "daily_output": float(_q4(daily_output, error_cls=error_cls)),
+                "site_factor": float(_q4(site_factor, error_cls=error_cls)),
+                "site_factor_exact": float(_q12(site_factor, error_cls=error_cls)),
                 "output_unit": out_unit,
             },
         }
@@ -839,8 +996,8 @@ def resolve_component_buildup(
     if b_type == "freight_trip":
         mat_qty_f = parse_dec(buildup_cfg.get("material_qty_per_output"), f"{cid}.buildup.material_qty_per_output", default=Decimal("1"))
         payload_cap = parse_dec(buildup_cfg.get("payload_capacity"), f"{cid}.buildup.payload_capacity")
-        if mat_qty_f <= 0 or payload_cap <= 0:
-            raise error_cls(f"Component '{cid}' buildup.material_qty_per_output and payload_capacity must be > 0.")
+        if mat_qty_f <= 0 or payload_cap < _MIN_DIVISOR:
+            raise error_cls(f"Component '{cid}' buildup.material_qty_per_output must be > 0 and payload_capacity >= {_MIN_DIVISOR}.")
         payload_unit = parse_str(buildup_cfg.get("payload_unit"), f"{cid}.buildup.payload_unit", out_unit).strip() or out_unit
         unload_c = parse_dec(buildup_cfg.get("unloading_cost_per_trip"), f"{cid}.buildup.unloading_cost_per_trip", default=Decimal("0"))
         if unload_c < 0:
@@ -866,16 +1023,23 @@ def resolve_component_buildup(
         )
         has_t_survey = t_quotes_src is not None or t_range_src is not None
         trip_used = t_mn if has_t_survey and not t_explicit else (t_in if t_explicit else t_mn)
-        if not fast_mode and has_t_survey and t_explicit and len(t_quotes) > 1 and abs(t_in - t_mn) > Decimal("0.02"):
+        if not fast_mode and has_t_survey and t_explicit and _is_non_mean_override(t_in, t_mn):
             non_mean_override = True
 
-        tot_trip_mean = _q4(trip_used + unload_c)
-        tot_trip_low = _q4(t_lo + unload_c)
-        tot_trip_high = _q4(t_hi + unload_c)
-        qty_per_out = _q12(mat_qty_f / payload_cap)
+        tot_trip_mean = _q4(trip_used + unload_c, error_cls=error_cls)
+        tot_trip_low = _q4(t_lo + unload_c, error_cls=error_cls)
+        tot_trip_high = _q4(t_hi + unload_c, error_cls=error_cls)
+        qty_per_out = _q12(mat_qty_f / payload_cap, error_cls=error_cls)
         boq_raw_qty = qty_per_out * eng_to_boq if (cost_basis == "per_unit" and basis_unit == "engineering") else qty_per_out
         eng_raw_qty = qty_per_out if basis_unit == "engineering" else (qty_per_out / eng_to_boq)
-        raw_unit_cost = explicit_uc if explicit_uc_present else tot_trip_mean
+        if sens_uc_override is not None:
+            raw_unit_cost = parse_dec(sens_uc_override, f"{cid}.unit_cost")
+        elif explicit_uc_present and (t_explicit or has_t_survey):
+            raw_unit_cost = explicit_uc
+            if not fast_mode and _is_non_mean_override(explicit_uc, tot_trip_mean):
+                non_mean_override = True
+        else:
+            raw_unit_cost = tot_trip_mean
         unit_str = parse_str(comp.get("unit"), f"{cid}.unit", "trip").strip() or "trip"
 
         return {
@@ -892,24 +1056,33 @@ def resolve_component_buildup(
             "unit": unit_str,
             "buildup_meta": {
                 "type": "freight_trip",
-                "material_qty_per_output": float(_q4(mat_qty_f)),
-                "payload_capacity": float(_q4(payload_cap)),
+                "material_qty_per_output": float(_q4(mat_qty_f, error_cls=error_cls)),
+                "payload_capacity": float(_q4(payload_cap, error_cls=error_cls)),
                 "payload_unit": payload_unit,
                 "trip_cost_low": float(t_lo),
                 "trip_cost_high": float(t_hi),
-                "trip_cost_mean": float(_q4(trip_used)),
+                "trip_cost_mean": float(_q4(trip_used, error_cls=error_cls)),
                 "trip_quotes": [float(q) for q in t_quotes],
-                "unloading_cost_per_trip": float(_q4(unload_c)),
+                "unloading_cost_per_trip": float(_q4(unload_c, error_cls=error_cls)),
                 "total_trip_cost": float(tot_trip_mean),
                 "output_unit": out_unit,
             },
         }
 
     if b_type == "worker_allowance":
+        raw_ak = buildup_cfg.get("allowance_kind")
+        allowance_kind = ""
+        if raw_ak is not None:
+            ak_s = parse_str(raw_ak, f"{cid}.buildup.allowance_kind").strip().lower()
+            if ak_s and ak_s not in VALID_ALLOWANCE_KINDS:
+                raise error_cls(
+                    f"Component '{cid}' invalid buildup.allowance_kind '{raw_ak}'. Expected {sorted(VALID_ALLOWANCE_KINDS)}."
+                )
+            allowance_kind = ak_s
         workers_shared = parse_dec(buildup_cfg.get("workers_shared"), f"{cid}.buildup.workers_shared", default=Decimal("1"))
         days_per_period = parse_dec(buildup_cfg.get("days_per_period"), f"{cid}.buildup.days_per_period", default=Decimal("1"))
-        if workers_shared <= 0 or days_per_period <= 0:
-            raise error_cls(f"Component '{cid}' buildup.workers_shared and days_per_period must be > 0.")
+        if workers_shared < _MIN_DIVISOR or days_per_period < _MIN_DIVISOR:
+            raise error_cls(f"Component '{cid}' buildup.workers_shared and days_per_period must be >= {_MIN_DIVISOR}.")
         extra_c = parse_dec(buildup_cfg.get("extra_period_cost"), f"{cid}.buildup.extra_period_cost", default=Decimal("0"))
         if extra_c < 0:
             raise error_cls(f"Component '{cid}' buildup.extra_period_cost cannot be negative.")
@@ -936,7 +1109,7 @@ def resolve_component_buildup(
         )
         has_w_survey = p_quotes_src is not None or p_range_src is not None
         period_used = w_mn if has_w_survey and not p_explicit else (p_in if p_explicit else w_mn)
-        if not fast_mode and has_w_survey and p_explicit and len(w_quotes) > 1 and abs(p_in - w_mn) > Decimal("0.02"):
+        if not fast_mode and has_w_survey and p_explicit and _is_non_mean_override(p_in, w_mn):
             non_mean_override = True
 
         crews_cfg = buildup_cfg.get("crews")
@@ -950,17 +1123,17 @@ def resolve_component_buildup(
                     raise error_cls(f"Component '{cid}' buildup.crews[{c_idx}] must be an object.")
                 c_cnt = parse_dec(cr.get("count"), f"{cid}.buildup.crews[{c_idx}].count")
                 c_out = parse_dec(cr.get("daily_output"), f"{cid}.buildup.crews[{c_idx}].daily_output")
-                if c_cnt <= 0 or c_out <= 0:
-                    raise error_cls(f"Component '{cid}' buildup.crews[{c_idx}] count and daily_output must be > 0.")
+                if c_cnt <= 0 or c_out < _MIN_DIVISOR:
+                    raise error_cls(f"Component '{cid}' buildup.crews[{c_idx}] count must be > 0 and daily_output >= {_MIN_DIVISOR}.")
                 base_man_days += c_cnt / c_out
-                crews_meta.append({"count": float(_q4(c_cnt)), "daily_output": float(_q4(c_out))})
+                crews_meta.append({"count": float(_q4(c_cnt, error_cls=error_cls)), "daily_output": float(_q4(c_out, error_cls=error_cls))})
         elif buildup_cfg.get("crew_headcount") is not None and buildup_cfg.get("daily_output") is not None:
             c_cnt = parse_dec(buildup_cfg.get("crew_headcount"), f"{cid}.buildup.crew_headcount")
             c_out = parse_dec(buildup_cfg.get("daily_output"), f"{cid}.buildup.daily_output")
-            if c_cnt <= 0 or c_out <= 0:
-                raise error_cls(f"Component '{cid}' buildup crew_headcount and daily_output must be > 0.")
+            if c_cnt <= 0 or c_out < _MIN_DIVISOR:
+                raise error_cls(f"Component '{cid}' buildup crew_headcount must be > 0 and daily_output >= {_MIN_DIVISOR}.")
             base_man_days = c_cnt / c_out
-            crews_meta.append({"count": float(_q4(c_cnt)), "daily_output": float(_q4(c_out))})
+            crews_meta.append({"count": float(_q4(c_cnt, error_cls=error_cls)), "daily_output": float(_q4(c_out, error_cls=error_cls))})
         else:
             base_man_days = parse_dec(buildup_cfg.get("man_days_per_output"), f"{cid}.buildup.man_days_per_output")
             if base_man_days <= 0:
@@ -973,25 +1146,35 @@ def resolve_component_buildup(
                 raise error_cls(f"Component '{cid}' buildup.site_hours must be an object.")
             paid_h = parse_dec(sh_cfg.get("paid_shift_hours"), f"{cid}.buildup.site_hours.paid_shift_hours", default=Decimal("8"))
             net_h = parse_dec(sh_cfg.get("net_productive_hours"), f"{cid}.buildup.site_hours.net_productive_hours", default=Decimal("8"))
-            if paid_h <= 0 or net_h <= 0 or net_h > paid_h:
+            if paid_h <= 0 or net_h < _MIN_DIVISOR or net_h > paid_h:
                 raise error_cls(f"Component '{cid}' buildup.site_hours requires 0 < net_productive_hours <= paid_shift_hours.")
-            sf_val = _q12(paid_h / net_h)
-            sh_meta = {"paid_shift_hours": float(_q4(paid_h)), "net_productive_hours": float(_q4(net_h))}
+            sh_meta = {"paid_shift_hours": float(_q4(paid_h, error_cls=error_cls)), "net_productive_hours": float(_q4(net_h, error_cls=error_cls))}
+            if buildup_cfg.get("site_factor") is None:
+                sf_val = _q12(paid_h / net_h, error_cls=error_cls)
+            else:
+                sf_val = parse_dec(buildup_cfg.get("site_factor"), f"{cid}.buildup.site_factor", default=Decimal("1"))
         else:
             sf_val = parse_dec(buildup_cfg.get("site_factor"), f"{cid}.buildup.site_factor", default=Decimal("1"))
-            if sf_val <= 0:
-                raise error_cls(f"Component '{cid}' buildup.site_factor must be > 0.")
+        if sf_val <= 0:
+            raise error_cls(f"Component '{cid}' buildup.site_factor must be > 0.")
 
-        paid_man_days = _q12(base_man_days * sf_val)
+        paid_man_days = _q12(base_man_days * sf_val, error_cls=error_cls)
         divisor = workers_shared * days_per_period
-        qty_per_out = _q12(paid_man_days / divisor)
+        qty_per_out = _q12(paid_man_days / divisor, error_cls=error_cls)
         boq_raw_qty = qty_per_out * eng_to_boq if (cost_basis == "per_unit" and basis_unit == "engineering") else qty_per_out
         eng_raw_qty = qty_per_out if basis_unit == "engineering" else (qty_per_out / eng_to_boq)
 
-        tot_p_mean = _q4(period_used + extra_c)
-        tot_p_low = _q4(w_lo + extra_c)
-        tot_p_high = _q4(w_hi + extra_c)
-        raw_unit_cost = explicit_uc if explicit_uc_present else tot_p_mean
+        tot_p_mean = _q4(period_used + extra_c, error_cls=error_cls)
+        tot_p_low = _q4(w_lo + extra_c, error_cls=error_cls)
+        tot_p_high = _q4(w_hi + extra_c, error_cls=error_cls)
+        if sens_uc_override is not None:
+            raw_unit_cost = parse_dec(sens_uc_override, f"{cid}.unit_cost")
+        elif explicit_uc_present and (p_explicit or has_w_survey):
+            raw_unit_cost = explicit_uc
+            if not fast_mode and _is_non_mean_override(explicit_uc, tot_p_mean):
+                non_mean_override = True
+        else:
+            raw_unit_cost = tot_p_mean
         unit_str = parse_str(comp.get("unit"), f"{cid}.unit", "person-day").strip() or "person-day"
         period_unit_str = parse_str(buildup_cfg.get("period_unit"), f"{cid}.buildup.period_unit", unit_str).strip() or unit_str
 
@@ -1009,23 +1192,24 @@ def resolve_component_buildup(
             "unit": unit_str,
             "buildup_meta": {
                 "type": "worker_allowance",
+                "allowance_kind": allowance_kind,
                 "period_unit": period_unit_str,
                 "period_cost_low": float(w_lo),
                 "period_cost_high": float(w_hi),
-                "period_cost_mean": float(_q4(period_used)),
+                "period_cost_mean": float(_q4(period_used, error_cls=error_cls)),
                 "period_quotes": [float(q) for q in w_quotes],
-                "extra_period_cost": float(_q4(extra_c)),
+                "extra_period_cost": float(_q4(extra_c, error_cls=error_cls)),
                 "extra_label": extra_lbl,
                 "total_period_cost": float(tot_p_mean),
-                "workers_shared": float(_q4(workers_shared)),
-                "days_per_period": float(_q4(days_per_period)),
-                "worker_day_cost": float(_q4(tot_p_mean / divisor)),
-                "base_man_days": float(_q4(base_man_days)),
-                "base_man_days_exact": float(_q12(base_man_days)),
-                "paid_man_days": float(_q4(paid_man_days)),
-                "paid_man_days_exact": float(_q12(paid_man_days)),
-                "site_factor": float(_q4(sf_val)),
-                "site_factor_exact": float(_q12(sf_val)),
+                "workers_shared": float(_q4(workers_shared, error_cls=error_cls)),
+                "days_per_period": float(_q4(days_per_period, error_cls=error_cls)),
+                "worker_day_cost": float(_q4(tot_p_mean / divisor, error_cls=error_cls)),
+                "base_man_days": float(_q4(base_man_days, error_cls=error_cls)),
+                "base_man_days_exact": float(_q12(base_man_days, error_cls=error_cls)),
+                "paid_man_days": float(_q4(paid_man_days, error_cls=error_cls)),
+                "paid_man_days_exact": float(_q12(paid_man_days, error_cls=error_cls)),
+                "site_factor": float(_q4(sf_val, error_cls=error_cls)),
+                "site_factor_exact": float(_q12(sf_val, error_cls=error_cls)),
                 "site_hours": sh_meta,
                 "crews": crews_meta,
                 "output_unit": out_unit,
@@ -1040,13 +1224,15 @@ def resolve_component_buildup(
         meal_c = parse_dec(buildup_cfg.get("evening_meal_per_worker"), f"{cid}.buildup.evening_meal_per_worker", default=Decimal("0"))
         occ = parse_dec(buildup_cfg.get("occurrence_share"), f"{cid}.buildup.occurrence_share", default=Decimal("1"))
         daily_output = parse_dec(buildup_cfg.get("daily_output"), f"{cid}.buildup.daily_output")
-        if std_h <= 0 or ot_mult <= 0 or daily_output <= 0:
+        if std_h < _MIN_DIVISOR or ot_mult <= 0 or daily_output < _MIN_DIVISOR:
             raise error_cls(f"Component '{cid}' buildup standard_shift_hours, overtime_multiplier, and daily_output must be > 0.")
         if ot_h < 0 or hc < 0 or meal_c < 0 or occ < 0 or occ > Decimal("1"):
             raise error_cls(f"Component '{cid}' buildup overtime parameters must be non-negative (occurrence_share in [0, 1]).")
 
         w_explicit = buildup_cfg.get("crew_daily_wage") is not None
         w_in = parse_dec(buildup_cfg.get("crew_daily_wage"), f"{cid}.buildup.crew_daily_wage", default=Decimal("0")) if w_explicit else explicit_uc
+        if w_in < 0:
+            raise error_cls(f"Component '{cid}' buildup.crew_daily_wage cannot be negative.")
         w_quotes_src = (
             buildup_cfg.get("market_quotes")
             if buildup_cfg.get("market_quotes") is not None
@@ -1064,16 +1250,25 @@ def resolve_component_buildup(
         )
         has_ot_survey = w_quotes_src is not None or w_range_src is not None
         wage_used = ot_mn if has_ot_survey and not w_explicit else (w_in if w_explicit else ot_mn)
+        if not fast_mode and has_ot_survey and w_explicit and _is_non_mean_override(w_in, ot_mn):
+            non_mean_override = True
 
         meal_tot = hc * meal_c
-        shift_ot_mean = _q4(occ * (((wage_used / std_h) * ot_h * ot_mult) + meal_tot))
-        shift_ot_low = _q4(occ * (((ot_lo / std_h) * ot_h * ot_mult) + meal_tot))
-        shift_ot_high = _q4(occ * (((ot_hi / std_h) * ot_h * ot_mult) + meal_tot))
+        shift_ot_mean = _q4(occ * (((wage_used / std_h) * ot_h * ot_mult) + meal_tot), error_cls=error_cls)
+        shift_ot_low = _q4(occ * (((ot_lo / std_h) * ot_h * ot_mult) + meal_tot), error_cls=error_cls)
+        shift_ot_high = _q4(occ * (((ot_hi / std_h) * ot_h * ot_mult) + meal_tot), error_cls=error_cls)
 
-        qty_per_out = _q12(Decimal("1") / daily_output)
+        qty_per_out = _q12(Decimal("1") / daily_output, error_cls=error_cls)
         boq_raw_qty = qty_per_out * eng_to_boq if (cost_basis == "per_unit" and basis_unit == "engineering") else qty_per_out
         eng_raw_qty = qty_per_out if basis_unit == "engineering" else (qty_per_out / eng_to_boq)
-        raw_unit_cost = explicit_uc if explicit_uc_present else shift_ot_mean
+        if sens_uc_override is not None:
+            raw_unit_cost = parse_dec(sens_uc_override, f"{cid}.unit_cost")
+        elif explicit_uc_present and (w_explicit or has_ot_survey):
+            raw_unit_cost = explicit_uc
+            if not fast_mode and _is_non_mean_override(explicit_uc, shift_ot_mean):
+                non_mean_override = True
+        else:
+            raw_unit_cost = shift_ot_mean
         unit_str = parse_str(comp.get("unit"), f"{cid}.unit", "shift").strip() or "shift"
 
         return {
@@ -1092,16 +1287,16 @@ def resolve_component_buildup(
                 "type": "overtime_shift",
                 "crew_daily_wage_low": float(ot_lo),
                 "crew_daily_wage_high": float(ot_hi),
-                "crew_daily_wage_mean": float(_q4(wage_used)),
+                "crew_daily_wage_mean": float(_q4(wage_used, error_cls=error_cls)),
                 "wage_quotes": [float(q) for q in ot_quotes],
-                "standard_shift_hours": float(_q4(std_h)),
-                "overtime_hours": float(_q4(ot_h)),
-                "overtime_multiplier": float(_q4(ot_mult)),
-                "crew_headcount": float(_q4(hc)),
-                "evening_meal_per_worker": float(_q4(meal_c)),
-                "occurrence_share": float(_q4(occ)),
+                "standard_shift_hours": float(_q4(std_h, error_cls=error_cls)),
+                "overtime_hours": float(_q4(ot_h, error_cls=error_cls)),
+                "overtime_multiplier": float(_q4(ot_mult, error_cls=error_cls)),
+                "crew_headcount": float(_q4(hc, error_cls=error_cls)),
+                "evening_meal_per_worker": float(_q4(meal_c, error_cls=error_cls)),
+                "occurrence_share": float(_q4(occ, error_cls=error_cls)),
                 "per_shift_ot_cost": float(shift_ot_mean),
-                "daily_output": float(_q4(daily_output)),
+                "daily_output": float(_q4(daily_output, error_cls=error_cls)),
                 "output_unit": out_unit,
             },
         }
@@ -1109,27 +1304,31 @@ def resolve_component_buildup(
     # b_type == "reuses"
     mat_qty = parse_dec(buildup_cfg.get("material_qty_per_use"), f"{cid}.buildup.material_qty_per_use")
     reuses = parse_dec(buildup_cfg.get("reuses_count"), f"{cid}.buildup.reuses_count")
-    if mat_qty <= 0 or reuses <= 0:
-        raise error_cls(f"Component '{cid}' buildup.material_qty_per_use and reuses_count must be > 0.")
+    if mat_qty <= 0 or reuses < _MIN_DIVISOR:
+        raise error_cls(f"Component '{cid}' buildup.material_qty_per_use must be > 0 and reuses_count >= {_MIN_DIVISOR}.")
 
+    ru_quotes_src = buildup_cfg.get("market_quotes") if buildup_cfg.get("market_quotes") is not None else comp.get("market_quotes")
+    ru_range_src = buildup_cfg.get("price_range") if buildup_cfg.get("price_range") is not None else comp.get("price_range")
     quotes, low_d, high_d, mean_d, is_fixed = parse_quote_survey(
-        comp.get("market_quotes"),
-        comp.get("price_range"),
+        ru_quotes_src,
+        ru_range_src,
         explicit_uc,
         cid,
         parse_dec,
         error_cls,
         is_regulated_flag=is_reg,
     )
-    has_survey = comp.get("market_quotes") is not None or comp.get("price_range") is not None
-    if explicit_uc_present:
+    has_survey = ru_quotes_src is not None or ru_range_src is not None
+    if sens_uc_override is not None:
+        raw_unit_cost = parse_dec(sens_uc_override, f"{cid}.unit_cost")
+    elif explicit_uc_present:
         raw_unit_cost = explicit_uc
-        if not fast_mode and has_survey and len(quotes) > 1 and abs(raw_unit_cost - mean_d) > Decimal("0.02"):
+        if not fast_mode and has_survey and _is_non_mean_override(raw_unit_cost, mean_d):
             non_mean_override = True
     else:
         raw_unit_cost = mean_d if has_survey else Decimal("0")
 
-    qty_per_out = _q12(mat_qty / reuses)
+    qty_per_out = _q12(mat_qty / reuses, error_cls=error_cls)
     boq_raw_qty = qty_per_out * eng_to_boq if (cost_basis == "per_unit" and basis_unit == "engineering") else qty_per_out
     eng_raw_qty = qty_per_out if basis_unit == "engineering" else (qty_per_out / eng_to_boq)
     unit_str = parse_str(comp.get("unit"), f"{cid}.unit", item_unit).strip() or item_unit
@@ -1148,8 +1347,8 @@ def resolve_component_buildup(
         "unit": unit_str,
         "buildup_meta": {
             "type": "reuses",
-            "material_qty_per_use": float(_q4(mat_qty)),
-            "reuses_count": float(_q4(reuses)),
+            "material_qty_per_use": float(_q4(mat_qty, error_cls=error_cls)),
+            "reuses_count": float(_q4(reuses, error_cls=error_cls)),
             "output_unit": out_unit,
         },
     }
@@ -1190,13 +1389,15 @@ def build_primary_inputs_and_steps(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Generate flat primary inputs, sequential Bidi-safe equations, and optional 6-pillar summary."""
     cur = project["target_currency"]
+    cur_dec = int(project.get("currency_decimals", get_currency_decimals(cur)))
+    calc_dec = int(project.get("calc_decimals", cur_dec))
     item_unit = project["item_unit"]
     eng_unit = project["engineering_unit"]
-    eng_to_boq = Decimal(str(project["engineering_to_boq_factor"]))
+    eng_to_boq = Decimal(str(project.get("engineering_to_boq_factor_exact", project["engineering_to_boq_factor"])))
     has_conv = eng_to_boq != Decimal("1")
     work_unit = eng_unit if has_conv else item_unit
     scale_to_work = (Decimal("1") / eng_to_boq) if has_conv else Decimal("1")
-    analysis_qty = Decimal(str(project["analysis_quantity"]))
+    analysis_qty = Decimal(str(project.get("analysis_quantity_exact", project["analysis_quantity"])))
     total_eng_qty = analysis_qty * eng_to_boq
     is_rtl = bool(project.get("is_rtl", False))
 
@@ -1212,29 +1413,41 @@ def build_primary_inputs_and_steps(
     item_u_en = format_unit_label(item_unit, False)
 
     has_pillars = any(
-        int(c.get("pillar") or 0) in PILLAR_DEFS
+        int(st.get("pillar") or 0) in PILLAR_DEFS
+        or int(st.get("margin_pillar") or 0) in PILLAR_DEFS
+        or any(int(c.get("pillar") or 0) in PILLAR_DEFS for c in st["components"])
+        or any(int(ad.get("pillar") or 0) in PILLAR_DEFS for ad in st["percentage_adders"])
+        or (isinstance(st.get("margin"), dict) and int(st["margin"].get("pillar") or 0) in PILLAR_DEFS)
         for st in stages
-        for c in st["components"]
     )
 
     primary_inputs: list[dict[str, Any]] = []
     raw_step_entries: list[dict[str, Any]] = []
 
-    for fx_cur, (fx_url, fx_as_of, _) in sorted(validated_fx_meta.items()):
-        if fx_cur == cur:
+    norm_fx_rates = {str(k).strip().upper(): v for k, v in fx_rates.items() if isinstance(k, str)}
+    for fx_key_norm, (fx_url, fx_as_of, _) in sorted(validated_fx_meta.items()):
+        fx_cur_disp = fx_key_norm
+        for sep in ("_", "/", "-"):
+            suffix = f"{sep}{cur}"
+            if fx_key_norm.endswith(suffix) and len(fx_key_norm) > len(suffix):
+                fx_cur_disp = fx_key_norm[: -len(suffix)]
+                break
+        if fx_cur_disp == cur:
             continue
-        fx_entry = fx_rates.get(fx_cur)
+        fx_entry = norm_fx_rates.get(fx_key_norm)
+        if fx_entry is None:
+            continue
         r_val = float(fx_entry["rate"] if isinstance(fx_entry, dict) else fx_entry)
-        fx_lbl_ar = format_currency_label(fx_cur, True)
+        fx_lbl_ar = format_currency_label(fx_cur_disp, True)
         u_fx_ar = f"{cur_ar} لكل {fx_lbl_ar}"
-        u_fx_en = f"{cur}/{fx_cur}"
+        u_fx_en = f"{cur}/{fx_cur_disp}"
         primary_inputs.append(
             {
-                "id": f"fx_{fx_cur}",
+                "id": f"fx_{fx_cur_disp}",
                 "pillar": 1 if has_pillars else 0,
-                "name": f"سعر الصرف ({fx_lbl_ar} مقابل {cur_ar})" if is_rtl else f"Exchange Rate ({fx_cur} to {cur})",
+                "name": f"سعر الصرف ({fx_lbl_ar} مقابل {cur_ar})" if is_rtl else f"Exchange Rate ({fx_cur_disp} to {cur})",
                 "name_ar": f"سعر الصرف ({fx_lbl_ar} مقابل {cur_ar})",
-                "name_en": f"Exchange Rate ({fx_cur} to {cur})",
+                "name_en": f"Exchange Rate ({fx_cur_disp} to {cur})",
                 "resource_group": "fx",
                 "unit": u_fx_ar if is_rtl else u_fx_en,
                 "unit_ar": u_fx_ar,
@@ -1257,7 +1470,7 @@ def build_primary_inputs_and_steps(
     for st in stages:
         sname = st["name"]
         sorder = st["order"]
-        st_default_pillar = int(st.get("pillar") or (6 if has_pillars else 0))
+        st_default_pillar = int(st.get("pillar") or 0)
 
         for comp in st["components"]:
             cid = comp["id"]
@@ -1266,6 +1479,7 @@ def build_primary_inputs_and_steps(
             ccat = comp["category"]
             cunit = comp["unit"]
             ccur = comp["currency"]
+            ccur_dec = get_currency_decimals(ccur)
             cpillar = int(comp.get("pillar") or st_default_pillar or 0)
             ccur_ar = format_currency_label(ccur, True)
             ccur_en = format_currency_label(ccur, False)
@@ -1274,7 +1488,10 @@ def build_primary_inputs_and_steps(
             ps = comp["price_survey"]
             bu = comp.get("buildup")
             comp_cost_boq = Decimal(str(comp["cost_target_exact"]))
-            comp_cost_work = _q2(comp_cost_boq * scale_to_work)
+            comp_cost_work = _q_dec(comp_cost_boq * scale_to_work, cur_dec)
+            boq_to_work_op = f" ÷ {_fmt_num(eng_to_boq)}" if (has_conv and comp.get("basis_unit") == "boq") else ""
+            boq_to_work_lbl_ar = f" ÷ معامل التحويل ({wrap_ltr_math(_fmt_num(eng_to_boq))})" if boq_to_work_op else ""
+            boq_to_work_lbl_en = f" ÷ Conv ({_fmt_num(eng_to_boq)})" if boq_to_work_op else ""
 
             if isinstance(bu, dict) and bu.get("type") == "crew_productivity":
                 crew_terms: list[str] = []
@@ -1305,7 +1522,7 @@ def build_primary_inputs_and_steps(
                             "as_of": m.get("as_of") or comp.get("as_of") or "",
                         }
                     )
-                    crew_terms.append(f"({_fmt_num(m['count'])} × {_fmt_num(m['daily_wage_mean'], 2)})")
+                    crew_terms.append(f"({_fmt_num(m['count'])} × {_fmt_num(m['daily_wage_mean'], money_dec=ccur_dec)})")
 
                 out_u_ar = format_unit_label(bu["output_unit"], True)
                 out_u_en = format_unit_label(bu["output_unit"], False)
@@ -1337,18 +1554,23 @@ def build_primary_inputs_and_steps(
                     }
                 )
 
-                crew_sum_txt = _fmt_num(bu["crew_daily_mean"], 2)
+                crew_sum_txt = _fmt_num(bu["crew_daily_mean"], money_dec=ccur_dec)
                 prod_txt = _fmt_num(bu["daily_output"])
                 fx_val = Decimal(str(comp["fx_rate"]))
                 has_fx = ccur != cur and fx_val != Decimal("1")
-                sf_val = Decimal(str(bu["site_factor"]))
+                sf_val = Decimal(str(bu.get("site_factor_exact", bu["site_factor"])))
                 has_sf = sf_val != Decimal("1")
                 sh_info = bu.get("site_hours")
+                sf_explicit = bool(bu.get("site_factor_explicit", False))
 
                 tail_ops = ""
                 basis_extra_ar = ""
                 basis_extra_en = ""
-                if isinstance(sh_info, dict) and sh_info.get("paid_shift_hours") != sh_info.get("net_productive_hours"):
+                if (
+                    not sf_explicit
+                    and isinstance(sh_info, dict)
+                    and sh_info.get("paid_shift_hours") != sh_info.get("net_productive_hours")
+                ):
                     p_h_txt = _fmt_num(sh_info["paid_shift_hours"])
                     n_h_txt = _fmt_num(sh_info["net_productive_hours"])
                     tail_ops += f" × ({p_h_txt} ÷ {n_h_txt})"
@@ -1364,15 +1586,19 @@ def build_primary_inputs_and_steps(
                     tail_ops += f" × {_fmt_num(fx_val)}"
                     basis_extra_ar += " × سعر الصرف"
                     basis_extra_en += " × FX"
+                if boq_to_work_op:
+                    tail_ops += boq_to_work_op
+                    basis_extra_ar += boq_to_work_lbl_ar
+                    basis_extra_en += boq_to_work_lbl_en
 
                 if len(crew_terms) == 1 and not tail_ops:
-                    formula = f"{crew_terms[0]} ÷ {prod_txt} = {_fmt_num(comp_cost_work, 2)}"
+                    formula = f"{crew_terms[0]} ÷ {prod_txt} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                 elif not tail_ops:
-                    formula = f"[{' + '.join(crew_terms)}] ÷ {prod_txt} = {_fmt_num(comp_cost_work, 2)}"
+                    formula = f"[{' + '.join(crew_terms)}] ÷ {prod_txt} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                 elif len(crew_terms) == 1:
-                    formula = f"({crew_terms[0]} ÷ {prod_txt}){tail_ops} = {_fmt_num(comp_cost_work, 2)}"
+                    formula = f"({crew_terms[0]} ÷ {prod_txt}){tail_ops} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                 else:
-                    formula = f"([{' + '.join(crew_terms)}] ÷ {prod_txt}){tail_ops} = {_fmt_num(comp_cost_work, 2)}"
+                    formula = f"([{' + '.join(crew_terms)}] ÷ {prod_txt}){tail_ops} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
 
                 basis_ar = f"إجمالي يومية الطاقم ({wrap_ltr_math(crew_sum_txt)} {ccur_ar}) ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar}){basis_extra_ar}"
                 basis_en = f"Daily Crew Cost ({crew_sum_txt} {ccur_en}) ÷ Daily Output ({prod_txt} {prod_u_en}){basis_extra_en}"
@@ -1430,49 +1656,63 @@ def build_primary_inputs_and_steps(
                 prod_u_ar = f"{out_u_ar} لكل يوم"
                 prod_u_en = f"{out_u_en}/day"
 
-                rent_txt = _fmt_num(bu["daily_rental_mean"], 2)
-                plant_txt = _fmt_num(bu["plant_daily_cost"], 2)
+                rent_txt = _fmt_num(bu["daily_rental_mean"], money_dec=ccur_dec)
+                plant_txt = _fmt_num(bu["plant_daily_cost"], money_dec=ccur_dec)
                 prod_txt = _fmt_num(bu["daily_output"])
                 has_fuel = bu["daily_fuel_cost"] > 0
                 has_op = bu["daily_operator_cost"] > 0
                 has_cnt = bu["equipment_count"] != 1.0
                 fx_val = Decimal(str(comp["fx_rate"]))
                 has_fx = ccur != cur and fx_val != Decimal("1")
+                sf_val = Decimal(str(bu.get("site_factor_exact", bu.get("site_factor", 1.0))))
+                has_sf = sf_val != Decimal("1")
 
                 inner_parts = [rent_txt]
                 basis_parts_ar = ["الإيجار"]
                 basis_parts_en = ["Rental"]
                 if has_fuel:
-                    inner_parts.append(f"({_fmt_num(bu['daily_fuel_liters'])} × {_fmt_num(bu['fuel_price_per_liter'], 2)})")
+                    inner_parts.append(f"({_fmt_num(bu['daily_fuel_liters'])} × {_fmt_num(bu['fuel_price_per_liter'], money_dec=ccur_dec)})")
                     basis_parts_ar.append("الوقود")
                     basis_parts_en.append("Fuel")
                 if has_op:
-                    inner_parts.append(_fmt_num(bu["daily_operator_cost"], 2))
+                    inner_parts.append(_fmt_num(bu["daily_operator_cost"], money_dec=ccur_dec))
                     basis_parts_ar.append("التشغيل")
                     basis_parts_en.append("Operator")
 
-                fx_tail = f" × {_fmt_num(fx_val)}" if has_fx else ""
-                fx_lbl_ar = " × سعر الصرف" if has_fx else ""
-                fx_lbl_en = " × FX" if has_fx else ""
+                tail_ops = ""
+                tail_lbl_ar = ""
+                tail_lbl_en = ""
+                if has_sf:
+                    tail_ops += f" × {_fmt_num(sf_val)}"
+                    tail_lbl_ar += " × معامل الموقع"
+                    tail_lbl_en += " × Site Factor"
+                if has_fx:
+                    tail_ops += f" × {_fmt_num(fx_val)}"
+                    tail_lbl_ar += " × سعر الصرف"
+                    tail_lbl_en += " × FX"
+                if boq_to_work_op:
+                    tail_ops += boq_to_work_op
+                    tail_lbl_ar += boq_to_work_lbl_ar
+                    tail_lbl_en += boq_to_work_lbl_en
 
-                if len(inner_parts) == 1 and not has_cnt and not has_fx:
-                    formula = f"{rent_txt} ÷ {prod_txt} = {_fmt_num(comp_cost_work, 2)}"
+                if len(inner_parts) == 1 and not has_cnt and not tail_ops:
+                    formula = f"{rent_txt} ÷ {prod_txt} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                     basis_ar = f"الإيجار اليومي ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar})"
                     basis_en = f"Daily Rental ÷ Daily Output ({prod_txt} {prod_u_en})"
                 else:
                     sum_expr = " + ".join(inner_parts)
                     if has_cnt:
                         daily_expr = f"{_fmt_num(bu['equipment_count'])} × [{sum_expr}]"
-                        basis_ar = f"إجمالي يومية المعدات ({wrap_ltr_math(plant_txt)} {ccur_ar}) ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar}){fx_lbl_ar}"
-                        basis_en = f"Daily Plant Cost ({plant_txt} {ccur_en}) ÷ Daily Output ({prod_txt} {prod_u_en}){fx_lbl_en}"
+                        basis_ar = f"إجمالي يومية المعدات ({wrap_ltr_math(plant_txt)} {ccur_ar}) ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar}){tail_lbl_ar}"
+                        basis_en = f"Daily Plant Cost ({plant_txt} {ccur_en}) ÷ Daily Output ({prod_txt} {prod_u_en}){tail_lbl_en}"
                     else:
                         daily_expr = f"[{sum_expr}]" if len(inner_parts) > 1 else sum_expr
-                        basis_ar = f"[{' + '.join(basis_parts_ar)} = {wrap_ltr_math(plant_txt)} {ccur_ar}] ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar}){fx_lbl_ar}"
-                        basis_en = f"[{' + '.join(basis_parts_en)} = {plant_txt} {ccur_en}] ÷ Daily Output ({prod_txt} {prod_u_en}){fx_lbl_en}"
-                    if has_fx:
-                        formula = f"({daily_expr} ÷ {prod_txt}){fx_tail} = {_fmt_num(comp_cost_work, 2)}"
+                        basis_ar = f"[{' + '.join(basis_parts_ar)} = {wrap_ltr_math(plant_txt)} {ccur_ar}] ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar}){tail_lbl_ar}"
+                        basis_en = f"[{' + '.join(basis_parts_en)} = {plant_txt} {ccur_en}] ÷ Daily Output ({prod_txt} {prod_u_en}){tail_lbl_en}"
+                    if tail_ops:
+                        formula = f"({daily_expr} ÷ {prod_txt}){tail_ops} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                     else:
-                        formula = f"{daily_expr} ÷ {prod_txt} = {_fmt_num(comp_cost_work, 2)}"
+                        formula = f"{daily_expr} ÷ {prod_txt} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
 
                 raw_step_entries.append(
                     {
@@ -1567,17 +1807,17 @@ def build_primary_inputs_and_steps(
                 cap_txt = _fmt_num(bu["payload_capacity"])
                 has_unload = bu["unloading_cost_per_trip"] > 0 and comp["commercial_discount_pct"] == 0 and comp["includes_tax_pct"] == 0
                 if has_unload:
-                    rate_expr = f"({_fmt_num(bu['trip_cost_mean'], 2)} + {_fmt_num(bu['unloading_cost_per_trip'], 2)})"
+                    rate_expr = f"({_fmt_num(bu['trip_cost_mean'], money_dec=ccur_dec)} + {_fmt_num(bu['unloading_cost_per_trip'], money_dec=ccur_dec)})"
                     rate_lbl_ar = "(نولون النقلة + تعتيق وتشوين النقلة)"
                     rate_lbl_en = "(Trip Freight + Unloading)"
                 else:
-                    rate_expr = _fmt_num(comp["unit_cost_native"], 2)
+                    rate_expr = _fmt_num(comp["unit_cost_native"], money_dec=ccur_dec)
                     rate_lbl_ar = "تكلفة النقلة الصافية"
                     rate_lbl_en = "Net Trip Cost"
 
-                formula = f"({mat_q_txt} ÷ {cap_txt}){cmult_op}{loss_op} × {rate_expr}{fx_op} = {_fmt_num(comp_cost_work, 2)}"
-                basis_ar = f"(كمية الخامة ({p_u_ar}) ÷ حمولة النقلة ({wrap_ltr_math(cap_txt)} {p_u_ar})){cmult_lbl_ar}{loss_lbl_ar} × {rate_lbl_ar}{fx_lbl_ar}"
-                basis_en = f"(Material Qty ({p_u_en}) ÷ Payload ({cap_txt} {p_u_en})){cmult_lbl_en}{loss_lbl_en} × {rate_lbl_en}{fx_lbl_en}"
+                formula = f"({mat_q_txt} ÷ {cap_txt}){cmult_op}{loss_op} × {rate_expr}{fx_op}{boq_to_work_op} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
+                basis_ar = f"(كمية الخامة ({p_u_ar}) ÷ حمولة النقلة ({wrap_ltr_math(cap_txt)} {p_u_ar})){cmult_lbl_ar}{loss_lbl_ar} × {rate_lbl_ar}{fx_lbl_ar}{boq_to_work_lbl_ar}"
+                basis_en = f"(Material Qty ({p_u_en}) ÷ Payload ({cap_txt} {p_u_en})){cmult_lbl_en}{loss_lbl_en} × {rate_lbl_en}{fx_lbl_en}{boq_to_work_lbl_en}"
 
                 raw_step_entries.append(
                     {
@@ -1665,9 +1905,9 @@ def build_primary_inputs_and_steps(
 
                 has_extra = bu["extra_period_cost"] > 0 and comp["commercial_discount_pct"] == 0 and comp["includes_tax_pct"] == 0
                 num_expr = (
-                    f"({_fmt_num(bu['period_cost_mean'], 2)} + {_fmt_num(bu['extra_period_cost'], 2)})"
+                    f"({_fmt_num(bu['period_cost_mean'], money_dec=ccur_dec)} + {_fmt_num(bu['extra_period_cost'], money_dec=ccur_dec)})"
                     if has_extra
-                    else _fmt_num(comp["unit_cost_native"], 2)
+                    else _fmt_num(comp["unit_cost_native"], money_dec=ccur_dec)
                 )
                 ws = bu["workers_shared"]
                 dp = bu["days_per_period"]
@@ -1681,15 +1921,15 @@ def build_primary_inputs_and_steps(
                     daily_expr = num_expr
 
                 md_txt = _fmt_num(bu["paid_man_days"])
-                wd_cost_txt = _fmt_num(bu["worker_day_cost"], 2)
-                formula = f"{daily_expr} × {md_txt}{fx_op} = {_fmt_num(comp_cost_work, 2)}"
+                wd_cost_txt = _fmt_num(bu["worker_day_cost"], money_dec=ccur_dec)
+                formula = f"{daily_expr} × {md_txt}{fx_op}{boq_to_work_op} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                 basis_ar = (
                     f"نصيب العامل اليومي ({wrap_ltr_math(wd_cost_txt)} {ccur_ar}) × "
-                    f"إجمالي عمالة البند شاملة معامل ساعات الموقع ({wrap_ltr_math(md_txt)} فرد لكل يوم){fx_lbl_ar}"
+                    f"إجمالي عمالة البند شاملة معامل ساعات الموقع ({wrap_ltr_math(md_txt)} فرد لكل يوم){fx_lbl_ar}{boq_to_work_lbl_ar}"
                 )
                 basis_en = (
                     f"Daily Cost per Worker ({wd_cost_txt} {ccur_en}) × "
-                    f"Site-Adjusted Man-Days ({md_txt} person-day){fx_lbl_en}"
+                    f"Site-Adjusted Man-Days ({md_txt} person-day){fx_lbl_en}{boq_to_work_lbl_en}"
                 )
 
                 raw_step_entries.append(
@@ -1774,19 +2014,19 @@ def build_primary_inputs_and_steps(
                 has_fx = ccur != cur and Decimal(str(comp["fx_rate"])) != Decimal("1")
                 fx_op = f" × {_fmt_num(comp['fx_rate'])}" if has_fx else ""
 
-                w_txt = _fmt_num(bu["crew_daily_wage_mean"], 2)
+                w_txt = _fmt_num(bu["crew_daily_wage_mean"], money_dec=ccur_dec)
                 std_txt = _fmt_num(bu["standard_shift_hours"])
                 ot_h_txt = _fmt_num(bu["overtime_hours"])
                 ot_m_txt = _fmt_num(bu["overtime_multiplier"])
                 prod_txt = _fmt_num(bu["daily_output"])
                 core_ot = f"(({w_txt} ÷ {std_txt}) × {ot_h_txt} × {ot_m_txt})"
                 if bu["crew_headcount"] > 0 and bu["evening_meal_per_worker"] > 0:
-                    core_ot = f"[{core_ot} + ({_fmt_num(bu['crew_headcount'])} × {_fmt_num(bu['evening_meal_per_worker'], 2)})]"
+                    core_ot = f"[{core_ot} + ({_fmt_num(bu['crew_headcount'])} × {_fmt_num(bu['evening_meal_per_worker'], money_dec=ccur_dec)})]"
                 if bu["occurrence_share"] != 1.0:
                     core_ot = f"({_fmt_num(bu['occurrence_share'])} × {core_ot})"
-                formula = f"{core_ot} ÷ {prod_txt}{fx_op} = {_fmt_num(comp_cost_work, 2)}"
-                basis_ar = f"(نسبة السهرة × [علاوة ساعات السهرة + وجبة السهرة]) ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar})"
-                basis_en = f"(Night Share × [Overtime Wage + Evening Meal]) ÷ Daily Output ({prod_txt} {prod_u_en})"
+                formula = f"{core_ot} ÷ {prod_txt}{fx_op}{boq_to_work_op} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
+                basis_ar = f"(نسبة السهرة × [علاوة ساعات السهرة + وجبة السهرة]) ÷ الإنتاجية ({wrap_ltr_math(prod_txt)} {prod_u_ar}){boq_to_work_lbl_ar}"
+                basis_en = f"(Night Share × [Overtime Wage + Evening Meal]) ÷ Daily Output ({prod_txt} {prod_u_en}){boq_to_work_lbl_en}"
 
                 raw_step_entries.append(
                     {
@@ -1836,7 +2076,7 @@ def build_primary_inputs_and_steps(
                 }
             )
 
-            uc_txt = _fmt_num(comp["unit_cost_native"], 2)
+            uc_txt = _fmt_num(comp["unit_cost_native"], money_dec=ccur_dec)
             has_fx = ccur != cur and Decimal(str(comp["fx_rate"])) != Decimal("1")
             has_loss = comp["loss_multiplier"] != 1.0
             has_cmult = comp["conversion_multiplier"] != 1.0
@@ -1854,21 +2094,21 @@ def build_primary_inputs_and_steps(
             if isinstance(bu, dict) and bu.get("type") == "reuses":
                 formula = (
                     f"({_fmt_num(bu['material_qty_per_use'])} ÷ {_fmt_num(bu['reuses_count'])})"
-                    f"{cmult_op}{loss_op} × {uc_txt}{fx_op} = {_fmt_num(comp_cost_work, 2)}"
+                    f"{cmult_op}{loss_op} × {uc_txt}{fx_op}{boq_to_work_op} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                 )
-                basis_ar = f"(كمية الاستخدام ({cunit_ar}) ÷ مرات الاستخدام){cmult_lbl_ar}{loss_lbl_ar} × السعر الصافي{fx_lbl_ar}"
-                basis_en = f"(Qty per Use ({cunit_en}) ÷ Reuses){cmult_lbl_en}{loss_lbl_en} × Net Rate{fx_lbl_en}"
+                basis_ar = f"(كمية الاستخدام ({cunit_ar}) ÷ مرات الاستخدام){cmult_lbl_ar}{loss_lbl_ar} × السعر الصافي{fx_lbl_ar}{boq_to_work_lbl_ar}"
+                basis_en = f"(Qty per Use ({cunit_en}) ÷ Reuses){cmult_lbl_en}{loss_lbl_en} × Net Rate{fx_lbl_en}{boq_to_work_lbl_en}"
             elif comp["cost_basis"] == "lump_sum_amortized":
                 denom_qty = total_eng_qty if has_conv else analysis_qty
                 formula = (
                     f"({_fmt_num(comp['raw_quantity_input'])}{cmult_op}{loss_op} × {uc_txt}{fx_op}) ÷ "
-                    f"{_fmt_num(denom_qty, 2)} = {_fmt_num(comp_cost_work, 2)}"
+                    f"{_fmt_num(denom_qty, 2)} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                 )
                 basis_ar = f"(كمية المقطوعية{cmult_lbl_ar}{loss_lbl_ar} × السعر الصافي{fx_lbl_ar}) ÷ إجمالي الكمية ({work_u_ar})"
                 basis_en = f"(Lot Qty{cmult_lbl_en}{loss_lbl_en} × Net Rate{fx_lbl_en}) ÷ Total Quantity ({work_u_en})"
             else:
                 q_work = Decimal(str(comp["eng_raw_quantity_input"])) if has_conv else Decimal(str(comp["raw_quantity_input"]))
-                formula = f"{_fmt_num(q_work)}{cmult_op}{loss_op} × {uc_txt}{fx_op} = {_fmt_num(comp_cost_work, 2)}"
+                formula = f"{_fmt_num(q_work)}{cmult_op}{loss_op} × {uc_txt}{fx_op} = {_fmt_num(comp_cost_work, money_dec=cur_dec)}"
                 basis_ar = f"الكمية ({cunit_ar}){cmult_lbl_ar}{loss_lbl_ar} × السعر الصافي{fx_lbl_ar}"
                 basis_en = f"Qty ({cunit_en}){cmult_lbl_en}{loss_lbl_en} × Net Rate{fx_lbl_en}"
 
@@ -1894,11 +2134,11 @@ def build_primary_inputs_and_steps(
             )
 
         for adder in st["percentage_adders"]:
-            ad_boq = Decimal(str(adder["amount_target"]))
-            ad_work = _q2(ad_boq * scale_to_work)
-            base_work = _q2(Decimal(str(adder["base_amount"])) * scale_to_work)
+            ad_boq = Decimal(str(adder.get("amount_target_exact", adder["amount_target"])))
+            ad_work = _q_dec(ad_boq * scale_to_work, cur_dec)
+            base_work = _q_dec(Decimal(str(adder["base_amount"])) * scale_to_work, cur_dec)
             pct_disp = _fmt_num(Decimal(str(adder["pct"])) * Decimal("100"))
-            formula = f"{_fmt_num(base_work, 2)} × {pct_disp}% = {_fmt_num(ad_work, 2)}"
+            formula = f"{_fmt_num(base_work, money_dec=cur_dec)} × {pct_disp}% = {_fmt_num(ad_work, money_dec=cur_dec)}"
             apillar = int(adder.get("pillar") or (6 if has_pillars else 0))
             raw_step_entries.append(
                 {
@@ -1923,17 +2163,17 @@ def build_primary_inputs_and_steps(
 
         if st.get("margin"):
             m = st["margin"]
-            m_boq = Decimal(str(m["amount_target"]))
-            m_work = _q2(m_boq * scale_to_work)
-            base_work = _q2(Decimal(str(m["base_amount"])) * scale_to_work)
+            m_boq = Decimal(str(m.get("amount_target_exact", m["amount_target"])))
+            m_work = _q_dec(m_boq * scale_to_work, cur_dec)
+            base_work = _q_dec(Decimal(str(m["base_amount"])) * scale_to_work, cur_dec)
             pct_disp = _fmt_num(Decimal(str(m["pct"])) * Decimal("100"))
             mpillar = int(m.get("pillar") or st.get("margin_pillar") or (st_default_pillar if st_default_pillar else (6 if has_pillars else 0)))
             if m["mode"] == "markup":
-                formula = f"{_fmt_num(base_work, 2)} × {pct_disp}% = {_fmt_num(m_work, 2)}"
+                formula = f"{_fmt_num(base_work, money_dec=cur_dec)} × {pct_disp}% = {_fmt_num(m_work, money_dec=cur_dec)}"
                 basis_ar = "التكلفة الخاضعة للهامش × نسبة الإضافة"
                 basis_en = "Applicable Base × Markup %"
             else:
-                formula = f"[{_fmt_num(base_work, 2)} ÷ (1 - {pct_disp}%)] - {_fmt_num(base_work, 2)} = {_fmt_num(m_work, 2)}"
+                formula = f"[{_fmt_num(base_work, money_dec=cur_dec)} ÷ (1 - {pct_disp}%)] - {_fmt_num(base_work, money_dec=cur_dec)} = {_fmt_num(m_work, money_dec=cur_dec)}"
                 basis_ar = "[التكلفة ÷ (1 - نسبة الهامش)] - التكلفة"
                 basis_en = "[Base ÷ (1 - Margin %)] - Base"
             raw_step_entries.append(
@@ -1957,13 +2197,15 @@ def build_primary_inputs_and_steps(
                 }
             )
 
-        if st.get("tax") and not st["tax"]["recoverable"]:
-            t = st["tax"]
-            t_boq = Decimal(str(t["amount_target"]))
-            t_work = _q2(t_boq * scale_to_work)
-            base_work = _q2(Decimal(str(t["base_amount"])) * scale_to_work)
+        stage_tax_list = st.get("taxes") if isinstance(st.get("taxes"), list) else ([st["tax"]] if st.get("tax") else [])
+        for t in stage_tax_list:
+            if not isinstance(t, dict) or t.get("recoverable", True) or float(t.get("amount_target", 0.0)) <= 0:
+                continue
+            t_boq = Decimal(str(t.get("amount_target_exact", t["amount_target"])))
+            t_work = _q_dec(t_boq * scale_to_work, cur_dec)
+            base_work = _q_dec(Decimal(str(t["base_amount"])) * scale_to_work, cur_dec)
             pct_disp = _fmt_num(Decimal(str(t["pct"])) * Decimal("100"))
-            formula = f"{_fmt_num(base_work, 2)} × {pct_disp}% = {_fmt_num(t_work, 2)}"
+            formula = f"{_fmt_num(base_work, money_dec=cur_dec)} × {pct_disp}% = {_fmt_num(t_work, money_dec=cur_dec)}"
             raw_step_entries.append(
                 {
                     "pillar": 6 if has_pillars else 0,
@@ -2030,11 +2272,12 @@ def build_primary_inputs_and_steps(
                 _emit_entry(ent)
                 p_work_sum += ent["amount_work"]
                 p_boq_sum += ent["amount_boq"]
-                p_terms.append(_fmt_num(ent["amount_work"], 2))
-            running_work_cost += p_work_sum
+                p_terms.append(_fmt_num(ent["amount_work"], money_dec=cur_dec))
+            p_work_exact = _q_dec(p_boq_sum * scale_to_work, cur_dec) if has_conv else _q_dec(p_work_sum, cur_dec)
+            running_work_cost += p_work_exact
             p_def = PILLAR_DEFS[p_idx]
-            sub_f = f"{' + '.join(p_terms)} = {_fmt_num(p_work_sum, 2)}" if len(p_terms) > 1 else _fmt_num(p_work_sum, 2)
-            cum_txt = _fmt_num(running_work_cost, 2)
+            sub_f = f"{' + '.join(p_terms)} = {_fmt_num(p_work_exact, money_dec=cur_dec)}" if len(p_terms) > 1 else _fmt_num(p_work_exact, money_dec=cur_dec)
+            cum_txt = _fmt_num(running_work_cost, money_dec=cur_dec)
             step_no += 1
             steps.append(
                 {
@@ -2053,7 +2296,7 @@ def build_primary_inputs_and_steps(
                     "unit_en": work_rate_unit_en,
                     "equation_ar": f"{wrap_rtl_math(sub_f)} {work_rate_unit_ar}",
                     "equation_en": f"{sub_f} {work_rate_unit_en}",
-                    "amount": float(p_work_sum),
+                    "amount": float(p_work_exact),
                     "unit": f"{cur}/{work_unit}",
                     "kind": "pillar_subtotal",
                 }
@@ -2063,8 +2306,8 @@ def build_primary_inputs_and_steps(
                     "pillar": p_idx,
                     "title_ar": p_def["title_ar"],
                     "title_en": p_def["title_en"],
-                    "amount_work": float(_q2(p_work_sum)),
-                    "amount_boq": float(_q2(p_boq_sum)),
+                    "amount_work": float(p_work_exact),
+                    "amount_boq": float(_q_dec(p_boq_sum, calc_dec)),
                 }
             )
         # Emit any uncategorized pillar==0 items if mixed
@@ -2078,18 +2321,18 @@ def build_primary_inputs_and_steps(
             st_entries = [e for e in raw_step_entries if e["stage_order"] == sorder]
             for ent in st_entries:
                 _emit_entry(ent)
-            st_net_boq = Decimal(str(st["stage_net_addition"]))
-            st_net_work = _q2(st_net_boq * scale_to_work)
+            st_net_boq = Decimal(str(st.get("stage_net_addition_exact", st["stage_net_addition"])))
+            st_net_work = _q_dec(st_net_boq * scale_to_work, cur_dec)
             running_work_cost += st_net_work
             if len(stages) > 1:
                 step_no += 1
-                st_terms = [_fmt_num(e["amount_work"], 2) for e in st_entries]
+                st_terms = [_fmt_num(e["amount_work"], money_dec=cur_dec) for e in st_entries]
                 sub_formula = (
-                    f"{' + '.join(st_terms)} = {_fmt_num(st_net_work, 2)}"
+                    f"{' + '.join(st_terms)} = {_fmt_num(st_net_work, money_dec=cur_dec)}"
                     if len(st_terms) > 1
-                    else f"{_fmt_num(st_net_work, 2)}"
+                    else f"{_fmt_num(st_net_work, money_dec=cur_dec)}"
                 )
-                cum_txt = _fmt_num(running_work_cost, 2)
+                cum_txt = _fmt_num(running_work_cost, money_dec=cur_dec)
                 steps.append(
                     {
                         "step": step_no,
@@ -2113,12 +2356,12 @@ def build_primary_inputs_and_steps(
                     }
                 )
 
-    net_boq = Decimal(str(summary["net_unit_rate_ex_recoverable_tax"]))
-    net_eng = _q2(net_boq / eng_to_boq) if has_conv else net_boq
+    net_boq = Decimal(str(summary.get("net_unit_rate_exact", summary["net_unit_rate_ex_recoverable_tax"])))
+    net_eng = _q_dec(net_boq / eng_to_boq, cur_dec) if has_conv else _q_dec(net_boq, cur_dec)
 
     if has_conv:
         step_no += 1
-        conv_formula = f"{_fmt_num(net_eng, 2)} × {_fmt_num(eng_to_boq)} = {_fmt_num(net_boq, 2)}"
+        conv_formula = f"{_fmt_num(net_eng, money_dec=cur_dec)} × {_fmt_num(eng_to_boq)} = {_fmt_num(net_boq, money_dec=cur_dec)}"
         steps.append(
             {
                 "step": step_no,
@@ -2136,7 +2379,7 @@ def build_primary_inputs_and_steps(
                 "unit_en": boq_rate_unit_en,
                 "equation_ar": f"{wrap_rtl_math(conv_formula)} {boq_rate_unit_ar}",
                 "equation_en": f"{conv_formula} {boq_rate_unit_en}",
-                "amount": float(net_boq),
+                "amount": float(_q_dec(net_boq, cur_dec)),
                 "unit": f"{cur}/{item_unit}",
                 "kind": "unit_conversion",
             }
@@ -2145,7 +2388,7 @@ def build_primary_inputs_and_steps(
     if analysis_qty != Decimal("1"):
         step_no += 1
         tot_net = Decimal(str(summary["total_project_net_cost"]))
-        tot_formula = f"{_fmt_num(net_boq, 2)} × {_fmt_num(analysis_qty, 2)} = {_fmt_num(tot_net, 2)}"
+        tot_formula = f"{_fmt_num(net_boq, money_dec=cur_dec)} × {_fmt_num(analysis_qty, 2)} = {_fmt_num(tot_net, money_dec=cur_dec)}"
         steps.append(
             {
                 "step": step_no,
@@ -2172,6 +2415,19 @@ def build_primary_inputs_and_steps(
     return primary_inputs, steps, pillar_summary
 
 
+def _component_has_source_url(comp: dict[str, Any]) -> bool:
+    if comp.get("source_url"):
+        return True
+    bu = comp.get("buildup")
+    if isinstance(bu, dict) and bu.get("type") == "crew_productivity":
+        if bu.get("productivity_source_url"):
+            return True
+        for member in bu.get("crew") or []:
+            if isinstance(member, dict) and member.get("source_url"):
+                return True
+    return False
+
+
 def build_verification_gate(
     stages: list[dict[str, Any]],
     confidence_summary: dict[str, Any],
@@ -2183,8 +2439,22 @@ def build_verification_gate(
     """Deterministic single-pass Engineering Self-Audit & Verification Gate."""
     all_comps = [c for st in stages for c in st["components"] if c["cost_target"] > 0]
     assumed_comps = [c["id"] for c in all_comps if c["confidence"] == "assumed"]
-    unsourced_comps = [c["id"] for c in all_comps if not c.get("source_url")]
-    zero_assumed_ok = len(assumed_comps) == 0
+    assumed_non_comp: list[str] = []
+    for st in stages:
+        for ad in st.get("percentage_adders") or []:
+            if ad.get("confidence") == "assumed" and float(ad.get("amount_target", 0.0)) > 0:
+                assumed_non_comp.append(f"{st['id']}:{ad['name']}")
+        m_info = st.get("margin")
+        if isinstance(m_info, dict) and m_info.get("confidence") == "assumed" and float(m_info.get("amount_target", 0.0)) > 0:
+            assumed_non_comp.append(f"{st['id']}:margin")
+        st_taxes = st.get("taxes") if isinstance(st.get("taxes"), list) else ([st["tax"]] if st.get("tax") else [])
+        for t_info in st_taxes:
+            if isinstance(t_info, dict) and not t_info.get("recoverable", True) and t_info.get("confidence") == "assumed" and float(t_info.get("amount_target", 0.0)) > 0:
+                assumed_non_comp.append(f"{st['id']}:{t_info['name']}")
+    assumed_all = assumed_comps + assumed_non_comp
+    assumed_amt = float((confidence_summary.get("assumed") or {}).get("amount_target", 0.0) or 0.0)
+    unsourced_comps = [c["id"] for c in all_comps if not _component_has_source_url(c)]
+    zero_assumed_ok = (len(assumed_all) == 0) and (assumed_amt <= 0.0)
 
     mean_ok = len(non_mean_components) == 0
 
@@ -2204,7 +2474,9 @@ def build_verification_gate(
         if d.get("severity") == "warning"
         and d["code"] not in {"SMALL_BATCH_FIXED_COST_DOMINANCE", "HIGH_FX_EXPOSURE", "NON_RECOVERABLE_TAX_LEAKAGE"}
     }
-    tax_unit_ok = len(warning_codes - ({"MISSING_MARKET_TRIANGULATION_RANGE", "MARKET_ENVELOPE_DIVERGENCE"} | completeness_codes)) == 0
+    excluded_from_tax_unit = {"MISSING_MARKET_TRIANGULATION_RANGE", "MARKET_ENVELOPE_DIVERGENCE"} | completeness_codes
+    active_tax_unit_warns = sorted(warning_codes - excluded_from_tax_unit)
+    tax_unit_ok = len(active_tax_unit_warns) == 0
     mkt_ok = bool(market_reconciliation and market_reconciliation.get("status") == "RECONCILED_WITHIN_MARKET")
     active_completeness_warns = sorted(warning_codes & completeness_codes)
 
@@ -2214,8 +2486,8 @@ def build_verification_gate(
             "passed": zero_assumed_ok,
             "label_ar": "خلو البند من أي أرقام مفترضة بلا مصدر",
             "label_en": "Zero unsourced assumed numbers",
-            "detail_ar": "جميع المدخلات موثقة بمصادر مرجعية" if zero_assumed_ok else f"مدخلات مفترضة تحتاج توثيق: {assumed_comps}",
-            "detail_en": "All inputs backed by verified or benchmarked sources" if zero_assumed_ok else f"Assumed inputs requiring source: {assumed_comps}",
+            "detail_ar": "جميع المدخلات موثقة بمصادر مرجعية" if zero_assumed_ok else f"مدخلات مفترضة تحتاج توثيق: {assumed_all}",
+            "detail_en": "All inputs backed by verified or benchmarked sources" if zero_assumed_ok else f"Assumed inputs requiring source: {assumed_all}",
         },
         {
             "id": "range_mean_pricing",
@@ -2238,8 +2510,8 @@ def build_verification_gate(
             "passed": tax_unit_ok,
             "label_ar": "سلامة الوحدات والضرائب وعدم ازدواجية النقل أو الهوامش",
             "label_en": "Unit, tax basis, freight, and margin consistency",
-            "detail_ar": "لا توجد ازدواجية أو تناقض ضريبي أو هندسي" if tax_unit_ok else f"ملاحظات تحتاج مراجعة: {sorted(warning_codes - completeness_codes)}",
-            "detail_en": "Zero tax, freight, or margin duplication warnings" if tax_unit_ok else f"Active checks: {sorted(warning_codes - completeness_codes)}",
+            "detail_ar": "لا توجد ازدواجية أو تناقض ضريبي أو هندسي" if tax_unit_ok else f"ملاحظات تحتاج مراجعة: {active_tax_unit_warns}",
+            "detail_en": "Zero tax, freight, or margin duplication warnings" if tax_unit_ok else f"Active checks: {active_tax_unit_warns}",
         },
         {
             "id": "market_envelope_reconciliation",

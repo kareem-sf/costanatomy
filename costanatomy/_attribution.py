@@ -109,7 +109,7 @@ def build_audit_sheet_rows(
         ("location", str(proj.get("location") or "")),
         ("target_currency", str(proj.get("target_currency") or "")),
         ("item_unit", str(proj.get("item_unit") or "")),
-        ("analysis_quantity", str(proj.get("analysis_quantity") or "")),
+        ("analysis_quantity", "" if proj.get("analysis_quantity") is None else str(proj.get("analysis_quantity"))),
         ("analysis_date", str(proj.get("analysis_date") or "")),
         ("net_unit_rate_ex_recoverable_tax", str(summ.get("net_unit_rate_ex_recoverable_tax", ""))),
         ("verification_gate_passed", "true" if gate_passed else "false"),

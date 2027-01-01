@@ -819,6 +819,52 @@ class TestCLIAndConnectors(unittest.TestCase):
                 self.assertEqual(r5["status"], "ok")
                 self.assertEqual(m_open.call_count, 5)
 
+    def test_xhigh_audit_ssrf_cache_iqr_arabic_units_and_cli_validation(self) -> None:
+        from costanatomy import connectors
+
+        # 1. HTTPS SSRF IPv4 metadata / private / IPv6-mapped IPv4 loopback blocked
+        for bad_url in ("https://169.254.169.254", "https://[::ffff:127.0.0.1]:8443", "https://10.0.0.1"):
+            with mock.patch.dict(os.environ, {"COSTANATOMY_QSMIND_BASE_URL": bad_url}):
+                _, _, _, err = connectors._resolve_qsmind_base_url()
+                self.assertIsNotNone(err, f"SSRF URL should be rejected: {bad_url}")
+
+        # 2. Non-ASCII API key rejected; javascript: URL blocked in _pick_localized_url
+        _, key_err = connectors._resolve_qsmind_api_key("مفتاح-سري")
+        self.assertIsNotNone(key_err)
+        self.assertEqual(connectors._pick_localized_url({"urls": {"en": "javascript:alert(1)"}}, "en"), "")
+        self.assertEqual(connectors._pick_localized_url({"urls": {"en": "https://qsmind.app/en/prices/egypt"}}, "en"), "https://qsmind.app/en/prices/egypt")
+
+        # 3. Arabic-Indic digits unit normalization and n=4 outlier removal
+        self.assertEqual(_normalize_market_unit_key("شيكارة ٢٥ كجم"), "bag 25 kg")
+        stats = connectors._compute_unit_price_stats(
+            [{"unit": "ton", "price": p} for p in (3400.0, 3500.0, 3600.0, 50000.0)]
+        )
+        self.assertGreaterEqual(stats["ton"]["outliers_removed"], 1)
+        self.assertLess(stats["ton"]["mean"], 4000.0)
+
+        # 4. Corrupt deflate stream does not raise uncaught zlib.error (returns ValueError/OSError or error tuple)
+        corrupt_gz = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff"
+        fake_resp = _FakeHTTPResponse(
+            corrupt_gz,
+            url="https://qsmind.app/data/prices/summary.json",
+            headers={"Content-Encoding": "gzip"},
+        )
+        try:
+            parsed_bad, err_bad = connectors._read_bounded_json_response(
+                fake_resp, "https://qsmind.app/data/prices/summary.json", "https", "qsmind.app", 1024
+            )
+            self.assertIsNone(parsed_bad)
+            self.assertIsNotNone(err_bad)
+        except (ValueError, OSError):
+            pass
+
+        # 5. CLI rejects invalid --base currency cleanly with exit code 2
+        out_cli = io.StringIO()
+        err_cli = io.StringIO()
+        with mock.patch("sys.stdout", out_cli), mock.patch("sys.stderr", err_cli):
+            rc = cli_main(["fx", "--base", "BAD$CUR", "--target", "EGP"])
+        self.assertEqual(rc, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
