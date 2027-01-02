@@ -154,7 +154,17 @@ jobs:
               "BSD-2-Clause", "BSD-3-Clause", "0BSD", "ISC", "MPL-2.0",
               "Unicode-3.0", "Unicode-DFS-2016", "Zlib", "CC0-1.0", "BSL-1.0",
           }
-          BANNED_RE = re.compile(r"\b(GPL|AGPL|LGPL|SSPL|Commons-Clause)\b", re.I)
+          def is_permissive_spdx(expr: str) -> bool:
+              cleaned = expr.replace("(", " ").replace(")", " ").strip()
+              or_branches = [b.strip() for b in re.split(r"(?:\s+OR\s+|\s*/\s*)", cleaned) if b.strip()]
+              if not or_branches:
+                  return False
+              for branch in or_branches:
+                  and_clauses = [c.strip() for c in re.split(r"\s+AND\s+", branch) if c.strip()]
+                  if and_clauses and all(c in ALLOWED_TOKENS for c in and_clauses):
+                      return True
+              return False
+
           meta = json.loads(
               subprocess.check_output(["cargo", "metadata", "--format-version", "1"], text=True)
           )
@@ -166,16 +176,9 @@ jobs:
                   continue
               if not lic:
                   sys.exit(f"Missing SPDX license metadata on crate: {name}")
-              if BANNED_RE.search(lic):
-                  sys.exit(f"Banned copyleft/non-permissive license on {name}: {lic}")
-              parts = [
-                  p.strip()
-                  for p in re.split(r"\s+(?:OR|AND|/)\s+", lic.replace("(", "").replace(")", ""))
-                  if p.strip()
-              ]
-              if not any(p in ALLOWED_TOKENS for p in parts):
-                  sys.exit(f"Unapproved license expression on {name}: {lic}")
-          print(f"Verified {len(pkgs)} resolved Rust crates: 100% permissive licenses, 0 GPL/AGPL/LGPL/SSPL.")
+              if not is_permissive_spdx(lic):
+                  sys.exit(f"Non-permissive or unapproved SPDX license on {name}: {lic}")
+          print(f"Verified {len(pkgs)} resolved Rust crates: 100% satisfiable under permissive SPDX allowlist, 0 copyleft requirements.")
           PY
 
       - name: Run Rust unit & proptest suite
