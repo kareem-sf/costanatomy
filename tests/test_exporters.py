@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import shutil
@@ -1736,6 +1737,180 @@ console.log(JSON.stringify({net: r.runningNet, peel: getTotalPeelBoq(ls), inh: r
                 self.assertAlmostEqual(p["peel"], 360.0, places=2)
                 self.assertAlmostEqual(p["inh"], r_dec["execution_comparison"]["in_house_net_boq"], places=2)
                 ET.fromstring(p["svgAr"].strip())
+
+    def test_thmanyah_mursal_arabic_headings_font_face_hook_and_zero_banned_fonts(self) -> None:
+        g_ar = {
+            "project": {
+                "item_name": "أعمال خرسانة مسلحة للقواعد المسلحة",
+                "asker_role": "Main Contractor",
+                "item_unit": "m3",
+                "target_currency": "EGP",
+                "analysis_quantity": 250.0,
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "التوريد والصب",
+                    "actor": "مقاول باطن",
+                    "components": [
+                        {
+                            "id": "c1",
+                            "name": "خرسانة جاهزة C35",
+                            "category": "material",
+                            "unit": "m3",
+                            "quantity_per_unit": 1.03,
+                            "unit_cost": 2850.0,
+                        }
+                    ],
+                }
+            ],
+        }
+        res_ar = analyze_cost_graph(g_ar, include_sensitivity=False)
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            hp_default = export_to_html(res_ar, tmp / "ar_default.html")
+            txt_default = hp_default.read_text(encoding="utf-8")
+            self.assertIn("font-src data:;", txt_default)
+            self.assertIn('@font-face { font-family: "Thmanyah Serif Display";', txt_default)
+            self.assertIn('@font-face { font-family: "Thmanyah Sans";', txt_default)
+            self.assertIn('@font-face { font-family: "Thmanyah Serif Text";', txt_default)
+            self.assertIn('font-feature-settings: "ss01" 1, "swsh" 1 !important;', txt_default)
+            self.assertIn('html[lang="ar"] .section-h2-sm,', txt_default)
+            self.assertIn('html[lang="ar"] h3,', txt_default)
+            self.assertIn("letter-spacing: normal !important;", txt_default)
+            self.assertIn('--font-mono: "Thmanyah Sans",', txt_default)
+            self.assertIn('html[lang="ar"] .audit-pill,', txt_default)
+            self.assertIn('html[lang="ar"] .pillar-step-hdr,', txt_default)
+            for banned_font in (
+                "Cairo",
+                "Tajawal",
+                "Almarai",
+                "IBM Plex Sans Arabic",
+                "Noto Sans Arabic",
+                "Tahoma",
+                "Amiri",
+            ):
+                self.assertNotIn(banned_font, txt_default)
+
+            # Explicit offline font_dir embeds data:font/woff2;base64
+            fdir = tmp / "thmanyah_fonts"
+            fdir.mkdir()
+            (fdir / "thmanyahserifdisplay-Bold.woff2").write_bytes(b"wOF2\x00\x01\x00\x00TESTFONT")
+            (fdir / "thmanyahsans-Regular.woff2").write_bytes(b"wOF2\x00\x01\x00\x00TESTSANS")
+            hp_embed = export_to_html(res_ar, tmp / "ar_embed.html", font_dir=fdir)
+            txt_embed = hp_embed.read_text(encoding="utf-8")
+            self.assertIn("data:font/woff2;base64,", txt_embed)
+            self.assertIn("font-display: block;", txt_embed)
+
+            # Security: reject non-wOF2 magic bytes (arbitrary local files masquerading as .woff2)
+            bad_magic_dir = tmp / "bad_magic_fonts"
+            bad_magic_dir.mkdir()
+            secret_plain = b"PRIVATE_ENV_SECRET_TOKEN=sk_live_do_not_embed"
+            (bad_magic_dir / "thmanyahsans-Regular.woff2").write_bytes(secret_plain)
+            hp_bad_magic = export_to_html(res_ar, tmp / "ar_bad_magic.html", font_dir=bad_magic_dir)
+            txt_bad_magic = hp_bad_magic.read_text(encoding="utf-8")
+            self.assertNotIn("data:font/woff2;base64,", txt_bad_magic)
+            self.assertNotIn(base64.b64encode(secret_plain).decode("ascii"), txt_bad_magic)
+
+            # Security: reject symlinked .woff2 file (even when target starts with wOF2 magic) and symlinked font_dir
+            outside_secret = tmp / "outside_secret_file.bin"
+            outside_payload = b"wOF2\x00\x01\x00\x00EXFILTRATED_SSH_KEY_PAYLOAD"
+            outside_secret.write_bytes(outside_payload)
+            sym_file_dir = tmp / "symlink_file_fonts"
+            sym_file_dir.mkdir()
+            try:
+                (sym_file_dir / "thmanyahsans-Regular.woff2").symlink_to(outside_secret)
+                symlink_supported = True
+            except OSError:
+                symlink_supported = False
+            if symlink_supported:
+                hp_sym = export_to_html(res_ar, tmp / "ar_symlink.html", font_dir=sym_file_dir)
+                txt_sym = hp_sym.read_text(encoding="utf-8")
+                self.assertNotIn("data:font/woff2;base64,", txt_sym)
+                self.assertNotIn(base64.b64encode(outside_payload).decode("ascii"), txt_sym)
+
+                sym_dir = tmp / "symlinked_font_dir"
+                sym_dir.symlink_to(fdir)
+                with self.assertRaises(ValueError):
+                    export_to_html(res_ar, tmp / "ar_symdir.html", font_dir=sym_dir)
+
+            with self.assertRaises(FileNotFoundError):
+                export_to_html(res_ar, tmp / "bad.html", font_dir=tmp / "nonexistent_fonts")
+
+    def test_mega_embedded_vat_xlsx_formula_compaction_under_8192_chars(self) -> None:
+        from costanatomy import _backend
+
+        g_vat = {
+            "project": {
+                "item_name": "350-Stage Embedded VAT Compaction Probe",
+                "asker_role": "Main Contractor",
+                "item_unit": "m2",
+                "target_currency": "SAR",
+                "analysis_quantity": 500.0,
+            },
+            "stages": [
+                {
+                    "id": f"s_{i:03d}",
+                    "name": f"Stage {i}",
+                    "actor": "Supplier",
+                    "depends_on": [f"s_{i - 1:03d}"] if i > 0 else [],
+                    "components": [
+                        {
+                            "id": f"c_rec_{i}",
+                            "name": f"Rec VAT Item {i}",
+                            "category": "material",
+                            "unit": "kg",
+                            "quantity_per_unit": 1.25,
+                            "unit_cost": 46.0,
+                            "includes_tax_pct": 0.15,
+                            "price_tax_basis": "vat_inclusive",
+                            "tax_recoverable": True,
+                        },
+                        {
+                            "id": f"c_nrec_{i}",
+                            "name": f"Non-Rec Tax Item {i}",
+                            "category": "consumable",
+                            "unit": "kg",
+                            "quantity_per_unit": 0.5,
+                            "unit_cost": 21.0,
+                            "includes_tax_pct": 0.05,
+                            "price_tax_basis": "vat_inclusive",
+                            "tax_recoverable": False,
+                        },
+                    ],
+                }
+                for i in range(350)
+            ],
+        }
+        res_vat = analyze_cost_graph(g_vat, include_sensitivity=False)
+        self.assertGreater(res_vat["summary"]["recoverable_tax_per_unit"], 0.0)
+        self.assertGreater(res_vat["summary"]["embedded_non_recoverable_input_tax_per_unit"], 0.0)
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            py_xp = export_to_xlsx(res_vat, tmp / "py_vat_350.xlsx")
+            paths_to_check = [py_xp]
+            if _backend.has_rust_extension():
+                rs_xp = _backend.rust_export_rate_buildup_xlsx(res_vat, tmp / "rs_vat_350.xlsx")
+                self.assertIsNotNone(rs_xp)
+                assert rs_xp is not None
+                paths_to_check.append(rs_xp)
+
+            for xp in paths_to_check:
+                with zipfile.ZipFile(xp, "r") as zf:
+                    for name in zf.namelist():
+                        if not (name.startswith("xl/worksheets/sheet") and name.endswith(".xml")):
+                            continue
+                        sh_root = ET.fromstring(zf.read(name))
+                        for c_el in sh_root.findall(".//{*}c"):
+                            self.assertNotEqual(c_el.attrib.get("t", ""), "e")
+                            f_el = c_el.find("{*}f")
+                            if f_el is not None and f_el.text:
+                                self.assertLessEqual(
+                                    len(f_el.text),
+                                    6000,
+                                    f"Formula in {xp.name}:{name} {c_el.attrib.get('r')} is {len(f_el.text)} chars (>6000)",
+                                )
 
 
 if __name__ == "__main__":

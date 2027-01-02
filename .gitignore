@@ -13,6 +13,9 @@ venv/
 .mypy_cache/
 .coverage
 
+# Rust workspace build artifacts
+target/
+
 # Generated outputs & OS metadata
 out/
 output/

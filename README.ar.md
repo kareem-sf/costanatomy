@@ -62,7 +62,7 @@
 ```
 
 1. **الوكلاء المحليون وتطبيقات سطح المكتب (Cursor وAntigravity وClaude Code وCodex وGemini CLI):** يقرأ الوكيل [`llms.txt`](llms.txt) و[`SKILL.md`](SKILL.md) ويثبّت المحرك تلقائياً دون أي مكتبات خارجية ويؤكد جاهزيته فوراً.
-2. **محادثات المتصفح (ChatGPT وClaude وGemini على الويب):** يقرأ الوكيل تعليمات المهارة ويعطيك رابط ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`، بحجم 167 كيلوبايت) لتسحبه مباشرة داخل نافذة المحادثة دون البحث في قوائم الإعدادات.
+2. **محادثات المتصفح (ChatGPT وClaude وGemini على الويب):** يقرأ الوكيل تعليمات المهارة ويعطيك رابط ملف [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`، بحجم 199 كيلوبايت) لتسحبه مباشرة داخل نافذة المحادثة دون البحث في قوائم الإعدادات.
 3. **اكتب بند المقايسة المطلوب** بالعربية أو الإنجليزية:
    > حلل بند توريد وتركيب واجهة ستائرية نظام Stick عازل للحرارة (قطاع 55 مم ألومنيوم 6063-T6 بدهان PVDF + زجاج مزدوج مقسى 6+12+6 مم Low-E أرجون) بمساحة 1,500 م² في القاهرة الجديدة بصفتي مقاولاً عاماً. اعرض خطة التحليل أولاً وانتظر موافقتي بكلمة Approve قبل التشغيل.
 
@@ -77,7 +77,7 @@
 <details>
 <summary>للمطورين (سطر أوامر Python)</summary>
 
-يتطلب Python 3.10 أو أحدث دون أي مكتبات خارجية (حسابات `decimal.Decimal` بالمكتبة القياسية فقط).
+يتطلب Python 3.10 أو أحدث دون أي مكتبات خارجية (حسابات `decimal.Decimal` بالمكتبة القياسية فقط)، مع توفر نواة تسريع اختيارية بلغة Rust (`crates/costanatomy-core` و`crates/costanatomy-py` عبر `maturin`) لتسريع تحليلات الحساسية والمقايسات الضخمة مع تطابق حسابي تام 100% مع محرك Python القياسي.
 
 **التثبيت المباشر:**
 
@@ -105,6 +105,7 @@ python3 -m costanatomy analyze examples/plain_concrete_nac_egypt.json \
   --xlsx out/plain_concrete_nac.xlsx --html out/plain_concrete_nac.html --chat
 python3 -m costanatomy analyze examples/curtain_wall_egypt.json \
   --xlsx out/curtain_wall.xlsx --html out/curtain_wall.html --chat
+python3 -m costanatomy qsmind summary
 python3 -m costanatomy fx --base USD --target EGP
 python3 -m unittest
 ```

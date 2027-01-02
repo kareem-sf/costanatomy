@@ -13,12 +13,14 @@ from typing import Any
 
 from . import __version__
 from .connectors import (
+    VALID_QSMIND_PRICING_BASES,
     fetch_fx_rates,
     fetch_qsmind_dir,
     fetch_qsmind_fx_rate,
     fetch_qsmind_history,
     fetch_qsmind_prices,
     fetch_qsmind_summary,
+    fetch_qsmind_trial,
 )
 from .engine import ValidationError, load_and_analyze
 from .export_chat import render_chat_markdown
@@ -33,15 +35,16 @@ _LANG_RE = re.compile(r"^[a-z]{2}$")
 def _atomic_write_text(dest: Path, text: str) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=".ca_out_", suffix=".tmp", dir=str(dest.parent))
+    tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(text)
         os.replace(tmp_name, dest)
-    except Exception:
+    except BaseException:
         try:
-            os.unlink(tmp_name)
+            tmp_path.unlink(missing_ok=True)
         except OSError:
-            pass
+            tmp_path = Path(tmp_name)
         raise
 
 
@@ -54,8 +57,8 @@ def _ensure_utf8_stdio() -> None:
                 enc = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
                 if enc and enc != "utf8":
                     reconf(encoding="utf-8", errors="replace")
-            except Exception:
-                pass
+            except (OSError, ValueError, AttributeError):
+                continue
 
 
 def _emit_connector_result(res: dict[str, Any]) -> int:
@@ -79,6 +82,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("input_json", help="Path to Cost Graph JSON file.")
     p_an.add_argument("--xlsx", help="Optional output path for formula-driven QS Rate Build-Up .xlsx workbook.")
     p_an.add_argument("--html", help="Optional output path for minimalist warm interactive .html report.")
+    p_an.add_argument(
+        "--font-dir",
+        help="Optional local directory of Thmanyah .woff2 font files to inline into standalone HTML reports.",
+    )
     p_an.add_argument("--json-out", help="Optional output path for computed result JSON.")
     p_an.add_argument("--chat", action="store_true", help="Print step-by-step Rate Build-Up summary to stdout.")
     p_an.add_argument("--no-sensitivity", action="store_true", help="Skip +/-10%%/+20%% sensitivity pass.")
@@ -131,15 +138,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="Required bilingual search query (English or Arabic, 1-200 chars).",
     )
     p_qs_pr.add_argument(
+        "--pricing-basis",
+        "--basis",
+        dest="pricing_basis",
+        help=(
+            "Optional pricing basis filter: "
+            + ", ".join(VALID_QSMIND_PRICING_BASES)
+            + " (prefer over legacy --type so equipment_purchase, supply_and_install, and site_works are preserved)."
+        ),
+    )
+    p_qs_pr.add_argument(
         "--type",
         "--item-type",
         dest="item_type",
-        help="Optional item type filter: material, labour (or labor), or equipment.",
+        help="Optional legacy item type filter: material, labour (or labor), or equipment.",
     )
     p_qs_pr.add_argument("--category", help="Optional QS Mind category slug filter (e.g. steel-rebar, cement-gypsum).")
     p_qs_pr.add_argument("--lang", default="en", help="2-letter language code (default: en).")
     p_qs_pr.add_argument("--limit", type=int, default=15, help="Max items to return (1..15; default: 15).")
     p_qs_pr.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
+
+    p_qs_tr = qs_sub.add_parser(
+        "trial",
+        help="Fetch QS Mind 25-item tri-market evaluation sample (/api/v1/prices/trial; requires qsm_trl_* or qsm_live_* key).",
+    )
+    p_qs_tr.add_argument("--country", help="Optional country slug or alias filter (egypt/eg, saudi/sa/ksa, uae/ae).")
+    p_qs_tr.add_argument("--query", help="Optional bilingual search filter over the 25-item trial sample.")
+    p_qs_tr.add_argument(
+        "--pricing-basis",
+        "--basis",
+        dest="pricing_basis",
+        help="Optional pricing basis filter: " + ", ".join(VALID_QSMIND_PRICING_BASES) + ".",
+    )
+    p_qs_tr.add_argument("--type", "--item-type", dest="item_type", help="Optional legacy item type filter.")
+    p_qs_tr.add_argument("--category", help="Optional category slug filter.")
+    p_qs_tr.add_argument("--lang", default="en", help="2-letter language code (default: en).")
+    p_qs_tr.add_argument("--limit", type=int, default=25, help="Max items to return (1..25; default: 25).")
+    p_qs_tr.add_argument("--no-cache", action="store_true", help="Bypass the 15-minute local disk cache.")
 
     p_qs_hist = qs_sub.add_parser("history", help="Fetch price history for a QS Mind item UUID.")
     p_qs_hist.add_argument("--id", required=True, dest="item_id", help="QS Mind item UUID.")
@@ -166,14 +201,28 @@ def main(argv: list[str] | None = None) -> int:
         if args.qsmind_command == "summary":
             return _emit_connector_result(fetch_qsmind_summary(lang=args.lang, use_cache=use_cache))
         if args.qsmind_command == "prices":
+            kw: dict[str, Any] = {
+                "country": args.country,
+                "query": args.query,
+                "lang": args.lang,
+                "limit": args.limit,
+                "item_type": args.item_type,
+                "category": args.category,
+                "use_cache": use_cache,
+            }
+            if getattr(args, "pricing_basis", None) is not None:
+                kw["pricing_basis"] = args.pricing_basis
+            return _emit_connector_result(fetch_qsmind_prices(**kw))
+        if args.qsmind_command == "trial":
             return _emit_connector_result(
-                fetch_qsmind_prices(
+                fetch_qsmind_trial(
+                    lang=args.lang,
                     country=args.country,
                     query=args.query,
-                    lang=args.lang,
-                    limit=args.limit,
+                    pricing_basis=args.pricing_basis,
                     item_type=args.item_type,
                     category=args.category,
+                    limit=args.limit,
                     use_cache=use_cache,
                 )
             )
@@ -278,7 +327,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "analyze":
-        for flag_name, flag_val in (("--xlsx", args.xlsx), ("--html", args.html), ("--json-out", args.json_out)):
+        for flag_name, flag_val in (
+            ("--xlsx", args.xlsx),
+            ("--html", args.html),
+            ("--json-out", args.json_out),
+            ("--font-dir", getattr(args, "font_dir", None)),
+        ):
             if flag_val is not None and not str(flag_val).strip():
                 print(f"ERROR: {flag_name} output path cannot be empty.", file=sys.stderr)
                 return 2
@@ -314,8 +368,8 @@ def main(argv: list[str] | None = None) -> int:
                 export_to_xlsx(result, args.xlsx)
 
             if args.html:
-                export_to_html(result, args.html)
-        except (ValidationError, IsADirectoryError, PermissionError, OSError, ValueError) as exc:
+                export_to_html(result, args.html, font_dir=getattr(args, "font_dir", None))
+        except (ValidationError, FileNotFoundError, IsADirectoryError, PermissionError, OSError, ValueError) as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2
 

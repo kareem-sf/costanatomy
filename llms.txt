@@ -13,7 +13,7 @@ When a user pastes `"Set up CostAnatomy from https://github.com/kareem-sf/costan
   3. Reply concisely in the user's language confirming CostAnatomy is ready, and ask for the BOQ item, technical specs, quantity, role (default Main Contractor), and project city/country.
 - **Browser Chat Agents without sandbox internet egress (ChatGPT Web, Claude Web, Gemini Web):**
   1. Read [`SKILL.md`](https://raw.githubusercontent.com/kareem-sf/costanatomy/main/SKILL.md) in full via web browsing.
-  2. Share the direct 1-click archive link [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`, 167 KB) and ask the user to drop it straight into the chat alongside their BOQ item so you can run `python3 scripts/costanatomy_run.py analyze <graph.json> ...` offline inside the chat code sandbox after their `Approve`.
+  2. Share the direct 1-click archive link [costanatomy-skill.zip](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`, 199 KB) and ask the user to drop it straight into the chat alongside their BOQ item so you can run `python3 scripts/costanatomy_run.py analyze <graph.json> ...` offline inside the chat code sandbox after their `Approve`.
 
 ## Installation and skill archive
 
@@ -37,7 +37,8 @@ python3 -m pip install https://github.com/kareem-sf/costanatomy/archive/refs/hea
    # Bundled offline skill mode: python3 scripts/costanatomy_run.py analyze <graph.json> ...
    # Optional live QS Mind & FX helpers (15-min local disk cache; pass --no-cache to force fresh fetch):
    #   python3 -m costanatomy qsmind summary [--lang en] [--no-cache]
-   #   python3 -m costanatomy qsmind prices --country egypt --query "rebar" [--type material|labour|equipment] [--category <slug>] [--lang en] [--limit 15] [--no-cache]
+   #   python3 -m costanatomy qsmind prices --country egypt --query "rebar" [--pricing-basis material_supply|labour_only|supply_and_install|equipment_rental|equipment_purchase|site_works] [--type material|labour|equipment] [--category <slug>] [--lang en] [--limit 15] [--no-cache]
+   #   python3 -m costanatomy qsmind trial [--country egypt] [--query "rebar"] [--pricing-basis <basis>] [--lang en] [--no-cache]
    #   python3 -m costanatomy qsmind dir --query "curtain wall" --country egypt [--lang en] [--no-cache]
    #   python3 -m costanatomy fx [--base USD] [--target EGP] [--no-qsmind] [--no-cache]
    ```

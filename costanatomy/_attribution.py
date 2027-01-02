@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import __version__
+from ._backend import get_active_backend, get_backend_version
 
 
 TOOL_NAME = "CostAnatomy"
@@ -53,6 +54,8 @@ def build_attribution_metadata() -> dict[str, str]:
     return {
         "tool": TOOL_NAME,
         "version": TOOL_VERSION,
+        "core_backend": get_active_backend(),
+        "core_version": get_backend_version(),
         "author": AUTHOR_NAME,
         "copyright": COPYRIGHT_NOTICE,
         "website": WEBSITE_URL,
@@ -94,6 +97,8 @@ def build_audit_sheet_rows(
     return [
         ("tool", TOOL_NAME),
         ("version", TOOL_VERSION),
+        ("core_backend", get_active_backend()),
+        ("core_version", get_backend_version()),
         ("tool_label", TOOL_LABEL),
         ("author", AUTHOR_NAME),
         ("creator", CREATOR_LABEL),

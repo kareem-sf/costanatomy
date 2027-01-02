@@ -15,9 +15,14 @@ include GEMINI.md
 include llms.txt
 include gemini-extension.json
 include .claude-plugin/plugin.json
+include Cargo.toml
+include Cargo.lock
+include deny.toml
 include assets/brand/README.md
 recursive-include assets *.svg
-global-exclude *.png *.ico
+recursive-include crates Cargo.toml pyproject.toml *.rs
+global-exclude *.png *.ico *.so *.pyd *.dylib *.dll
+prune target
 recursive-include examples *.json
 recursive-include skills *.md
 recursive-include scripts *.py

@@ -12,6 +12,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import email.utils
 import gzip
 import hashlib
+import hmac
 import http.client
 import io
 import ipaddress
@@ -75,6 +76,41 @@ _ITEM_TYPE_ALIASES: dict[str, str] = {
     "equip": "equipment",
 }
 _VALID_QSMIND_ITEM_TYPES = {"material", "labour", "equipment"}
+
+VALID_QSMIND_PRICING_BASES = (
+    "material_supply",
+    "labour_only",
+    "supply_and_install",
+    "equipment_rental",
+    "equipment_purchase",
+    "site_works",
+)
+_VALID_QSMIND_PRICING_BASES_SET = set(VALID_QSMIND_PRICING_BASES)
+_PRICING_BASIS_ALIASES: dict[str, str] = {
+    "material_supply": "material_supply",
+    "material-supply": "material_supply",
+    "materials_supply": "material_supply",
+    "labour_only": "labour_only",
+    "labour-only": "labour_only",
+    "labor_only": "labour_only",
+    "labor-only": "labour_only",
+    "workmanship": "labour_only",
+    "supply_and_install": "supply_and_install",
+    "supply-and-install": "supply_and_install",
+    "supply_install": "supply_and_install",
+    "s&i": "supply_and_install",
+    "turnkey": "supply_and_install",
+    "equipment_rental": "equipment_rental",
+    "equipment-rental": "equipment_rental",
+    "plant_rental": "equipment_rental",
+    "equipment_purchase": "equipment_purchase",
+    "equipment-purchase": "equipment_purchase",
+    "plant_purchase": "equipment_purchase",
+    "site_works": "site_works",
+    "site-works": "site_works",
+    "siteworks": "site_works",
+}
+_SAFE_END_USER_TOKEN_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 # In-process circuit breaker state (opened timestamp per base_url|auth_scope).
 # Tripped ONLY on HTTP 403 with JSON body {"error": "public_preview_ended"}.
@@ -420,10 +456,11 @@ def _normalize_as_of_iso(raw_as_of: Any) -> str:
     if not isinstance(raw_as_of, str) or not raw_as_of.strip():
         return ""
     txt = raw_as_of.strip()
-    try:
-        return datetime.date.fromisoformat(txt[:10]).isoformat()
-    except ValueError:
-        pass
+    if len(txt) >= 10 and txt[4:5] == "-" and txt[7:8] == "-":
+        try:
+            return datetime.date.fromisoformat(txt[:10]).isoformat()
+        except ValueError:
+            txt = raw_as_of.strip()
     try:
         dt = email.utils.parsedate_to_datetime(txt)
         return dt.date().isoformat()
@@ -598,10 +635,101 @@ def _resolve_qsmind_api_key(api_key: str | None = None) -> tuple[str | None, str
     return raw, None
 
 
-def _auth_scope_for_key(api_key: str | None) -> str:
-    if not api_key:
+def _is_qsmind_trial_key(api_key: str | None) -> bool:
+    """Return True when the API key is a 7-day trial evaluation key (qsm_trl_*)."""
+    return bool(api_key and api_key.startswith("qsm_trl_"))
+
+
+def _normalize_end_user_seat_id(raw_id: str) -> str:
+    """Return an opaque zero-PII seat identifier safe for dot-delimited HMAC tokens and HTTP headers."""
+    if _SAFE_END_USER_TOKEN_ID_RE.fullmatch(raw_id):
+        return raw_id
+    return "u_" + hashlib.sha256(raw_id.encode("utf-8")).hexdigest()[:32]
+
+
+def build_qsmind_end_user_token(
+    end_user_id: str,
+    signing_secret: str,
+    timestamp: int | None = None,
+) -> tuple[str | None, str | None]:
+    """Build an HMAC-SHA256 signed X-End-User-Token using Python stdlib hmac (zero PII)."""
+    if not isinstance(end_user_id, str) or not end_user_id.strip():
+        return None, "end_user_id must be a non-empty string."
+    uid_raw = end_user_id.strip()
+    if len(uid_raw) > 128 or any(ord(ch) < 32 or ord(ch) == 127 for ch in uid_raw):
+        return None, "Invalid COSTANATOMY_QSMIND_END_USER_ID: must be 1..128 printable characters without control bytes."
+
+    if not isinstance(signing_secret, str) or not signing_secret.strip():
+        return None, "signing_secret must be a non-empty string."
+    sec_raw = signing_secret.strip()
+    if len(sec_raw) > 512 or any(ord(ch) < 33 or ord(ch) > 126 for ch in sec_raw):
+        return (
+            None,
+            "Invalid COSTANATOMY_QSMIND_SIGNING_SECRET: only printable non-whitespace ASCII characters (max 512) are allowed.",
+        )
+
+    ts_val = int(time.time()) if timestamp is None else int(timestamp)
+    if ts_val <= 0:
+        return None, f"Invalid token timestamp: {timestamp!r}."
+
+    seat_id = _normalize_end_user_seat_id(uid_raw)
+    msg = f"{seat_id}.{ts_val}".encode("utf-8")
+    sig = hmac.new(sec_raw.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    return f"{seat_id}.{ts_val}.{sig}", None
+
+
+def _resolve_qsmind_end_user_headers(
+    end_user_id: str | None = None,
+    signing_secret: str | None = None,
+    timestamp: int | None = None,
+) -> tuple[dict[str, str], str, str | None]:
+    """Resolve optional Per-User Direct seat headers (X-End-User-Token or X-End-User-Id)."""
+    raw_uid = end_user_id if end_user_id is not None else os.environ.get("COSTANATOMY_QSMIND_END_USER_ID")
+    raw_sec = signing_secret if signing_secret is not None else os.environ.get("COSTANATOMY_QSMIND_SIGNING_SECRET")
+
+    uid_clean = raw_uid.strip() if isinstance(raw_uid, str) else ""
+    sec_clean = raw_sec.strip() if isinstance(raw_sec, str) else ""
+
+    if raw_uid is not None and not isinstance(raw_uid, str):
+        return {}, "", "Invalid end_user_id (expected string or None)."
+    if raw_sec is not None and not isinstance(raw_sec, str):
+        return {}, "", "Invalid signing_secret (expected string or None)."
+
+    if sec_clean and not uid_clean:
+        return (
+            {},
+            "",
+            "COSTANATOMY_QSMIND_SIGNING_SECRET requires COSTANATOMY_QSMIND_END_USER_ID to build X-End-User-Token.",
+        )
+    if not uid_clean:
+        return {}, "", None
+
+    if len(uid_clean) > 128 or any(ord(ch) < 32 or ord(ch) == 127 for ch in uid_clean):
+        return (
+            {},
+            "",
+            "Invalid COSTANATOMY_QSMIND_END_USER_ID: must be 1..128 printable characters without control bytes.",
+        )
+
+    seat_id = _normalize_end_user_seat_id(uid_clean)
+    if sec_clean:
+        token, tok_err = build_qsmind_end_user_token(uid_clean, sec_clean, timestamp=timestamp)
+        if tok_err or not token:
+            return {}, "", tok_err or "Failed to generate X-End-User-Token."
+        seat_scope = hashlib.sha256(f"hmac|{seat_id}|{sec_clean}".encode("utf-8")).hexdigest()[:12]
+        return {"X-End-User-Token": token}, seat_scope, None
+
+    seat_scope = hashlib.sha256(f"id|{seat_id}".encode("utf-8")).hexdigest()[:12]
+    return {"X-End-User-Id": seat_id}, seat_scope, None
+
+
+def _auth_scope_for_key(api_key: str | None, seat_scope: str = "") -> str:
+    if not api_key and not seat_scope:
         return "anon"
-    return "auth:" + hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:16]
+    key_part = hashlib.sha256((api_key or "").encode("utf-8")).hexdigest()[:16] if api_key else "nokey"
+    if seat_scope:
+        return f"auth:{key_part}:{seat_scope}"
+    return f"auth:{key_part}"
 
 
 def _resolve_qsmind_state_dir() -> Path | None:
@@ -646,10 +774,10 @@ def _resolve_qsmind_circuit_cooldown() -> float:
     if env_ttl is not None and env_ttl.strip():
         try:
             val = float(env_ttl.strip())
-            if math.isfinite(val) and val > 0:
-                return val
         except ValueError:
-            pass
+            return float(QSMIND_CIRCUIT_COOLDOWN_SECONDS)
+        if math.isfinite(val) and val > 0:
+            return val
     return float(QSMIND_CIRCUIT_COOLDOWN_SECONDS)
 
 
@@ -699,6 +827,13 @@ def _get_qsmind_circuit_opened_at(circuit_key: str, state_dir: Path | None) -> f
     return None
 
 
+def _unlink_quietly(path: Path) -> None:
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        return
+
+
 def _trip_qsmind_circuit(circuit_key: str, state_dir: Path | None, opened_at: float) -> None:
     _QSMIND_CIRCUIT_OPENED_AT[circuit_key] = opened_at
     if state_dir is None:
@@ -712,27 +847,22 @@ def _trip_qsmind_circuit(circuit_key: str, state_dir: Path | None, opened_at: fl
             separators=(",", ":"),
         ).encode("utf-8")
         fd, tmp_name = tempfile.mkstemp(prefix=".qs_cb_", suffix=".tmp", dir=str(cpath.parent))
+        tmp_path = Path(tmp_name)
         try:
             with os.fdopen(fd, "wb") as fp:
                 fp.write(raw)
             os.replace(tmp_name, cpath)
         except OSError:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
+            _unlink_quietly(tmp_path)
     except OSError:
-        pass
+        return
 
 
 def _close_qsmind_circuit(circuit_key: str, state_dir: Path | None) -> None:
     _QSMIND_CIRCUIT_OPENED_AT.pop(circuit_key, None)
     if state_dir is None:
         return
-    try:
-        _qsmind_circuit_file(state_dir, circuit_key).unlink()
-    except OSError:
-        pass
+    _unlink_quietly(_qsmind_circuit_file(state_dir, circuit_key))
 
 
 def _extract_http_error_json(exc: urllib.error.HTTPError) -> dict[str, Any] | None:
@@ -741,13 +871,16 @@ def _extract_http_error_json(exc: urllib.error.HTTPError) -> dict[str, Any] | No
         if getattr(exc, "fp", None) is None:
             return None
         raw = exc.read(MAX_QSMIND_ERROR_BYTES + 1)
-    except Exception:
+    except (OSError, http.client.HTTPException, ValueError):
         return None
     finally:
-        try:
-            exc.close()
-        except Exception:
-            pass
+        close_fn = getattr(exc, "close", None)
+        if callable(close_fn):
+            try:
+                close_fn()
+            except (OSError, ValueError):
+                raw_noop = None
+                del raw_noop
     if not isinstance(raw, (bytes, bytearray)) or not raw or len(raw) > MAX_QSMIND_ERROR_BYTES:
         return None
     raw_b = bytes(raw)
@@ -768,6 +901,32 @@ def _extract_http_error_json(exc: urllib.error.HTTPError) -> dict[str, Any] | No
         return parsed if isinstance(parsed, dict) else None
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError):
         return None
+
+
+def _extract_qsmind_error_code_and_detail(err_json: dict[str, Any] | None) -> tuple[str | None, str | None]:
+    """Extract normalized error code and detail message across both /data/* and /api/v1/* schemas."""
+    if not isinstance(err_json, dict):
+        return None, None
+    err_field = err_json.get("error")
+    detail_field = err_json.get("detail")
+    code: str | None = None
+    detail_msg: str | None = None
+    if isinstance(err_field, str) and err_field.strip():
+        code = err_field.strip()
+    if isinstance(detail_field, str) and detail_field.strip():
+        detail_msg = detail_field.strip()
+    elif isinstance(detail_field, dict):
+        d_code = detail_field.get("code")
+        d_msg = detail_field.get("message")
+        if code is None and isinstance(d_code, str) and d_code.strip():
+            code = d_code.strip()
+        if isinstance(d_msg, str) and d_msg.strip():
+            detail_msg = d_msg.strip()
+    if detail_msg is None:
+        desc = err_json.get("error_description")
+        if isinstance(desc, str) and desc.strip():
+            detail_msg = desc.strip()
+    return code, detail_msg
 
 
 def _qsmind_cache_file(cache_dir: Path, url: str, auth_scope: str = "anon") -> Path:
@@ -824,17 +983,23 @@ def _write_qsmind_cache(cache_path: Path, payload: dict[str, Any]) -> None:
         raw = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         gz_bytes = gzip.compress(raw, compresslevel=5)
         fd, tmp_name = tempfile.mkstemp(prefix=".qs_cache_", suffix=".tmp", dir=str(cache_path.parent))
+        tmp_path = Path(tmp_name)
         try:
             with os.fdopen(fd, "wb") as fp:
                 fp.write(gz_bytes)
             os.replace(tmp_name, cache_path)
         except OSError:
-            try:
-                os.unlink(tmp_name)
-            except OSError:
-                pass
+            _unlink_quietly(tmp_path)
     except OSError:
-        pass
+        return
+
+
+_TRIAL_ONLY_DIAGNOSTIC = (
+    "Trial API key (qsm_trl_*) is scoped exclusively to GET /api/v1/prices/trial "
+    "(25-item tri-market evaluation sample). Run 'costanatomy qsmind trial', unset "
+    "COSTANATOMY_QSMIND_API_KEY to query bounded public /data/* preview endpoints, "
+    "or configure a commercial qsm_live_* API key for full country endpoints."
+)
 
 
 def _fetch_qsmind_json(
@@ -844,9 +1009,12 @@ def _fetch_qsmind_json(
     timeout: int | float,
     use_cache: bool = True,
     api_key: str | None = None,
+    end_user_id: str | None = None,
+    signing_secret: str | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
-    """Fetch JSON from QS Mind `/data/` with strict origin checks, optional X-API-Key,
-    15-min auth-scoped cache, and 1-hour half-open circuit breaker on public_preview_ended.
+    """Fetch JSON from QS Mind (`/data/*` or `/api/v1/*`) with strict origin checks,
+    optional X-API-Key + HMAC X-End-User-Token, 15-min auth-scoped cache, and 1-hour
+    half-open circuit breaker on public_preview_ended.
     """
     t_err = _validate_timeout(timeout)
     if t_err:
@@ -860,7 +1028,23 @@ def _fetch_qsmind_json(
     if key_err:
         return None, {"status": "error", "error": key_err}
 
-    auth_scope = _auth_scope_for_key(resolved_key)
+    seat_headers, seat_scope, seat_err = _resolve_qsmind_end_user_headers(
+        end_user_id=end_user_id,
+        signing_secret=signing_secret,
+    )
+    if seat_err:
+        return None, {"status": "error", "error": seat_err}
+
+    if _is_qsmind_trial_key(resolved_key) and path.startswith("/api/v1/") and path != "/api/v1/prices/trial":
+        return None, {
+            "status": "error",
+            "error_code": "api_key_trial_only",
+            "error": _TRIAL_ONLY_DIAGNOSTIC,
+            "diagnostic": _TRIAL_ONLY_DIAGNOSTIC,
+            "allowed_endpoint": "/api/v1/prices/trial",
+        }
+
+    auth_scope = _auth_scope_for_key(resolved_key, seat_scope=seat_scope)
     circuit_key = f"{base_url}|{auth_scope}"
     state_dir = _resolve_qsmind_state_dir()
     cooldown = _resolve_qsmind_circuit_cooldown()
@@ -894,13 +1078,15 @@ def _fetch_qsmind_json(
         "Accept-Encoding": "gzip",
         "User-Agent": USER_AGENT,
     }
-    if resolved_key:
+    if resolved_key or seat_headers:
         if not _is_trusted_qsmind_auth_host(host):
             return None, {
                 "status": "error",
-                "error": f"Refusing to send X-API-Key to untrusted host '{host}'.",
+                "error": f"Refusing to send authentication or end-user headers to untrusted host '{host}'.",
             }
-        req_headers["X-API-Key"] = resolved_key
+        if resolved_key:
+            req_headers["X-API-Key"] = resolved_key
+        req_headers.update(seat_headers)
 
     req = urllib.request.Request(url, headers=req_headers)
 
@@ -931,7 +1117,7 @@ def _fetch_qsmind_json(
     except urllib.error.HTTPError as exc:
         code = getattr(exc, "code", None)
         err_json = _extract_http_error_json(exc)
-        err_code = err_json.get("error") if isinstance(err_json, dict) else None
+        err_code, err_detail = _extract_qsmind_error_code_and_detail(err_json)
         if code == 403 and err_code == "public_preview_ended":
             _trip_qsmind_circuit(circuit_key, state_dir, time.time())
             return None, {
@@ -942,12 +1128,23 @@ def _fetch_qsmind_json(
                 "silent_fallback": True,
                 "retry_after_seconds": int(max(1, math.ceil(cooldown))),
             }
+        if code == 403 and (err_code == "api_key_trial_only" or _is_qsmind_trial_key(resolved_key)):
+            return None, {
+                "status": "unavailable",
+                "http_status": 403,
+                "transient": False,
+                "error_code": err_code or "api_key_trial_only",
+                "error": err_detail or _TRIAL_ONLY_DIAGNOSTIC,
+                "diagnostic": _TRIAL_ONLY_DIAGNOSTIC,
+                "allowed_endpoint": "/api/v1/prices/trial",
+                "fallback_url": fallback_url,
+            }
         err_out: dict[str, Any] = {
             "status": "unavailable",
             "http_status": code,
             "transient": code in (401, 408, 429, 500, 502, 503, 504)
             or (code == 403 and err_code != "public_preview_ended"),
-            "error": str(exc),
+            "error": err_detail or str(exc),
             "fallback_url": fallback_url,
         }
         if code == 401:
@@ -1013,8 +1210,18 @@ def _resolve_ex_vat_and_tax_basis(item: dict[str, Any] | None, root_payload: dic
     return None, "unspecified"
 
 
-def _map_costanatomy_category(raw_type: Any) -> str:
-    """Map QS Mind item_type into CostAnatomy's strict category enum adaptively."""
+def _map_costanatomy_category(raw_type: Any, pricing_basis: Any = None) -> str:
+    """Map QS Mind pricing_basis / item_type into CostAnatomy's strict category enum adaptively."""
+    if isinstance(pricing_basis, str) and pricing_basis.strip():
+        pb = _PRICING_BASIS_ALIASES.get(pricing_basis.strip().lower(), pricing_basis.strip().lower())
+        if pb == "material_supply":
+            return "material"
+        if pb == "labour_only":
+            return "labor"
+        if pb in ("equipment_rental", "equipment_purchase"):
+            return "equipment"
+        if pb in ("supply_and_install", "site_works"):
+            return "subcontract"
     if not isinstance(raw_type, str) or not raw_type.strip():
         return "other"
     norm = raw_type.strip().lower()
@@ -1140,6 +1347,46 @@ def _normalize_qsmind_item_type(item_type: Any) -> tuple[str | None, str | None]
     return mapped, None
 
 
+def _normalize_qsmind_pricing_basis(pricing_basis: Any) -> tuple[str | None, str | None]:
+    if pricing_basis is None:
+        return None, None
+    if not isinstance(pricing_basis, str):
+        return (
+            None,
+            f"Invalid pricing_basis {pricing_basis!r} (expected one of {', '.join(VALID_QSMIND_PRICING_BASES)}).",
+        )
+    raw = pricing_basis.strip().lower()
+    if not raw:
+        return None, None
+    mapped = _PRICING_BASIS_ALIASES.get(raw, raw)
+    if mapped not in _VALID_QSMIND_PRICING_BASES_SET:
+        return (
+            None,
+            f"Invalid pricing_basis {pricing_basis!r} (expected one of {', '.join(VALID_QSMIND_PRICING_BASES)}).",
+        )
+    return mapped, None
+
+
+def _resolve_item_pricing_basis(item: dict[str, Any], requested_basis: str | None = None) -> str:
+    """Resolve explicit item pricing_basis (or infer safely for legacy payloads without dropping equipment_purchase)."""
+    raw_pb = item.get("pricing_basis")
+    if isinstance(raw_pb, str) and raw_pb.strip():
+        norm_pb = _PRICING_BASIS_ALIASES.get(raw_pb.strip().lower(), raw_pb.strip().lower())
+        if norm_pb in _VALID_QSMIND_PRICING_BASES_SET:
+            return norm_pb
+    if requested_basis and requested_basis in _VALID_QSMIND_PRICING_BASES_SET:
+        return requested_basis
+    raw_type = str(item.get("item_type") or "").strip().lower()
+    mapped_type = _ITEM_TYPE_ALIASES.get(raw_type, raw_type)
+    if mapped_type == "material":
+        return "material_supply"
+    if mapped_type == "labour":
+        return "labour_only"
+    if mapped_type == "equipment":
+        return "equipment_rental"
+    return "unspecified"
+
+
 def _normalize_market_unit_key(raw_unit: Any) -> str:
     """Normalize bilingual/Egyptian construction unit synonyms for consistent IQR price grouping."""
     raw = ""
@@ -1170,6 +1417,154 @@ def _normalize_market_unit_key(raw_unit: Any) -> str:
     return norm or "unit"
 
 
+def fetch_qsmind_trial(
+    lang: str = "en",
+    country: str | None = None,
+    query: str | None = None,
+    pricing_basis: str | None = None,
+    item_type: str | None = None,
+    category: str | None = None,
+    limit: int = 25,
+    timeout: int | float = 12,
+    use_cache: bool = True,
+    api_key: str | None = None,
+    end_user_id: str | None = None,
+    signing_secret: str | None = None,
+) -> dict[str, Any]:
+    """Fetch the authenticated 25-item tri-market evaluation sample (`/api/v1/prices/trial`)."""
+    norm_lang, lang_err = _normalize_lang(lang)
+    if lang_err or not norm_lang:
+        return {"status": "error", "error": lang_err}
+
+    slug: str | None = None
+    if country is not None and str(country).strip():
+        slug, c_err = _normalize_country_slug(country)
+        if c_err:
+            return {"status": "error", "error": c_err}
+
+    norm_basis, basis_err = _normalize_qsmind_pricing_basis(pricing_basis)
+    if basis_err:
+        return {"status": "error", "error": basis_err}
+
+    norm_type, type_err = _normalize_qsmind_item_type(item_type)
+    if type_err:
+        return {"status": "error", "error": type_err}
+
+    norm_cat: str | None = None
+    if category is not None and str(category).strip():
+        if not isinstance(category, str):
+            return {"status": "error", "error": f"Invalid category {category!r}."}
+        norm_cat = category.strip().lower()
+        if not _COUNTRY_SLUG_RE.fullmatch(norm_cat):
+            return {"status": "error", "error": f"Invalid category slug {category!r}."}
+
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1 or limit > 25:
+        return {"status": "error", "error": f"Invalid trial limit {limit!r} (expected integer 1..25)."}
+
+    resolved_key, key_err = _resolve_qsmind_api_key(api_key)
+    if key_err:
+        return {"status": "error", "error": key_err}
+    if not resolved_key:
+        return {
+            "status": "error",
+            "error_code": "api_key_required",
+            "error": (
+                "GET /api/v1/prices/trial requires an API key (qsm_trl_* or qsm_live_*). "
+                "Set COSTANATOMY_QSMIND_API_KEY or use 'costanatomy qsmind prices' for public preview."
+            ),
+        }
+
+    fallback_url = f"{QSMIND_BASE_URL}/{norm_lang}/price-api"
+    payload, err = _fetch_qsmind_json(
+        "/api/v1/prices/trial",
+        {"lang": norm_lang},
+        fallback_url=fallback_url,
+        timeout=timeout,
+        use_cache=use_cache,
+        api_key=resolved_key,
+        end_user_id=end_user_id,
+        signing_secret=signing_secret,
+    )
+    if err or payload is None:
+        return err or {"status": "error", "error": "Empty trial payload.", "fallback_url": fallback_url}
+
+    board_ex_vat, board_tax_basis = _resolve_ex_vat_and_tax_basis(None, payload)
+    canonical_url = _pick_localized_url(payload, norm_lang, fallback=fallback_url)
+    raw_items = payload.get("items")
+    server_items = [it for it in raw_items if isinstance(it, dict)] if isinstance(raw_items, list) else []
+
+    query_clean = " ".join(query.strip().split()) if isinstance(query, str) and query.strip() else ""
+    query_norm = _normalize_search_text(query_clean) if query_clean else ""
+    query_tokens = [tok for tok in query_norm.split() if tok]
+
+    scored_items: list[tuple[int, int, dict[str, Any]]] = []
+    for idx, it in enumerate(server_items):
+        it_country = str(it.get("country") or "").strip().lower()
+        if slug and it_country and _COUNTRY_ALIASES.get(it_country, it_country) != slug:
+            continue
+        resolved_pb = _resolve_item_pricing_basis(it)
+        if norm_basis and resolved_pb != norm_basis:
+            continue
+        if norm_type:
+            it_type_raw = str(it.get("item_type") or "").strip().lower()
+            it_type_norm = _ITEM_TYPE_ALIASES.get(it_type_raw, it_type_raw)
+            if not norm_basis and norm_type == "equipment" and resolved_pb != "equipment_rental":
+                continue
+            if not norm_basis and norm_type == "labour" and resolved_pb != "labour_only":
+                continue
+            if it_type_norm and it_type_norm != norm_type:
+                continue
+        if norm_cat and str(it.get("category") or "").strip().lower() != norm_cat:
+            continue
+        score = _score_price_item(it, query_norm, query_tokens) if query_clean else 1
+        if query_clean and score <= 0:
+            continue
+        scored_items.append((score, -idx, it))
+
+    if query_clean:
+        scored_items.sort(reverse=True)
+
+    out_items: list[dict[str, Any]] = []
+    for _, _, it in scored_items[:limit]:
+        it_copy = dict(it)
+        resolved_pb = _resolve_item_pricing_basis(it_copy)
+        it_copy["pricing_basis"] = resolved_pb
+        c_slug = str(it_copy.get("country") or slug or "").strip().lower()
+        item_fb = f"{QSMIND_BASE_URL}/{norm_lang}/prices/{c_slug}" if c_slug else canonical_url
+        loc_url = _pick_localized_url(it_copy, norm_lang, fallback=item_fb)
+        it_copy["source_url"] = loc_url
+        it_copy["url"] = loc_url
+        it_ex_vat, it_tax_basis = _resolve_ex_vat_and_tax_basis(it_copy, payload)
+        it_copy["ex_vat"] = it_ex_vat
+        it_copy["recommended_price_tax_basis"] = it_tax_basis
+        it_copy["costanatomy_category"] = _map_costanatomy_category(it_copy.get("item_type"), resolved_pb)
+        out_items.append(it_copy)
+
+    stats_by_basis = _compute_basis_unit_price_stats(out_items)
+    return {
+        "status": "ok",
+        "provider": "qsmind",
+        "tier": "trial",
+        "endpoint": "/api/v1/prices/trial",
+        "lang": norm_lang,
+        "country": {"id": slug} if slug else None,
+        "query": query_clean or None,
+        "pricing_basis": norm_basis,
+        "item_type": norm_type,
+        "category": norm_cat,
+        "ex_vat": board_ex_vat,
+        "recommended_price_tax_basis": board_tax_basis,
+        "canonical_url": canonical_url,
+        "attribution": payload.get("attribution"),
+        "total_items": len(server_items),
+        "matched_count": len(scored_items),
+        "returned_count": len(out_items),
+        "price_stats_by_basis_and_unit": stats_by_basis,
+        "price_stats_by_unit": _flatten_unit_price_stats(stats_by_basis),
+        "items": out_items,
+    }
+
+
 def fetch_qsmind_prices(
     country: str,
     query: str,
@@ -1180,8 +1575,13 @@ def fetch_qsmind_prices(
     timeout: int | float = 12,
     use_cache: bool = True,
     api_key: str | None = None,
+    pricing_basis: str | None = None,
+    end_user_id: str | None = None,
+    signing_secret: str | None = None,
 ) -> dict[str, Any]:
-    """Query bounded QS Mind market prices search (`/data/prices/search.json`, max 15 hits)."""
+    """Query bounded QS Mind market prices search (`/data/prices/search.json`, max 15 hits),
+    or route `qsm_trl_*` trial keys cleanly to `/api/v1/prices/trial`.
+    """
     slug, c_err = _normalize_country_slug(country)
     if c_err or not slug:
         return {"status": "error", "error": c_err}
@@ -1202,6 +1602,10 @@ def fetch_qsmind_prices(
             "error": f"Invalid limit {limit!r} (expected integer 1..{QSMIND_PRICES_SEARCH_MAX_LIMIT}).",
         }
 
+    norm_basis, basis_err = _normalize_qsmind_pricing_basis(pricing_basis)
+    if basis_err:
+        return {"status": "error", "error": basis_err}
+
     norm_type, type_err = _normalize_qsmind_item_type(item_type)
     if type_err:
         return {"status": "error", "error": type_err}
@@ -1214,6 +1618,35 @@ def fetch_qsmind_prices(
         if not _COUNTRY_SLUG_RE.fullmatch(norm_cat):
             return {"status": "error", "error": f"Invalid category slug {category!r}."}
 
+    resolved_key, key_err = _resolve_qsmind_api_key(api_key)
+    if key_err:
+        return {"status": "error", "error": key_err}
+
+    if _is_qsmind_trial_key(resolved_key):
+        trial_res = fetch_qsmind_trial(
+            lang=norm_lang,
+            country=slug,
+            query=query_clean,
+            pricing_basis=norm_basis,
+            item_type=norm_type,
+            category=norm_cat,
+            limit=limit,
+            timeout=timeout,
+            use_cache=use_cache,
+            api_key=resolved_key,
+            end_user_id=end_user_id,
+            signing_secret=signing_secret,
+        )
+        if trial_res.get("status") == "ok":
+            trial_res["limit"] = limit
+            trial_res["max_limit"] = QSMIND_PRICES_SEARCH_MAX_LIMIT
+            trial_res["diagnostic"] = (
+                "Routed qsm_trl_* trial key to GET /api/v1/prices/trial (25-item evaluation sample). "
+                "Unset COSTANATOMY_QSMIND_API_KEY for bounded public /data/prices/search.json preview "
+                "or use a commercial qsm_live_* key for full country coverage."
+            )
+        return trial_res
+
     fallback_url = f"{QSMIND_BASE_URL}/{norm_lang}/prices/{slug}"
     params: dict[str, Any] = {
         "country": slug,
@@ -1221,6 +1654,8 @@ def fetch_qsmind_prices(
         "lang": norm_lang,
         "limit": limit,
     }
+    if norm_basis:
+        params["pricing_basis"] = norm_basis
     if norm_type:
         params["type"] = norm_type
     if norm_cat:
@@ -1232,7 +1667,9 @@ def fetch_qsmind_prices(
         fallback_url=fallback_url,
         timeout=timeout,
         use_cache=use_cache,
-        api_key=api_key,
+        api_key=resolved_key,
+        end_user_id=end_user_id,
+        signing_secret=signing_secret,
     )
     if err or payload is None:
         return err or {"status": "error", "error": "Empty prices search payload.", "fallback_url": fallback_url}
@@ -1254,19 +1691,27 @@ def fetch_qsmind_prices(
     out_items: list[dict[str, Any]] = []
     for it in server_items[:limit]:
         it_copy = dict(it)
+        resolved_pb = _resolve_item_pricing_basis(it_copy, requested_basis=norm_basis)
+        it_copy["pricing_basis"] = resolved_pb
         loc_url = _pick_localized_url(it_copy, norm_lang, fallback=canonical_url)
         it_copy["source_url"] = loc_url
         it_copy["url"] = loc_url
         it_ex_vat, it_tax_basis = _resolve_ex_vat_and_tax_basis(it_copy, payload)
         it_copy["ex_vat"] = it_ex_vat
         it_copy["recommended_price_tax_basis"] = it_tax_basis
-        it_copy["costanatomy_category"] = _map_costanatomy_category(it_copy.get("item_type"))
+        raw_item_type = it_copy.get("item_type")
+        has_explicit_pb = isinstance(it.get("pricing_basis"), str) and bool(str(it.get("pricing_basis")).strip())
+        it_copy["costanatomy_category"] = _map_costanatomy_category(
+            raw_item_type,
+            resolved_pb if (has_explicit_pb or norm_basis) else None,
+        )
         out_items.append(it_copy)
 
     max_lim = payload.get("max_limit")
     if isinstance(max_lim, bool) or not isinstance(max_lim, int):
         max_lim = QSMIND_PRICES_SEARCH_MAX_LIMIT
 
+    stats_by_basis = _compute_basis_unit_price_stats(out_items, default_basis=norm_basis)
     return {
         "status": "ok",
         "provider": "qsmind",
@@ -1280,6 +1725,7 @@ def fetch_qsmind_prices(
         "urls": payload.get("urls") if isinstance(payload.get("urls"), dict) else {},
         "attribution": payload.get("attribution"),
         "query": query_clean,
+        "pricing_basis": norm_basis,
         "item_type": norm_type,
         "category": norm_cat,
         "limit": limit,
@@ -1287,7 +1733,8 @@ def fetch_qsmind_prices(
         "total_items": payload.get("total_items", len(server_items)),
         "matched_count": payload.get("matched_count", len(server_items)),
         "returned_count": len(out_items),
-        "price_stats_by_unit": _compute_unit_price_stats(out_items),
+        "price_stats_by_basis_and_unit": stats_by_basis,
+        "price_stats_by_unit": _flatten_unit_price_stats(stats_by_basis),
         "items": out_items,
     }
 
@@ -1300,10 +1747,59 @@ def _decimal_median(sorted_vals: list[Decimal]) -> Decimal:
     return (sorted_vals[mid - 1] + sorted_vals[mid]) / Decimal("2")
 
 
-def _compute_unit_price_stats(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Compute outlier-filtered min, max, and arithmetic mean per normalized unit across matched items."""
-    by_unit: dict[str, list[Decimal]] = {}
+def _summarize_sorted_quotes(vals: list[Decimal], basis_key: str, unit_key: str) -> dict[str, Any]:
     q4 = Decimal("0.0001")
+    ordered = sorted(vals)
+    outliers_removed = 0
+    if len(ordered) >= 4:
+        lo_half = ordered[: len(ordered) // 2]
+        hi_half = ordered[(len(ordered) + 1) // 2 :]
+        q1 = _decimal_median(lo_half)
+        q3 = _decimal_median(hi_half)
+        iqr = q3 - q1
+        filtered = list(ordered)
+        if iqr > 0:
+            lo_fence = q1 - Decimal("1.5") * iqr
+            hi_fence = q3 + Decimal("1.5") * iqr
+            cand = [v for v in filtered if lo_fence <= v <= hi_fence]
+            if cand:
+                filtered = cand
+        if len(filtered) >= 4:
+            med = _decimal_median(filtered)
+            abs_devs = sorted(abs(v - med) for v in filtered)
+            mad = _decimal_median(abs_devs)
+            if mad > 0:
+                cand_mad = [
+                    v for v in filtered
+                    if (Decimal("0.6745") * abs(v - med) / mad) <= Decimal("3.5")
+                ]
+                if len(cand_mad) >= 3:
+                    filtered = cand_mad
+            elif med > 0:
+                cand_ratio = [v for v in filtered if (med / Decimal("3")) <= v <= (med * Decimal("3"))]
+                if len(cand_ratio) >= 3:
+                    filtered = cand_ratio
+        outliers_removed = len(ordered) - len(filtered)
+        ordered = filtered
+    mean_val = (sum(ordered, Decimal("0")) / Decimal(len(ordered))).quantize(q4, rounding=ROUND_HALF_UP)
+    return {
+        "pricing_basis": basis_key,
+        "unit": unit_key,
+        "low": float(ordered[0].quantize(q4, rounding=ROUND_HALF_UP)),
+        "high": float(ordered[-1].quantize(q4, rounding=ROUND_HALF_UP)),
+        "mean": float(mean_val),
+        "sample_count": len(ordered),
+        "outliers_removed": outliers_removed,
+        "quotes": [float(v.quantize(q4, rounding=ROUND_HALF_UP)) for v in ordered],
+    }
+
+
+def _compute_basis_unit_price_stats(
+    items: list[dict[str, Any]],
+    default_basis: str | None = None,
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """Compute outlier-filtered min, max, and arithmetic mean strictly grouped by (pricing_basis, unit)."""
+    by_basis_unit: dict[tuple[str, str], list[Decimal]] = {}
     for it in items:
         raw_p = it.get("price")
         if raw_p is None or isinstance(raw_p, bool):
@@ -1314,55 +1810,41 @@ def _compute_unit_price_stats(items: list[dict[str, Any]]) -> dict[str, dict[str
             continue
         if not d_val.is_finite() or d_val <= 0:
             continue
+        b_key = _resolve_item_pricing_basis(it, requested_basis=default_basis)
         u_key = _normalize_market_unit_key(it.get("unit"))
-        by_unit.setdefault(u_key, []).append(d_val)
+        by_basis_unit.setdefault((b_key, u_key), []).append(d_val)
 
-    stats: dict[str, dict[str, Any]] = {}
-    for u_key, vals in by_unit.items():
-        ordered = sorted(vals)
-        outliers_removed = 0
-        if len(ordered) >= 4:
-            # First apply Tukey hinges (proper quartile medians)
-            lo_half = ordered[: len(ordered) // 2]
-            hi_half = ordered[(len(ordered) + 1) // 2 :]
-            q1 = _decimal_median(lo_half)
-            q3 = _decimal_median(hi_half)
-            iqr = q3 - q1
-            filtered = list(ordered)
-            if iqr > 0:
-                lo_fence = q1 - Decimal("1.5") * iqr
-                hi_fence = q3 + Decimal("1.5") * iqr
-                cand = [v for v in filtered if lo_fence <= v <= hi_fence]
-                if cand:
-                    filtered = cand
-            # Second, apply Iglewicz-Hoaglin Modified Z-Score (MAD) so n=4 extreme typos are caught reliably
-            if len(filtered) >= 4:
-                med = _decimal_median(filtered)
-                abs_devs = sorted(abs(v - med) for v in filtered)
-                mad = _decimal_median(abs_devs)
-                if mad > 0:
-                    cand_mad = [
-                        v for v in filtered
-                        if (Decimal("0.6745") * abs(v - med) / mad) <= Decimal("3.5")
-                    ]
-                    if len(cand_mad) >= 3:
-                        filtered = cand_mad
-                elif med > 0:
-                    cand_ratio = [v for v in filtered if (med / Decimal("3")) <= v <= (med * Decimal("3"))]
-                    if len(cand_ratio) >= 3:
-                        filtered = cand_ratio
-            outliers_removed = len(ordered) - len(filtered)
-            ordered = filtered
-        mean_val = (sum(ordered, Decimal("0")) / Decimal(len(ordered))).quantize(q4, rounding=ROUND_HALF_UP)
-        stats[u_key] = {
-            "low": float(ordered[0].quantize(q4, rounding=ROUND_HALF_UP)),
-            "high": float(ordered[-1].quantize(q4, rounding=ROUND_HALF_UP)),
-            "mean": float(mean_val),
-            "sample_count": len(ordered),
-            "outliers_removed": outliers_removed,
-            "quotes": [float(v.quantize(q4, rounding=ROUND_HALF_UP)) for v in ordered],
-        }
-    return stats
+    nested: dict[str, dict[str, dict[str, Any]]] = {}
+    for (b_key, u_key), vals in by_basis_unit.items():
+        nested.setdefault(b_key, {})[u_key] = _summarize_sorted_quotes(vals, b_key, u_key)
+    return nested
+
+
+def _flatten_unit_price_stats(
+    stats_by_basis: dict[str, dict[str, dict[str, Any]]],
+) -> dict[str, dict[str, Any]]:
+    """Project (pricing_basis, unit) stats into unit-keyed view without EVER pooling distinct pricing bases.
+
+    When a normalized unit appears under a single pricing_basis, emit `stats[unit]` for backward compatibility.
+    When multiple pricing bases share the same unit in one response (e.g. `material_supply` + `supply_and_install`
+    both in `m2`), emit qualified `stats[f"{pricing_basis}:{unit}"]` keys so bases never contaminate one another.
+    """
+    unit_basis_count: dict[str, int] = {}
+    for _b_key, unit_map in stats_by_basis.items():
+        for u_key in unit_map:
+            unit_basis_count[u_key] = unit_basis_count.get(u_key, 0) + 1
+
+    flat: dict[str, dict[str, Any]] = {}
+    for b_key, unit_map in stats_by_basis.items():
+        for u_key, st in unit_map.items():
+            out_key = u_key if unit_basis_count.get(u_key, 0) == 1 else f"{b_key}:{u_key}"
+            flat[out_key] = st
+    return flat
+
+
+def _compute_unit_price_stats(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Compute outlier-filtered min, max, and arithmetic mean isolated by (pricing_basis, unit)."""
+    return _flatten_unit_price_stats(_compute_basis_unit_price_stats(items))
 
 
 def fetch_qsmind_history(
@@ -1371,6 +1853,8 @@ def fetch_qsmind_history(
     timeout: int | float = 10,
     use_cache: bool = True,
     api_key: str | None = None,
+    end_user_id: str | None = None,
+    signing_secret: str | None = None,
 ) -> dict[str, Any]:
     """Fetch price history for a single QS Mind item UUID."""
     if not isinstance(item_id, str) or not _ITEM_ID_RE.fullmatch(item_id.strip()):
@@ -1381,6 +1865,18 @@ def fetch_qsmind_history(
     if lang_err or not norm_lang:
         return {"status": "error", "error": lang_err}
 
+    resolved_key, key_err = _resolve_qsmind_api_key(api_key)
+    if key_err:
+        return {"status": "error", "error": key_err}
+    if _is_qsmind_trial_key(resolved_key):
+        return {
+            "status": "error",
+            "error_code": "api_key_trial_only",
+            "error": _TRIAL_ONLY_DIAGNOSTIC,
+            "diagnostic": _TRIAL_ONLY_DIAGNOSTIC,
+            "allowed_endpoint": "/api/v1/prices/trial",
+        }
+
     fallback_url = f"{QSMIND_BASE_URL}/{norm_lang}/prices"
     payload, err = _fetch_qsmind_json(
         f"/data/prices/items/{clean_id}/history.json",
@@ -1388,7 +1884,9 @@ def fetch_qsmind_history(
         fallback_url=fallback_url,
         timeout=timeout,
         use_cache=use_cache,
-        api_key=api_key,
+        api_key=resolved_key,
+        end_user_id=end_user_id,
+        signing_secret=signing_secret,
     )
     if err or payload is None:
         return err or {"status": "error", "error": "Empty history payload.", "fallback_url": fallback_url}

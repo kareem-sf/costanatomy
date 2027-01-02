@@ -16,6 +16,7 @@ Archive structure:
   costanatomy/scripts/costanatomy/__init__.py
   costanatomy/scripts/costanatomy/__main__.py
   costanatomy/scripts/costanatomy/_attribution.py
+  costanatomy/scripts/costanatomy/_backend.py
   costanatomy/scripts/costanatomy/_buildup.py
   costanatomy/scripts/costanatomy/connectors.py
   costanatomy/scripts/costanatomy/engine.py
@@ -148,11 +149,11 @@ def build_skill_zip(out_zip: Path) -> Path:
         if size_mb > 25.0:
             raise RuntimeError(f"Skill ZIP is {size_mb:.2f} MB (exceeds 25 MB ChatGPT limit).")
         os.replace(str(tmp_path), str(out_zip))
-    except Exception:
+    except BaseException:
         try:
             tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
+        except OSError as cleanup_err:
+            _ = cleanup_err
         raise
 
     print(f"Built {out_zip} ({size_kb:.1f} KB, {file_count} files)")

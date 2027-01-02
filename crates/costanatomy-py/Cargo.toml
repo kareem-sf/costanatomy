@@ -1,0 +1,17 @@
+[package]
+name = "costanatomy-py"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Optional PyO3 native accelerator wheel for CostAnatomy (costanatomy[fast])."
+
+[lib]
+name = "costanatomy_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+costanatomy-core = { path = "../costanatomy-core" }
+pyo3.workspace = true

@@ -865,6 +865,236 @@ class TestCLIAndConnectors(unittest.TestCase):
             rc = cli_main(["fx", "--base", "BAD$CUR", "--target", "EGP"])
         self.assertEqual(rc, 2)
 
+    def test_qsmind_6_pricing_bases_non_contamination_hmac_and_trial_routing(self) -> None:
+        from costanatomy import connectors
+
+        # 1. All 6 public pricing_basis values normalize cleanly and reject invalid basis
+        expected_bases = (
+            "material_supply",
+            "labour_only",
+            "supply_and_install",
+            "equipment_rental",
+            "equipment_purchase",
+            "site_works",
+        )
+        self.assertEqual(connectors.VALID_QSMIND_PRICING_BASES, expected_bases)
+        for pb in expected_bases:
+            norm, err = connectors._normalize_qsmind_pricing_basis(pb)
+            self.assertIsNone(err)
+            self.assertEqual(norm, pb)
+        self.assertEqual(connectors._normalize_qsmind_pricing_basis("labor_only")[0], "labour_only")
+        self.assertEqual(connectors._normalize_qsmind_pricing_basis("supply-and-install")[0], "supply_and_install")
+        self.assertIsNotNone(connectors._normalize_qsmind_pricing_basis("unknown_basis")[1])
+
+        # 2. Strictly separate (pricing_basis, unit) stats: material_supply NEVER contaminates supply_and_install,
+        # and equipment_purchase is NEVER dropped when mixed with equipment_rental on the same unit.
+        mixed_board = {
+            "country": {"id": "egypt", "currency": "EGP"},
+            "last_update": "2027-01-01",
+            "ex_vat": True,
+            "urls": {"en": "https://qsmind.app/en/prices/egypt"},
+            "items": [
+                {
+                    "id": "ms1",
+                    "category": "waterproofing-chemicals",
+                    "item_type": "material",
+                    "pricing_basis": "material_supply",
+                    "name": {"en": "Membrane Roll Supply A"},
+                    "unit": {"en": "m2"},
+                    "price": "140.00",
+                },
+                {
+                    "id": "ms2",
+                    "category": "waterproofing-chemicals",
+                    "item_type": "material",
+                    "pricing_basis": "material_supply",
+                    "name": {"en": "Membrane Roll Supply B"},
+                    "unit": {"ar": "متر مسطح"},
+                    "price": "160.00",
+                },
+                {
+                    "id": "si1",
+                    "category": "waterproofing-chemicals",
+                    "item_type": "material",
+                    "pricing_basis": "supply_and_install",
+                    "name": {"en": "Membrane Torch S&I A"},
+                    "unit": {"en": "sqm"},
+                    "price": "410.00",
+                },
+                {
+                    "id": "si2",
+                    "category": "waterproofing-chemicals",
+                    "item_type": "labour",
+                    "pricing_basis": "supply_and_install",
+                    "name": {"en": "Membrane Torch S&I B"},
+                    "unit": {"en": "m2"},
+                    "price": "450.00",
+                },
+                {
+                    "id": "er1",
+                    "category": "equipment-rental",
+                    "item_type": "equipment",
+                    "pricing_basis": "equipment_rental",
+                    "name": {"en": "Vibrator Rental"},
+                    "unit": {"en": "piece"},
+                    "price": "350.00",
+                },
+                {
+                    "id": "ep1",
+                    "category": "equipment-rental",
+                    "item_type": "equipment",
+                    "pricing_basis": "equipment_purchase",
+                    "name": {"en": "Vibrator Purchase"},
+                    "unit": {"en": "pcs"},
+                    "price": "18500.00",
+                },
+                {
+                    "id": "sw1",
+                    "category": "site-workmanship",
+                    "item_type": "labour",
+                    "pricing_basis": "site_works",
+                    "name": {"en": "Interlock Site Works"},
+                    "unit": {"en": "m2"},
+                    "price": "320.00",
+                },
+            ],
+        }
+        seen_urls: list[str] = []
+
+        def fake_mixed_open(req: urllib.request.Request, timeout: float = 12) -> _FakeHTTPResponse:
+            seen_urls.append(req.full_url)
+            return _FakeHTTPResponse(json.dumps(mixed_board).encode("utf-8"), url=req.full_url)
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_mixed_open):
+            res_mix = fetch_qsmind_prices("egypt", query="membrane", pricing_basis="equipment_purchase")
+            self.assertEqual(res_mix["status"], "ok")
+            q_params = urllib.parse.parse_qs(urllib.parse.urlparse(seen_urls[-1]).query)
+            self.assertEqual(q_params["pricing_basis"], ["equipment_purchase"])
+            self.assertNotIn("type", q_params)
+
+            by_basis = res_mix["price_stats_by_basis_and_unit"]
+            self.assertEqual(by_basis["material_supply"]["m2"]["mean"], 150.0)
+            self.assertEqual(by_basis["supply_and_install"]["m2"]["mean"], 430.0)
+            self.assertEqual(by_basis["site_works"]["m2"]["mean"], 320.0)
+            self.assertEqual(by_basis["equipment_rental"]["piece"]["mean"], 350.0)
+            self.assertEqual(by_basis["equipment_purchase"]["piece"]["mean"], 18500.0)
+
+            # Flattened price_stats_by_unit qualifies colliding units by basis so they NEVER pool together
+            flat = res_mix["price_stats_by_unit"]
+            self.assertNotIn("m2", flat)
+            self.assertEqual(flat["material_supply:m2"]["mean"], 150.0)
+            self.assertEqual(flat["supply_and_install:m2"]["mean"], 430.0)
+            self.assertEqual(flat["site_works:m2"]["mean"], 320.0)
+            self.assertEqual(flat["equipment_rental:piece"]["mean"], 350.0)
+            self.assertEqual(flat["equipment_purchase:piece"]["mean"], 18500.0)
+
+        # 3. HMAC X-End-User-Token (stdlib hmac) & zero-PII seat hashing
+        tok1, terr1 = connectors.build_qsmind_end_user_token("seat_42", "hmac_secret_123", timestamp=1800000000)
+        self.assertIsNone(terr1)
+        assert tok1 is not None
+        self.assertTrue(tok1.startswith("seat_42.1800000000."))
+        # Email PII is automatically SHA-256 hashed before signing
+        tok_pii, terr_pii = connectors.build_qsmind_end_user_token("eng@client.example.com", "hmac_secret_123", timestamp=1800000000)
+        self.assertIsNone(terr_pii)
+        assert tok_pii is not None
+        self.assertNotIn("eng@", tok_pii)
+        self.assertNotIn("client.example.com", tok_pii)
+        self.assertTrue(tok_pii.startswith("u_"))
+
+        # Missing END_USER_ID when SIGNING_SECRET is set fails explicitly
+        with mock.patch.dict(os.environ, {"COSTANATOMY_QSMIND_SIGNING_SECRET": "sec_only"}, clear=False):
+            os.environ.pop("COSTANATOMY_QSMIND_END_USER_ID", None)
+            r_miss_uid = fetch_qsmind_summary()
+            self.assertEqual(r_miss_uid["status"], "error")
+            self.assertIn("COSTANATOMY_QSMIND_END_USER_ID", r_miss_uid["error"])
+
+        captured_hdrs: dict[str, str | None] = {}
+
+        def fake_hmac_open(req: urllib.request.Request, timeout: float = 12) -> _FakeHTTPResponse:
+            captured_hdrs["api_key"] = req.get_header("X-api-key")
+            captured_hdrs["token"] = req.get_header("X-end-user-token")
+            return _FakeHTTPResponse(b'{"ex_vat":true,"countries":[]}', url=req.full_url)
+
+        with (
+            mock.patch.dict(
+                os.environ,
+                {
+                    "COSTANATOMY_QSMIND_API_KEY": "qsm_live_abc123",
+                    "COSTANATOMY_QSMIND_END_USER_ID": "seat_42",
+                    "COSTANATOMY_QSMIND_SIGNING_SECRET": "hmac_secret_123",
+                },
+            ),
+            mock.patch("urllib.request.urlopen", side_effect=fake_hmac_open),
+        ):
+            r_hmac = fetch_qsmind_summary()
+            self.assertEqual(r_hmac["status"], "ok")
+            self.assertEqual(captured_hdrs["api_key"], "qsm_live_abc123")
+            self.assertIsNotNone(captured_hdrs["token"])
+            assert captured_hdrs["token"] is not None
+            self.assertTrue(captured_hdrs["token"].startswith("seat_42."))
+
+        # 4. qsm_trl_* trial key routing to /api/v1/prices/trial & clear diagnostics on history/full endpoints
+        trial_payload = {
+            "ex_vat": True,
+            "items": [
+                {
+                    "id": "tr1",
+                    "country": "egypt",
+                    "currency": "EGP",
+                    "category": "steel-rebar",
+                    "item_type": "material",
+                    "pricing_basis": "material_supply",
+                    "name": {"en": "Ezz Steel Rebar 16mm", "ar": "حديد عز 16 مم"},
+                    "unit": {"en": "ton", "ar": "طن"},
+                    "price": "32000.00",
+                },
+                {
+                    "id": "tr2",
+                    "country": "saudi",
+                    "currency": "SAR",
+                    "category": "equipment-rental",
+                    "item_type": "equipment",
+                    "pricing_basis": "equipment_purchase",
+                    "name": {"en": "Plate Compactor Purchase"},
+                    "unit": {"en": "piece"},
+                    "price": "4200.00",
+                },
+            ],
+        }
+        seen_trial_paths: list[str] = []
+
+        def fake_trial_open(req: urllib.request.Request, timeout: float = 12) -> _FakeHTTPResponse:
+            seen_trial_paths.append(urllib.parse.urlparse(req.full_url).path)
+            return _FakeHTTPResponse(json.dumps(trial_payload).encode("utf-8"), url=req.full_url)
+
+        with (
+            mock.patch.dict(os.environ, {"COSTANATOMY_QSMIND_API_KEY": "qsm_trl_eval7days"}),
+            mock.patch("urllib.request.urlopen", side_effect=fake_trial_open),
+        ):
+            r_tr = fetch_qsmind_prices("egypt", query="rebar", pricing_basis="material_supply")
+            self.assertEqual(r_tr["status"], "ok")
+            self.assertEqual(seen_trial_paths[-1], "/api/v1/prices/trial")
+            self.assertEqual(r_tr["tier"], "trial")
+            self.assertEqual(r_tr["returned_count"], 1)
+            self.assertEqual(r_tr["items"][0]["id"], "tr1")
+            self.assertIn("/api/v1/prices/trial", r_tr["diagnostic"])
+
+            # CLI qsmind trial subcommand
+            out_tr_cli = io.StringIO()
+            with mock.patch("sys.stdout", out_tr_cli):
+                rc_tr = cli_main(["qsmind", "trial", "--country", "saudi", "--pricing-basis", "equipment_purchase"])
+            self.assertEqual(rc_tr, 0)
+            parsed_tr_cli = json.loads(out_tr_cli.getvalue())
+            self.assertEqual(parsed_tr_cli["returned_count"], 1)
+            self.assertEqual(parsed_tr_cli["items"][0]["id"], "tr2")
+
+            # History endpoint with qsm_trl_* fails fast with clear api_key_trial_only diagnostic and zero secret leak
+            r_hist_tr = fetch_qsmind_history("u1")
+            self.assertEqual(r_hist_tr["status"], "error")
+            self.assertEqual(r_hist_tr["error_code"], "api_key_trial_only")
+            self.assertIn("/api/v1/prices/trial", r_hist_tr["diagnostic"])
+            self.assertNotIn("qsm_trl_eval7days", json.dumps(r_hist_tr))
+
 
 if __name__ == "__main__":
     unittest.main()

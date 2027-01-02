@@ -20,8 +20,12 @@ Features:
 
 from __future__ import annotations
 
+import base64
 import html
 import json
+import os
+import stat
+import tempfile
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -224,13 +228,158 @@ def _clean_text(val: Any) -> str:
     )
 
 
-def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
+_THMANYAH_FONT_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("Thmanyah Serif Display", "300", "thmanyahserifdisplay-Light"),
+    ("Thmanyah Serif Display", "400", "thmanyahserifdisplay-Regular"),
+    ("Thmanyah Serif Display", "500", "thmanyahserifdisplay-Medium"),
+    ("Thmanyah Serif Display", "600 700", "thmanyahserifdisplay-Bold"),
+    ("Thmanyah Serif Display", "900", "thmanyahserifdisplay-Black"),
+    ("Thmanyah Sans", "300", "thmanyahsans-Light"),
+    ("Thmanyah Sans", "400", "thmanyahsans-Regular"),
+    ("Thmanyah Sans", "500", "thmanyahsans-Medium"),
+    ("Thmanyah Sans", "600 700", "thmanyahsans-Bold"),
+    ("Thmanyah Serif Text", "300", "thmanyahseriftext-Light"),
+    ("Thmanyah Serif Text", "400", "thmanyahseriftext-Regular"),
+    ("Thmanyah Serif Text", "500", "thmanyahseriftext-Medium"),
+    ("Thmanyah Serif Text", "600 700", "thmanyahseriftext-Bold"),
+)
+_MAX_WOFF2_FILE_BYTES = 2 * 1024 * 1024
+_WOFF2_MAGIC = b"wOF2"
+_FONT_FACE_CACHE: dict[str, str] = {}
+
+
+def _read_valid_confined_woff2(woff_path: Path, base_resolved: Path) -> bytes | None:
+    """Read an allowlisted WOFF2 font file strictly confined to base_resolved (rejecting symlinks and non-wOF2 files)."""
+    try:
+        if woff_path.is_symlink():
+            return None
+        lst = os.lstat(woff_path)
+        if not stat.S_ISREG(lst.st_mode) or lst.st_size < 4 or lst.st_size > _MAX_WOFF2_FILE_BYTES:
+            return None
+        resolved_file = woff_path.resolve()
+        if not resolved_file.is_relative_to(base_resolved):
+            return None
+        open_flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+        fd = os.open(woff_path, open_flags)
+        try:
+            fst = os.fstat(fd)
+            if not stat.S_ISREG(fst.st_mode) or fst.st_size < 4 or fst.st_size > _MAX_WOFF2_FILE_BYTES:
+                return None
+            fh = os.fdopen(fd, "rb")
+            fd = -1
+            with fh:
+                raw = fh.read(_MAX_WOFF2_FILE_BYTES + 1)
+        finally:
+            if fd >= 0:
+                os.close(fd)
+    except OSError:
+        return None
+    if len(raw) < 4 or len(raw) > _MAX_WOFF2_FILE_BYTES or raw[:4] != _WOFF2_MAGIC:
+        return None
+    return raw
+
+
+def _dir_has_thmanyah_woff2(candidate: Path) -> bool:
+    if candidate.is_symlink() or not candidate.is_dir():
+        return False
+    base_resolved = candidate.resolve()
+    for _, _, stem in _THMANYAH_FONT_SPECS:
+        fp = candidate / f"{stem}.woff2"
+        if _read_valid_confined_woff2(fp, base_resolved) is not None:
+            return True
+    return False
+
+
+def _resolve_thmanyah_font_dir(font_dir: str | Path | None) -> Path | None:
+    if font_dir is not None:
+        explicit = Path(font_dir).expanduser()
+        if explicit.is_symlink():
+            raise ValueError(f"Thmanyah font directory must not be a symlink: {explicit}")
+        if not explicit.is_dir():
+            raise FileNotFoundError(f"Thmanyah font directory not found: {explicit}")
+        return explicit.resolve()
+
+    candidates: list[Path] = []
+    for env_key in ("COSTANATOMY_THMANYAH_FONT_DIR", "COSTANATOMY_FONT_DIR"):
+        raw_env = os.environ.get(env_key, "").strip()
+        if raw_env:
+            candidates.append(Path(raw_env).expanduser())
+
+    try:
+        home = Path.home()
+        candidates.extend(
+            (
+                home / ".local" / "share" / "fonts" / "thmanyah",
+                home / ".local" / "share" / "fonts",
+                home / "Library" / "Fonts" / "thmanyah",
+                home / "Library" / "Fonts",
+            )
+        )
+    except (RuntimeError, OSError):
+        home = None
+    candidates.extend(
+        (
+            Path("/usr/local/share/fonts/thmanyah"),
+            Path("/usr/share/fonts/thmanyah"),
+        )
+    )
+    for cand in candidates:
+        try:
+            if _dir_has_thmanyah_woff2(cand):
+                return cand.resolve()
+        except OSError:
+            continue
+    return None
+
+
+def _build_thmanyah_font_face_css(font_dir: str | Path | None = None) -> str:
+    resolved = _resolve_thmanyah_font_dir(font_dir)
+    cache_key = str(resolved) if resolved is not None else "__local_only__"
+    cached = _FONT_FACE_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    rules: list[str] = []
+    for family, weight, stem in _THMANYAH_FONT_SPECS:
+        data_src = ""
+        display_mode = "swap"
+        if resolved is not None:
+            woff_path = resolved / f"{stem}.woff2"
+            raw_woff = _read_valid_confined_woff2(woff_path, resolved)
+            if raw_woff is not None:
+                b64 = base64.b64encode(raw_woff).decode("ascii")
+                data_src = f', url("data:font/woff2;base64,{b64}") format("woff2")'
+                display_mode = "block"
+        urange = (
+            " unicode-range: U+0000-00B1, U+00B4-206F, U+20A0-10FFFF;"
+            if family == "Thmanyah Serif Display"
+            else ""
+        )
+        rules.append(
+            f'  @font-face {{ font-family: "{family}"; '
+            f'src: local("{family}"), local("{stem}"){data_src}; '
+            f"font-weight: {weight}; font-style: normal; font-display: {display_mode};{urange} }}"
+        )
+
+    css_block = "\n".join(rules)
+    if len(_FONT_FACE_CACHE) >= 8:
+        _FONT_FACE_CACHE.clear()
+    _FONT_FACE_CACHE[cache_key] = css_block
+    return css_block
+
+
+def export_to_html(
+    result: dict[str, Any],
+    output_path: str | Path,
+    font_dir: str | Path | None = None,
+) -> Path:
     proj = result["project"]
     is_rtl = bool(proj.get("is_rtl", False))
     html_lang = "ar" if is_rtl else "en"
     html_dir = "rtl" if is_rtl else "ltr"
 
     safe_json = _safe_embed_json(result)
+    thmanyah_font_css = _build_thmanyah_font_face_css(font_dir)
 
     title_clean = _clean_text(proj.get("item_name", "Rate Build-Up"))
     author_clean = _clean_text(AUTHOR_NAME)
@@ -249,7 +398,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:;"/>
 <meta name="color-scheme" content="dark light"/>
 <meta name="author" content="{author_clean}"/>
 <meta name="generator" content="{generator_clean}"/>
@@ -257,6 +406,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
 <link rel="icon" type="image/svg+xml" href="{FAVICON_DATA_URI}"/>
 <title>CostAnatomy - {title_clean}</title>
 <style>
+{thmanyah_font_css}
   :root {{
     color-scheme: light;
     --bg: #FAF8F5;
@@ -304,7 +454,7 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
     --ca-shadow-col: #000000;
     --font-display: "Aleo", "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
     --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono", "Thmanyah Sans", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }}
 
   html.dark {{
@@ -372,19 +522,42 @@ def export_to_html(result: dict[str, Any], output_path: str | Path) -> Path:
   }}
 
   html[lang="ar"] h1,
+  html[lang="ar"] h2,
+  html[lang="ar"] h3,
   html[lang="ar"] h2.display-h2,
-  html[lang="ar"] .font-display {{
-    font-family: "Thmanyah Serif Display", "Amiri", "IBM Plex Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif !important;
-    font-feature-settings: "swsh" 1, "ss01" 1;
+  html[lang="ar"] .section-h2-sm,
+  html[lang="ar"] .font-display,
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3 {{
+    font-family: "Thmanyah Serif Display", "Thmanyah Sans", Georgia, serif !important;
+    font-feature-settings: "ss01" 1, "swsh" 1 !important;
+    font-weight: 700;
     font-synthesis: none;
-    letter-spacing: 0 !important;
+    letter-spacing: normal !important;
     line-height: 1.40 !important;
+  }}
+  html[lang="ar"],
+  [dir="rtl"] {{
+    --font-display: "Thmanyah Serif Display", "Thmanyah Sans", Georgia, serif;
+    --font-body: "Thmanyah Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "Thmanyah Sans", "JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }}
+  html[lang="ar"] .audit-pill,
+  html[lang="ar"] .pillar-step-hdr,
+  html[lang="ar"] .kpi-big,
+  [dir="rtl"] .audit-pill,
+  [dir="rtl"] .pillar-step-hdr,
+  [dir="rtl"] .kpi-big {{
+    letter-spacing: 0;
   }}
   html[lang="ar"] body,
   html[lang="ar"] button,
-  html[lang="ar"] input {{
-    font-family: "Thmanyah Sans", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-    letter-spacing: 0 !important;
+  html[lang="ar"] input,
+  html[lang="ar"] select,
+  html[lang="ar"] textarea {{
+    font-family: "Thmanyah Sans", system-ui, -apple-system, sans-serif;
+    letter-spacing: normal !important;
   }}
   html[lang="ar"] h1 {{ font-size: 26px; }}
   @media (min-width: 768px) {{
@@ -2195,7 +2368,8 @@ const I18N = {{
   }},
 }};
 
-const DEC_SCALE = 10n ** 24n;
+const DEC_DIGITS = 32;
+const DEC_SCALE = 10n ** BigInt(DEC_DIGITS);
 const CURRENCY_DECIMALS = {_CURRENCY_DECIMALS_JS};
 const AACE_BANDS = {_AACE_BANDS_JS};
 
@@ -2253,7 +2427,7 @@ function toScaled(val) {{
   }}
   if (!/^[0-9]+$/.test(digits)) return 0n;
   digits = digits.replace(/^0+/, '') || '0';
-  const shift = 24 + exp - fracLen;
+  const shift = DEC_DIGITS + exp - fracLen;
   let bi = BigInt(digits);
   if (shift >= 0) {{
     bi *= (10n ** BigInt(shift));
@@ -2265,15 +2439,16 @@ function toScaled(val) {{
 }}
 
 function mulScaled(...vals) {{
-  let acc = DEC_SCALE;
+  if (vals.length === 0) return DEC_SCALE;
+  let prod = 1n;
   for (const v of vals) {{
-    const sv = toScaled(v);
-    const prod = acc * sv;
-    const sign = prod < 0n ? -1n : 1n;
-    const absP = prod < 0n ? -prod : prod;
-    acc = sign * ((absP + DEC_SCALE / 2n) / DEC_SCALE);
+    prod *= toScaled(v);
   }}
-  return acc;
+  if (vals.length === 1) return prod;
+  const scaleDiv = DEC_SCALE ** BigInt(vals.length - 1);
+  const sign = prod < 0n ? -1n : 1n;
+  const absP = prod < 0n ? -prod : prod;
+  return sign * ((absP + scaleDiv / 2n) / scaleDiv);
 }}
 
 function divScaled(numVal, denVal) {{
@@ -2289,7 +2464,7 @@ function divScaled(numVal, denVal) {{
 function roundDecScaled(sc, dec) {{
   if (sc === 0n) return 0n;
   const d = Math.max(0, Math.min(12, Math.trunc(Number(dec != null ? dec : 2))));
-  const div = 10n ** BigInt(24 - d);
+  const div = 10n ** BigInt(DEC_DIGITS - d);
   const half = div / 2n;
   const sign = sc < 0n ? -1n : 1n;
   const abs = sc < 0n ? -sc : sc;
@@ -2299,7 +2474,7 @@ function roundDecScaled(sc, dec) {{
 
 function scaledToNumDec(sc, dec) {{
   const d = Math.max(0, Math.min(12, Math.trunc(Number(dec != null ? dec : 2))));
-  const div = 10n ** BigInt(24 - d);
+  const div = 10n ** BigInt(DEC_DIGITS - d);
   const units = roundDecScaled(sc, d) / div;
   return Number(units) / (10 ** d);
 }}
@@ -2326,7 +2501,7 @@ function scaledToDecStr(sc) {{
   const sign = sc < 0n ? '-' : '';
   const abs = sc < 0n ? -sc : sc;
   const intPart = abs / DEC_SCALE;
-  const fracPart = String(abs % DEC_SCALE).padStart(24, '0').replace(/0+$/, '');
+  const fracPart = String(abs % DEC_SCALE).padStart(DEC_DIGITS, '0').replace(/0+$/, '');
   return fracPart ? `${{sign}}${{intPart}}.${{fracPart}}` : `${{sign}}${{intPart}}`;
 }}
 
@@ -2337,12 +2512,7 @@ const UNIT_MAP_EN = {_UNIT_MAP_EN_JS};
 const RLM = '\\u200f';
 
 function q12Div(numVal, denVal) {{
-  const sc = divScaled(numVal, denVal);
-  const sign = sc < 0n ? -1n : 1n;
-  const abs = sc < 0n ? -sc : sc;
-  const d12 = 10n ** 12n;
-  const q12 = sign * ((abs + d12 / 2n) / d12);
-  return Number(q12) / 1e12;
+  return scaledToNumDec(divScaled(numVal, denVal), 12);
 }}
 
 function sanitizeRtlText(str) {{
@@ -2750,27 +2920,30 @@ function computeGraphState(curState) {{
 
     const comps = (st.components || []).map((c) => {{
       const qtyExactValid = !c._edited && c.net_qty_per_unit_exact != null && Number(c.net_qty_per_unit_exact) === Number(c.net_qty_per_unit);
+      const isLumpWithRaw = c.cost_basis === 'lump_sum_amortized' && c.raw_quantity_input != null;
+      const lumpConvVal = c.conversion_multiplier != null ? c.conversion_multiplier : 1;
       let netQtySc;
       if (c.cost_basis === 'lump_sum_amortized') {{
-        if (!qtyScaledActive && qtyExactValid) {{
+        if (isLumpWithRaw) {{
+          netQtySc = divScaled(mulScaled(c.raw_quantity_input, lumpConvVal), liveQty);
+        }} else if (!qtyScaledActive && qtyExactValid) {{
           netQtySc = toScaled(c.net_qty_per_unit_exact);
-        }} else if (c.raw_quantity_input != null) {{
-          const conv = c.conversion_multiplier != null ? c.conversion_multiplier : 1;
-          netQtySc = mulScaled(divScaled(c.raw_quantity_input, liveQty), conv);
         }} else {{
           netQtySc = divScaled(mulScaled(qtyExactValid ? c.net_qty_per_unit_exact : c.net_qty_per_unit, baseQty), liveQty);
         }}
       }} else {{
         netQtySc = toScaled(qtyExactValid ? c.net_qty_per_unit_exact : c.net_qty_per_unit);
       }}
-      const netQtyNum = Number(netQtySc) / 1e24;
+      const netQtyNum = Number(scaledToDecStr(netQtySc));
       const lossExactValid = c.loss_multiplier_exact != null && Number(c.loss_multiplier_exact) === Number(c.loss_multiplier);
       const lossMultVal = lossExactValid ? c.loss_multiplier_exact : c.loss_multiplier;
       const fxExactValid = c.fx_rate_exact != null && Number(c.fx_rate_exact) === Number(c.fx_rate);
       const fxVal = fxExactValid ? c.fx_rate_exact : c.fx_rate;
       const ucExactValid = !c._edited && c.unit_cost_native_exact != null && Number(c.unit_cost_native_exact) === Number(c.unit_cost_native);
       const ucVal = ucExactValid ? c.unit_cost_native_exact : c.unit_cost_native;
-      const grossQtySc = mulScaled(netQtySc, lossMultVal);
+      const grossQtySc = isLumpWithRaw
+        ? divScaled(mulScaled(c.raw_quantity_input, lumpConvVal, lossMultVal), liveQty)
+        : mulScaled(netQtySc, lossMultVal);
 
       const incTaxNum = Number(c.includes_tax_pct || 0);
       const useRawSingleDiv = incTaxNum > 0 && c.tax_recoverable !== false && ucExactValid && c.raw_unit_cost_exact != null;
@@ -2778,13 +2951,18 @@ function computeGraphState(curState) {{
       if (useRawSingleDiv) {{
         const discSc = toScaled(c.commercial_discount_pct || 0);
         const incSc = toScaled(c.includes_tax_pct);
-        const numSc = mulScaled(grossQtySc, c.raw_unit_cost_exact, DEC_SCALE - discSc, fxVal);
-        costSc = rCalc(divScaled(numSc, DEC_SCALE + incSc));
-        const embRec = rCalc(divScaled(mulScaled(numSc, incSc), DEC_SCALE + incSc));
+        const numSc = isLumpWithRaw
+          ? mulScaled(c.raw_quantity_input, lumpConvVal, lossMultVal, c.raw_unit_cost_exact, DEC_SCALE - discSc, fxVal)
+          : mulScaled(grossQtySc, c.raw_unit_cost_exact, DEC_SCALE - discSc, fxVal);
+        const denSc = isLumpWithRaw ? mulScaled(liveQty, DEC_SCALE + incSc) : (DEC_SCALE + incSc);
+        costSc = rCalc(divScaled(numSc, denSc));
+        const embRec = rCalc(divScaled(mulScaled(numSc, incSc), denSc));
         totalEmbRecSc += embRec;
         stageEmbRecSc += embRec;
       }} else {{
-        costSc = rCalc(mulScaled(grossQtySc, ucVal, fxVal));
+        costSc = isLumpWithRaw
+          ? rCalc(divScaled(mulScaled(c.raw_quantity_input, lumpConvVal, lossMultVal, ucVal, fxVal), liveQty))
+          : rCalc(mulScaled(grossQtySc, ucVal, fxVal));
         if (incTaxNum > 0) {{
           const incSc = toScaled(c.includes_tax_pct);
           const ucSc = toScaled(ucVal);
@@ -3014,7 +3192,7 @@ function computeGraphState(curState) {{
       return {{
         ...c,
         effNetQty: netQtyNum,
-        grossQty: Number(grossQtySc) / 1e24,
+        grossQty: Number(scaledToDecStr(grossQtySc)),
         cost: nCalc(costSc),
         costWork,
       }};
@@ -3720,17 +3898,17 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
   const op = (list) => (list.includes(activeIdx) ? '1' : '0.45');
   const isAr = uiLang === 'ar';
-  const fnt = isAr ? 'Cairo, Tajawal, Inter, sans-serif' : 'JetBrains Mono, monospace';
+  const fnt = isAr ? 'Thmanyah Sans, system-ui, sans-serif' : 'JetBrains Mono, monospace';
   const p6Txt = peelMarginActive
-    ? (isAr ? 'تم فصل هامش مقاول الباطن P6' : 'P6 SUBCON MARGIN PEELED')
-    : (isAr ? 'غلاف مقاول الباطن P6' : 'P6 SUBCON ENVELOPE');
+    ? (isAr ? 'تم فصل هامش مقاول الباطن' : 'P6 SUBCON MARGIN PEELED')
+    : (isAr ? 'غلاف هامش مقاول الباطن' : 'P6 SUBCON ENVELOPE');
   const p6Cls = peelMarginActive ? 'svg-success' : 'svg-accent';
   const p6Op = peelMarginActive ? '0.28' : (activeIdx === 6 ? '1' : '0.58');
 
   if (kind === 'curtain_wall') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Curtain Wall Cross Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · واجهة ستائرية ألومنيوم وزجاج مزدوج' : '2D SECTION · STICK CURTAIN WALL + LOW-E DGU'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · واجهة ستائرية ألومنيوم وزجاج مزدوج' : '2D SECTION · STICK CURTAIN WALL + LOW-E DGU'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([2, 3, 4])}}">
           <rect x="20" y="96" width="98" height="48" fill="currentColor" fill-opacity="0.11" stroke="currentColor" class="svg-ink" stroke-width="1.5"/>
           <path d="M118 112 L162 112 L162 126 L118 126" fill="none" stroke="currentColor" class="svg-accent" stroke-width="2"/>
@@ -3758,7 +3936,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'concrete_blinding') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plain Concrete Blinding Cross Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خرسانة عادية للنظافة مع عزل رطوبة' : '2D SECTION · PLAIN CONCRETE BLINDING LIFT'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · خرسانة عادية للنظافة مع عزل رطوبة' : '2D SECTION · PLAIN CONCRETE BLINDING LIFT'}}</text>
         <rect x="24" y="170" width="234" height="36" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
         <text x="141" y="192" text-anchor="middle" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'تربة إحلال مدموكة' : 'COMPACTED SUBGRADE'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([1, 2])}}">
@@ -3797,7 +3975,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'concrete_rc') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Reinforced Concrete Cross Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خرسانة مسلحة وحديد تسليح وشدات' : '2D SECTION · REINFORCED CONCRETE + REBAR CAGE'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · خرسانة مسلحة وحديد تسليح وشدات' : '2D SECTION · REINFORCED CONCRETE + REBAR CAGE'}}</text>
         <rect x="26" y="182" width="228" height="22" fill="currentColor" fill-opacity="0.08" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
         <text x="36" y="197" font-family="${{fnt}}" font-size="8.5" fill="currentColor" class="svg-muted">${{isAr ? 'فرشة نظافة + عزل' : 'BLINDING + DPM'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
@@ -3833,12 +4011,12 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'steel_civil') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Structural Steel and Civil Cross Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · منشآت معدنية وحفر وسند جوانب' : '2D SECTION · STRUCTURAL STEEL &amp; CIVIL WORKS'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · منشآت معدنية وحفر وسند جوانب' : '2D SECTION · STRUCTURAL STEEL &amp; CIVIL WORKS'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1, 2])}}">
           <polygon points="36,158 178,66 320,158" fill="none" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
           <line x1="36" y1="158" x2="320" y2="158" stroke="currentColor" class="svg-ink" stroke-width="2.4"/>
           <path d="M96,158 L120,104 L146,158 L178,66 L210,158 L236,104 L260,158" fill="none" stroke="currentColor" class="svg-amber" stroke-width="1.8"/>
-          <text x="140" y="54" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'جمالون حديد S355' : 'STEEL TRUSS / SHORING'}}</text>
+          <text x="140" y="54" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'جمالون حديد إنشائي' : 'STEEL TRUSS / SHORING'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(2)}}" opacity="${{op([2])}}">
           <rect x="30" y="158" width="22" height="32" fill="currentColor" class="svg-accent" fill-opacity="0.38" stroke="currentColor" stroke-width="1.4"/>
@@ -3860,7 +4038,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'arch_finishes') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Architectural Finishes Assembly">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · طبقات التشطيبات والمباني والعزل' : '2D SECTION · ARCHITECTURAL FINISHES &amp; ENVELOPE'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · طبقات التشطيبات والمباني والعزل' : '2D SECTION · ARCHITECTURAL FINISHES &amp; ENVELOPE'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
           <rect x="34" y="174" width="214" height="32" fill="currentColor" fill-opacity="0.10" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
           <text x="44" y="194" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-muted">${{isAr ? 'خرسانة السطح / الأساس' : 'STRUCTURAL SUBSTRATE'}}</text>
@@ -3893,7 +4071,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'hvac_mech') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Mechanical HVAC Ductwork and Piping Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · مجاري هواء ومواسير تكييف معزولة' : '2D SECTION · INSULATED HVAC DUCT &amp; CHW PLANT'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · مجاري هواء ومواسير تكييف معزولة' : '2D SECTION · INSULATED HVAC DUCT &amp; CHW PLANT'}}</text>
         <rect x="52" y="38" width="186" height="16" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
           <line x1="82" y1="54" x2="82" y2="174" stroke="currentColor" class="svg-ink" stroke-width="1.8"/>
@@ -3912,7 +4090,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
           <line x1="104" y1="106" x2="186" y2="152" stroke="currentColor" class="svg-amber" stroke-width="1.1"/>
           <line x1="186" y1="106" x2="104" y2="152" stroke="currentColor" class="svg-amber" stroke-width="1.1"/>
           <line x1="186" y1="132" x2="246" y2="132" stroke="currentColor" class="svg-amber" stroke-width="1.3"/>
-          <text x="252" y="135" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'صاج GI / تشيلر' : 'GI DUCT / CHW'}}</text>
+          <text x="252" y="135" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'مجاري صاج وتبريد' : 'GI DUCT / CHW'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
           <rect x="44" y="62" width="198" height="142" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
@@ -3925,7 +4103,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'electrical') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Electrical Cable Trench and Switchgear Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · خندق كابلات XLPE ولوحات الكهرباء' : '2D SECTION · XLPE CABLE TRENCH &amp; SWITCHGEAR'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · خندق كابلات القوى ولوحات الكهرباء' : '2D SECTION · XLPE CABLE TRENCH &amp; SWITCHGEAR'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
           <path d="M44,58 L44,202 L242,202 L242,58" fill="currentColor" fill-opacity="0.06" stroke="currentColor" class="svg-muted" stroke-width="1.6"/>
           <line x1="44" y1="86" x2="242" y2="86" stroke="currentColor" class="svg-accent" stroke-width="2" stroke-dasharray="7 3"/>
@@ -3946,7 +4124,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
           <circle cx="188" cy="168" r="14" fill="currentColor" class="svg-amber" fill-opacity="0.34" stroke="currentColor" stroke-width="2"/>
           <circle cx="188" cy="168" r="6" fill="currentColor" class="svg-accent"/>
           <line x1="202" y1="168" x2="276" y2="168" stroke="currentColor" class="svg-amber" stroke-width="1.3"/>
-          <text x="280" y="171" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'كابل XLPE' : 'XLPE / BUS'}}</text>
+          <text x="280" y="171" font-family="${{fnt}}" font-size="9.5" fill="currentColor" class="svg-amber">${{isAr ? 'كابلات قوى معزولة' : 'XLPE / BUS'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(6)}}" opacity="${{p6Op}}">
           <rect x="34" y="52" width="218" height="160" rx="6" fill="none" stroke="currentColor" class="${{p6Cls}}" stroke-width="1.5" stroke-dasharray="5 3"/>
@@ -3959,7 +4137,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'plumbing_ff') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Plumbing and Fire Fighting Riser Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · مواسير التغذية والصرف وإطفاء الحريق' : '2D SECTION · PLUMBING &amp; UL/FM FIRE PROTECTION'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · مواسير التغذية والصرف وإطفاء الحريق' : '2D SECTION · PLUMBING &amp; UL/FM FIRE PROTECTION'}}</text>
         <rect x="58" y="38" width="174" height="16" fill="currentColor" fill-opacity="0.12" stroke="currentColor" class="svg-muted" stroke-width="1.2"/>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4])}}">
           <line x1="145" y1="54" x2="145" y2="86" stroke="currentColor" class="svg-ink" stroke-width="2"/>
@@ -3988,7 +4166,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   if (kind === 'infrastructure') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Road Pavement and Infrastructure Cross Section">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · طبقات الرصف والطرق والبنية التحتية' : '2D SECTION · ROAD PAVEMENT &amp; INFRASTRUCTURE'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · طبقات الرصف والطرق والبنية التحتية' : '2D SECTION · ROAD PAVEMENT &amp; INFRASTRUCTURE'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(1)}}" opacity="${{op([1])}}">
           <rect x="44" y="72" width="206" height="30" fill="currentColor" class="svg-ink" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8"/>
           <line x1="250" y1="87" x2="282" y2="87" stroke="currentColor" class="svg-ink" stroke-width="1.2"/>
@@ -3998,7 +4176,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
           <line x1="44" y1="106" x2="250" y2="106" stroke="currentColor" class="svg-accent" stroke-width="3"/>
           <rect x="44" y="110" width="206" height="40" fill="currentColor" class="svg-amber" fill-opacity="0.20" stroke="currentColor" stroke-width="1.4"/>
           <line x1="250" y1="130" x2="282" y2="130" stroke="currentColor" class="svg-amber" stroke-width="1.2"/>
-          <text x="286" y="133" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-amber">${{isAr ? 'طبقة أساس + MC' : 'BASE / BEDDING'}}</text>
+          <text x="286" y="133" font-family="${{fnt}}" font-size="9" fill="currentColor" class="svg-amber">${{isAr ? 'طبقة أساس وتشريب' : 'BASE / BEDDING'}}</text>
         </g>
         <g class="svg-hit" data-select-layer="${{pick(3)}}" opacity="${{op([3, 4, 5])}}">
           <rect x="26" y="64" width="18" height="72" fill="currentColor" class="svg-accent" fill-opacity="0.40" stroke="currentColor" stroke-width="1.5"/>
@@ -4025,11 +4203,11 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   const labels = shown.map((lay, idx) => {{
     const y = 52 + idx * 32;
     const on = lay.idx === activeIdx;
-    return `<g class="svg-hit" data-select-layer="${{lay.idx}}"><text x="268" y="${{y}}" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}">${{escHtml(lay.code)}}</text></g>`;
+    return `<g class="svg-hit" data-select-layer="${{lay.idx}}"><text x="268" y="${{y}}" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}">${{escHtml(lay.code)}}</text></g>`;
   }}).join('');
   return `
     <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Concentric Cost Anatomy">
-      <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع 2D · تشريح دوائر التكلفة' : '2D SECTION · CONCENTRIC COST ANATOMY'}}</text>
+      <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مقطع ثنائي الأبعاد · تشريح دوائر التكلفة' : '2D SECTION · CONCENTRIC COST ANATOMY'}}</text>
       ${{rings}}
       <circle cx="146" cy="132" r="5" fill="currentColor" class="svg-accent"/>
       ${{labels}}
@@ -4040,7 +4218,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
 function render3DCutawaySvg(kind, layers, activeIdx) {{
   const pick = (p) => (layers.some((l) => l.idx === p) ? p : (layers[0] ? layers[0].idx : 1));
   const isAr = uiLang === 'ar';
-  const fnt = isAr ? 'Cairo, Tajawal, Inter, sans-serif' : 'JetBrains Mono, monospace';
+  const fnt = isAr ? 'Thmanyah Sans, system-ui, sans-serif' : 'JetBrains Mono, monospace';
   const footerTxt = peelMarginActive
     ? (isAr ? 'منظور التنفيذ الذاتي / فصل هامش الباطن' : 'IN-HOUSE / P6 PEELED VIEW')
     : (isAr ? 'المنظور الكامل لطبقات التكلفة' : 'FULL BUILD-UP LAYERS');
@@ -4049,7 +4227,7 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
   if (kind === 'curtain_wall') {{
     return `
       <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="3D Isometric Curtain Wall Cutaway">
-        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مجسم 3D · قطاع واجهة ستائرية أيزومتريك' : '3D ISOMETRIC CUTAWAY · CURTAIN WALL'}}</text>
+        <text x="12" y="20" font-family="${{fnt}}" font-size="10" fill="currentColor" class="svg-muted">${{isAr ? 'مجسم ثلاثي الأبعاد · قطاع واجهة ستائرية أيزومتريك' : '3D ISOMETRIC CUTAWAY · CURTAIN WALL'}}</text>
         <g class="svg-hit" data-select-layer="${{pick(1)}}">
           <polygon points="85,185 215,232 215,72 85,35" fill="currentColor" class="svg-amber" fill-opacity="0.18" stroke="currentColor" stroke-width="1.6"/>
           <polygon points="215,232 325,182 325,38 215,72" fill="currentColor" class="svg-amber" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6"/>
@@ -4069,15 +4247,15 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
   }}
 
   const kindHdr = {{
-    concrete_blinding: isAr ? 'مجسم 3D · طبقات خرسانة النظافة' : '3D ISOMETRIC · BLINDING LAYERS',
-    concrete_rc: isAr ? 'مجسم 3D · طبقات الخرسانة المسلحة' : '3D ISOMETRIC · RC STRUCTURAL LAYERS',
-    steel_civil: isAr ? 'مجسم 3D · طبقات المنشآت المعدنية' : '3D ISOMETRIC · STEEL &amp; CIVIL LAYERS',
-    arch_finishes: isAr ? 'مجسم 3D · طبقات التشطيبات المعمارية' : '3D ISOMETRIC · ARCHITECTURAL FINISHES',
-    hvac_mech: isAr ? 'مجسم 3D · طبقات التكييف والميكانيكا' : '3D ISOMETRIC · HVAC &amp; MECHANICAL',
-    electrical: isAr ? 'مجسم 3D · طبقات الكهرباء والكابلات' : '3D ISOMETRIC · ELECTRICAL SYSTEMS',
-    plumbing_ff: isAr ? 'مجسم 3D · طبقات الصحي والحريق' : '3D ISOMETRIC · PLUMBING &amp; FIRE',
-    infrastructure: isAr ? 'مجسم 3D · طبقات الطرق والبنية التحتية' : '3D ISOMETRIC · ROAD &amp; INFRASTRUCTURE',
-  }}[kind] || (isAr ? 'مجسم 3D · طبقات بناء السعر' : '3D ISOMETRIC CUTAWAY LAYERS');
+    concrete_blinding: isAr ? 'مجسم ثلاثي الأبعاد · طبقات خرسانة النظافة' : '3D ISOMETRIC · BLINDING LAYERS',
+    concrete_rc: isAr ? 'مجسم ثلاثي الأبعاد · طبقات الخرسانة المسلحة' : '3D ISOMETRIC · RC STRUCTURAL LAYERS',
+    steel_civil: isAr ? 'مجسم ثلاثي الأبعاد · طبقات المنشآت المعدنية' : '3D ISOMETRIC · STEEL &amp; CIVIL LAYERS',
+    arch_finishes: isAr ? 'مجسم ثلاثي الأبعاد · طبقات التشطيبات المعمارية' : '3D ISOMETRIC · ARCHITECTURAL FINISHES',
+    hvac_mech: isAr ? 'مجسم ثلاثي الأبعاد · طبقات التكييف والميكانيكا' : '3D ISOMETRIC · HVAC &amp; MECHANICAL',
+    electrical: isAr ? 'مجسم ثلاثي الأبعاد · طبقات الكهرباء والكابلات' : '3D ISOMETRIC · ELECTRICAL SYSTEMS',
+    plumbing_ff: isAr ? 'مجسم ثلاثي الأبعاد · طبقات الصحي والحريق' : '3D ISOMETRIC · PLUMBING &amp; FIRE',
+    infrastructure: isAr ? 'مجسم ثلاثي الأبعاد · طبقات الطرق والبنية التحتية' : '3D ISOMETRIC · ROAD &amp; INFRASTRUCTURE',
+  }}[kind] || (isAr ? 'مجسم ثلاثي الأبعاد · طبقات بناء السعر' : '3D ISOMETRIC CUTAWAY LAYERS');
 
   const shown = layers.slice(0, 6);
   const stepY = shown.length <= 4 ? 38 : 30;
@@ -4092,7 +4270,7 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
       <g class="svg-hit" data-select-layer="${{lay.idx}}" style="transform:translateY(${{lift}}px);opacity:${{peeled ? 0.35 : (on ? 1 : 0.72)}};">
         <polygon points="150,${{y - 24}} 246,${{y}} 150,${{y + 24}} 54,${{y}}" fill="currentColor" class="${{cls}}" fill-opacity="${{on ? 0.24 : 0.12}}" stroke="currentColor" stroke-width="${{on ? 1.8 : 1.1}}" ${{peeled ? 'stroke-dasharray="4 3"' : ''}}/>
         <line x1="252" y1="${{y}}" x2="278" y2="${{y}}" stroke="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}" stroke-width="1.1"/>
-        <text x="284" y="${{y + 3}}" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peeled ? 'svg-success' : (on ? 'svg-accent' : 'svg-muted')}}">${{escHtml(lay.code)}}</text>
+        <text x="284" y="${{y + 3}}" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{peeled ? 'svg-success' : (on ? 'svg-accent' : 'svg-muted')}}">${{escHtml(lay.code)}}</text>
       </g>
     `;
   }}).join('');
@@ -5546,5 +5724,16 @@ if (typeof document !== 'undefined') {{
 
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
+    fd, tmp_name = tempfile.mkstemp(prefix=".ca_html_", suffix=".tmp", dir=str(out.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(page)
+        os.replace(tmp_name, out)
+    except BaseException:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError as cleanup_err:
+            _ = cleanup_err
+        raise
     return out

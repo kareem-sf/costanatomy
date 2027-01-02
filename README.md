@@ -60,7 +60,7 @@ Set up CostAnatomy from https://github.com/kareem-sf/costanatomy and read its sk
 ```
 
 1. **Desktop & agentic tools (Cursor, Antigravity, Claude Code, Codex, Gemini CLI):** Your agent reads [`llms.txt`](llms.txt) and [`SKILL.md`](SKILL.md), installs the zero-dependency engine automatically, and confirms it is ready.
-2. **Browser chat (ChatGPT Web, Claude Web, Gemini Web):** Your agent reads the skill instructions immediately and hands you the single 167 KB [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`) file so you can drop it straight into the chat without hunting through nested settings menus.
+2. **Browser chat (ChatGPT Web, Claude Web, Gemini Web):** Your agent reads the skill instructions immediately and hands you the single 199 KB [`costanatomy-skill.zip`](https://github.com/kareem-sf/costanatomy/releases/latest/download/costanatomy-skill.zip) (`v0.0.1`) file so you can drop it straight into the chat without hunting through nested settings menus.
 3. **Describe your BOQ item** in English or Arabic:
    > Dissect 1,500 m2 of turnkey thermal-break stick curtain wall (55 mm 6063-T6 PVDF aluminum + 6+12+6 mm Low-E Argon tempered DGU) in New Cairo for me as a Main Contractor. Show your plan and wait for my Approve before running.
 
@@ -75,7 +75,7 @@ Your agent surveys live local prices, presents a clear engineering plan, waits f
 <details>
 <summary>For developers (Python CLI)</summary>
 
-Requires Python 3.10+ with zero external dependencies (`decimal.Decimal` arithmetic, 100% Python stdlib).
+Requires Python 3.10+ with zero external dependencies (`decimal.Decimal` arithmetic, 100% Python stdlib). An optional permissive-licensed Rust accelerator (`crates/costanatomy-core` + `crates/costanatomy-py` via `maturin`) speeds up batch sensitivity sweeps and multi-thousand-component workbooks while preserving `0.00`-minor-unit parity with the pure-Python engine.
 
 **Install directly:**
 
@@ -97,6 +97,7 @@ python3 -m costanatomy analyze examples/plain_concrete_nac_egypt.json \
   --xlsx out/plain_concrete_nac.xlsx --html out/plain_concrete_nac.html --chat
 python3 -m costanatomy analyze examples/curtain_wall_egypt.json \
   --xlsx out/curtain_wall.xlsx --html out/curtain_wall.html --chat
+python3 -m costanatomy qsmind summary
 python3 -m costanatomy fx --base USD --target EGP
 python3 -m unittest
 ```

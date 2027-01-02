@@ -1323,6 +1323,111 @@ class TestCostAnatomyEngine(unittest.TestCase):
             r_bom = load_and_analyze(bom_p, include_sensitivity=False)
             self.assertAlmostEqual(r_bom["summary"]["net_unit_rate_ex_recoverable_tax"], 4.379, places=3)
 
+    def test_backend_dual_path_kill_switch_json_depth_guard_and_zero_silent_except(self) -> None:
+        import ast
+        import os
+        from costanatomy import _backend
+
+        repo_root = Path(__file__).resolve().parent.parent
+        for sub in ("costanatomy", "scripts"):
+            for py_file in sorted((repo_root / sub).rglob("*.py")):
+                tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.ExceptHandler):
+                        self.assertIsNotNone(node.type, f"Bare except in {py_file}:{node.lineno}")
+                        if isinstance(node.type, ast.Name):
+                            self.assertNotEqual(
+                                node.type.id,
+                                "Exception",
+                                f"Broad except Exception in {py_file}:{node.lineno}",
+                            )
+                        is_pass = len(node.body) == 1 and isinstance(node.body[0], ast.Pass)
+                        self.assertFalse(is_pass, f"Silent except: pass in {py_file}:{node.lineno}")
+
+        # Deep JSON nesting bomb (>64 levels) rejected deterministically via ValidationError
+        nested_json = '{"a":' * 80 + "1" + "}" * 80
+        with tempfile.TemporaryDirectory() as td:
+            deep_p = Path(td) / "deep.json"
+            deep_p.write_text(nested_json, encoding="utf-8")
+            with self.assertRaises(ValidationError):
+                load_and_analyze(deep_p, include_sensitivity=False)
+
+        # Dual-path kill-switch and optional Rust parity
+        prev_env = os.environ.get("COSTANATOMY_FORCE_PURE_PY")
+        try:
+            os.environ["COSTANATOMY_FORCE_PURE_PY"] = "1"
+            self.assertEqual(_backend.get_active_backend(), "python")
+            g_test = {
+                "project": {
+                    "item_name": "Parity Probe",
+                    "asker_role": "Main Contractor",
+                    "item_unit": "m2",
+                    "target_currency": "KWD",
+                    "analysis_quantity": 400.0,
+                },
+                "stages": [
+                    {
+                        "id": "s1",
+                        "name": "Supply & Install",
+                        "actor": "Subcontractor",
+                        "components": [
+                            {
+                                "id": "m1",
+                                "name": "Panel",
+                                "category": "material",
+                                "unit": "m2",
+                                "quantity_per_unit": 1.05,
+                                "unit_cost": 12.345,
+                            },
+                            {
+                                "id": "mob",
+                                "name": "Setup",
+                                "category": "equipment",
+                                "unit": "lot",
+                                "cost_basis": "lump_sum_amortized",
+                                "quantity_per_unit": 1.0,
+                                "unit_cost": 800.0,
+                            },
+                        ],
+                        "margin": {"mode": "margin", "basis": "stage_total", "pct": 0.12},
+                    }
+                ],
+            }
+            res_py = analyze_cost_graph(g_test, include_sensitivity=True)
+            self.assertTrue(res_py["quantity_breakpoints"]["has_fixed_costs"])
+            self.assertEqual(res_py["ratio_to_driver"]["lump_sum_component_count"], 1)
+            self.assertGreater(res_py["ratio_to_driver"]["fixed_amortized_share_pct"], 0.0)
+            if prev_env is None:
+                os.environ.pop("COSTANATOMY_FORCE_PURE_PY", None)
+            else:
+                os.environ["COSTANATOMY_FORCE_PURE_PY"] = prev_env
+
+            if _backend.has_rust_extension():
+                self.assertEqual(_backend.get_active_backend(), "rust")
+                res_rs_full = _backend.rust_evaluate_cost_graph(g_test, include_sensitivity=True)
+                self.assertIsNotNone(res_rs_full)
+                assert res_rs_full is not None
+                self.assertEqual(
+                    res_py["summary"]["net_unit_rate_ex_recoverable_tax"],
+                    res_rs_full["summary"]["net_unit_rate_ex_recoverable_tax"],
+                )
+                self.assertEqual(
+                    res_py["summary"]["gross_unit_rate_incl_tax"],
+                    res_rs_full["summary"]["gross_unit_rate_incl_tax"],
+                )
+                self.assertEqual(res_py["quantity_breakpoints"], res_rs_full["quantity_breakpoints"])
+                self.assertEqual(res_py["sensitivity"], res_rs_full["sensitivity"])
+                with tempfile.TemporaryDirectory() as td_rs:
+                    rs_xlsx = _backend.rust_export_rate_buildup_xlsx(res_py, Path(td_rs) / "rs.xlsx")
+                    self.assertIsNotNone(rs_xlsx)
+                    assert rs_xlsx is not None
+                    self.assertTrue(rs_xlsx.is_file())
+        finally:
+            if prev_env is None:
+                os.environ.pop("COSTANATOMY_FORCE_PURE_PY", None)
+            else:
+                os.environ["COSTANATOMY_FORCE_PURE_PY"] = prev_env
+
 
 if __name__ == "__main__":
     unittest.main()
