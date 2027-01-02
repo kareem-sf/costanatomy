@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import shutil
@@ -1797,6 +1798,38 @@ console.log(JSON.stringify({net: r.runningNet, peel: getTotalPeelBoq(ls), inh: r
             txt_embed = hp_embed.read_text(encoding="utf-8")
             self.assertIn("data:font/woff2;base64,", txt_embed)
             self.assertIn("font-display: block;", txt_embed)
+
+            # Security: reject non-wOF2 magic bytes (arbitrary local files masquerading as .woff2)
+            bad_magic_dir = tmp / "bad_magic_fonts"
+            bad_magic_dir.mkdir()
+            secret_plain = b"PRIVATE_ENV_SECRET_TOKEN=sk_live_do_not_embed"
+            (bad_magic_dir / "thmanyahsans-Regular.woff2").write_bytes(secret_plain)
+            hp_bad_magic = export_to_html(res_ar, tmp / "ar_bad_magic.html", font_dir=bad_magic_dir)
+            txt_bad_magic = hp_bad_magic.read_text(encoding="utf-8")
+            self.assertNotIn("data:font/woff2;base64,", txt_bad_magic)
+            self.assertNotIn(base64.b64encode(secret_plain).decode("ascii"), txt_bad_magic)
+
+            # Security: reject symlinked .woff2 file (even when target starts with wOF2 magic) and symlinked font_dir
+            outside_secret = tmp / "outside_secret_file.bin"
+            outside_payload = b"wOF2\x00\x01\x00\x00EXFILTRATED_SSH_KEY_PAYLOAD"
+            outside_secret.write_bytes(outside_payload)
+            sym_file_dir = tmp / "symlink_file_fonts"
+            sym_file_dir.mkdir()
+            try:
+                (sym_file_dir / "thmanyahsans-Regular.woff2").symlink_to(outside_secret)
+                symlink_supported = True
+            except OSError:
+                symlink_supported = False
+            if symlink_supported:
+                hp_sym = export_to_html(res_ar, tmp / "ar_symlink.html", font_dir=sym_file_dir)
+                txt_sym = hp_sym.read_text(encoding="utf-8")
+                self.assertNotIn("data:font/woff2;base64,", txt_sym)
+                self.assertNotIn(base64.b64encode(outside_payload).decode("ascii"), txt_sym)
+
+                sym_dir = tmp / "symlinked_font_dir"
+                sym_dir.symlink_to(fdir)
+                with self.assertRaises(ValueError):
+                    export_to_html(res_ar, tmp / "ar_symdir.html", font_dir=sym_dir)
 
             with self.assertRaises(FileNotFoundError):
                 export_to_html(res_ar, tmp / "bad.html", font_dir=tmp / "nonexistent_fonts")

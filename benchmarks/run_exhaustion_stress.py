@@ -207,7 +207,7 @@ def _build_random_component(
                 "net_productive_hours": net_h,
             },
             "crew": [
-                {"role": "Skilled", "count": float(rng.randint(1, 3)), "quotes": [w1, round(w1 * 1.1, 2)]},
+                {"role": "Skilled", "count": float(rng.randint(1, 3)), "market_quotes": [w1, round(w1 * 1.1, 2)]},
                 {"role": "Helper", "count": float(rng.randint(1, 4)), "daily_wage": w2},
             ],
         }
@@ -222,9 +222,10 @@ def _build_random_component(
             "daily_output": round(rng.uniform(10.0, 180.0), 2),
             "output_unit": "m2",
             "equipment_count": float(rng.randint(1, 2)),
-            "rental_quotes": [r1, round(r1 * 1.08, 2)],
-            "fuel_and_lubricants_daily": round(rng.uniform(15.0, 90.0) * scale, 2),
-            "operator_daily": round(rng.uniform(20.0, 80.0) * scale, 2),
+            "market_quotes": [r1, round(r1 * 1.08, 2)],
+            "daily_fuel_liters": round(rng.uniform(15.0, 65.0), 2),
+            "fuel_price_per_liter": round(rng.uniform(0.6, 1.8) * scale, 3),
+            "daily_operator_cost": round(rng.uniform(20.0, 80.0) * scale, 2),
             "site_factor": round(rng.uniform(1.0, 1.25), 3),
         }
         return base
@@ -233,11 +234,12 @@ def _build_random_component(
         base["category"] = "logistics"
         base["unit"] = "trip"
         t1 = round(rng.uniform(150.0, 1200.0) * scale, 2)
+        trip_quote_key = "trip_cost_quotes" if rng.random() < 0.5 else "market_quotes"
         base["buildup"] = {
             "type": "freight_trip",
             "material_qty_per_output": round(rng.uniform(0.15, 3.2), 3),
             "payload_capacity": round(rng.uniform(8.0, 32.0), 2),
-            "trip_quotes": [t1, round(t1 * 1.12, 2)],
+            trip_quote_key: [t1, round(t1 * 1.12, 2)],
             "unloading_cost_per_trip": round(rng.uniform(0.0, 95.0) * scale, 2),
             "output_unit": "m2",
         }
@@ -252,7 +254,6 @@ def _build_random_component(
             "type": "reuses",
             "material_qty_per_use": round(rng.uniform(0.2, 2.4), 3),
             "reuses_count": float(rng.randint(2, 14)),
-            "accessories_per_output": 0.0,
             "output_unit": "m2",
         }
         return base
@@ -263,11 +264,12 @@ def _build_random_component(
         per1 = round(rng.uniform(200.0, 1600.0) * scale, 2)
         base["buildup"] = {
             "type": "worker_allowance",
+            "allowance_kind": rng.choice(("housing", "transport", "subsistence", "ppe_tools")),
             "crew_headcount": float(rng.randint(2, 8)),
             "daily_output": round(rng.uniform(6.0, 50.0), 2),
-            "workers_per_unit_shared": float(rng.randint(2, 6)),
-            "working_days_per_period": 26.0,
-            "period_quotes": [per1, round(per1 * 1.1, 2)],
+            "workers_shared": float(rng.randint(2, 6)),
+            "days_per_period": 26.0,
+            "period_cost_quotes": [per1, round(per1 * 1.1, 2)],
             "extra_period_cost": round(rng.uniform(10.0, 80.0) * scale, 2),
             "site_factor": round(rng.uniform(1.0, 1.2), 3),
             "output_unit": "m2",
@@ -739,6 +741,12 @@ def run_pillar_1_differential_fuzz(num_cases: int, skip_libreoffice: bool = Fals
 
         py_sum = py_res["summary"]
         calc_dec = int(py_res["project"]["calc_decimals"])
+        for st_out in py_res["stages"]:
+            for comp_out in st_out["components"]:
+                if float(comp_out.get("raw_unit_cost_input", 0.0)) <= 0.0:
+                    raise AssertionError(
+                        f"Component {comp_out.get('id')} in case #{idx} resolved to 0 raw_unit_cost_input"
+                    )
 
         if rust_avail:
             rs_res = _backend.rust_evaluate_cost_graph(g, include_sensitivity=inc_sens)
@@ -1100,7 +1108,7 @@ def run_pillar_4_adversarial_and_connector_chaos() -> dict[str, Any]:
         ({"type": "equipment_productivity", "daily_output": 0, "daily_rental": 500}, "zero_equip_output"),
         ({"type": "freight_trip", "material_qty_per_output": 1.0, "payload_capacity": 0, "trip_cost": 500}, "zero_payload"),
         ({"type": "reuses", "material_qty_per_use": 1.0, "reuses_count": 0}, "zero_reuses"),
-        ({"type": "worker_allowance", "crew_headcount": 2, "daily_output": 0, "workers_per_unit_shared": 2, "period_cost": 500}, "zero_allow_output"),
+        ({"type": "worker_allowance", "crew_headcount": 2, "daily_output": 0, "workers_shared": 2, "days_per_period": 26, "period_cost": 500}, "zero_allow_output"),
         ({"type": "overtime_shift", "crew_daily_wage": 200, "overtime_hours": 2, "daily_output": 0}, "zero_ot_output"),
     ):
         g_bad = copy.deepcopy(base_valid)

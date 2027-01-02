@@ -5,5 +5,12 @@ This product includes software, schemas, templates, and AI agent skill instructi
 Licensed under the PolyForm Noncommercial License 1.0.0 (personal, student, and permitted noncommercial use only).
 Commercial license required for any work, freelance, consulting office, contractor, company, or multi-user use: kareem@kareemsafwat.com
 
-Third-Party Runtime Components:
+Third-Party Runtime Components (Core Python Package & costanatomy-skill.zip):
 - None (100% Python 3 Standard Library; zero third-party runtime packages).
+
+Optional Native Rust Accelerator Components (costanatomy-native / costanatomy[fast]):
+- rust_decimal (MIT License; https://github.com/paupino/rust-decimal)
+- rust_xlsxwriter (MIT OR Apache-2.0 License; https://github.com/jmcnamara/rust_xlsxwriter)
+- serde & serde_json (MIT OR Apache-2.0 License; https://github.com/serde-rs/serde)
+- indexmap (Apache-2.0 OR MIT License; https://github.com/indexmap-rs/indexmap)
+- PyO3 (MIT OR Apache-2.0 License; https://github.com/PyO3/pyo3)

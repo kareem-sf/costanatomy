@@ -24,6 +24,7 @@ import base64
 import html
 import json
 import os
+import stat
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -243,15 +244,48 @@ _THMANYAH_FONT_SPECS: tuple[tuple[str, str, str], ...] = (
     ("Thmanyah Serif Text", "600 700", "thmanyahseriftext-Bold"),
 )
 _MAX_WOFF2_FILE_BYTES = 2 * 1024 * 1024
+_WOFF2_MAGIC = b"wOF2"
 _FONT_FACE_CACHE: dict[str, str] = {}
 
 
+def _read_valid_confined_woff2(woff_path: Path, base_resolved: Path) -> bytes | None:
+    """Read an allowlisted WOFF2 font file strictly confined to base_resolved (rejecting symlinks and non-wOF2 files)."""
+    try:
+        if woff_path.is_symlink():
+            return None
+        lst = os.lstat(woff_path)
+        if not stat.S_ISREG(lst.st_mode) or lst.st_size < 4 or lst.st_size > _MAX_WOFF2_FILE_BYTES:
+            return None
+        resolved_file = woff_path.resolve()
+        if not resolved_file.is_relative_to(base_resolved):
+            return None
+        open_flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+        fd = os.open(woff_path, open_flags)
+        try:
+            fst = os.fstat(fd)
+            if not stat.S_ISREG(fst.st_mode) or fst.st_size < 4 or fst.st_size > _MAX_WOFF2_FILE_BYTES:
+                return None
+            fh = os.fdopen(fd, "rb")
+            fd = -1
+            with fh:
+                raw = fh.read(_MAX_WOFF2_FILE_BYTES + 1)
+        finally:
+            if fd >= 0:
+                os.close(fd)
+    except OSError:
+        return None
+    if len(raw) < 4 or len(raw) > _MAX_WOFF2_FILE_BYTES or raw[:4] != _WOFF2_MAGIC:
+        return None
+    return raw
+
+
 def _dir_has_thmanyah_woff2(candidate: Path) -> bool:
-    if not candidate.is_dir():
+    if candidate.is_symlink() or not candidate.is_dir():
         return False
+    base_resolved = candidate.resolve()
     for _, _, stem in _THMANYAH_FONT_SPECS:
         fp = candidate / f"{stem}.woff2"
-        if fp.is_file():
+        if _read_valid_confined_woff2(fp, base_resolved) is not None:
             return True
     return False
 
@@ -259,6 +293,8 @@ def _dir_has_thmanyah_woff2(candidate: Path) -> bool:
 def _resolve_thmanyah_font_dir(font_dir: str | Path | None) -> Path | None:
     if font_dir is not None:
         explicit = Path(font_dir).expanduser()
+        if explicit.is_symlink():
+            raise ValueError(f"Thmanyah font directory must not be a symlink: {explicit}")
         if not explicit.is_dir():
             raise FileNotFoundError(f"Thmanyah font directory not found: {explicit}")
         return explicit.resolve()
@@ -309,13 +345,11 @@ def _build_thmanyah_font_face_css(font_dir: str | Path | None = None) -> str:
         display_mode = "swap"
         if resolved is not None:
             woff_path = resolved / f"{stem}.woff2"
-            try:
-                if woff_path.is_file() and 0 < woff_path.stat().st_size <= _MAX_WOFF2_FILE_BYTES:
-                    b64 = base64.b64encode(woff_path.read_bytes()).decode("ascii")
-                    data_src = f', url("data:font/woff2;base64,{b64}") format("woff2")'
-                    display_mode = "block"
-            except OSError:
-                data_src = ""
+            raw_woff = _read_valid_confined_woff2(woff_path, resolved)
+            if raw_woff is not None:
+                b64 = base64.b64encode(raw_woff).decode("ascii")
+                data_src = f', url("data:font/woff2;base64,{b64}") format("woff2")'
+                display_mode = "block"
         urange = (
             " unicode-range: U+0000-00B1, U+00B4-206F, U+20A0-10FFFF;"
             if family == "Thmanyah Serif Display"

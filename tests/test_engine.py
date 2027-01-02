@@ -1383,8 +1383,10 @@ class TestCostAnatomyEngine(unittest.TestCase):
                                 "id": "mob",
                                 "name": "Setup",
                                 "category": "equipment",
-                                "cost_behavior": "lump_sum_amortized",
-                                "lump_sum_total": 800.0,
+                                "unit": "lot",
+                                "cost_basis": "lump_sum_amortized",
+                                "quantity_per_unit": 1.0,
+                                "unit_cost": 800.0,
                             },
                         ],
                         "margin": {"mode": "margin", "basis": "stage_total", "pct": 0.12},
@@ -1392,6 +1394,9 @@ class TestCostAnatomyEngine(unittest.TestCase):
                 ],
             }
             res_py = analyze_cost_graph(g_test, include_sensitivity=True)
+            self.assertTrue(res_py["quantity_breakpoints"]["has_fixed_costs"])
+            self.assertEqual(res_py["ratio_to_driver"]["lump_sum_component_count"], 1)
+            self.assertGreater(res_py["ratio_to_driver"]["fixed_amortized_share_pct"], 0.0)
             if prev_env is None:
                 os.environ.pop("COSTANATOMY_FORCE_PURE_PY", None)
             else:

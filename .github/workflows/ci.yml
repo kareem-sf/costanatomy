@@ -154,16 +154,85 @@ jobs:
               "BSD-2-Clause", "BSD-3-Clause", "0BSD", "ISC", "MPL-2.0",
               "Unicode-3.0", "Unicode-DFS-2016", "Zlib", "CC0-1.0", "BSL-1.0",
           }
+          TOKEN_RE = re.compile(r"\(|\)|\bOR\b|\bAND\b|\bWITH\b|/|[A-Za-z0-9.\-+]+")
+
           def is_permissive_spdx(expr: str) -> bool:
-              cleaned = expr.replace("(", " ").replace(")", " ").strip()
-              or_branches = [b.strip() for b in re.split(r"(?:\s+OR\s+|\s*/\s*)", cleaned) if b.strip()]
-              if not or_branches:
+              raw_toks = TOKEN_RE.findall(expr.strip())
+              if not raw_toks:
                   return False
-              for branch in or_branches:
-                  and_clauses = [c.strip() for c in re.split(r"\s+AND\s+", branch) if c.strip()]
-                  if and_clauses and all(c in ALLOWED_TOKENS for c in and_clauses):
-                      return True
-              return False
+              toks: list[str] = []
+              idx = 0
+              while idx < len(raw_toks):
+                  tok = raw_toks[idx]
+                  if tok == "/":
+                      toks.append("OR")
+                      idx += 1
+                  elif tok == "WITH":
+                      if not toks or toks[-1] in ("(", ")", "OR", "AND") or idx + 1 >= len(raw_toks):
+                          return False
+                      exc = raw_toks[idx + 1]
+                      if exc in ("(", ")", "OR", "AND", "WITH", "/"):
+                          return False
+                      toks[-1] = f"{toks[-1]} WITH {exc}"
+                      idx += 2
+                  else:
+                      toks.append(tok)
+                      idx += 1
+
+              pos = 0
+              def parse_or() -> bool:
+                  nonlocal pos
+                  val = parse_and()
+                  while pos < len(toks) and toks[pos] == "OR":
+                      pos += 1
+                      rhs = parse_and()
+                      val = val or rhs
+                  return val
+
+              def parse_and() -> bool:
+                  nonlocal pos
+                  val = parse_atom()
+                  while pos < len(toks) and toks[pos] == "AND":
+                      pos += 1
+                      rhs = parse_atom()
+                      val = val and rhs
+                  return val
+
+              def parse_atom() -> bool:
+                  nonlocal pos
+                  if pos >= len(toks):
+                      raise ValueError("unexpected EOF")
+                  t = toks[pos]
+                  if t == "(":
+                      pos += 1
+                      inner = parse_or()
+                      if pos >= len(toks) or toks[pos] != ")":
+                          raise ValueError("unclosed '('")
+                      pos += 1
+                      return inner
+                  if t in (")", "OR", "AND"):
+                      raise ValueError(f"unexpected operator {t}")
+                  pos += 1
+                  return t in ALLOWED_TOKENS
+
+              try:
+                  res = parse_or()
+                  if pos != len(toks):
+                      return False
+                  return res
+              except ValueError:
+                  return False
+
+          # Built-in AST boolean precedence self-checks
+          assert is_permissive_spdx("MIT")
+          assert is_permissive_spdx("MIT/Apache-2.0")
+          assert is_permissive_spdx("(MIT OR Apache-2.0) AND Unicode-3.0")
+          assert is_permissive_spdx("Apache-2.0 WITH LLVM-exception OR MIT")
+          assert is_permissive_spdx("MIT OR LGPL-2.1-or-later")
+          assert not is_permissive_spdx("(MIT OR Apache-2.0) AND GPL-3.0-only")
+          assert not is_permissive_spdx("GPL-3.0-only AND (MIT OR Apache-2.0)")
+          assert not is_permissive_spdx("MIT AND AGPL-3.0-or-later")
+          assert not is_permissive_spdx("(MIT OR Apache-2.0")
 
           meta = json.loads(
               subprocess.check_output(["cargo", "metadata", "--format-version", "1"], text=True)
