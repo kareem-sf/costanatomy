@@ -1,0 +1,23 @@
+[package]
+name = "costanatomy-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Pure-Rust deterministic fixed-point BOQ Direct Cost calculation and OOXML kernel for CostAnatomy."
+
+[lib]
+name = "costanatomy_core"
+crate-type = ["rlib"]
+
+[dependencies]
+rust_decimal.workspace = true
+rust_xlsxwriter.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

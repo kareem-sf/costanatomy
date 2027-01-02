@@ -37,6 +37,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+fast = ["costanatomy-native==0.0.1"]
+
 [project.scripts]
 costanatomy = "costanatomy.__main__:main"
 

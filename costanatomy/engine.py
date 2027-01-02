@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from ._attribution import build_attribution_metadata
+from ._backend import rust_compute_fast_analytics
 from ._buildup import (
     CURRENCY_DECIMALS,
     PILLAR_DEFS,
@@ -1097,23 +1098,25 @@ def _evaluate_core(data: dict[str, Any], _pre_sorted_stages: list[dict[str, Any]
 
             loss_mult = _compute_loss_multiplier(losses, loss_mode)
             gross_qty = effective_qty * loss_mult
+            gross_num_qty = (raw_qty * conv_mult * loss_mult) if cost_basis != "per_unit" else gross_qty
+            qty_div = analysis_qty if cost_basis != "per_unit" else Decimal("1")
             if inc_tax_pct > 0 and comp_tax_rec:
                 unrounded_cost_target = (
-                    gross_qty * raw_unit_cost * (Decimal("1") - disc_pct) * fx_rate
-                ) / (Decimal("1") + inc_tax_pct)
+                    gross_num_qty * raw_unit_cost * (Decimal("1") - disc_pct) * fx_rate
+                ) / (qty_div * (Decimal("1") + inc_tax_pct))
                 emb_rec_target = _q_dec(
-                    (gross_qty * raw_unit_cost * (Decimal("1") - disc_pct) * inc_tax_pct * fx_rate)
-                    / (Decimal("1") + inc_tax_pct),
+                    (gross_num_qty * raw_unit_cost * (Decimal("1") - disc_pct) * inc_tax_pct * fx_rate)
+                    / (qty_div * (Decimal("1") + inc_tax_pct)),
                     calc_dec,
                 )
                 emb_non_rec_target = Decimal("0")
             else:
-                unrounded_cost_target = gross_qty * effective_unit_cost * fx_rate
+                unrounded_cost_target = (gross_num_qty * effective_unit_cost * fx_rate) / qty_div
                 emb_rec_target = Decimal("0")
                 emb_non_rec_target = (
                     _q_dec(
-                        (gross_qty * raw_unit_cost * (Decimal("1") - disc_pct) * inc_tax_pct * fx_rate)
-                        / (Decimal("1") + inc_tax_pct),
+                        (gross_num_qty * raw_unit_cost * (Decimal("1") - disc_pct) * inc_tax_pct * fx_rate)
+                        / (qty_div * (Decimal("1") + inc_tax_pct)),
                         calc_dec,
                     )
                     if inc_tax_pct > 0
@@ -3119,14 +3122,16 @@ def _fast_net_cost(
                 losses = [_d(x) for x in raw_losses]
 
             loss_mult = _compute_loss_multiplier(losses, loss_mode)
-            gross_qty = effective_qty * loss_mult
+            gross_num_qty = (raw_qty * conv_mult * loss_mult) if cost_basis != "per_unit" else (effective_qty * loss_mult)
+            qty_div = analysis_qty if cost_basis != "per_unit" else Decimal("1")
             if inc_tax_pct > 0 and comp_tax_rec:
                 c_cost = _q_dec(
-                    (gross_qty * raw_uc * (Decimal("1") - disc_pct) * fx_rate) / (Decimal("1") + inc_tax_pct),
+                    (gross_num_qty * raw_uc * (Decimal("1") - disc_pct) * fx_rate)
+                    / (qty_div * (Decimal("1") + inc_tax_pct)),
                     calc_dec,
                 )
             else:
-                c_cost = _q_dec(gross_qty * unit_cost * fx_rate, calc_dec)
+                c_cost = _q_dec((gross_num_qty * unit_cost * fx_rate) / qty_div, calc_dec)
             stage_direct_cost += c_cost
 
         stage_adders_total = Decimal("0")
@@ -3467,6 +3472,35 @@ def _compute_quantity_breakpoints(
     }
 
 
+MAX_JSON_NESTING_DEPTH = 64
+
+
+def _check_json_nesting_depth_text(raw_text: str) -> None:
+    """Linear pre-parse nesting-depth guard against deeply nested JSON stack-overflow bombs."""
+    depth = 0
+    in_string = False
+    escaped = False
+    for ch in raw_text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch in ("{", "["):
+            depth += 1
+            if depth > MAX_JSON_NESTING_DEPTH:
+                raise ValidationError(
+                    f"JSON nesting depth exceeds maximum allowed bound ({MAX_JSON_NESTING_DEPTH})."
+                )
+        elif ch in ("}", "]"):
+            depth = max(0, depth - 1)
+
+
 def analyze_cost_graph(data: dict[str, Any], include_sensitivity: bool = True) -> dict[str, Any]:
     """Validate, topologically order, and deterministically evaluate a CostAnatomy JSON graph."""
     if not isinstance(data, dict):
@@ -3476,6 +3510,14 @@ def analyze_cost_graph(data: dict[str, Any], include_sensitivity: bool = True) -
 
     result = _evaluate_core(data, _pre_sorted_stages=ordered_stages)
     base_net = Decimal(str(result["summary"].get("net_unit_rate_exact", result["summary"]["net_unit_rate_ex_recoverable_tax"])))
+
+    fast_rs = rust_compute_fast_analytics(data, include_sensitivity=include_sensitivity)
+    if fast_rs is not None:
+        qb_rs, sens_rs = fast_rs
+        result["quantity_breakpoints"] = qb_rs
+        result["sensitivity"] = sens_rs if include_sensitivity else []
+        return result
+
     result["quantity_breakpoints"] = _compute_quantity_breakpoints(data, ordered_stages, result, base_net)
     result["sensitivity"] = (
         _run_sensitivity(data, ordered_stages, result, base_net) if include_sensitivity else []
@@ -3486,6 +3528,7 @@ def analyze_cost_graph(data: dict[str, Any], include_sensitivity: bool = True) -
 def load_and_analyze(json_path: str | Path, include_sensitivity: bool = True) -> dict[str, Any]:
     """Load a Cost Graph JSON file from disk and evaluate it."""
     path = Path(json_path)
-    with path.open("r", encoding="utf-8-sig") as fh:
-        data = json.load(fh)
+    raw_text = path.read_text(encoding="utf-8-sig")
+    _check_json_nesting_depth_text(raw_text)
+    data = json.loads(raw_text)
     return analyze_cost_graph(data, include_sensitivity=include_sensitivity)
