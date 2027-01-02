@@ -874,6 +874,9 @@ def _make_mega_epc_graph(num_stages: int, comps_per_stage: int) -> dict[str, Any
                         "unit": "lot" if j == 0 else "kg",
                         "unit_cost": 12000.0 if j == 0 else round(14.5 + (i % 19) + j * 1.25, 2),
                         "currency": currencies[(i + j) % len(currencies)],
+                        "includes_tax_pct": 0.15 if j == 1 else (0.05 if j == 2 else 0.0),
+                        "price_tax_basis": "vat_inclusive" if j in (1, 2) else "ex_vat",
+                        "tax_recoverable": (j != 2),
                         "losses_pct": [] if j == 0 else [0.04, 0.02],
                         "loss_mode": "compounding",
                         "confidence": ("verified_quote", "official_index", "benchmark", "assumed")[(i + j) % 4],
@@ -958,7 +961,31 @@ def run_pillar_2_extreme_scale(skip_libreoffice: bool = False) -> list[dict[str,
                 rs_xlsx_ms = (time.perf_counter() - t_rx) * 1000.0
                 if rs_xlsx is None:
                     raise AssertionError("rust_export_rate_buildup_xlsx returned None on scale run")
-                _audit_xlsx_structure(rs_xlsx)
+                if skip_libreoffice or not HAS_LIBREOFFICE:
+                    _audit_xlsx_structure(rs_xlsx)
+                else:
+                    rs_lo_audit = _recalc_stripped_xlsx_in_libreoffice(rs_xlsx, tmp / f"lo_rs_{stages}", is_rust_sheet=True)
+                    _assert_zero_minor_drift(
+                        f"Mega {stages}-stage Rust LibreOffice net",
+                        "SAR",
+                        py_res["summary"]["net_unit_rate_ex_recoverable_tax"],
+                        rs_lo_audit["net_rate"],
+                        2,
+                    )
+                    _assert_zero_minor_drift(
+                        f"Mega {stages}-stage Rust LibreOffice rec_tax",
+                        "SAR",
+                        py_res["summary"]["recoverable_tax_per_unit"],
+                        rs_lo_audit["rec_tax"],
+                        2,
+                    )
+                    _assert_zero_minor_drift(
+                        f"Mega {stages}-stage Rust LibreOffice gross",
+                        "SAR",
+                        py_res["summary"]["gross_unit_rate_incl_tax"],
+                        rs_lo_audit["gross_rate"],
+                        2,
+                    )
 
             t_h = time.perf_counter()
             hp = export_to_html(py_res, tmp / f"scale_{stages}s_{total_comps}c.html")
@@ -970,10 +997,24 @@ def run_pillar_2_extreme_scale(skip_libreoffice: bool = False) -> list[dict[str,
             else:
                 xlsx_audit = _recalc_stripped_xlsx_in_libreoffice(py_xlsx, tmp / f"lo_{stages}", is_rust_sheet=False)
                 _assert_zero_minor_drift(
-                    f"Mega {stages}-stage LibreOffice recalc",
+                    f"Mega {stages}-stage LibreOffice net",
                     "SAR",
                     py_res["summary"]["net_unit_rate_ex_recoverable_tax"],
                     xlsx_audit["net_rate"],
+                    2,
+                )
+                _assert_zero_minor_drift(
+                    f"Mega {stages}-stage LibreOffice rec_tax",
+                    "SAR",
+                    py_res["summary"]["recoverable_tax_per_unit"],
+                    xlsx_audit["rec_tax"],
+                    2,
+                )
+                _assert_zero_minor_drift(
+                    f"Mega {stages}-stage LibreOffice gross",
+                    "SAR",
+                    py_res["summary"]["gross_unit_rate_incl_tax"],
+                    xlsx_audit["gross_rate"],
                     2,
                 )
                 lo_ok = True

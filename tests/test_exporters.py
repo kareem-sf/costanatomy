@@ -1778,6 +1778,9 @@ console.log(JSON.stringify({net: r.runningNet, peel: getTotalPeelBoq(ls), inh: r
             self.assertIn('html[lang="ar"] .section-h2-sm,', txt_default)
             self.assertIn('html[lang="ar"] h3,', txt_default)
             self.assertIn("letter-spacing: normal !important;", txt_default)
+            self.assertIn('--font-mono: "Thmanyah Sans",', txt_default)
+            self.assertIn('html[lang="ar"] .audit-pill,', txt_default)
+            self.assertIn('html[lang="ar"] .pillar-step-hdr,', txt_default)
             for banned_font in (
                 "Cairo",
                 "Tajawal",
@@ -1833,6 +1836,81 @@ console.log(JSON.stringify({net: r.runningNet, peel: getTotalPeelBoq(ls), inh: r
 
             with self.assertRaises(FileNotFoundError):
                 export_to_html(res_ar, tmp / "bad.html", font_dir=tmp / "nonexistent_fonts")
+
+    def test_mega_embedded_vat_xlsx_formula_compaction_under_8192_chars(self) -> None:
+        from costanatomy import _backend
+
+        g_vat = {
+            "project": {
+                "item_name": "350-Stage Embedded VAT Compaction Probe",
+                "asker_role": "Main Contractor",
+                "item_unit": "m2",
+                "target_currency": "SAR",
+                "analysis_quantity": 500.0,
+            },
+            "stages": [
+                {
+                    "id": f"s_{i:03d}",
+                    "name": f"Stage {i}",
+                    "actor": "Supplier",
+                    "depends_on": [f"s_{i - 1:03d}"] if i > 0 else [],
+                    "components": [
+                        {
+                            "id": f"c_rec_{i}",
+                            "name": f"Rec VAT Item {i}",
+                            "category": "material",
+                            "unit": "kg",
+                            "quantity_per_unit": 1.25,
+                            "unit_cost": 46.0,
+                            "includes_tax_pct": 0.15,
+                            "price_tax_basis": "vat_inclusive",
+                            "tax_recoverable": True,
+                        },
+                        {
+                            "id": f"c_nrec_{i}",
+                            "name": f"Non-Rec Tax Item {i}",
+                            "category": "consumable",
+                            "unit": "kg",
+                            "quantity_per_unit": 0.5,
+                            "unit_cost": 21.0,
+                            "includes_tax_pct": 0.05,
+                            "price_tax_basis": "vat_inclusive",
+                            "tax_recoverable": False,
+                        },
+                    ],
+                }
+                for i in range(350)
+            ],
+        }
+        res_vat = analyze_cost_graph(g_vat, include_sensitivity=False)
+        self.assertGreater(res_vat["summary"]["recoverable_tax_per_unit"], 0.0)
+        self.assertGreater(res_vat["summary"]["embedded_non_recoverable_input_tax_per_unit"], 0.0)
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            py_xp = export_to_xlsx(res_vat, tmp / "py_vat_350.xlsx")
+            paths_to_check = [py_xp]
+            if _backend.has_rust_extension():
+                rs_xp = _backend.rust_export_rate_buildup_xlsx(res_vat, tmp / "rs_vat_350.xlsx")
+                self.assertIsNotNone(rs_xp)
+                assert rs_xp is not None
+                paths_to_check.append(rs_xp)
+
+            for xp in paths_to_check:
+                with zipfile.ZipFile(xp, "r") as zf:
+                    for name in zf.namelist():
+                        if not (name.startswith("xl/worksheets/sheet") and name.endswith(".xml")):
+                            continue
+                        sh_root = ET.fromstring(zf.read(name))
+                        for c_el in sh_root.findall(".//{*}c"):
+                            self.assertNotEqual(c_el.attrib.get("t", ""), "e")
+                            f_el = c_el.find("{*}f")
+                            if f_el is not None and f_el.text:
+                                self.assertLessEqual(
+                                    len(f_el.text),
+                                    6000,
+                                    f"Formula in {xp.name}:{name} {c_el.attrib.get('r')} is {len(f_el.text)} chars (>6000)",
+                                )
 
 
 if __name__ == "__main__":

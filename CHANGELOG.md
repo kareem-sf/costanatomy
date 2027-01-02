@@ -36,7 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Public QS Mind connector 6-basis market indexing (`material_supply`, `labour_only`, `supply_and_install`, `equipment_rental`, `equipment_purchase`, `site_works`) grouped strictly by `(pricing_basis, unit)`, `qsm_trl_*` trial-key endpoint routing (`/api/v1/prices/trial`), and optional stdlib `hmac` SHA-256 `X-End-User-Token` signing.
 - Optional permissive-licensed Rust accelerator workspace (`crates/costanatomy-core` + `crates/costanatomy-py` via `PyO3` / `maturin`, `#![forbid(unsafe_code)]`, `costanatomy._backend` transparent fallback and `COSTANATOMY_FORCE_PURE_PY=1` kill-switch) plus `10,050`-case Quad-Surface (`Python Decimal == Rust rust_decimal == Node.js 32-dec BigInt == LibreOffice Calc OOXML`) exhaustion stress suite (`benchmarks/run_exhaustion_stress.py`).
 - Offline local `.woff2` `@font-face` hook (`--font-dir` / `COSTANATOMY_THMANYAH_FONT_DIR` with symlink confinement and `wOF2` magic-byte verification) and `Thmanyah Serif Display` Mursal (`"ss01" 1, "swsh" 1`) Arabic heading typography in `costanatomy/export_html.py`.
-- Verified `v0.0.1` offline Agent Skill archive (`dist/costanatomy-skill.zip`, `203,017` bytes / `198 KB`, `15` files, deterministic build) SHA-256: `8be4e930af696d1cb1fb4d914ff6c3860b9bff7d09a0b67ea74549da3dc9ad42`.
+- Verified `v0.0.1` offline Agent Skill archive (`dist/costanatomy-skill.zip`, `203,493` bytes / `199 KB`, `15` files, deterministic build) SHA-256: `8cf784c96765e9715664ca5bfe78fca8546ebd3b75f36792914198b0e11e19cd`.
 
 ### Fixed
 

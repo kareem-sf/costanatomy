@@ -677,21 +677,23 @@ pub fn render_rate_buildup_xlsx_bytes(evaluated_json: &[u8]) -> Result<Vec<u8>, 
         }
 
         if !stage_has_own_rec_tax && !comp_emb_rec_exprs.is_empty() {
-            let r1 = cur_row.saturating_add(1);
-            ws.write_string_with_format(cur_row, 0, "emb_rec_vat", &txt_fmt)
+            for emb_chunk in comp_emb_rec_exprs.chunks(100) {
+                let r1 = cur_row.saturating_add(1);
+                ws.write_string_with_format(cur_row, 0, "emb_rec_vat", &txt_fmt)
+                    .map_err(|e| CoreError::Xlsx(e.to_string()))?;
+                ws.write_string_with_format(
+                    cur_row,
+                    1,
+                    sanitize_cell_text(&format!("{sname} - Uncovered Input VAT")),
+                    &txt_fmt,
+                )
                 .map_err(|e| CoreError::Xlsx(e.to_string()))?;
-            ws.write_string_with_format(
-                cur_row,
-                1,
-                sanitize_cell_text(&format!("{sname} - Uncovered Input VAT")),
-                &txt_fmt,
-            )
-            .map_err(|e| CoreError::Xlsx(e.to_string()))?;
-            let emb_f = format!("=ROUND({},{calc_dec})", comp_emb_rec_exprs.join("+"));
-            ws.write_formula_with_format(cur_row, 8, Formula::new(&emb_f), &money_calc_fmt)
-                .map_err(|e| CoreError::Xlsx(e.to_string()))?;
-            uncovered_emb_rec_cells.push(format!("I{r1}"));
-            cur_row = cur_row.saturating_add(1);
+                let emb_f = format!("=ROUND({},{calc_dec})", emb_chunk.join("+"));
+                ws.write_formula_with_format(cur_row, 8, Formula::new(&emb_f), &money_calc_fmt)
+                    .map_err(|e| CoreError::Xlsx(e.to_string()))?;
+                uncovered_emb_rec_cells.push(format!("I{r1}"));
+                cur_row = cur_row.saturating_add(1);
+            }
         }
 
         // Stage Net Addition row
@@ -820,7 +822,19 @@ pub fn render_rate_buildup_xlsx_bytes(evaluated_json: &[u8]) -> Result<Vec<u8>, 
         .map_err(|e| CoreError::Xlsx(e.to_string()))?;
     ws.write_string_with_format(cur_row, 1, "Recoverable VAT per BOQ Unit", &tot_lbl_fmt)
         .map_err(|e| CoreError::Xlsx(e.to_string()))?;
-    let rec_f = format!("=ROUND({},{calc_dec})", chunked_sum_expr(&rec_refs));
+    let rec_f = if rec_refs.len() > 180 {
+        if has_cum_rec_stage_tax {
+            format!(
+                "=ROUND(SUMIF(A5:A{last_data_r1},\"tax_recoverable\",I5:I{last_data_r1}),{calc_dec})"
+            )
+        } else {
+            format!(
+                "=ROUND(SUMIF(A5:A{last_data_r1},\"tax_recoverable\",I5:I{last_data_r1})+SUMIF(A5:A{last_data_r1},\"emb_rec_vat\",I5:I{last_data_r1}),{calc_dec})"
+            )
+        }
+    } else {
+        format!("=ROUND({},{calc_dec})", chunked_sum_expr(&rec_refs))
+    };
     ws.write_formula_with_format(
         cur_row,
         8,

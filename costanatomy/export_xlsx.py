@@ -176,6 +176,7 @@ def _col_letter(idx: int) -> str:
 
 
 _SIMPLE_CELL_REF_RE = re.compile(r"^(\$?[A-Z]{1,3})(\$?)(\d+)$")
+_UNPREFIXED_CELL_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_!':.])(\$?[A-Z]{1,3}\$?\d+)\b(?!\()")
 
 
 def _compact_contiguous_refs(refs: list[str], prefix: str = "") -> list[str]:
@@ -1019,15 +1020,36 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
     _audit_q = _quote_sheet("_CostAnatomy_Audit")
 
     def _alloc_audit_overflow_sum(refs: list[str], prefix: str, total_cached: float) -> str:
-        compacted = _compact_contiguous_refs(refs, prefix=prefix)
-        if not compacted:
+        raw_compacted = _compact_contiguous_refs(refs, prefix="")
+        if not raw_compacted:
             return "0"
+        qualified: list[str] = []
+        for item in raw_compacted:
+            if not prefix:
+                qualified.append(item)
+            else:
+                qualified.append(_UNPREFIXED_CELL_TOKEN_RE.sub(lambda m: f"{prefix}{m.group(1)}", item))
+
+        batches: list[list[str]] = []
+        cur_batch: list[str] = []
+        cur_chars = 5  # len("SUM()")
+        for q_expr in qualified:
+            add_len = len(q_expr) + (1 if cur_batch else 0)
+            if cur_batch and (len(cur_batch) >= 140 or cur_chars + add_len > 4500):
+                batches.append(cur_batch)
+                cur_batch = [q_expr]
+                cur_chars = 5 + len(q_expr)
+            else:
+                cur_batch.append(q_expr)
+                cur_chars += add_len
+        if cur_batch:
+            batches.append(cur_batch)
+
         start_r = 50 + len(audit_overflow_rows)
-        chunk_count = max(1, math.ceil(len(compacted) / 140.0))
-        per_chunk_cached = total_cached / float(chunk_count)
-        for i in range(0, len(compacted), 140):
+        per_chunk_cached = total_cached / float(max(1, len(batches)))
+        for batch in batches:
             r_idx = 50 + len(audit_overflow_rows)
-            f_chunk = f"SUM({','.join(compacted[i:i + 140])})"
+            f_chunk = f"SUM({','.join(batch)})"
             audit_overflow_rows.append((r_idx, f_chunk, per_chunk_cached))
         end_r = 50 + len(audit_overflow_rows) - 1
         if start_r == end_r:
@@ -2574,14 +2596,27 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         height=27.0,
     )
 
+    def _safe_s1_sum_expr(exprs: list[str], total_cached: float) -> str:
+        if not exprs:
+            return "0"
+        inline = _chunked_sum(exprs)
+        if len(inline) <= 5000:
+            return inline
+        return _alloc_audit_overflow_sum(exprs, prefix=f"{s1_q}!", total_cached=total_cached)
+
+    rec_val = float(summ["recoverable_tax_per_unit"])
+    emb_rec_cached = float(summ.get("embedded_recoverable_input_tax_per_unit") or 0.0)
     if len(stage_rec_tax_rows) > 180:
         rt_kind_lbl = "ض.ق.م مستردة معزولة" if is_rtl else "RECOVERABLE_VAT"
         st_rt_sum = f'SUMIF($C${wf_first_r}:$C${wf_last_r},"{rt_kind_lbl}",$J${wf_first_r}:$J${wf_last_r})'
-        rec_total_expr = f"{st_rt_sum}+({_chunked_sum(emb_rec_comp_exprs)})" if emb_rec_comp_exprs else st_rt_sum
+        if emb_rec_comp_exprs:
+            emb_rec_expr = _safe_s1_sum_expr(emb_rec_comp_exprs, emb_rec_cached)
+            rec_total_expr = f"{st_rt_sum}+({emb_rec_expr})"
+        else:
+            rec_total_expr = st_rt_sum
     else:
         rec_refs = [f"J{r}" for r in stage_rec_tax_rows] + emb_rec_comp_exprs
-        rec_total_expr = _chunked_sum(rec_refs)
-    rec_val = float(summ["recoverable_tax_per_unit"])
+        rec_total_expr = _safe_s1_sum_expr(rec_refs, rec_val)
     s1.add_row(
         [
             ("s", "", ST_TXT),
@@ -2720,20 +2755,19 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
         ST_TXT_CENTER_ALT,
     )
 
+    emb_non_rec_cached = float(summ.get("embedded_non_recoverable_input_tax_per_unit") or 0.0)
+    non_rec_val = float(summ["non_recoverable_tax_per_unit"]) + emb_non_rec_cached
     if len(stage_non_rec_tax_rows) > 180:
         nrt_kind_lbl = "ضريبة غير مستردة" if is_rtl else "NON_REC_TAX"
         st_nrt_sum = f'SUMIF($C${wf_first_r}:$C${wf_last_r},"{nrt_kind_lbl}",$J${wf_first_r}:$J${wf_last_r})'
-        non_rec_sum_expr = (
-            f"{st_nrt_sum}+({_chunked_sum(emb_non_rec_comp_exprs)})"
-            if emb_non_rec_comp_exprs
-            else st_nrt_sum
-        )
+        if emb_non_rec_comp_exprs:
+            emb_nrt_expr = _safe_s1_sum_expr(emb_non_rec_comp_exprs, emb_non_rec_cached)
+            non_rec_sum_expr = f"{st_nrt_sum}+({emb_nrt_expr})"
+        else:
+            non_rec_sum_expr = st_nrt_sum
     else:
         non_rec_refs = [f"J{r}" for r in stage_non_rec_tax_rows] + emb_non_rec_comp_exprs
-        non_rec_sum_expr = _chunked_sum(non_rec_refs)
-    non_rec_val = float(summ["non_recoverable_tax_per_unit"]) + float(
-        summ.get("embedded_non_recoverable_input_tax_per_unit") or 0.0
-    )
+        non_rec_sum_expr = _safe_s1_sum_expr(non_rec_refs, non_rec_val)
     _add_exec_row(
         r_sum_non_rec,
         "ضرائب غير مستردة محملة ضمن التكلفة المباشرة"
@@ -2913,8 +2947,8 @@ def export_to_xlsx(result: dict[str, Any], output_path: str | Path) -> Path:
                 removed_refs.append(f"J{ar}")
             if sid in stage_margin_row_map:
                 removed_refs.append(f"J{stage_margin_row_map[sid]}")
-        wage_sum_expr = _chunked_sum(sub_wage_refs)
-        removed_sum_expr = _chunked_sum(removed_refs)
+        wage_sum_expr = _safe_s1_sum_expr(sub_wage_refs, float(exec_cmp.get("direct_wages_boq", 0.0)))
+        removed_sum_expr = _safe_s1_sum_expr(removed_refs, float(exec_cmp.get("removed_subcon_adders_and_margins_boq", 0.0)))
 
         ins_pct_v = float(exec_cmp.get("direct_labor_social_insurance_pct", 0.0))
         ins_boq_v = float(exec_cmp.get("in_house_social_insurance_boq", 0.0))

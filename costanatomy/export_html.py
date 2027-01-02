@@ -454,7 +454,7 @@ def export_to_html(
     --ca-shadow-col: #000000;
     --font-display: "Aleo", "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
     --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono", "Thmanyah Sans", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }}
 
   html.dark {{
@@ -536,6 +536,20 @@ def export_to_html(
     font-synthesis: none;
     letter-spacing: normal !important;
     line-height: 1.40 !important;
+  }}
+  html[lang="ar"],
+  [dir="rtl"] {{
+    --font-display: "Thmanyah Serif Display", "Thmanyah Sans", Georgia, serif;
+    --font-body: "Thmanyah Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "Thmanyah Sans", "JetBrains Mono", "JetBrainsMono Nerd Font", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }}
+  html[lang="ar"] .audit-pill,
+  html[lang="ar"] .pillar-step-hdr,
+  html[lang="ar"] .kpi-big,
+  [dir="rtl"] .audit-pill,
+  [dir="rtl"] .pillar-step-hdr,
+  [dir="rtl"] .kpi-big {{
+    letter-spacing: 0;
   }}
   html[lang="ar"] body,
   html[lang="ar"] button,
@@ -4189,7 +4203,7 @@ function renderAssemblySection2D(kind, layers, activeIdx) {{
   const labels = shown.map((lay, idx) => {{
     const y = 52 + idx * 32;
     const on = lay.idx === activeIdx;
-    return `<g class="svg-hit" data-select-layer="${{lay.idx}}"><text x="268" y="${{y}}" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}">${{escHtml(lay.code)}}</text></g>`;
+    return `<g class="svg-hit" data-select-layer="${{lay.idx}}"><text x="268" y="${{y}}" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}">${{escHtml(lay.code)}}</text></g>`;
   }}).join('');
   return `
     <svg viewBox="0 0 380 260" style="width:100%;max-width:360px;height:auto;display:block;" role="img" aria-label="2D Concentric Cost Anatomy">
@@ -4256,7 +4270,7 @@ function render3DCutawaySvg(kind, layers, activeIdx) {{
       <g class="svg-hit" data-select-layer="${{lay.idx}}" style="transform:translateY(${{lift}}px);opacity:${{peeled ? 0.35 : (on ? 1 : 0.72)}};">
         <polygon points="150,${{y - 24}} 246,${{y}} 150,${{y + 24}} 54,${{y}}" fill="currentColor" class="${{cls}}" fill-opacity="${{on ? 0.24 : 0.12}}" stroke="currentColor" stroke-width="${{on ? 1.8 : 1.1}}" ${{peeled ? 'stroke-dasharray="4 3"' : ''}}/>
         <line x1="252" y1="${{y}}" x2="278" y2="${{y}}" stroke="currentColor" class="${{on ? 'svg-accent' : 'svg-muted'}}" stroke-width="1.1"/>
-        <text x="284" y="${{y + 3}}" font-family="JetBrains Mono, monospace" font-size="10" fill="currentColor" class="${{peeled ? 'svg-success' : (on ? 'svg-accent' : 'svg-muted')}}">${{escHtml(lay.code)}}</text>
+        <text x="284" y="${{y + 3}}" font-family="${{fnt}}" font-size="10" fill="currentColor" class="${{peeled ? 'svg-success' : (on ? 'svg-accent' : 'svg-muted')}}">${{escHtml(lay.code)}}</text>
       </g>
     `;
   }}).join('');
