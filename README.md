@@ -75,7 +75,7 @@ Your agent surveys live local prices, presents a clear engineering plan, waits f
 <details>
 <summary>For developers (Python CLI)</summary>
 
-Requires Python 3.10+ with zero external dependencies (`decimal.Decimal` arithmetic, 100% Python stdlib).
+Requires Python 3.10+ with zero external dependencies (`decimal.Decimal` arithmetic, 100% Python stdlib). An optional permissive-licensed Rust accelerator (`crates/costanatomy-core` + `crates/costanatomy-py` via `maturin`) speeds up batch sensitivity sweeps and multi-thousand-component workbooks while preserving `0.00`-minor-unit parity with the pure-Python engine.
 
 **Install directly:**
 
@@ -97,6 +97,7 @@ python3 -m costanatomy analyze examples/plain_concrete_nac_egypt.json \
   --xlsx out/plain_concrete_nac.xlsx --html out/plain_concrete_nac.html --chat
 python3 -m costanatomy analyze examples/curtain_wall_egypt.json \
   --xlsx out/curtain_wall.xlsx --html out/curtain_wall.html --chat
+python3 -m costanatomy qsmind summary
 python3 -m costanatomy fx --base USD --target EGP
 python3 -m unittest
 ```

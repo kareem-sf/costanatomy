@@ -1737,6 +1737,70 @@ console.log(JSON.stringify({net: r.runningNet, peel: getTotalPeelBoq(ls), inh: r
                 self.assertAlmostEqual(p["inh"], r_dec["execution_comparison"]["in_house_net_boq"], places=2)
                 ET.fromstring(p["svgAr"].strip())
 
+    def test_thmanyah_mursal_arabic_headings_font_face_hook_and_zero_banned_fonts(self) -> None:
+        g_ar = {
+            "project": {
+                "item_name": "أعمال خرسانة مسلحة للقواعد المسلحة",
+                "asker_role": "Main Contractor",
+                "item_unit": "m3",
+                "target_currency": "EGP",
+                "analysis_quantity": 250.0,
+            },
+            "stages": [
+                {
+                    "id": "s1",
+                    "name": "التوريد والصب",
+                    "actor": "مقاول باطن",
+                    "components": [
+                        {
+                            "id": "c1",
+                            "name": "خرسانة جاهزة C35",
+                            "category": "material",
+                            "unit": "m3",
+                            "quantity_per_unit": 1.03,
+                            "unit_cost": 2850.0,
+                        }
+                    ],
+                }
+            ],
+        }
+        res_ar = analyze_cost_graph(g_ar, include_sensitivity=False)
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            hp_default = export_to_html(res_ar, tmp / "ar_default.html")
+            txt_default = hp_default.read_text(encoding="utf-8")
+            self.assertIn("font-src data:;", txt_default)
+            self.assertIn('@font-face { font-family: "Thmanyah Serif Display";', txt_default)
+            self.assertIn('@font-face { font-family: "Thmanyah Sans";', txt_default)
+            self.assertIn('@font-face { font-family: "Thmanyah Serif Text";', txt_default)
+            self.assertIn('font-feature-settings: "ss01" 1, "swsh" 1 !important;', txt_default)
+            self.assertIn('html[lang="ar"] .section-h2-sm,', txt_default)
+            self.assertIn('html[lang="ar"] h3,', txt_default)
+            self.assertIn("letter-spacing: normal !important;", txt_default)
+            for banned_font in (
+                "Cairo",
+                "Tajawal",
+                "Almarai",
+                "IBM Plex Sans Arabic",
+                "Noto Sans Arabic",
+                "Tahoma",
+                "Amiri",
+            ):
+                self.assertNotIn(banned_font, txt_default)
+
+            # Explicit offline font_dir embeds data:font/woff2;base64
+            fdir = tmp / "thmanyah_fonts"
+            fdir.mkdir()
+            (fdir / "thmanyahserifdisplay-Bold.woff2").write_bytes(b"wOF2\x00\x01\x00\x00TESTFONT")
+            (fdir / "thmanyahsans-Regular.woff2").write_bytes(b"wOF2\x00\x01\x00\x00TESTSANS")
+            hp_embed = export_to_html(res_ar, tmp / "ar_embed.html", font_dir=fdir)
+            txt_embed = hp_embed.read_text(encoding="utf-8")
+            self.assertIn("data:font/woff2;base64,", txt_embed)
+            self.assertIn("font-display: block;", txt_embed)
+
+            with self.assertRaises(FileNotFoundError):
+                export_to_html(res_ar, tmp / "bad.html", font_dir=tmp / "nonexistent_fonts")
+
 
 if __name__ == "__main__":
     unittest.main()
